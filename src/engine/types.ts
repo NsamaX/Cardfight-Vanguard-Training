@@ -125,6 +125,7 @@ export interface QueueEntry {
   label: string;
   optional: boolean;    // can be declined (has a cost, or a "may" effect)
   blocked?: boolean;    // can't be used right now (marked while it waits): not offered while others can go first
+  passed?: boolean;     // waiting when its owner pressed next: declined if optional, resolved in order if forced (abilities triggered later are still offered)
   carry?: { done: Record<string, Done[]>; at: "battle-end" | "turn-end" };   // the rest of an ability delayed by at= (see Delayed): what its earlier steps did
 }
 
@@ -174,7 +175,6 @@ export interface GameState {
   resolving?: Resolving;            // the ability currently resolving
   resume?: string;                  // game step to continue once the queue is empty
   awaiting?: Decision;              // if set = the game is waiting for this player to decide
-  passQueue?: PlayerId;             // the player pressed next with pending abilities: decline the optional ones and resolve the forced ones in order automatically
   ordering?: PlayerId;              // the player was asked to pick the order of their pending abilities: the last forced one waits for a click too, so the effect of the one just used is seen first
   winner?: PlayerId;
   noTriggers?: boolean;             // checks reveal cards without their trigger effects (combo lab boards, so results don't depend on luck)

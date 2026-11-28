@@ -81,7 +81,7 @@ export function labBoard(db: CardDB, deck: Deck, sc: Scenario, seed = 1): GameSt
 
   Object.assign(s, {
     turn: 7, turnPlayer: "me", phase: "ride", step: "stride", rodeThisTurn: true, strodeThisTurn: false,
-    noTriggers: true, battle: undefined, queue: [], events: [], resolving: undefined, resume: undefined, passQueue: undefined, ordering: undefined,
+    noTriggers: true, battle: undefined, queue: [], events: [], resolving: undefined, resume: undefined, ordering: undefined,
   });
   makeUnhittable(s, "me");
   refreshAwaiting(s);

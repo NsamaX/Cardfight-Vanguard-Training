@@ -134,15 +134,14 @@ export function settle(db: CardDB, s: GameState, out: Out, resume: ResumeHandler
       for (const e of mine) e.blocked = blocked(db, s, e) ? true : undefined;
       const open = mine.filter((e) => !e.blocked);
       if (!open.length) { startResolving(db, s, mine[0], out); continue; }
-      if (s.passQueue === p) {
-        const skip = mine.find((e) => e.optional);
-        if (skip) { declineEntry(s, skip, out); continue; }
-      } else if (open.length > 1 && !sameAbility(open)) { s.ordering = p; return; }   // wait for the owner to choose which one / which order
+      const skip = mine.find((e) => e.passed && e.optional);
+      if (skip) { declineEntry(s, skip, out); continue; }
+      if (open.every((e) => e.passed)) { startResolving(db, s, open[0], out); continue; }
+      if (open.length > 1 && !sameAbility(open)) { s.ordering = p; return; }   // wait for the owner to choose which one / which order
       else if (open[0].optional) return;   // one forced ability left (also after the player ordered the others): it resolves by itself
       startResolving(db, s, open[0], out);
       continue;
     }
-    s.passQueue = undefined;
     if (s.resume) { const r = s.resume; s.resume = undefined; resume[r](db, s, out); continue; }
     return;
   }

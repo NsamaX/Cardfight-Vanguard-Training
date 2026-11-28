@@ -148,7 +148,7 @@ function declineQueue(_db: CardDB, s: GameState, p: PlayerId, a: Extract<Action,
 
 function passQueue(_db: CardDB, s: GameState, p: PlayerId) {
   if (s.resolving || !s.queue.some((e) => e.owner === p)) throw new RuleError("err.noQueued");
-  s.passQueue = p;
+  for (const e of s.queue) if (e.owner === p) e.passed = true;
 }
 
 function activate(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type: "activate" }>, out: Out) {

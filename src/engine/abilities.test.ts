@@ -185,9 +185,34 @@ describe("pressing next with pending abilities", () => {
     expect(s.queue.map((e) => e.optional)).toEqual([true]);       // Nightrose (mill 3) waiting
     act("me", { type: "pass-queue" });
     expect(s.queue).toHaveLength(0);
-    expect(s.passQueue).toBeUndefined();
     expect(s.turnPlayer).toBe("bot");
     expect(s.players.me.circles.front_left).toBeUndefined();
+  });
+
+  it("abilities triggered while the forced ones resolve are still offered (Immortal Galleon calls units that can hollow)", () => {
+    newGame();
+    const me = s.players.me;
+    me.circles = { vc: inst(K.mist) };
+    me.hand = [inst(K.star)];
+    me.damage = [inst(K.bone)];
+    me.gZone = [inst("G-FC04/019TH", false), ...Array.from({ length: 8 }, () => inst(K.gunit))];
+    me.drop = [inst("G-BT06/083TH"), inst("PR/0564TH")];
+    s.players.bot.circles.vc = inst(K.mist);
+    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "ride", step: "stride" });
+    refreshAwaiting(s);
+    act("me", { type: "stride", gUid: me.gZone[0].uid, discardUids: [me.hand[0].uid] });
+    act("me", { type: "pass-queue" });                           // Nightrose (CB1, call 1) declined; Galleon resolves
+    const [storm, mick] = s.players.me.drop.filter((c) => c.key === "G-BT06/083TH" || c.key === "PR/0564TH").map((c) => c.uid);
+    pick("me", storm);
+    to("me", "front_left");
+    pick("me", mick);
+    to("me", "back_center");
+    if (s.awaiting?.kind === "select-target") pick("me");      // no more cards to call
+    use("me", "Nightstorm", "0");
+    use("me", "Mick", "0");
+    pick("me", storm);                                            // Mick (hollowed, called from the drop): Power+10000
+    expect(s.players.me.circles.front_left?.hollowed).toBe(true);
+    expect(powerOf(db, s.players.me, "front_left")).toBe(11000 + 10000 + 10000);
   });
 });
 
