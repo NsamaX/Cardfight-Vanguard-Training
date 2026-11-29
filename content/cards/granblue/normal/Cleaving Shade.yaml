@@ -20,5 +20,3 @@ text: |
 
   - **Zone:** RC | **Timing:** When this unit boosts a vanguard
     - **Effect:** If your vanguard is Legion, the boosted unit gets Power+4000 until end of that battle.
-notes: |
-  Engine gap: the timing boost(self, …) doesn't exist yet either.

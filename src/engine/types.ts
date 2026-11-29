@@ -113,6 +113,7 @@ export type TriggerEvent =
   | { kind: "ridden-upon"; player: PlayerId; uid: string }
   | { kind: "legion"; player: PlayerId; uid: string }   // uid = the vanguard that Legioned
   | { kind: "attack"; player: PlayerId; uid: string; circle: Circle; target: Circle }
+  | { kind: "boost"; player: PlayerId; uid: string; key: string; boostedUid: string; boostedKey: string; boostedCircle: Circle }   // uid = the booster
   | { kind: "attack-hit"; player: PlayerId; uid: string; target: Circle }
   | { kind: "turn-end"; player: PlayerId }   // the end phase, after the G unit returns (player = the turn player)
   | { kind: "battle-end"; player: PlayerId; attackerUid: string; attackerCircle: Circle; boosterUid?: string; target: Circle }

@@ -20,6 +20,3 @@ text: |
 
   - **Zone:** RC | **Condition:** GB1 | **Timing:** When this unit boosts a vanguard
     - **Effect:** The boosted unit gets Power+4000 until end of that battle.
-notes: |
-  Engine gap: the timing boost(self, target=VC) (when this unit boosts a vanguard) doesn't exist yet, so the ability never activates.
-  The target boosted is defined for battle-end(self, did=boost-RC); check it also works at boost time.

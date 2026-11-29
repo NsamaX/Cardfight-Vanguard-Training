@@ -36,6 +36,8 @@ code(main value, parameter=value)
 | `turn-end` | The end of the turn | Dreaming Dragon |
 | `ridden-upon(self)` | This vanguard is ridden upon | Daylight Angel, Captain Nightkid, Dianne, Pinot Gris, Forbidden Space Banshee, Guiding Zombie, Guile Shade, Nightmist, Matt the Ghostie, Peter the Ghostie, Gina, Nightrunner, Styx, Skeleton Assault Troops Captain, Grenache |
 | `attack(self)`<br>`attack(self, target=VC)`<br>`attack(own-VC)` | This unit (or our vanguard) attacks | Minerva, Freyja, Genil, Nightrose, Bartholomew, Bone Dragon, Malefic Dragon, Skull Dragon, Fabian the Ghostie, Gast Dragon, Greed Shade, Greedy Mimic, Cocytus, Jackie the Ghostie, Maltreat Shade, Nightstorm, Colombard, Rambling Shade, Ruin Shade, Nightjasper, Prisoner Dragon, Slash Shade, Nightalert, Skeleton Underling Pirate, Undead Knight of the Cursing Spear, Undead Pirate of the Cursed Rifle, Undead Pirate of the Frigid Night, Negrobolt, Negrorook, Pinot Noir, Zombie Whale of the Ocean Depths, Rampage Shade, Wild Seas Banshee |
+| `boost(self)`<br>`boost(self, target=VC)`<br>`boost(self, target=VC, filter=…)`<br>`boost(self, filter=…)` | This unit boosts (target= VC or RC: the boosted unit's circle; filter= on the boosted unit) | Cleaving Shade, Dragon Spirit, Evil Shade, Sultana |
+| `boosted(self)`<br>`boosted(self, by=filter)` | This unit is boosted (by= on the boosting unit) | God-eating Zombie Shark, Stormride Ghost Ship |
 | `battle-end(self, did=attack)`<br>`battle-end(self, did=attack-VC)`<br>`battle-end(self, did=boost-RC)` | The end of a battle in which this unit attacked (a vanguard) or boosted a rear-guard | Negrosonger, Nightzeolla, Bad Bounty, Nightstorm, Negrobone, Megiddo |
 | `to-drop(self, from=soul)`<br>`to-drop(self, from=RC, by=hollow)`<br>`to-drop(own, from=RC)` | A card is put into the drop zone (from=, by= how) | Norn, Jotun, Genil, Achlis, Bale the Ghostie, Fatal Shade, Dee, Maltreat Shade, Sea Rumble Banshee, Skeleton Assault Soldier, Grenache, Nightrose, Negrolazy, Cody the Ghostie, Screaming Banshee |
 | `retired(self, from=RC)`<br>`retired(own)` | A unit is retired (by an effect, a cost, the rules, or Hollow) | Demetria, Seawall Banshee, Mick the Ghostie and Family |
@@ -62,6 +64,7 @@ Used in `cond` and in `if=`. A term is a named condition below, or a counter (se
 | `name-in-drop("…")` | A card with this word in its name is in our drop zone | Captain Nightmist, Waterspout Djinn |
 | `self-legion` | This unit is our vanguard and is Legion | Negrobolt |
 | `vc-legion` | Our vanguard is Legion | Cleaving Shade |
+| `self-boosted` | This unit is attacking and is boosted | Colombard |
 | `rode` | This ability rode a card | Skeleton Colossus, Skeleton Demon World Knight |
 | `called-has-hollow` | A card this ability called has Hollow | Nightrose |
 | `opp-no-ride-last-turn` | No unit was ridden on the opponent's VC during their preceding turn | Sebreeze |
@@ -174,7 +177,7 @@ Which units an effect acts on (the second argument of `power`, `grant`, `retire`
 | `opp-RC, n≤#` | The opponent's rear-guards (choose) |
 | `own-attacked` | Our unit being attacked |
 | `own-VC-attacked` | Our vanguard, if it's being attacked |
-| `boosted` | The unit this card boosted (at the end of that battle) |
+| `boosted` | The unit this card boosted (when it boosts, or at the end of that battle) |
 | `called` | The units this ability called |
 | `stood` | The units this ability stood |
 

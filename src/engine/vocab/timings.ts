@@ -58,6 +58,18 @@ export const TIMINGS: Record<string, TimingSpec> = {
     forms: ["attack(self)", "attack(self, target=VC)", "attack(own-VC)"], text: "This unit (or our vanguard) attacks",
     matches: (e, c, uid, owner) => e.kind === "attack" && (c.pos[0] === "own-VC" ? e.player === owner && e.circle === "vc" : e.uid === uid && side(c.named.target, e)),
   },
+  // boost(self, target=VC, filter=…): this unit boosts (a vanguard / a rear-guard; filter= on the boosted unit)
+  boost: {
+    forms: ["boost(self)", "boost(self, target=VC)", "boost(self, target=VC, filter={filter})", "boost(self, filter={filter})"],
+    text: "This unit boosts (target= VC or RC: the boosted unit's circle; filter= on the boosted unit)",
+    matches: (e, c, uid, _o, db) => e.kind === "boost" && e.uid === uid && side(c.named.target, { target: e.boostedCircle })
+      && (!c.named.filter || cardMatches(db[e.boostedKey], c.named.filter, { db })),
+  },
+  // boosted(self, by=Granblue): this unit is boosted (by= a filter on the booster)
+  boosted: {
+    forms: ["boosted(self)", "boosted(self, by={filter})"], text: "This unit is boosted (by= on the boosting unit)",
+    matches: (e, c, uid, _o, db) => e.kind === "boost" && e.boostedUid === uid && (!c.named.by || cardMatches(db[e.key], c.named.by, { db })),
+  },
   "battle-end": {
     forms: ["battle-end(self, did=attack)", "battle-end(self, did=attack-VC)", "battle-end(self, did=boost-RC)"],
     text: "The end of a battle in which this unit attacked (a vanguard) or boosted a rear-guard",

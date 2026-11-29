@@ -18,5 +18,3 @@ text: |
 
   - **Zone:** VC/RC | **Timing:** When this unit is boosted by a <<Granblue>>
     - **Effect:** This unit gets Power+2000 until end of that battle.
-notes: |
-  Engine gap: the timing boosted(self, by=…) doesn't exist yet, so the ability never activates.

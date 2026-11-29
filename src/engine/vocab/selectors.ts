@@ -40,8 +40,8 @@ export const SELECTORS: Record<string, SelectorSpec> = {
   "own-attacked": { forms: ["own-attacked"], text: "Our unit being attacked", pool: (ctx) => [attackedOwn(ctx)].filter((i): i is CardInstance => !!i) },
   "own-VC-attacked": { forms: ["own-VC-attacked"], text: "Our vanguard, if it's being attacked", pool: (ctx) => { const u = attackedOwn(ctx); return u && u === own(ctx).circles.vc ? [u] : []; } },
   boosted: {
-    forms: ["boosted"], text: "The unit this card boosted (at the end of that battle)",
-    pool: (ctx) => { const e = ctx.r.event; return e?.kind === "battle-end" ? onField(ctx, [e.attackerUid]) : []; },
+    forms: ["boosted"], text: "The unit this card boosted (when it boosts, or at the end of that battle)",
+    pool: (ctx) => { const e = ctx.r.event; return e?.kind === "battle-end" ? onField(ctx, [e.attackerUid]) : e?.kind === "boost" ? onField(ctx, [e.boostedUid]) : []; },
   },
   called: { forms: ["called"], text: "The units this ability called", pool: doneOnField("called") },
   stood: { forms: ["stood"], text: "The units this ability stood", pool: doneOnField("stood") },

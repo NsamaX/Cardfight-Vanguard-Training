@@ -37,6 +37,7 @@ export const PREDICATES: Record<string, PredicateSpec> = {
   "name-in-drop": { forms: ['name-in-drop("$")'], text: "A card with this word in its name is in our drop zone", test: (sc, a) => sc.s.players[sc.owner].drop.some((i) => sc.db[i.key].name.includes(quoted(a))) },
   "self-legion": { forms: ["self-legion"], text: "This unit is our vanguard and is Legion", test: (sc) => { const ps = sc.s.players[sc.owner]; return !!ps.mate && !!sc.source && ps.circles.vc?.uid === sc.source.uid; } },
   "vc-legion": { forms: ["vc-legion"], text: "Our vanguard is Legion", test: (sc) => !!sc.s.players[sc.owner].mate },
+  "self-boosted": { forms: ["self-boosted"], text: "This unit is attacking and is boosted", test: (sc) => { const b = sc.s.battle; return !!b?.boosterUid && !!sc.source && sc.s.players[sc.owner].circles[b.attacker]?.uid === sc.source.uid; } },
   rode: { forms: ["rode"], text: "This ability rode a card", test: (sc) => !!sc.r?.done.rode?.length },
   "called-has-hollow": { forms: ["called-has-hollow"], text: "A card this ability called has Hollow", test: (sc) => (sc.r?.done.called ?? []).some((d) => hasHollow(sc.db[d.key])) },
   "opp-no-ride-last-turn": { forms: ["opp-no-ride-last-turn"], text: "No unit was ridden on the opponent's VC during their preceding turn", test: (sc) => !sc.s.players[sc.owner === "me" ? "bot" : "me"].rodeLastTurn },

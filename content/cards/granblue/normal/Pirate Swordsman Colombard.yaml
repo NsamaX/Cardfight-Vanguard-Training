@@ -21,5 +21,3 @@ text: |
 
   - **Zone:** RC | **Condition:** GB1 | **Timing:** When this unit attacks a vanguard, if this unit is boosted | **Cost:** CB1
     - **Effect:** You may pay the cost. If you do, choose up to one card from your drop zone, and call it to (RC).
-notes: |
-  Engine gap: the condition self-boosted (this unit is boosted) doesn't exist yet, so the ability never activates.

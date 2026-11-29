@@ -403,6 +403,7 @@ function attack(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type
   s.step = "guard";
   ev(out, "attack", p, msg("log.attack", { card: name(db, atk), target: name(db, opp.circles[a.target]!), power: attackPowerOf(db, ps, a.attacker) }), atk.uid);
   emit(db, s, { kind: "attack", player: p, uid: atk.uid, circle: a.attacker, target: a.target });
+  if (booster) emit(db, s, { kind: "boost", player: p, uid: booster.uid, key: booster.key, boostedUid: atk.uid, boostedKey: atk.key, boostedCircle: a.attacker });
 }
 
 function requireGuard(s: GameState, p: PlayerId) {
