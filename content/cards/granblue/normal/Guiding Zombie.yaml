@@ -1,0 +1,31 @@
+ids: ["BT01/078EN C"]
+name: "Guiding Zombie"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Zombie"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=Granblue)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["soul-in(self)"]
+    effect: ["mill(3)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When another <<Granblue>> rides this unit
+    - **Effect:** You may call this card to (RC).
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** Put this unit into your soul
+    - **Effect:** Put three cards from the top of your deck into your drop zone.
+notes: |
+  Check that ridden-upon(self) accepts by= (the riding card must be <<Granblue>>); otherwise it works like Forerunner for any clan.

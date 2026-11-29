@@ -53,6 +53,7 @@ const KNOWN_GAPS: string[] = [
   "Madness Franky #2 ACT: unknown code rest-own in rest-own(1, filter=grade-0)",
   "Maltreat Shade #2 AUTO: unknown code to-deck-bottom in to-deck-bottom(self)",
   "Maltreat Shade #3 AUTO: unknown amount hollowed in power(+2000 per hollowed, self, until=battle-end)",
+  "Monster Frank #1 ACT: unknown code ride in ride(self)",
   "Pirate Belle, Pinot Blanc #1 AUTO: unknown timing legion(own-VC)",
   "Pirate Swordsman, Colombard #1 AUTO: unknown condition self-boosted",
   "Quincy the Ghostie #1 ACT: unknown code rc-to-deck-bottom in rc-to-deck-bottom(1, filter=grade-0)",

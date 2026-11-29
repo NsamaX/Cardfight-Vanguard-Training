@@ -1,0 +1,12 @@
+ids: ["BT01/077EN C"]
+name: "Dandy Guy, Romario"
+format: [G]
+type: normal
+grade: 1
+power: 8000
+shield: 5000
+critical: 1
+skill: boost
+race: "Zombie"
+clan: "Granblue"
+abilities: []

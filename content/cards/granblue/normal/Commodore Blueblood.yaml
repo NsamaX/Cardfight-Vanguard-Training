@@ -1,0 +1,12 @@
+ids: ["BT01/038EN R"]
+name: "Commodore Blueblood"
+format: [G]
+type: normal
+grade: 2
+power: 10000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Vampire"
+clan: "Granblue"
+abilities: []
