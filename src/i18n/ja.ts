@@ -484,4 +484,6 @@ export const ja: Dict = {
   "err.standRearOnly": "スタンドトリガーでスタンドできるのはリアガードのみです",
   "err.sameGrade": "同じグレードのカードを選んでください",
   "err.differentGrades": "グレードの異なるカードを選んでください",
+  "err.gradeSum4": "選ぶカードのグレードの合計は4以下にしてください",
+  "err.differentNames": "カード名の異なるカードを選んでください",
 };

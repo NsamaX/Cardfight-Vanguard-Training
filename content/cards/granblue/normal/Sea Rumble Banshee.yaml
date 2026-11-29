@@ -34,5 +34,4 @@ text: |
   - **Zone:** Drop zone | **Condition:** GB1 | **Cost:** CB1, choose one of your rear-guards, and retire it
     - **Effect:** Call this card to (RC).
 notes: |
-  Check that enter(RC, self, by=…) only fires when the call came from a "Sea Rumble Banshee" (its own ACT); if not, it fires on any placement.
   Both AUTO abilities trigger on the same placement; the bonus only applies if the player resolves Hollow first.

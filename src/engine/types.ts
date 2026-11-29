@@ -104,6 +104,8 @@ export interface MoveEvent {
   to: Zone;
   by?: "retire" | "hollow" | "draw" | "drive-check" | "damage-check" | "heal";   // how: retired (hollow = by the Hollow keyword), drawn, a check, healed
   as?: "g-guardian-cost";          // discarded to pay this cost
+  cause?: PlayerId;                // moved by an ability (its effect or cost) of this player; unset = by the rules (battle, calling over a unit, …)
+  causeKey?: string;               // the card whose ability moved it
   grants: Ability[];               // abilities the card had been granted on the board (it may still trigger them as it leaves)
 }
 

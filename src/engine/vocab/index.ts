@@ -12,7 +12,7 @@ import { RESOURCE_OPS } from "./ops/resources";
 import { STAT_OPS } from "./ops/stats";
 import { UNIT_OPS } from "./ops/units";
 import { unknownSelectors } from "./selectors";
-import { TIMINGS } from "./timings";
+import { TIMINGS, isCardFilter } from "./timings";
 import type { Ctx, OpSpec } from "./types";
 
 export const OPS: Record<string, OpSpec> = { ...RESOURCE_OPS, ...CARD_OPS, ...UNIT_OPS, ...STAT_OPS, ...META_OPS };
@@ -91,12 +91,19 @@ function checkCode(code: string, where: string, out: string[]) {
 // A CONT effect works when its op has a continuous form (cont) or no in-game effect
 const contOk = (code: string) => { const spec = OPS[parseCode(code).name]; return !spec || !!spec.cont || !!spec.passive; };
 
+// Timings about a card move, and the by= values a move can have (by= on boosted(…) is a filter instead)
+const MOVE_TIMINGS = ["enter", "move", "to-soul", "retired", "discarded", "to-drop"];
+const MOVE_BY = ["retire", "hollow", "draw", "drive-check", "damage-check", "heal", "own-effect-or-cost"];
+
 function checkAbility(ab: Ability, where: string, out: string[]) {
   if (ab.kind === "CONT") for (const e of ab.effect.filter((x) => !contOk(x))) out.push(`${where}: ${parseCode(e).name} can't be used in a CONT ability`);
   if (ab.timing) {
     const t = parseCode(ab.timing);
     if (!TIMINGS[t.name]) out.push(`${where}: unknown timing ${ab.timing}`);
     else if (t.named.filter) for (const term of unknownFilterTerms(t.named.filter)) out.push(`${where}: unknown filter ${term} in ${ab.timing}`);
+    const by = MOVE_TIMINGS.includes(t.name) ? t.named.by : undefined;
+    if (by && isCardFilter(by)) for (const term of unknownFilterTerms(by)) out.push(`${where}: unknown filter ${term} in ${ab.timing}`);
+    else if (by && !MOVE_BY.includes(by)) out.push(`${where}: unknown by=${by} in ${ab.timing}`);
   }
   for (const c of ab.cond ?? []) for (const t of unknownCondTerms(c)) out.push(`${where}: unknown condition ${t}`);
   for (const code of [...(ab.cost ?? []), ...ab.effect]) checkCode(code, where, out);

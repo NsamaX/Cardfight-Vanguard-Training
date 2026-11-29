@@ -30,6 +30,12 @@ export const COUNTERS: Record<string, CounterSpec> = {
   hand: { forms: ["hand"], text: "Cards in our hand", count: (sc) => sc.s.players[sc.owner].hand.length },
   damage: { forms: ["damage"], text: "Cards in our damage zone", count: (sc) => sc.s.players[sc.owner].damage.length },
   "count-in-drop": { forms: ["count-in-drop({filter})"], text: "Cards in our drop zone matching the filter", count: (sc, f) => countIn(sc, sc.s.players[sc.owner].drop, f) },
+  "rc-count": { forms: ["rc-count"], text: "Our rear-guards", count: (sc) => RC_CIRCLES.filter((c) => sc.s.players[sc.owner].circles[c]).length },
+  "opp-rc-count": { forms: ["opp-rc-count"], text: "The opponent's rear-guards", count: (sc) => RC_CIRCLES.filter((c) => sc.s.players[other(sc.owner)].circles[c]).length },
+  "called-power": {
+    forms: ["called-power"], text: "The original Power of the units this ability called, added up",
+    count: (sc) => (sc.r?.done.called ?? []).reduce((n, d) => n + (sc.db[d.key].power ?? 0), 0),
+  },
   "count-rc": {
     forms: ["count-rc({filter})"], text: "Our rear-guards matching the filter (not-self: other than this unit)",
     count: (sc, f) => countIn(sc, RC_CIRCLES.map((c) => sc.s.players[sc.owner].circles[c]).filter((u): u is CardInstance => !!u), f),
@@ -65,11 +71,13 @@ export function counterRef(expr: string): [string, string] | undefined {
   return m && COUNTERS[m[1]] ? [m[1], m[2] ?? ""] : undefined;
 }
 
-// A number expression: 3, a counter, counter+1, or "2 drop" (one for every 2 cards counted)
+// A number expression: 3, a counter, counter+1, "2 drop" (one for every 2 cards counted), or "2 per G-faceup" (2 for each)
 export function amount(sc: Scope, expr: string): number {
   const e = expr.trim();
   if (/^\d+$/.test(e)) return +e;
-  let m = e.match(/^(.+)\+(\d+)$/);
+  let m = e.match(/^(\d+) per (.+)$/);
+  if (m) return +m[1] * amount(sc, m[2]);
+  m = e.match(/^(.+)\+(\d+)$/);
   if (m) return amount(sc, m[1]) + +m[2];
   m = e.match(/^(\d+) (.+)$/);
   if (m) return Math.floor(amount(sc, m[2]) / +m[1]);
@@ -80,7 +88,9 @@ export function amount(sc: Scope, expr: string): number {
 export function knownAmount(expr: string): boolean {
   const e = expr.trim();
   if (/^\d+$/.test(e)) return true;
-  let m = e.match(/^(.+)\+(\d+)$/);
+  let m = e.match(/^(\d+) per (.+)$/);
+  if (m) return knownAmount(m[2]);
+  m = e.match(/^(.+)\+(\d+)$/);
   if (m) return knownAmount(m[1]);
   m = e.match(/^(\d+) (.+)$/);
   if (m) return knownAmount(m[2]);

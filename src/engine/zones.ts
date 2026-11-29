@@ -30,7 +30,8 @@ export function collectMoves<T>(run: () => T): { result: T; moves: CardMove[] } 
 
 export function moved(db: CardDB, s: GameState, e: Omit<MoveEvent, "kind" | "grants"> & { grants?: Ability[] }) {
   moveLog?.push({ uid: e.uid, from: e.from, to: e.to });
-  emit(db, s, { kind: "move", grants: [], ...e });
+  const r = s.resolving;
+  emit(db, s, { kind: "move", grants: [], cause: r?.owner, causeKey: r ? locate(s, r.uid)?.inst.key : undefined, ...e });
 }
 
 type Pile = Exclude<Zone, "VC" | "RC" | "RC-soul">;

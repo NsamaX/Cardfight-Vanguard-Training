@@ -13,19 +13,12 @@ import { join } from "node:path";
 
 // Card texts the engine doesn't run yet. A new entry here means a card needs a new code in the vocabulary.
 const KNOWN_GAPS: string[] = [
-  "Demon Sea Queen, Maread #2 ACT: unknown amount called-power in power(+called-power, self, until=turn-end)",
-  "Demon Sea Queen, Maread #2 ACT: unknown filter grade-sum≤4 in call(drop→RC, n≤G-faceup(same-name), filter=normal-unit & grade-sum≤4, to=different)",
   "Diabolist Princess Singing Under the Moonlight, Oriana #2 AUTO: unknown target attacker in critical(-1 per 10 drop, attacker, until=battle-end)",
-  "Ghostie Great Emperor, Big Obadiah #2 ACT: unknown amount n≤2 per G-faceup in call(drop→RC, n≤2 per G-faceup)",
-  "Pirate King of Everlasting Darkness, Bartholomew #2 AUTO: unknown filter different-names in call(drop→RC, n≤3, filter=different-names)",
   "Pirate King of Everlasting Darkness, Bartholomew #3 CONT: unknown code opp-guard-min in opp-guard-min(3)",
-  "Pirate King of Redemption, Dragut #2 ACT: unknown amount n≤rc-count in call(drop→RC, n≤rc-count, to=different)",
-  "Pirate King of Redemption, Dragut #2 ACT: unknown condition opp-rc-count=0 in draw(1, if=opp-rc-count=0)",
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown condition no-gift-this-fight",
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown code gift in gift(Protect, 2)",
   "Pirate King of Secret Schemes, Bandit Rum #4 CONT: unknown code attack-hit-always in attack-hit-always(self)",
   "Demonic Sword Pirate, Dianne #3 AUTO: unknown granted ability in grant(CONT[own-turn & self-hollowed → power(+5000, self)], self, until=turn-end)",
-  "Flame Chef, Dee #1 AUTO: unknown filter rear-guard in power(+2000, own-unit, filter=rear-guard, until=turn-end)",
   "Jackie the Ghostie #3 CONT: unknown code skill in skill(intercept, self)",
   "Rotten Sea Necromancer, Barbaros #1 AUTO: unknown timing drive-check(self, filter=grade-3 & Granblue)",
   "Skeleton Assault Soldier #3 CONT: grant can't be used in a CONT ability",

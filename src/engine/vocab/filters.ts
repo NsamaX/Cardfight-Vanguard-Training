@@ -31,7 +31,9 @@ export const FILTERS: Record<string, FilterSpec> = {
 };
 
 // Constraints on the whole chosen set rather than each card: checked when the player answers
-export const SET_RULES: Record<string, { text: string; ok(cards: Card[]): boolean; error: "err.differentGrades" | "err.sameGrade" | "err.strideCost" }> = {
+export const SET_RULES: Record<string, { text: string; ok(cards: Card[]): boolean; error: "err.differentGrades" | "err.sameGrade" | "err.strideCost" | "err.gradeSum4" | "err.differentNames" }> = {
+  "grade-sum≤4": { text: "The chosen cards' grades add up to 4 or less", ok: (cs) => cs.reduce((n, c) => n + c.grade, 0) <= 4, error: "err.gradeSum4" },
+  "different-names": { text: "All chosen cards have different names", ok: (cs) => new Set(cs.map((c) => c.name)).size === cs.length, error: "err.differentNames" },
   "different-grades": { text: "All chosen cards have different grades", ok: (cs) => new Set(cs.map((c) => c.grade)).size === cs.length, error: "err.differentGrades" },
   "same-grade": { text: "All chosen cards share one grade", ok: (cs) => new Set(cs.map((c) => c.grade)).size <= 1, error: "err.sameGrade" },
   "grade-sum≥3": { text: "The chosen cards' grades add up to 3 or more", ok: (cs) => cs.reduce((n, c) => n + c.grade, 0) >= 3, error: "err.strideCost" },
@@ -61,6 +63,9 @@ export function cardMatches(card: Card, flt: string, env: FilterEnv): boolean {
   }
   return true;
 }
+
+// Would these cards together satisfy the filter's set rules? (choosing one card at a time: only offer cards that keep the set valid)
+export const setOk = (cards: Card[], flt: string) => filterTerms(flt).every((t) => !SET_RULES[t] || SET_RULES[t].ok(cards));
 
 export function checkSet(cards: Card[], flt: string) {
   for (const t of filterTerms(flt)) {

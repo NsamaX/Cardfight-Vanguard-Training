@@ -487,4 +487,6 @@ export const en = {
   "err.standRearOnly": "A stand trigger can only stand a rear-guard",
   "err.sameGrade": "Pick cards of the same grade",
   "err.differentGrades": "Pick cards with different grades",
+  "err.gradeSum4": "The chosen cards' grades must add up to 4 or less",
+  "err.differentNames": "Pick cards with different names",
 } satisfies Record<string, Template>;

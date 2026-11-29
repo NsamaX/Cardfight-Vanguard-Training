@@ -39,4 +39,4 @@ text: |
     - **Effect:** If your drop has thirty or more cards, when your opponent would call cards from hand to (GC), they must call three or more at the same time.
 notes: |
   The image is a V/D-era reprint; stats and text follow the image as the user chose (Shield 15000 and +10000 triggers).
-  Engine gaps: the filter different-names and the CONT opp-guard-min don't exist yet. Nothing is called, and the opponent can guard with any number.
+  Engine gap: the CONT opp-guard-min doesn't exist yet, so the opponent can guard with any number of cards.

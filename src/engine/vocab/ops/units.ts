@@ -6,6 +6,7 @@ import type { Ability, CardInstance, Circle, PlayerState, Zone } from "../../typ
 import { shuffle } from "../../rng";
 import { lockUnit, moveCard, placeMate, placeOnRC, retireUnit, returnGUnit, rideOnto, takeForCircle } from "../../zones";
 import { amount, range } from "../counters";
+import { setOk } from "../filters";
 import { ask, askCards, checkChosen, matching, record, say, sourceAt, thatCards } from "../ctx";
 import { isChoice, pickUnits } from "../selectors";
 import { parseCode, quoted, type Code } from "../../code";
@@ -57,8 +58,10 @@ function runCall(ctx: Ctx): boolean {
 
   const { min, max } = range(ctx, ctx.c.pos.find((x) => x.startsWith("n≤")) ?? (ctx.c.named.n ? `n=${ctx.c.named.n}` : "1"), "1");
   const called = (r.done.called ?? []).map((d) => d.uid);
+  // Set rules in the filter (grade-sum≤4, different-names): offer only cards that keep the cards called so far valid
+  const so = () => (r.done.called ?? []).map((d) => ctx.db[d.key]);
   const pool = () => matching(ctx, [...(src.includes("hand") ? ps.hand : []), ...(src.includes("drop") ? ps.drop : [])])
-    .filter((i) => !isG(ctx.db[i.key]) && !called.includes(i.uid));
+    .filter((i) => !isG(ctx.db[i.key]) && !called.includes(i.uid) && setOk([...so(), ctx.db[i.key]], ctx.c.named.filter ?? ""));
 
   if (dst === "GC") {
     if (!r.answer?.uids) {

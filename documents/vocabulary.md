@@ -40,7 +40,7 @@ code(main value, parameter=value)
 | `boost(self)`<br>`boost(self, target=VC)`<br>`boost(self, target=VC, filter=…)`<br>`boost(self, filter=…)` | This unit boosts (target= VC or RC: the boosted unit's circle; filter= on the boosted unit) | Cleaving Shade, Dragon Spirit, Evil Shade, Sultana |
 | `boosted(self)`<br>`boosted(self, by=filter)` | This unit is boosted (by= on the boosting unit) | God-eating Zombie Shark, Stormride Ghost Ship |
 | `battle-end(self, did=attack)`<br>`battle-end(self, did=attack-VC)`<br>`battle-end(self, did=boost-RC)` | The end of a battle in which this unit attacked (a vanguard) or boosted a rear-guard | Negrosonger, Nightzeolla, Bad Bounty, Nightstorm, Negrobone, Megiddo |
-| `to-drop(self, from=soul)`<br>`to-drop(self, from=RC, by=hollow)`<br>`to-drop(own, from=RC)` | A card is put into the drop zone (from=, by= how) | Norn, Jotun, Genil, Achlis, Bale the Ghostie, Fatal Shade, Dee, Maltreat Shade, Sea Rumble Banshee, Skeleton Assault Soldier, Grenache, Nightrose, Negrolazy, Cody the Ghostie, Screaming Banshee |
+| `to-drop(self, from=soul)`<br>`to-drop(self, from=RC, by=hollow)`<br>`to-drop(own, from=RC)`<br>`to-drop(self, from=RC, by=own-effect-or-cost)` | A card is put into the drop zone (from=, by= how; own-effect-or-cost: by an effect or cost of its owner's card, Hollow included) | Norn, Jotun, Genil, Achlis, Bale the Ghostie, Fatal Shade, Dee, Maltreat Shade, Sea Rumble Banshee, Skeleton Assault Soldier, Grenache, Nightrose, Negrolazy, Cody the Ghostie, Screaming Banshee |
 | `retired(self, from=RC)`<br>`retired(own)` | A unit is retired (by an effect, a cost, the rules, or Hollow) | Demetria, Seawall Banshee, Mick the Ghostie and Family |
 | `discarded(self, from=hand, as=g-guardian-cost)`<br>`discarded(self)` | This card is discarded from hand (as= for which cost) | Eir, Bernard the Ghostie, Dewey the Ghostie |
 | `legion(self)`<br>`legion(own-VC)` | This unit Legions (self), or our vanguard Legions (own-VC) | Pinot Gris, Pinot Blanc, Pinot Noir |
@@ -94,6 +94,9 @@ Numbers a code can read: in a comparison (`G-faceup≥1`), as an amount (`n≤G-
 | `hand` | Cards in our hand |
 | `damage` | Cards in our damage zone |
 | `count-in-drop(filter)` | Cards in our drop zone matching the filter |
+| `rc-count` | Our rear-guards |
+| `opp-rc-count` | The opponent's rear-guards |
+| `called-power` | The original Power of the units this ability called, added up |
 | `count-rc(filter)` | Our rear-guards matching the filter (not-self: other than this unit) |
 | `opp-vc-power` | The Power of the opponent's vanguard (e.g. our attack's battle opponent) |
 | `count-in-soul(filter)` | Cards in our soul matching the filter |
@@ -198,6 +201,7 @@ Which units an effect acts on (the second argument of `power`, `grant`, `retire`
 | `other-own, n≤#` | Our units other than this card (choose) |
 | `own-unit` | One of our units (choose) |
 | `own-units, n=count-in-drop(filter)` | Our units (choose) |
+| `own-rear-guard` | One of our rear-guards (choose) |
 | `other-own-RC` | Our rear-guards other than this card (choose) |
 | `front-row ≤#` | Units in our front row (choose) |
 | `opp-RC, n≤#` | The opponent's rear-guards (choose) |
@@ -234,6 +238,8 @@ Which units an effect acts on (the second argument of `power`, `grant`, `retire`
 | `not-milled` | Not a card this ability put into the drop zone from the deck |
 | `that-card` | The card the triggering event was about |
 | `clan("…")`<br>`Granblue` | Of this clan (a bare capitalized word is a clan name too) |
+| `grade-sum≤4` | The chosen cards' grades add up to 4 or less (set rule) |
+| `different-names` | All chosen cards have different names (set rule) |
 | `different-grades` | All chosen cards have different grades (set rule) |
 | `same-grade` | All chosen cards share one grade (set rule) |
 | `grade-sum≥3` | The chosen cards' grades add up to 3 or more (set rule) |

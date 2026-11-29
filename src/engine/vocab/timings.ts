@@ -18,12 +18,19 @@ function whose(who: string | undefined, e: MoveEvent, uid: string, owner: Player
   return false;
 }
 
+// A by= that names cards (name("…"), a clan) rather than a way of moving
+export const isCardFilter = (by: string) => /\(|^[A-Z]/.test(by);
+
 // A move matching the code's from= / by= / as= / filter= (each only checked when given)
 function moveOk(e: TriggerEvent, c: Code, db: CardDB): e is MoveEvent {
   if (e.kind !== "move") return false;
   const n = c.named;
   if (n.from && n.from !== e.from) return false;
-  if (n.by && n.by !== e.by) return false;
+  // by=own-effect-or-cost: an effect or cost of the moved card's owner (Hollow retiring it counts: it's that card's own ability)
+  if (n.by === "own-effect-or-cost") { if (e.by !== "hollow" && e.cause !== e.player) return false; }
+  // by=name("Sea Rumble Banshee"): moved by the ability of a card matching this filter
+  else if (n.by && isCardFilter(n.by)) { if (!e.causeKey || !cardMatches(db[e.causeKey], n.by, { db })) return false; }
+  else if (n.by && n.by !== e.by) return false;
   if (n.as && n.as !== e.as) return false;
   return !n.filter || cardMatches(db[e.key], n.filter, { db });
 }
@@ -83,7 +90,7 @@ export const TIMINGS: Record<string, TimingSpec> = {
           : c.named.did === "boost-RC" ? e.boosterUid === uid && e.attackerCircle !== "vc" : false),
   },
   "to-drop": {
-    forms: ["to-drop(self, from=soul)", "to-drop(self, from=RC, by=hollow)", "to-drop(own, from=RC)"], text: "A card is put into the drop zone (from=, by= how)",
+    forms: ["to-drop(self, from=soul)", "to-drop(self, from=RC, by=hollow)", "to-drop(own, from=RC)", "to-drop(self, from=RC, by=own-effect-or-cost)"], text: "A card is put into the drop zone (from=, by= how; own-effect-or-cost: by an effect or cost of its owner's card, Hollow included)",
     matches: (e, c, uid, owner, db) => moveOk(e, c, db) && e.to === "drop" && whose(c.pos[0], e, uid, owner),
   },
   retired: {
