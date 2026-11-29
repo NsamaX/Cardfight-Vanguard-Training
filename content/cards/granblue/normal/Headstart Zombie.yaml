@@ -25,4 +25,3 @@ text: |
     - **Effect:** If this unit is hollowed, search your deck for up to one card, put it into your drop zone, and shuffle your deck, and if it is not, put the top card of your deck into your drop zone.
 notes: |
   Both abilities trigger on the same placement; the search only happens if the player resolves Hollow first.
-  Engine gap: the condition not-self-hollowed doesn't exist yet, so the mill when not hollowed never happens.

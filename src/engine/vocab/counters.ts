@@ -4,7 +4,8 @@ import type { CardInstance, Circle } from "../types";
 import { cardMatches } from "./filters";
 import type { CounterSpec, Scope } from "./types";
 
-const env = (sc: Scope, i?: CardInstance) => ({ db: sc.db, source: sc.source && sc.db[sc.source.key], sourceKey: sc.source?.key, uid: i?.uid });
+const env = (sc: Scope, i?: CardInstance) => ({ db: sc.db, source: sc.source && sc.db[sc.source.key], sourceKey: sc.source?.key, sourceUid: sc.source?.uid, uid: i?.uid });
+const RC_CIRCLES: Circle[] = ["front_left", "front_right", "back_left", "back_center", "back_right"];
 const countIn = (sc: Scope, list: CardInstance[], flt: string) => list.filter((i) => cardMatches(sc.db[i.key], flt, env(sc, i))).length;
 const vcGradeOf = (sc: Scope, p: "own" | "opp") => {
   const vc = sc.s.players[p === "own" ? sc.owner : other(sc.owner)].circles.vc;
@@ -29,6 +30,14 @@ export const COUNTERS: Record<string, CounterSpec> = {
   hand: { forms: ["hand"], text: "Cards in our hand", count: (sc) => sc.s.players[sc.owner].hand.length },
   damage: { forms: ["damage"], text: "Cards in our damage zone", count: (sc) => sc.s.players[sc.owner].damage.length },
   "count-in-drop": { forms: ["count-in-drop({filter})"], text: "Cards in our drop zone matching the filter", count: (sc, f) => countIn(sc, sc.s.players[sc.owner].drop, f) },
+  "count-rc": {
+    forms: ["count-rc({filter})"], text: "Our rear-guards matching the filter (not-self: other than this unit)",
+    count: (sc, f) => countIn(sc, RC_CIRCLES.map((c) => sc.s.players[sc.owner].circles[c]).filter((u): u is CardInstance => !!u), f),
+  },
+  "opp-vc-power": {
+    forms: ["opp-vc-power"], text: "The Power of the opponent's vanguard (e.g. our attack's battle opponent)",
+    count: (sc) => powerOf(sc.db, sc.s.players[other(sc.owner)], "vc"),
+  },
   "count-in-soul": { forms: ["count-in-soul({filter})"], text: "Cards in our soul matching the filter", count: (sc, f) => countIn(sc, sc.s.players[sc.owner].soul, f) },
   souled: did("souled", "Cards this ability put into the soul"),
   called: did("called", "Cards this ability called"),

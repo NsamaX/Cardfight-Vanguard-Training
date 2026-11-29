@@ -33,4 +33,4 @@ text: |
   - **Zone:** VC/RC
     - **Effect:** Lord
 notes: |
-  Engine gap: the counter count-rc doesn't exist yet, so the CONT never applies. Lord is a placeholder keyword.
+  Lord is a placeholder keyword, so the unit can still attack beside other clans.

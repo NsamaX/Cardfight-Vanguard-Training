@@ -26,5 +26,3 @@ text: |
     - **Effect:** If this unit's battle opponent's Power is 12000 or greater, this unit gets Power+10000 until end of that battle.
   - **Zone:** RC | **Timing:** When this unit attacks a vanguard
     - **Effect:** If you have a <<Granblue>> vanguard, this unit gets Power+2000 until end of that battle.
-notes: |
-  Engine gap: the condition opp-vc-power (the battle opponent's Power) doesn't exist yet, so the +10000 never applies.

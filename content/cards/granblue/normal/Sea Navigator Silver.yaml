@@ -20,5 +20,3 @@ text: |
 
   - **Zone:** VC/RC | **Timing:** When this unit's attack hits a vanguard
     - **Effect:** If you have four or more other <<Granblue>> rear-guards, draw a card.
-notes: |
-  Engine gap: the counter count-rc (our rear-guards matching a filter) doesn't exist yet, so the ability never draws.

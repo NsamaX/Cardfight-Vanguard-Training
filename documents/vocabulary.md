@@ -56,6 +56,11 @@ Used in `cond` and in `if=`. A term is a named condition below, or a counter (se
 | `GB(#)` | Generation Break n or more | Inanna, Minerva, Laurier, Freyja, Jotun, Genil, Bragi, Dreaming Dragon, Negronora, Nightrose, Dragut, Immortal Galleon, Bale the Ghostie, Dianne, Cemetery Dragon, Bone Dragon, Fabian the Ghostie, Fatal Shade, Dee, Forbidden Space Banshee, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Sultana, Madness Franky, Maltreat Shade, Nightstorm, Colombard, Quincy the Ghostie, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Blackgick, Swordmaster Mimic, Undead Knight of the Cursing Spear, Grenache, Negrolazy, Negrobone, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee, Wild Seas Banshee |
 | `LB(#)` | Limit Break: n or more cards in our damage zone (or lb-always for our vanguard) | Nightzeolla, Nightsnow, Cocytus "Яeverse", Cocytus, Nightmist |
 | `1/turn` | Once per turn | Inanna, Minerva, Verthandi, Maread, Big Obadiah, Cocytus Negative, Nightmist, Dragut, Blueheart, Nightrose, Hesketh the Ghostie, Nightsnow, Blackgick |
+| `hand>opp-hand` | We have more cards in hand than the opponent | Greed Shade |
+| `hand<opp-hand` | We have fewer cards in hand than the opponent | Undead Pirate of the Frigid Night |
+| `own-non-clan(Granblue)` | We have a vanguard or rear-guard not of this clan | Deadly Swordmaster |
+| `middle-column-other-unit` | We have another unit in the middle column (on the back center RC) | Negrobolt |
+| `not-self-hollowed` | This unit is not hollowed | Headstart Zombie |
 | `battle-phase` | During a battle phase (either player's) | Bale the Ghostie |
 | `own-turn` | During our turn | Jotun, Genil, Verthandi, Dreaming Dragon, Captain Nightmist, Clemmie the Ghostie, Dianne, Nightmist, Barbaros, Nightrose |
 | `self-hollowed` | This card is hollowed | Dianne, Fabian the Ghostie, Fatal Shade, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Madness Franky, Maltreat Shade, Nightstorm, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Skeleton Assault Soldier, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Swordmaster Mimic, Grenache, Nightrose, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee |
@@ -89,6 +94,8 @@ Numbers a code can read: in a comparison (`G-faceup≥1`), as an amount (`n≤G-
 | `hand` | Cards in our hand |
 | `damage` | Cards in our damage zone |
 | `count-in-drop(filter)` | Cards in our drop zone matching the filter |
+| `count-rc(filter)` | Our rear-guards matching the filter (not-self: other than this unit) |
+| `opp-vc-power` | The Power of the opponent's vanguard (e.g. our attack's battle opponent) |
 | `count-in-soul(filter)` | Cards in our soul matching the filter |
 | `souled`<br>`souled(filter)` | Cards this ability put into the soul |
 | `called`<br>`called(filter)` | Cards this ability called |

@@ -5,6 +5,8 @@ import { RC, generationBreak, hasHollow } from "../rules";
 import { COUNTERS, counterRef } from "./counters";
 import type { PredicateSpec, Scope } from "./types";
 
+const opp = (sc: Scope) => (sc.owner === "me" ? "bot" : "me");
+
 const vcNames = (sc: Scope) => {
   const ps = sc.s.players[sc.owner];
   const vc = ps.circles.vc && sc.db[ps.circles.vc.key];
@@ -27,6 +29,14 @@ export const PREDICATES: Record<string, PredicateSpec> = {
   GB: { forms: ["GB(#)"], text: "Generation Break n or more", test: (sc, n) => generationBreak(sc.db, sc.s.players[sc.owner]) >= +n },
   LB: { forms: ["LB(#)"], text: "Limit Break: n or more cards in our damage zone (or lb-always for our vanguard)", test: (sc, n) => sc.s.players[sc.owner].damage.length >= +n || lbAlways(sc) },
   "1/turn": { forms: ["1/turn"], text: "Once per turn", test: (sc) => !sc.source || !sc.key || !sc.source.usedThisTurn.includes(sc.key) },
+  "hand>opp-hand": { forms: ["hand>opp-hand"], text: "We have more cards in hand than the opponent", test: (sc) => sc.s.players[sc.owner].hand.length > sc.s.players[opp(sc)].hand.length },
+  "hand<opp-hand": { forms: ["hand<opp-hand"], text: "We have fewer cards in hand than the opponent", test: (sc) => sc.s.players[sc.owner].hand.length < sc.s.players[opp(sc)].hand.length },
+  "own-non-clan": {
+    forms: ["own-non-clan(Granblue)"], text: "We have a vanguard or rear-guard not of this clan",
+    test: (sc, a) => Object.values(sc.s.players[sc.owner].circles).some((u) => !!u && sc.db[u.key].clan !== (quoted(a) || a)),
+  },
+  "middle-column-other-unit": { forms: ["middle-column-other-unit"], text: "We have another unit in the middle column (on the back center RC)", test: (sc) => !!sc.s.players[sc.owner].circles.back_center },
+  "not-self-hollowed": { forms: ["not-self-hollowed"], text: "This unit is not hollowed", test: (sc) => !sc.source?.hollowed },
   "battle-phase": { forms: ["battle-phase"], text: "During a battle phase (either player's)", test: (sc) => sc.s.phase === "battle" },
   "own-turn": { forms: ["own-turn"], text: "During our turn", test: (sc) => sc.s.turnPlayer === sc.owner },
   // As a cond it's checked when resolving (the unit may be hollowed by another ability that resolves first);
