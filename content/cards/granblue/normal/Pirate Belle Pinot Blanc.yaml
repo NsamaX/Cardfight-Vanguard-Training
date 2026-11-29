@@ -1,0 +1,24 @@
+ids: ["BT17/052EN R"]
+name: "Pirate Belle, Pinot Blanc"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "drop"
+    timing: "legion(own-VC)"
+    cost: ["CB(1)"]
+    effect: ["call(self→RC)"]
+text: |
+  ### AUTO
+
+  - **Zone:** Drop zone | **Timing:** When your vanguard Legions | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, call this unit to (RC).
+notes: |
+  Engine gap: Legion (the ACT, legion(…), and the condition self-legion / vc-legion and the timing legion(…)) doesn't exist yet, so the Legion abilities never work.

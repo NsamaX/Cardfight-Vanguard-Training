@@ -1,0 +1,22 @@
+ids: ["BT17/136EN C"]
+name: "Performing Zombie"
+format: [G]
+type: trigger
+trigger: stand
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Zombie"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["search(deck→drop, n≤1, look=top-10)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC)
+    - **Effect:** Look at ten cards from the top of your deck, search for up to one card from among them, put it into your drop zone, and shuffle your deck.

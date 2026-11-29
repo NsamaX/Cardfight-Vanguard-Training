@@ -1,0 +1,40 @@
+ids: ["BT17/051EN R"]
+name: "Witch Doctor of the Dead Sea, Negrobolt"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Demon"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    effect: ["legion(20000, name(\"Dragon Undead, Ghoul Dragon\"))"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["self-legion"]
+    cost: ["CB(1)", "retire-own(1)"]
+    effect: ["call(drop→RC, n=1)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["middle-column-other-unit"]
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard | **Cost:** CB1, choose one of your rear-guards, and retire it
+    - **Effect:** If this unit is Legion, you may pay the cost. If you do, choose a card from your drop zone, and call it to (RC).
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard
+    - **Effect:** If you have another unit in your middle column, this unit gets Power+3000 until end of that battle.
+
+  ### ACT
+
+  - **Zone:** VC
+    - **Effect:** Legion 20000 "Dragon Undead, Ghoul Dragon" (If your opponent's vanguard is grade 3 or greater, this unit may return four cards from your drop zone into your deck once, search your deck for the specified card, and Legion)
+notes: |
+  Engine gap: Legion (the ACT, legion(…), and the condition self-legion / vc-legion and the timing legion(…)) doesn't exist yet, so the Legion abilities never work.
+  Engine gap: the condition middle-column-other-unit (another unit in our middle column) doesn't exist yet, so the +3000 never applies.

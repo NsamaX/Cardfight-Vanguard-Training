@@ -1,0 +1,38 @@
+ids: ["BT17/023EN RR"]
+name: "Young Pirate Noble, Pinot Noir"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    effect: ["legion(20000, name(\"Pirate Belle, Pinot Blanc\"))"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "legion(self)"
+    cost: ["mill(3)"]
+    effect: ["call(drop→RC, n=1)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cost: ["retire-own(1)"]
+    effect: ["power(+5000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit Legions | **Cost:** Put three cards from the top of your deck into your drop zone
+    - **Effect:** You may pay the cost. If you do, choose a card from your drop zone, and call it to (RC).
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard | **Cost:** Choose one of your rear-guards, and retire it
+    - **Effect:** You may pay the cost. If you do, this unit gets Power+5000 until end of that battle.
+
+  ### ACT
+
+  - **Zone:** VC
+    - **Effect:** Legion 20000 "Pirate Belle, Pinot Blanc" (If your opponent's vanguard is grade 3 or greater, this unit may return four cards from your drop zone into your deck once, search your deck for the specified card, and Legion)
+notes: |
+  Engine gap: Legion (the ACT, legion(…), and the condition self-legion / vc-legion and the timing legion(…)) doesn't exist yet, so the Legion abilities never work.

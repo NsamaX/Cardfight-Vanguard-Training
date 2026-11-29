@@ -1,0 +1,22 @@
+ids: ["BT17/131EN C"]
+name: "Brutal Shade"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "CONT"
+    zone: "RC"
+    effect: ["lb-always(own-VC)"]
+text: |
+  ### CONT
+
+  - **Zone:** RC
+    - **Effect:** Your vanguard's "LB4" is active even when you have three or less damage.
+notes: |
+  Engine gap: lb-always (Limit Break works at any damage) doesn't exist yet, and neither does Limit Break itself.

@@ -1,0 +1,23 @@
+ids: ["BT17/053EN R"]
+name: "Dragon Undead, Ghoul Dragon"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, own, from=drop)"
+    effect: ["grant(AUTO-RC[attack-hit(self, target=VC) → retire(opp-RC, n=1)], self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When your unit is placed on (RC) from your drop zone
+    - **Effect:** Until end of turn, this unit gets "AUTO (RC): When this unit's attack hits a vanguard, choose one of your opponent's rear-guards, and retire it.".
+notes: |
+  The file name of the image says C, but the card prints R; the id follows the card.
+  Check that enter(RC, own, from=drop) triggers for any of our units called from the drop zone.

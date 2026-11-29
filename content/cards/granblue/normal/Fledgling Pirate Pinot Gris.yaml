@@ -1,0 +1,28 @@
+ids: ["BT17/133EN C"]
+name: "Fledgling Pirate, Pinot Gris"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Demon"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "legion(own-VC)"
+    cost: ["soul-in(self)"]
+    effect: ["call(drop→RC, n=1)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - **Zone:** RC | **Timing:** When your vanguard Legions | **Cost:** Put this unit into your soul
+    - **Effect:** You may pay the cost. If you do, choose a card from your drop zone, and call it to (RC).
+notes: |
+  Engine gap: Legion (the ACT, legion(…), and the condition self-legion / vc-legion and the timing legion(…)) doesn't exist yet, so the Legion abilities never work.

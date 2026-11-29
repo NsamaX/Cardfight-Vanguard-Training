@@ -1,0 +1,30 @@
+ids: ["BT17/024EN RR"]
+name: "Reef Banshee"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 0
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=hand)"
+    cost: ["CB(1)"]
+    effect: ["call(deck→GC, n=5, rest)"]
+  - kind: "CONT"
+    effect: ["keyword(Sentinel)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC) from hand | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, call five cards from the top of your deck to (GC) at [Rest].
+
+  ### CONT
+
+  - Sentinel
+notes: |
+  The wiki lists this card as Sentinel (Quintet Wall).
+  Check that call() accepts deck→GC with rest; if not, Quintet Wall puts no guardians.
