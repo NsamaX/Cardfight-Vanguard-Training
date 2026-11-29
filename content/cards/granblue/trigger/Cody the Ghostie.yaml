@@ -1,0 +1,26 @@
+ids: ["G-BT08/094EN C"]
+name: "Cody the Ghostie"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "drop"
+    timing: "to-drop(own, from=RC, filter=not-name(\"Ghostie\"))"
+    cost: ["CB(1)"]
+    effect: ["call(self→RC, to=empty)"]
+text: |
+  ### AUTO
+
+  - **Zone:** Drop zone | **Timing:** When your unit without "Ghostie" in its card name is put into your drop zone from (RC) | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, call this card to an open (RC).
+notes: |
+  Engine gap: the filter not-name("Ghostie") doesn't exist yet, so the ability never activates. Also check that an AUTO with zone drop triggers from the drop zone.

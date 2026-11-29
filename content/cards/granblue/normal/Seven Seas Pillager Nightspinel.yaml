@@ -1,0 +1,32 @@
+ids: ["G-BT08/087EN C"]
+name: "Seven Seas Pillager, Nightspinel"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, other-own, from=drop, filter=name(\"Seven Seas\"))"
+    effect: ["power(+2000, self, until=turn-end)"]
+  - kind: "ACT"
+    zone: "drop"
+    cost: ["discard(1, filter=name(\"Seven Seas\"))"]
+    effect: ["call(self→RC, to=empty)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When your other unit with "Seven Seas" in its card name is placed on (RC) from your drop zone
+    - **Effect:** This unit gets Power+2000 until end of turn.
+
+  ### ACT
+
+  - **Zone:** Drop zone | **Cost:** Choose a card with "Seven Seas" in its card name from your hand, and discard it
+    - **Effect:** Call this card to an open (RC).
+notes: |
+  Check that enter(RC, other-own, from=drop) applies filter=, and that an ACT with zone drop is offered from the drop zone.

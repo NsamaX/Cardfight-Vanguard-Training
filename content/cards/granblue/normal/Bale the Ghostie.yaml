@@ -1,0 +1,30 @@
+ids: ["G-BT08/090EN C"]
+name: "Bale the Ghostie"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self, from=drop)"
+    cond: ["GB(1)"]
+    effect: ["power(+2000, self, until=turn-end)"]
+  - kind: "AUTO"
+    timing: "to-drop(self, from=RC)"
+    cond: ["battle-phase", "vc-name(\"Nightrose\")"]
+    cost: ["to-deck-bottom(self)"]
+    effect: ["CC(1)"]
+text: |
+  ### AUTO
+
+  - **Condition:** GB1 | **Timing:** When this unit is placed on (RC) from your drop zone
+    - **Effect:** This unit gets Power+2000 until end of turn.
+  - **Timing:** When this unit is put into the drop zone from (RC) during each battle phase | **Cost:** Put this card on the bottom of your deck from your drop zone
+    - **Effect:** If you have a vanguard with "Nightrose" in its card name, you may pay the cost. If you do, CC1.
+notes: |
+  Engine gaps: the condition battle-phase and the cost to-deck-bottom(self) don't exist yet, so the second ability never activates.

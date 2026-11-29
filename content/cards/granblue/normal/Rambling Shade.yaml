@@ -1,0 +1,32 @@
+ids: ["G-BT08/040EN R"]
+name: "Rambling Shade"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self, target=VC)"
+    cost: ["mill(2)"]
+    effect: ["power(+2000, self, until=turn-end)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=RC)"
+    cond: ["GB(1)", "count-in-drop(has-hollow)≥4"]
+    effect: ["shield(+5000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Zone:** RC | **Timing:** When this unit attacks a vanguard | **Cost:** Put two cards from the top of your deck into your drop zone
+    - **Effect:** You may pay the cost. If you do, this unit gets Power+2000 until end of turn.
+  - **Condition:** GB1 | **Timing:** When this unit intercepts
+    - **Effect:** If the number of cards with the hollow ability in your drop zone is four or more, this unit gets Shield+5000 until end of that battle.

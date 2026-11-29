@@ -1,0 +1,37 @@
+ids: ["G-BT08/092EN C"]
+name: "Skeleton Assault Soldier"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    zone: "bind"
+    timing: "step(guard, own-attacked)"
+    effect: ["call(self→GC)"]
+  - kind: "CONT"
+    zone: "RC"
+    cond: ["self-hollowed"]
+    effect: ["grant(AUTO[to-drop(self, from=RC) → bind(self)], self)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Zone:** Bind zone | **Timing:** At the beginning of the guard step of the battle that your unit was attacked
+    - **Effect:** You may call this unit to (GC).
+
+  ### CONT
+
+  - **Zone:** RC
+    - **Effect:** If this unit is hollowed, this unit gets "AUTO: When this unit is put into the drop zone from (RC), bind this card face up.".
+notes: |
+  Engine gap: a CONT can't grant an ability yet, so a hollowed unit isn't bound when it goes to the drop zone (and the bind-zone ability then has nothing to call).
+  Check that an AUTO with zone bind triggers from the bind zone, and that step(guard, own-attacked) and call(self→GC) work.

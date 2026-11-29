@@ -21,6 +21,10 @@ const KNOWN_GAPS: string[] = [
   "Seven Seas Dignitary, Nightzeolla #2 AUTO: unknown condition LB(4)",
   "Seven Seas Dignitary, Nightzeolla #2 AUTO: unknown code to-G-faceup in to-G-faceup(self)",
   "Seven Seas Dignitary, Nightzeolla #2 AUTO: unknown code ride in ride(drop→VC, n≤1, filter=grade-3 & name(\"Seven Seas\"), rest)",
+  "Tempest-calling Pirate King, Goauche #2 AUTO: unknown code soul-to-drop in soul-to-drop(n≤5)",
+  "Tempest-calling Pirate King, Goauche #2 AUTO: unknown amount n=dropped in call(drop→RC, n=dropped, to=different)",
+  "Bale the Ghostie #2 AUTO: unknown condition battle-phase",
+  "Bale the Ghostie #2 AUTO: unknown code to-deck-bottom in to-deck-bottom(self)",
   "Fatal Shade #2 AUTO: unknown code to-deck-bottom in to-deck-bottom(self)",
   "Fatal Shade #2 AUTO: unknown filter not-grade-1 in call(drop→RC, n=1, filter=not-grade-1)",
   "Ghostie Leader, Demetria #1 AUTO: unknown filter grade<that-card in call(drop→RC, n≤1, filter=normal-unit & name(\"Ghostie\") & grade<that-card)",
@@ -39,9 +43,15 @@ const KNOWN_GAPS: string[] = [
   "Quincy the Ghostie #1 ACT: unknown code rc-to-deck-bottom in rc-to-deck-bottom(1, filter=grade-0)",
   "Quincy the Ghostie #2 AUTO: unknown timing attacked(own-VC)",
   "Quincy the Ghostie #2 AUTO: unknown code retire-self in retire-self",
+  "Rookie Pirate, Gina #2 ACT: unknown code look-top in look-top(1, top-or-bottom)",
   "Seawall Banshee #3 AUTO: unknown code drop-to-deck-bottom in drop-to-deck-bottom(1, filter=name(\"Seawall Banshee\") & not-self)",
   "Seven Seas Apprentice, Nightrunner #2 AUTO: unknown code rest in rest(self)",
+  "Skeleton Assault Soldier #3 CONT: grant can't be used in a CONT ability",
   "Skeleton Marauder #2 ACT: unknown code rest-own in rest-own(1, filter=grade-1)",
+  "Witch Doctor of the Seven Seas, Raistutor #1 ACT: unknown code rest-self in rest-self",
+  "Witch Doctor of the Seven Seas, Raistutor #1 ACT: unknown filter same-grade-as-milled in call(drop→RC, n≤1, filter=same-grade-as-milled & not-self, to=empty, if=milled(name(\"Seven Seas\"))≥1)",
+  "Witch Doctor of the Seven Seas, Raistutor #1 ACT: unknown filter not-self in call(drop→RC, n≤1, filter=same-grade-as-milled & not-self, to=empty, if=milled(name(\"Seven Seas\"))≥1)",
+  "Cody the Ghostie #1 AUTO: unknown filter not-name(\"Ghostie\") in to-drop(own, from=RC, filter=not-name(\"Ghostie\"))",
 ];
 
 describe("vocabulary", () => {

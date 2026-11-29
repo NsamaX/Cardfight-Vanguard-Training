@@ -1,0 +1,28 @@
+ids: ["G-BT08/088EN C"]
+name: "Handsomeness, Gianmario"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Zombie"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    timing: "enter(RC, self, from=drop)"
+    cond: ["GB(1)"]
+    effect: ["power(+3000, self, until=turn-end)", "grant(AUTO-RC[attack-hit(self, target=VC) → CC(1) & SC(1)], self, until=turn-end)", "power(+3000, self, until=turn-end, if=self-hollowed)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Condition:** GB1 | **Timing:** When this unit is placed on (RC) from your drop zone
+    - **Effect:** Until end of turn, this unit gets Power+3000, and "AUTO (RC): When this unit's attack hits a vanguard, CC1/SC1.". Then, if this unit is hollowed, this unit gets Power+3000 until end of turn.
+notes: |
+  The second icon after CC1 reads as Soul Charge; the icon is small, so check it against another source.
+  Both AUTO abilities trigger on the same placement; the last +3000 only applies if the player resolves Hollow first.

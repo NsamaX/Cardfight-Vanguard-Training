@@ -1,0 +1,42 @@
+ids: ["G-BT08/039EN R"]
+name: "Great Skipper, Supreme Solger"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    timing: "enter(VC/RC, self)"
+    cost: ["mill(2)"]
+    effect: ["power(+2000, self, until=turn-end)"]
+  - kind: "CONT"
+    zone: "RC"
+    cond: ["GB(1)", "count-in-drop(has-hollow)≥4"]
+    effect: ["power(+2000, self)"]
+  - kind: "CONT"
+    zone: "RC"
+    cond: ["GB(1)", "count-in-drop(has-hollow)≥4", "self-hollowed"]
+    effect: ["power(+2000, self)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Timing:** When this unit is placed on (VC) or (RC) | **Cost:** Put two cards from the top of your deck into your drop zone
+    - **Effect:** You may pay the cost. If you do, this unit gets Power+2000 until end of turn.
+
+  ### CONT
+
+  - **Zone:** RC | **Condition:** GB1
+    - **Effect:** If the number of cards with the hollow ability in your drop zone is four or more, this unit gets Power+2000.
+  - **Zone:** RC | **Condition:** GB1
+    - **Effect:** Then, if this unit is hollowed, this unit gets Power+2000.
+notes: |
+  The CONT sentence on the card is split into two abilities (two text boxes), because a CONT effect has no if= per step.
+  Check that the timing enter(VC/RC, self) triggers on both circles.
