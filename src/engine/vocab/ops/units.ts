@@ -151,7 +151,7 @@ function callCauses(c: Code): Caused[] {
 export const UNIT_OPS: Record<string, OpSpec> = {
   call: {
     causes: callCauses,
-    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→GC)", "call(G→GC, self)"],
+    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→RC, n≤#, to=different)", "call(drop→RC, n≤#, filter={filter}, to=same-column)", "call(drop→RC, n≤#, filter={filter}, to=not-self)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→RC, to=same-column)", "call(self→GC)", "call(G→GC, self)"],
     text: "Call cards to rear-guard circles (to= empty / different / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone",
     // Something to call: a card in the named zones that passes the filter (e.g. "that card" is still in the drop zone)
     canDo: (ctx) => {
@@ -168,7 +168,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   // This isn't the ride step's normal ride (that one can still be used, unless no-normal-ride says otherwise)
   ride: {
     causes: (c) => [c.pos[0] === "self" ? { move: { from: "drop", to: "VC" }, who: "self" } : { move: { from: "drop", to: "VC" }, who: "chosen", filter: c.named.filter }],
-    forms: ["ride(self)", "ride(self, rest)", "ride(self, stand)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)"],
+    forms: ["ride(self)", "ride(self, rest)", "ride(self, stand)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)", "ride(drop→VC, n≤1, filter={filter}, stand)"],
     text: "Ride this card, or a chosen card, from the drop zone (rest = as [Rest], stand = as [Stand], neither = as the old vanguard was; the old vanguard goes to the soul)",
     canDo: (ctx) => (ctx.c.pos[0] === "self" ? sourceAt(ctx)?.zone === "drop" : rideOptions(ctx).length > 0),
     run: (ctx) => {
@@ -236,7 +236,8 @@ export const UNIT_OPS: Record<string, OpSpec> = {
     run: (ctx) => {
       const who = ctx.c.named.target ?? ctx.c.pos[0];
       const opp = who.startsWith("opp");
-      const uids = pickUnits(ctx, { who, n: ctx.c.pos[1], upTo: true, prompt: () => msg("choice.retireOpp") });
+      const n = ctx.c.pos[1] ?? (ctx.c.named.n ? `n=${ctx.c.named.n}` : undefined);
+      const uids = pickUnits(ctx, { who, n, upTo: true, prompt: () => msg("choice.retireOpp") });
       if (uids === false) return false;
       for (const u of uids) {
         const l = locate(ctx.s, u);
@@ -300,7 +301,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   },
   // stand(own, filter={filter}): stand our matching units; they're remembered as "stood" for later steps (e.g. drive(-3, stood))
   stand: {
-    forms: ["stand(own, filter={filter})", "stand(own, filter={filter}, at=battle-end)"], text: "Stand units",
+    forms: ["stand({target})", "stand(own, filter={filter})", "stand(own, filter={filter}, at=battle-end)"], text: "Stand units",
     run: (ctx) => {
       const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter });
       if (uids === false) return false;

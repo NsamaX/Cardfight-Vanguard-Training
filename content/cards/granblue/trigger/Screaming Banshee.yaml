@@ -33,4 +33,4 @@ text: |
   - **Condition:** GB1 | **Timing:** When this unit is retired from (RC) due to the effect of the hollow ability
     - **Effect:** You may bind this card face up. If you do, draw a card.
 notes: |
-  Check that hollow() accepts another rear-guard as the target (so far only self and called).
+  Engine gap: hollow() only takes self or called, so this ability hollows nothing (another rear-guard can't be chosen).

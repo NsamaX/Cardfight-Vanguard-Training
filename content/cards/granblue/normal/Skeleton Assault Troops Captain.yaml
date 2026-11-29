@@ -28,4 +28,4 @@ text: |
   - **Zone:** RC | **Cost:** CB1, put this unit into your soul
     - **Effect:** Look at up to five cards from the top of your deck, search for up to one grade 3 or greater <<Granblue>> from among them, reveal it to your opponent, put it into your hand, and shuffle your deck.
 notes: |
-  Check that ridden-upon(self) accepts by= (the riding card must be <<Granblue>>); otherwise it works like Forerunner for any clan.
+  Engine gap: ridden-upon(self) ignores by=, so it triggers whichever clan rides.

@@ -46,6 +46,7 @@ export interface OpSpec extends Doc {
 }
 
 export interface TimingSpec extends Doc {
+  ruleForms?: string[];   // forms the rules use in their own step (STRIDE, G GUARDIAN): not valid as an AUTO's timing
   matches(e: TriggerEvent, code: Code, uid: string, owner: PlayerId, db: CardDB): boolean;
 }
 

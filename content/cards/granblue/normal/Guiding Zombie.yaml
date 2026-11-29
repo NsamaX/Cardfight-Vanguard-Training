@@ -28,4 +28,4 @@ text: |
   - **Zone:** RC | **Cost:** Put this unit into your soul
     - **Effect:** Put three cards from the top of your deck into your drop zone.
 notes: |
-  Check that ridden-upon(self) accepts by= (the riding card must be <<Granblue>>); otherwise it works like Forerunner for any clan.
+  Engine gap: ridden-upon(self) ignores by=, so it triggers whichever clan rides.

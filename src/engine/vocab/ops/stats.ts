@@ -68,7 +68,7 @@ export const STAT_OPS: Record<string, OpSpec> = {
     "power(+# per count-in-soul(filter), own-RC)", "power(-#, self)",
   ], "Change Power (until= battle-end or turn-end)"),
   shield: statOp("shield", ["shield(+#, {target}, {until})", "shield(+#, self, until=battle-end)", "shield(+#, self, per=returned, until=battle-end)"], "Change Shield"),
-  critical: statOp("critical", ["critical(+#, self)", "critical(+#, {target}, {until})"], "Change Critical"),
+  critical: statOp("critical", ["critical(+#, self)", "critical(+#, {target}, {until})", "critical(-#, {target}, {until})"], "Change Critical"),
   // skill(intercept, self): the unit gets the Intercept skill (CONT: while the condition holds)
   skill: {
     forms: ["skill(intercept, self)"], text: "The unit gets a skill icon (intercept)",

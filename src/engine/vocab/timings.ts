@@ -37,7 +37,8 @@ function moveOk(e: TriggerEvent, c: Code, db: CardDB): e is MoveEvent {
 
 export const TIMINGS: Record<string, TimingSpec> = {
   enter: {
-    forms: ["enter(RC, self)", "enter(VC, self)", "enter(GC, self)", "enter(RC, self, from=hand)", "enter(RC, other-own, from=drop)"],
+    forms: ["enter(RC, self)", "enter(VC, self)", "enter(GC, self)", "enter(RC, self, from=hand)", "enter(RC, other-own, from=drop)", "enter(RC, own, from=drop)",
+      "enter(RC, other-own, from=drop, filter={filter})", "enter(VC, own, filter={filter})", 'enter(RC, self, by=name("$"))'],
     text: "A card is placed on a circle (from= where it came from)",
     matches: (e, c, uid, owner, db) => moveOk(e, c, db) && e.to === c.pos[0] && whose(c.pos[1], e, uid, owner),
   },
@@ -104,7 +105,7 @@ export const TIMINGS: Record<string, TimingSpec> = {
           : c.named.did === "boost-RC" ? e.boosterUid === uid && e.attackerCircle !== "vc" : false),
   },
   "to-drop": {
-    forms: ["to-drop(self, from=soul)", "to-drop(self, from=RC, by=hollow)", "to-drop(own, from=RC)", "to-drop(self, from=RC, by=own-effect-or-cost)"], text: "A card is put into the drop zone (from=, by= how; own-effect-or-cost: by an effect or cost of its owner's card, Hollow included)",
+    forms: ["to-drop(self, from=soul)", "to-drop(self, from=RC, by=hollow)", "to-drop(own, from=RC)", "to-drop(own, from=RC, filter={filter})", "to-drop(self, from=RC, by=own-effect-or-cost)"], text: "A card is put into the drop zone (from=, by= how; own-effect-or-cost: by an effect or cost of its owner's card, Hollow included)",
     matches: (e, c, uid, owner, db) => moveOk(e, c, db) && e.to === "drop" && whose(c.pos[0], e, uid, owner),
   },
   retired: {
@@ -123,7 +124,7 @@ export const TIMINGS: Record<string, TimingSpec> = {
   // STRIDE / G GUARDIAN abilities: the rules (game.ts) use them in their step. As an AUTO, step(guard, own-attacked):
   // the guard step of a battle where our unit is attacked begins (Skeleton Assault Soldier from the bind zone)
   step: {
-    forms: ["step(stride, own)", "step(guard, opp)", "step(guard, own-attacked)"], text: "Used in this step by the rules (STRIDE, G GUARDIAN); as an AUTO, step(guard, own-attacked): the guard step of a battle in which our unit is attacked begins",
+    forms: ["step(guard, own-attacked)"], ruleForms: ["step(stride, own)", "step(guard, opp)"], text: "Used in this step by the rules (STRIDE, G GUARDIAN); as an AUTO, step(guard, own-attacked): the guard step of a battle in which our unit is attacked begins",
     matches: (e, c, _u, owner) => e.kind === "guard-step" && c.pos[0] === "guard" && c.pos[1] === "own-attacked" && e.player === owner,
   },
 };

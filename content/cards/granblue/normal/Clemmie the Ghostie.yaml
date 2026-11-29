@@ -33,3 +33,4 @@ text: |
     - **Effect:** If the number of cards in your drop zone with "Ghostie" in their card names is ten or more, this unit gets Shield+5000.
 notes: |
   The first CONT sentence on the card is split into two abilities (two text boxes), because a CONT effect has no if= per step.
+  Engine gap: CONT abilities only apply on VC and RC, so the GC Shield+5000 never applies.

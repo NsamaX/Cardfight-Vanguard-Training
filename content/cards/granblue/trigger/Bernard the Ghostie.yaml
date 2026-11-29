@@ -22,4 +22,4 @@ text: |
   - **Timing:** When this card is discarded from hand for the cost of calling "Diabolist of Solicitation, Negronora" from the G zone | **Cost:** Choose a grade 1 or less card from your hand, and discard it
     - **Effect:** You may pay the cost. If you do, draw a card.
 notes: |
-  Check that discarded(…, as=g-guardian-cost) accepts filter= for which G guardian was called; if not, it triggers for any G guardian.
+  Engine gap: filter= on discarded(…) tests the discarded card itself, not the G guardian being called, so this never triggers.

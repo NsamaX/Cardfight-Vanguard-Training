@@ -20,4 +20,4 @@ text: |
   - **Timing:** When this unit is placed on (VC) or (RC) | **Cost:** CB2
     - **Effect:** If you have a <<Granblue>> vanguard, you may pay the cost. If you do, choose a card from your drop zone, and call it to (RC).
 notes: |
-  Check that the timing enter(VC/RC, self) triggers on both circles.
+  Engine gap: enter(VC/RC, self) is never matched (enter takes one circle), so this ability never triggers.

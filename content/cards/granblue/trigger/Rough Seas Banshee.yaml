@@ -22,3 +22,5 @@ text: |
 
   - **Zone:** RC | **Cost:** Put this unit into your soul
     - **Effect:** If you have a <<Granblue>> vanguard, draw up to one card.
+notes: |
+  Engine gap: draw(≤1) always draws one card (no choice to draw none).

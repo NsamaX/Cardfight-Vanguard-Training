@@ -33,4 +33,4 @@ text: |
   - **Zone:** VC/RC
     - **Effect:** Lord
 notes: |
-  Lord is a placeholder keyword, so the unit can still attack beside other clans.
+  Engine gaps: Lord is only a placeholder keyword, so the unit can still attack beside other clans; ridden-upon(self) ignores by=, so it triggers whichever clan rides.
