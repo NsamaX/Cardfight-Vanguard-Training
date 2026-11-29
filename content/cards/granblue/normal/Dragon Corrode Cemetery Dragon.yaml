@@ -1,0 +1,21 @@
+ids: ["G-TD08/008EN"]
+name: "Dragon Corrode, Cemetery Dragon"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Zombie"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=RC)"
+    cond: ["GB(1)"]
+    effect: ["shield(+10000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Condition:** GB1 | **Timing:** When this unit intercepts
+    - **Effect:** This unit gets Shield+10000 until end of that battle.

@@ -28,20 +28,20 @@ code(main value, parameter=value)
 
 | Code | Meaning | Cards |
 |---|---|---|
-| `enter(RC, self)`<br>`enter(VC, self)`<br>`enter(GC, self)`<br>`enter(RC, self, from=hand)`<br>`enter(RC, other-own, from=drop)` | A card is placed on a circle (from= where it came from) | Agleam, Honoly, Iris, Urth, Eir, Laurier, Hemera, Freyja, Flap Angel, Jotun, Bragi, Angelica, Negronora, Deep Corpse Dragon, Obadiah, Negrolily, Immortal Galleon, Chappie the Ghostie, Gust Jinn, King Serpent, Nightstorm, Skeleton Cannoneer, Tommy the Ghostie Brothers, Grenache, Nightrose, Waterspout Djinn, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Megiddo |
+| `enter(RC, self)`<br>`enter(VC, self)`<br>`enter(GC, self)`<br>`enter(RC, self, from=hand)`<br>`enter(RC, other-own, from=drop)` | A card is placed on a circle (from= where it came from) | Agleam, Honoly, Iris, Urth, Eir, Laurier, Hemera, Freyja, Flap Angel, Jotun, Bragi, Angelica, Negronora, Deep Corpse Dragon, Obadiah, Negrolily, Immortal Galleon, Chappie the Ghostie, Cemetery Dragon, Freddy the Ghostie, Gust Jinn, King Serpent, Nightstorm, Skeleton Cannoneer, Skeleton Underling Pirate, Tommy the Ghostie Brothers, Grenache, Nightrose, Waterspout Djinn, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Megiddo |
 | `move(self, from=hand, to=drop)`<br>`move(own, from=deck, to=drop)`<br>`move(opp, from=RC, to=drop)`<br>`move(own, to=bind, filter=…)`<br>`move(own, from=deck, to=hand, by=draw)`<br>`move(own, to=hand, by=drive-check)`<br>`move(own, to=damage, by=damage-check)`<br>`move(own, from=damage, to=drop, by=heal)` | A card moves between zones (who: self / own / other-own / opp; from= and to= a zone: hand, deck, drop, soul, damage, bind, G, VC, RC, GC; by= retire, hollow, draw, drive-check, damage-check, or heal) | - |
 | `stride(own)`<br>`stride(own, filter=name("…"))` | We stride a G unit (filter on its original card name) | Angelica, Verthandi, Nightrose |
-| `attack-hit(self)`<br>`attack-hit(self, target=VC)` | This unit's attack hits (target= VC or RC) | Verthandi |
+| `attack-hit(self)`<br>`attack-hit(self, target=VC)` | This unit's attack hits (target= VC or RC) | Verthandi, Bandit Rum |
 | `to-soul(own)` | A card is put into our soul (once per card) | Verthandi |
 | `turn-end` | The end of the turn | Dreaming Dragon |
 | `ridden-upon(self)` | This vanguard is ridden upon | Daylight Angel, Grenache |
-| `attack(self)`<br>`attack(self, target=VC)`<br>`attack(own-VC)` | This unit (or our vanguard) attacks | Minerva, Freyja, Genil, Negrorook, Zombie Whale of the Ocean Depths, Rampage Shade |
+| `attack(self)`<br>`attack(self, target=VC)`<br>`attack(own-VC)` | This unit (or our vanguard) attacks | Minerva, Freyja, Genil, Bone Dragon, Greedy Mimic, Colombard, Skeleton Underling Pirate, Undead Knight of the Cursing Spear, Negrorook, Zombie Whale of the Ocean Depths, Rampage Shade |
 | `battle-end(self, did=attack)`<br>`battle-end(self, did=attack-VC)`<br>`battle-end(self, did=boost-RC)` | The end of a battle in which this unit attacked (a vanguard) or boosted a rear-guard | Nightstorm, Negrobone, Megiddo |
 | `to-drop(self, from=soul)`<br>`to-drop(self, from=RC, by=hollow)`<br>`to-drop(own, from=RC)` | A card is put into the drop zone (from=, by= how) | Norn, Jotun, Genil, Achlis, Grenache, Nightrose, Negrolazy |
 | `retired(self, from=RC)`<br>`retired(own)` | A unit is retired (by an effect, a cost, the rules, or Hollow) | Mick the Ghostie and Family |
 | `discarded(self, from=hand, as=g-guardian-cost)`<br>`discarded(self)` | This card is discarded from hand (as= for which cost) | Eir, Dewey the Ghostie |
 | `phase-start(battle)` | Our battle phase starts | Nightrose |
-| `step(stride, own)`<br>`step(guard, opp)` | Used in this step by the rules (STRIDE, G GUARDIAN) | Sebreeze, Agleam, Inanna, Iris, Urth, Eir, Minerva, Laurier, Negronora, Deep Corpse Dragon, Obadiah, Negrolily, Nightrose, Immortal Galleon, Megiddo |
+| `step(stride, own)`<br>`step(guard, opp)` | Used in this step by the rules (STRIDE, G GUARDIAN) | Sebreeze, Agleam, Inanna, Iris, Urth, Eir, Minerva, Laurier, Negronora, Deep Corpse Dragon, Obadiah, Negrolily, Bandit Rum, Nightrose, Immortal Galleon, Megiddo |
 
 ## 2. Conditions
 
@@ -49,11 +49,11 @@ Used in `cond` and in `if=`. A term is a named condition below, or a counter (se
 
 | Code | Meaning | Cards |
 |---|---|---|
-| `GB(#)` | Generation Break n or more | Inanna, Minerva, Laurier, Freyja, Jotun, Genil, Bragi, Dreaming Dragon, Negronora, Immortal Galleon, Nightstorm, Skeleton Cannoneer, Grenache, Nightrose, Negrolazy, Negrobone, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family |
+| `GB(#)` | Generation Break n or more | Inanna, Minerva, Laurier, Freyja, Jotun, Genil, Bragi, Dreaming Dragon, Negronora, Immortal Galleon, Cemetery Dragon, Bone Dragon, Sultana, Nightstorm, Colombard, Skeleton Cannoneer, Skeleton Underling Pirate, Undead Knight of the Cursing Spear, Grenache, Nightrose, Negrolazy, Negrobone, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family |
 | `1/turn` | Once per turn | Inanna, Minerva, Verthandi, Nightrose |
 | `own-turn` | During our turn | Jotun, Genil, Verthandi, Dreaming Dragon, Nightrose |
-| `self-hollowed` | This card is hollowed | Nightstorm, Skeleton Cannoneer, Grenache, Nightrose, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family |
-| `vc-name("…")` | Our vanguard (or its heart) has this word in its name | Freyja, Norn, Jotun, Bragi, Achlis, Negrolazy, Negrobone, Rampage Shade |
+| `self-hollowed` | This card is hollowed | Nightstorm, Skeleton Cannoneer, Skeleton Underling Pirate, Grenache, Nightrose, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family |
+| `vc-name("…")` | Our vanguard (or its heart) has this word in its name | Freyja, Norn, Jotun, Bragi, Achlis, Bandit Rum, Negrolazy, Negrobone, Rampage Shade |
 | `heart-name("…")` | Our heart card has this word in its name | Urth |
 | `vc-clan("…")` | Our vanguard is of this clan | Rough Seas Banshee |
 | `souled-name("…")` | This ability put a card with this word in its name into the soul | Daylight Angel |
@@ -95,15 +95,15 @@ Codes that can be paid as a cost (the engine checks whether they can be paid bef
 
 | Code | Meaning | Cards |
 |---|---|---|
-| `CB(#)` | Counter Blast: turn face-up damage face down | Sebreeze, Inanna, Urth, Freyja, Daylight Angel, Angelica, Negrolily, Nightrose, Nightstorm, Skeleton Cannoneer, Negrolazy, Negrobone, Megiddo |
+| `CB(#)` | Counter Blast: turn face-up damage face down | Sebreeze, Inanna, Urth, Freyja, Daylight Angel, Angelica, Negrolily, Nightrose, Bone Dragon, Nightstorm, Colombard, Skeleton Cannoneer, Undead Knight of the Cursing Spear, Negrolazy, Negrobone, Megiddo |
 | `SB(#)`<br>`SB(#, filter=name("…"))` | Soul Blast: put cards from the soul into the drop zone (filter= which ones) | Urth, Minerva, Verthandi, Negronora, Nightstorm, Nightrose, Negrolazy |
 | `RC-SB(#)` | RC Soul Blast: put cards from the soul of this rear-guard into the drop zone | - |
-| `flip-G-up(#, filter=same-name)`<br>`flip-G-up(#, filter=G-GUARDIAN)` | Turn a face-down card in our G zone face up | Inanna, Urth, Minerva, Laurier, Negronora, Nightrose |
+| `flip-G-up(#, filter=same-name)`<br>`flip-G-up(#, filter=G-GUARDIAN)` | Turn a face-down card in our G zone face up | Inanna, Urth, Minerva, Laurier, Negronora, Bandit Rum, Nightrose |
 | `bind(self)`<br>`bind(self + 1 heal-trigger from drop)` | Bind cards face up (this card, and another Heal trigger from the drop zone) | Jotun, Eir, Dewey the Ghostie |
 | `mill(#)`<br>`mill(≤#)` | Put cards from the top of the deck into the drop zone (≤n: the player chooses up to n) | Deep Corpse Dragon, Nightrose |
-| `discard(#)`<br>`discard(#, filter=heal)`<br>`discard(n, grade-sum≥3)` | Discard cards from hand (filter= which ones) | Sebreeze, Agleam, Inanna, Iris, Urth, Eir, Minerva, Laurier, Flap Angel, Jotun, Negronora, Deep Corpse Dragon, Obadiah, Negrolily, Nightrose, Immortal Galleon, Gust Jinn, Tommy the Ghostie Brothers, Waterspout Djinn, Megiddo |
+| `discard(#)`<br>`discard(#, filter=heal)`<br>`discard(n, grade-sum≥3)` | Discard cards from hand (filter= which ones) | Sebreeze, Agleam, Inanna, Iris, Urth, Eir, Minerva, Laurier, Flap Angel, Jotun, Negronora, Deep Corpse Dragon, Obadiah, Negrolily, Bandit Rum, Nightrose, Immortal Galleon, Freddy the Ghostie, Gust Jinn, Tommy the Ghostie Brothers, Waterspout Djinn, Megiddo |
 | `reveal(#, filter=…)` | Reveal cards from hand (they stay in hand) | Flap Angel, Tommy the Ghostie Brothers |
-| `soul-in(self)` | Put this unit into the soul (usually a cost) | Daylight Angel, Kukurihime, Rampage Shade, Rough Seas Banshee |
+| `soul-in(self)` | Put this unit into the soul (usually a cost) | Daylight Angel, Kukurihime, Graham the Ghostie, Rampage Shade, Rough Seas Banshee |
 | `retire-own(#)` | Retire our own rear-guards (usually a cost) | Negrolily |
 
 ## 5. Effects
@@ -123,25 +123,25 @@ Codes that can be paid as a cost (the engine checks whether they can be paid bef
 | `return-to-deck(self)` | Shuffle this card from the drop zone into the deck | Mick the Ghostie and Family |
 | `to-hand(drop, n≤#, filter=…)` | Return cards from the drop zone to hand | Jotun |
 | `shuffle(deck)` | Shuffle the deck | Laurier, Flap Angel, Dreaming Dragon |
-| `call(drop→RC, n≤#, filter=…)`<br>`call(hand+drop→RC, n≤#, filter=…, to=empty)`<br>`call(drop→RC, n=#, filter=that-card)`<br>`call(drop→GC, n≤#, filter=different-grades)`<br>`call(self→RC)`<br>`call(G→GC, self)` | Call cards to rear-guard circles (to= empty / different / not-self / same-column) or to the guardian circle | Agleam, Iris, Eir, Laurier, Daylight Angel, Negronora, Deep Corpse Dragon, Obadiah, Negrolily, Nightrose, Immortal Galleon, Nightstorm, Grenache, Negrolazy, Negrobone, Megiddo |
-| `retire(target)`<br>`retire(opp-RC, n≤#)`<br>`retire(own, target=boosted)`<br>`retire(own, target=called, at=turn-end)` | Retire units | Immortal Galleon, Nightstorm, Skeleton Cannoneer, Grenache, Nightrose, Negrolazy, Negrobone, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family |
+| `call(drop→RC, n≤#, filter=…)`<br>`call(hand+drop→RC, n≤#, filter=…, to=empty)`<br>`call(drop→RC, n=#, filter=that-card)`<br>`call(drop→GC, n≤#, filter=different-grades)`<br>`call(self→RC)`<br>`call(G→GC, self)` | Call cards to rear-guard circles (to= empty / different / not-self / same-column) or to the guardian circle | Agleam, Iris, Eir, Laurier, Daylight Angel, Negronora, Deep Corpse Dragon, Obadiah, Negrolily, Bandit Rum, Nightrose, Immortal Galleon, Nightstorm, Colombard, Undead Knight of the Cursing Spear, Grenache, Negrolazy, Negrobone, Megiddo |
+| `retire(target)`<br>`retire(opp-RC, n≤#)`<br>`retire(own, target=boosted)`<br>`retire(own, target=called, at=turn-end)` | Retire units | Immortal Galleon, Nightstorm, Skeleton Cannoneer, Skeleton Underling Pirate, Grenache, Nightrose, Negrolazy, Negrobone, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family |
 | `opp-retires(opp-RC, n=#)`<br>`opp-retires(opp-RC, n=soul-charged(filter))` | The opponent chooses and retires that many of their own rear-guards | Inanna |
 | `stand(own, filter=…)`<br>`stand(own, filter=…, at=battle-end)` | Stand units | Minerva |
 | `swap(self, other-own-RC)` | Switch this rear-guard with another of our rear-guards (may skip) | Megiddo |
-| `hollow(self)`<br>`hollow(called)` | Hollow: the unit is retired at the end of the turn (the player may choose not to hollow itself) | Nightrose, Nightstorm, Skeleton Cannoneer, Grenache, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family |
-| `no-hit(own-attacked, until=battle-end)`<br>`no-hit(own-attacked, filter=…, until=battle-end)`<br>`no-hit(own-VC-attacked, until=battle-end)`<br>`no-hit(own-unit, filter=…, until=battle-end)` | The chosen unit can't be hit this battle (only the attacked one makes a difference) | Jotun, Gust Jinn, Waterspout Djinn |
-| `power(+#, target, until=…)`<br>`power(-#, target, until=…)`<br>`power(+#, self, until=turn-end)`<br>`power(+#, own-VC, until=turn-end)`<br>`power(+#, other-own, n≤#, filter=…, until=turn-end)`<br>`power(+#, front-row ≤#, filter=…)`<br>`power(+#, called, until=turn-end)`<br>`power(+# per souled, own-VC & self, until=turn-end)`<br>`power(+# per # drop, self, until=battle-end)`<br>`power(+#, own-units, n=count-in-drop(filter), until=turn-end)`<br>`power(+# per count-in-soul(filter), own-RC)`<br>`power(-#, self)` | Change Power (until= battle-end or turn-end) | Inanna, Urth, Minerva, Freyja, Norn, Genil, Bragi, Verthandi, Achlis, Kukurihime, Nightrose, Immortal Galleon, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Rampage Shade, Megiddo |
-| `shield(+#, target, until=…)`<br>`shield(+#, self, until=battle-end)`<br>`shield(+#, self, per=returned, until=battle-end)` | Change Shield | Iris, Eir, Laurier, Deep Corpse Dragon, Negrolily |
+| `hollow(self)`<br>`hollow(called)` | Hollow: the unit is retired at the end of the turn (the player may choose not to hollow itself) | Nightrose, Nightstorm, Skeleton Cannoneer, Skeleton Underling Pirate, Grenache, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family |
+| `no-hit(own-attacked, until=battle-end)`<br>`no-hit(own-attacked, filter=…, until=battle-end)`<br>`no-hit(own-VC-attacked, until=battle-end)`<br>`no-hit(own-unit, filter=…, until=battle-end)` | The chosen unit can't be hit this battle (only the attacked one makes a difference) | Jotun, Freddy the Ghostie, Gust Jinn, Waterspout Djinn |
+| `power(+#, target, until=…)`<br>`power(-#, target, until=…)`<br>`power(+#, self, until=turn-end)`<br>`power(+#, own-VC, until=turn-end)`<br>`power(+#, other-own, n≤#, filter=…, until=turn-end)`<br>`power(+#, front-row ≤#, filter=…)`<br>`power(+#, called, until=turn-end)`<br>`power(+# per souled, own-VC & self, until=turn-end)`<br>`power(+# per # drop, self, until=battle-end)`<br>`power(+#, own-units, n=count-in-drop(filter), until=turn-end)`<br>`power(+# per count-in-soul(filter), own-RC)`<br>`power(-#, self)` | Change Power (until= battle-end or turn-end) | Inanna, Urth, Minerva, Freyja, Norn, Genil, Bragi, Verthandi, Achlis, Kukurihime, Bandit Rum, Nightrose, Immortal Galleon, Bone Dragon, Greedy Mimic, Sultana, Skeleton Underling Pirate, Undead Knight of the Cursing Spear, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Graham the Ghostie, Mick the Ghostie and Family, Rampage Shade, Megiddo |
+| `shield(+#, target, until=…)`<br>`shield(+#, self, until=battle-end)`<br>`shield(+#, self, per=returned, until=battle-end)` | Change Shield | Iris, Eir, Laurier, Deep Corpse Dragon, Negrolily, Cemetery Dragon |
 | `critical(+#, self)`<br>`critical(+#, target, until=…)` | Change Critical | Urth, Nightrose |
 | `drive(+#, self)`<br>`drive(-#, stood, until=turn-end)` | Change drive (how many drive checks a vanguard makes) | Minerva |
 | `grade(+#, self)` | Change grade (CONT, e.g. while paying the stride cost; read by the rules, see cont.ts) | Flap Angel, Tommy the Ghostie Brothers |
 | `grant(AUTO-RC[turn-end → draw(1)], target, until=turn-end)`<br>`grant(ACT-VC[CB(1) → power(+5000, self)], target, until=turn-end)` | Give units an ability until the end of the turn: AUTO-zone[timing → effect & …] or ACT-zone[cost & … → effect & …] | Urth, Verthandi, Negrolazy, Mick the Ghostie and Family, Megiddo |
 | `choose(CC(1), SC(1))` | The player chooses one of the effects | Eir, Negrolazy, Dewey the Ghostie |
-| `stride(self)` | STRIDE this card (the rules do it in the stride step) | Sebreeze, Inanna, Urth, Minerva, Obadiah, Nightrose, Immortal Galleon, Megiddo |
-| `stride-from-G(self)` | STRIDE this card from the G zone onto VC (an ACT used from the G zone) | Sebreeze |
+| `stride(self)` | STRIDE this card (the rules do it in the stride step) | Sebreeze, Inanna, Urth, Minerva, Obadiah, Bandit Rum, Nightrose, Immortal Galleon, Megiddo |
+| `stride-from-G(self)` | STRIDE this card from the G zone onto VC (an ACT used from the G zone) | Sebreeze, Bandit Rum |
 | `remove-G-zone(own, at=return-to-G)` | The whole G zone is removed from the game when this G unit returns (ultimate stride rule) | Megiddo |
 | `attack-tax(CB(#), RC)` | Rear-guards can't attack a vanguard unless the cost is paid (CONT; Honoly) | Honoly |
-| `keyword(Sentinel)`<br>`keyword(Revelation)` | A keyword (Sentinel: deck limit and guard rules; others are placeholders) | Inanna, Jotun, Gust Jinn, Waterspout Djinn |
+| `keyword(Sentinel)`<br>`keyword(Revelation)` | A keyword (Sentinel: deck limit and guard rules; others are placeholders) | Inanna, Jotun, Freddy the Ghostie, Gust Jinn, Waterspout Djinn |
 | `all-clan(self)` | Counts as every clan for deck building | Sebreeze, Agleam, Honoly |
 
 In a CONT ability, `power`, `shield`, `critical`, `drive`, and `grade` apply for as long as the condition holds (targets that need no choice only).

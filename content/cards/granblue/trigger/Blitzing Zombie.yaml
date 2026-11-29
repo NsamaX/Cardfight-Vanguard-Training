@@ -1,0 +1,14 @@
+ids: ["G-TD08/016EN"]
+name: "Blitzing Zombie"
+format: [G]
+type: trigger
+trigger: stand
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Zombie"
+clan: "Granblue"
+abilities: []

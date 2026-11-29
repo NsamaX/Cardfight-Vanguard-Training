@@ -1,0 +1,21 @@
+ids: ["G-TD08/010EN"]
+name: "Greedy Mimic"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self, target=VC)"
+    effect: ["power(+2000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit attacks a vanguard
+    - **Effect:** This unit gets Power+2000 until end of that battle.

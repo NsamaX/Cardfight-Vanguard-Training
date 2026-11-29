@@ -7,11 +7,11 @@ import type { Action, CardInstance, Circle, GameState, PlayerId } from "./types"
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const K = {
-  mist: "G-CHB03/S11TH",   // grade 3, 11000
+  mist: "G-TD08/004EN",   // grade 3, 11000
   star: "G-CHB03/002TH",   // grade 3, 11000
   gun: "G-BT06/087TH",     // grade 2, 9000
   bone: "G-BT06/040TH",    // grade 1, 7000
-  crit: "PR/0632TH",       // Critical trigger, 4000
+  crit: "G-TD08/018EN",       // Critical trigger, 4000
   heal: "PR/0740TH",       // Heal trigger
   gunit: "PR/0686TH",      // G unit 15000+
   lily: "G-CP08/S11TH",    // G guardian Shield 15000
@@ -386,7 +386,7 @@ describe("opening a pending ability with a question first (ask)", () => {
   it("Hollow: ask = asks whether to become hollowed instead of hollowing immediately", () => {
     let s = advanceTo(start(), "main");
     place(s, "me", "vc", K.mist);
-    const rook = toHand(s, "me", "G-TD08/007TH");
+    const rook = toHand(s, "me", "G-TD08/007EN");
     s = apply(db, s, "me", { type: "call", uid: rook.uid, to: "front_left" }).state;
     const i = s.queue.findIndex((e) => e.uid === rook.uid);
     s = apply(db, s, "me", { type: "order-queue", index: i, ask: true }).state;

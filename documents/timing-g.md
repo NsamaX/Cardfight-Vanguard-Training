@@ -35,7 +35,7 @@ No library card acts in these phases. After the draw, the program asks whether t
 |---|---|---|
 | Call a unit from hand to RC | `enter(RC, self)`, `enter(RC, self, from=hand)` | Tommy, Negrolazy, Honoly, every Hollow card, Hemera, Freyja, Bragi, Flap Angel |
 | Call from the drop zone by a card effect | `enter(RC, self, from=drop)`, `enter(RC, other-own, from=drop)` | Skeleton Cannoneer, King Serpent, Mick, Nightrose (Starlight) |
-| Use an ACT | (no timing, used by choice) | Nightrose (G unit), Minerva, Inanna, Verthandi, Daylight Angel, Kukurihime |
+| Use an ACT | (no timing, used by choice) | Nightrose (G unit), Minerva, Inanna, Verthandi, Daylight Angel, Kukurihime, Undead Knight of the Cursing Spear, Graham |
 | A card goes from the soul to the drop zone (Soul Blast, during either turn) | `to-drop(self, from=soul)` | Norn, Achlis, Genil and Jotun (during your turn) |
 
 ### 5. Battle phase
@@ -43,11 +43,11 @@ No library card acts in these phases. After the draw, the program asks whether t
 | Step | What happens | Timing code | Cards that act |
 |---|---|---|---|
 | Start of battle phase | | `phase-start(battle, own)` | Nightrose (G unit) counts "Nightrose" in the drop zone |
-| Attack step | Declare the attack and boost | `attack(self)`, `attack(self, target=VC)`, `attack(own-VC)` | Negrorook, Zombie Whale, Rampage Shade, Minerva, Genil, Freyja |
-| Guard step | The defender calls guards to GC, intercepts, calls G guardians | `step(guard, opp)`, `enter(GC, self)`, `discarded(self, as=g-guardian-cost)` | Every G guardian, Gust Jinn, Waterspout Djinn, Jotun, Chappie, Dewey, Eir (Heal) |
+| Attack step | Declare the attack and boost | `attack(self)`, `attack(self, target=VC)`, `attack(own-VC)` | Negrorook, Zombie Whale, Rampage Shade, Minerva, Genil, Freyja, Bone Dragon, Undead Knight of the Cursing Spear, Greedy Mimic, Skeleton Underling Pirate, Colombard (not supported yet: "if boosted"), Sultana (not supported yet: "when this unit boosts") |
+| Guard step | The defender calls guards to GC, intercepts, calls G guardians | `step(guard, opp)`, `enter(GC, self)`, `discarded(self, as=g-guardian-cost)` | Every G guardian, Gust Jinn, Waterspout Djinn, Freddy, Cemetery Dragon (intercept), Jotun, Chappie, Dewey, Eir (Heal) |
 | Drive step | Drive checks (attacking vanguard only) | (trigger effects) | — |
 | Damage step | Resolve the hit, damage checks, retire a hit rear-guard | `retired(…, from=RC)`, `to-drop(own, from=RC)` (attacked side) | Nightrose (Night Fog) on the opponent's turn |
-| Damage step | A hit on the vanguard | `attack-hit(self, target=VC)` | The ability Verthandi grants |
+| Damage step | A hit on the vanguard | `attack-hit(self, target=VC)` | The ability Verthandi grants, Bandit Rum |
 | Close step | End of battle, G guardians return to the G zone, "until end of battle" effects expire | `battle-end(…)` | Nightstorm, Negrobone, the ability Megiddo grants, Minerva (stand), Genil (into soul) |
 
 When a rear-guard attacks, after the defender's guard step the game skips the drive step and goes straight to the damage step.

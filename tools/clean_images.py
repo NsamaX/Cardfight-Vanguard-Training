@@ -24,36 +24,25 @@ SLEEVE_SIZE = (440, 640)   # same as the first sleeve set; if the ratio differs,
 SLEEVES = {
 }
 
+# Folder in .temp/ → clan folder: every image in it (any depth) is saved as content/images/<clan>/<card code>.png,
+# the code read from the file name ("G-BT08-S29EN-SP.webp" -> "G-BT08_S29EN"), so it needs no card file yet
+FOLDERS = {
+    "new": "granblue",
+}
+
+# Raw file name → card corners (top-left, top-right, bottom-right, bottom-left) for photos and scans the automatic crop misses;
+# the card is straightened from these points instead
+CORNERS = {
+    "PR-0065EN.JPG.webp": [(7, 7), (339, 7), (339, 491), (7, 491)],
+    "PR-0373EN.jpg": [(18, 18), (278, 20), (274, 397), (17, 396)],
+}
+
 # Source file → card name (matching name in the card file)
 SOURCES = {
     "D-PV01-028EN-RR_(Sample).webp": "Light Elemental, Honoly",
     "G-FC03-049EN-RR.webp": "Air Element, Sebreeze",
     "G-RC02-006EN-ZR_(Sample).webp": "Zeroth Dragon of Distant Sea, Megiddo",
     "PR-0255EN.webp": "Light Element, Agleam",
-"new/BT02/0/BT02-026EN_R.webp": "Chappie the Ghostie",
-    "new/BT02/1/VGE_BT02-014EN.webp": "Gust Jinn",
-    "new/D-PV01/0/D-PV01-047EN-RR_(Sample).webp": "Rampage Shade",
-    "new/D-PV01/0/D-PV01-071EN-RR_(Sample).webp": "Dewey the Ghostie",
-    "new/G-BT06/0/G-BT06-094EN-C.webp": "Mick the Ghostie and Family",
-    "new/G-BT06/1/G-BT06-020EN-RR.webp": "Waterspout Djinn",
-    "new/G-BT06/1/G-BT06-040EN-R.webp": "Witch Doctor of Powdered Bone, Negrobone",
-    "new/G-BT06/2/G-BT06-019EN-RR.webp": "Witch Doctor of Languor, Negrolazy",
-    "new/G-BT06/2/G-BT06-087EN-C.webp": "Skeleton Cannoneer",
-    "new/G-CHB03/2/G-CHB03-026EN-R.webp": "King Serpent",
-    "new/G-CHB03/3/G-CHB03-006EN-RRR.webp": "Vampire Princess of Starlight, Nightrose",
-    "new/G-FC03/4/G-FC03-043EN-RR.webp": "Eclipse Dragonhulk, Deep Corpse Dragon",
-    "new/G-FC04/4/G-FC04-019EN-GR.webp": "Unfading Ship, Immortal Galleon",
-    "new/G-TD08/0/G-TD08-014EN.webp": "Undying Departed, Grenache",
-    "new/G-TD08/0/G-TD08-018EN.webp": "Rough Seas Banshee",
-    "new/G-TD08/2/G-TD08-007EN.webp": "Witch Doctor of the Rotten Sea, Negrorook",
-    "new/G-TD08/3/G-TD08-004EN.webp": "Vampire Princess of Night Fog, Nightrose",
-    "PR-0373EN.png": "Zombie Whale of the Ocean Depths",
-    "new/PR/4/PR-0415EN.webp": "Pirate King of the Roseate Twilight, Nightrose",
-    "new/V-SS09/3/V-SS09-129EN-RRR_(Sample).webp": "Mighty Rogue, Nightstorm",
-    "new/V-SS10/1/V-SS10-050EN-TD_(Sample).webp": "Tommy the Ghostie Brothers",
-    "new/V-SS10/4/V-SS10-032EN-TD_(Sample).webp": "Ghostie Great King, Obadiah",
-    "new/V-SS10/4/V-SS10-036EN-TD_(Sample).webp": "Diabolist of Solicitation, Negronora",
-    "new/V-SS10/4/V-SS10-038EN-TD_(Sample).webp": "Great Witch Doctor of Banquets, Negrolily",
 }
 
 
@@ -74,6 +63,24 @@ def clan_dir(clan):
 def file_code(card_id):
     """'G-CHB03/S11TH SP' -> 'G-CHB03_S11TH'"""
     return card_id.split()[0].replace("/", "_")
+
+
+def code_from_filename(name):
+    """'VGE_BT02-014EN.webp' -> 'BT02_014EN', 'G-BT08-S29EN-SP.webp' -> 'G-BT08_S29EN', 'PR-0663.jpg' -> 'PR_0663'"""
+    stem = re.sub(r"^VGE_", "", name.split(".")[0])
+    m = re.match(r"^(.+)-((?:[A-Z][A-Za-z]*:?)?\d+EN)(?:[-_].*)?$", stem) or re.match(r"^(.+)-(\d{3,})$", stem)
+    return f"{m.group(1)}_{m.group(2).replace(':', '')}" if m else None
+
+
+def clean(path):
+    corners = CORNERS.get(os.path.basename(path))
+    if corners:
+        tl, tr, br, bl = corners
+        im = Image.open(path).convert("RGB").transform(SIZE, Image.QUAD, (*tl, *bl, *br, *tr), Image.BICUBIC)
+    else:
+        im = crop_to_card(Image.open(path))
+    im = flatten(im).resize(SIZE, Image.LANCZOS)
+    return round_corners(normalize(im))
 
 
 def crop_to_card(im):
@@ -130,14 +137,23 @@ def main():
         if not os.path.exists(path):
             print(f"Skipped (no file): {src}")
             continue
-        im = crop_to_card(Image.open(path))
-        im = flatten(im).resize(SIZE, Image.LANCZOS)
-        im = round_corners(normalize(im))
+        im = clean(path)
         card_id, clan = ids[name]
         dst = os.path.join(clan, file_code(card_id) + ".png")
         os.makedirs(os.path.join(OUT, clan), exist_ok=True)
         im.save(os.path.join(OUT, dst), optimize=True)
         print(f"{src:34} -> content/images/{dst.replace(os.sep, '/')}")
+
+    for folder, clan in FOLDERS.items():
+        os.makedirs(os.path.join(OUT, clan), exist_ok=True)
+        files = sorted(f for f in glob.glob(os.path.join(SRC, folder, "**", "*"), recursive=True) if os.path.isfile(f))
+        for path in files:
+            code = code_from_filename(os.path.basename(path))
+            if not code:
+                print(f"Skipped (no card code in the name): {os.path.relpath(path, SRC)}")
+                continue
+            clean(path).save(os.path.join(OUT, clan, code + ".png"), optimize=True)
+            print(f"{os.path.relpath(path, SRC):40} -> content/images/{clan}/{code}.png")
 
     os.makedirs(SLEEVE_OUT, exist_ok=True)
     for src, name in SLEEVES.items():

@@ -1,0 +1,22 @@
+ids: ["G-TD08/003EN"]
+name: "Dragon Undead, Bone Dragon"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack(self)"
+    cond: ["GB(1)"]
+    cost: ["CB(1)"]
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Condition:** GB1 | **Timing:** When this unit attacks | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, this unit gets Power+3000 until end of that battle.

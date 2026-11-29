@@ -1,0 +1,25 @@
+ids: ["G-TD08/006EN"]
+name: "Pirate Swordsman, Colombard"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self, target=VC)"
+    cond: ["GB(1)", "self-boosted"]
+    cost: ["CB(1)"]
+    effect: ["call(drop→RC, n≤1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 | **Timing:** When this unit attacks a vanguard, if this unit is boosted | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, choose up to one card from your drop zone, and call it to (RC).
+notes: |
+  Engine gap: the condition self-boosted (this unit is boosted) doesn't exist yet, so the ability never activates.

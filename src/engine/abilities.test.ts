@@ -7,8 +7,8 @@ import type { Action, CardInstance, GameState, PlayerId } from "./types";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const K = {
-  mist: "G-CHB03/S11TH", star: "G-CHB03/002TH", gun: "G-BT06/087TH", serp: "PR/0256TH", bone: "G-BT06/040TH",
-  lazy: "G-CP06/019TH", tommy: "G-CHB03/S12TH", dewey: "PR/0740TH", crit: "PR/0632TH", rampage: "G-BT08/S32TH",
+  mist: "G-TD08/004EN", star: "G-CHB03/002TH", gun: "G-BT06/087TH", serp: "PR/0256TH", bone: "G-BT06/040TH",
+  lazy: "G-CP06/019TH", tommy: "G-CHB03/S12TH", dewey: "PR/0740TH", crit: "G-TD08/018EN", rampage: "G-BT08/S32TH",
   gunit: "PR/0686TH", lily: "G-CP08/S11TH", spout: "G-BT06/S11TH",
 };
 
@@ -220,7 +220,7 @@ describe("other abilities", () => {
   it("Nightstorm: at the end of a battle attacking the vanguard, calls from the drop to any RC other than its own circle (can call over a unit)", () => {
     newGame();
     const me = s.players.me;
-    me.circles = { vc: inst(K.mist), front_left: inst("G-BT06/083TH"), front_right: inst("G-TD08/007TH") };
+    me.circles = { vc: inst(K.mist), front_left: inst("G-BT06/083TH"), front_right: inst("G-TD08/007EN") };
     me.circles.front_left!.hollowed = true;
     me.gZone = [inst(K.gunit)];
     me.damage = [inst(K.bone)];
@@ -257,12 +257,12 @@ describe("other abilities", () => {
   it("Rough Seas Banshee: use ACT in the main phase, go to the soul and draw", () => {
     newGame();
     const me = s.players.me;
-    me.circles = { vc: inst(K.mist), back_left: inst("PR/0632TH") };
+    me.circles = { vc: inst(K.mist), back_left: inst("G-TD08/018EN") };
     Object.assign(s, { turn: 3, turnPlayer: "me", phase: "main", step: undefined });
     refreshAwaiting(s);
     const hand = me.hand.length;
     act("me", { type: "activate", cardUid: me.circles.back_left!.uid, abilityIndex: 0 });
-    expect(s.players.me.soul.some((c) => c.key === "PR/0632TH")).toBe(true);
+    expect(s.players.me.soul.some((c) => c.key === "G-TD08/018EN")).toBe(true);
     expect(s.players.me.hand).toHaveLength(hand + 1);
   });
 

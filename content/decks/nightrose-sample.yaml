@@ -1,18 +1,18 @@
 # Sample deck: Granblue Nightrose
 # Built only from cards in the library, for testing the program. Change the counts as you like
-# Cards are referenced by "card code" = the first part of the first id in the card file, e.g. "G-CHB03/S11TH SP" → G-CHB03/S11TH
+# Cards are referenced by "card code" = the first part of the first id in the card file, e.g. "G-TD08/004EN SP" → G-TD08/004EN
 
 name: Granblue Nightrose
 format: G
-starter: G-TD08/014TH          # Undying Departed, Grenache (counted in main)
-cover: G-CHB03/S11TH           # Vampire Princess of Night Fog, Nightrose
+starter: G-TD08/014EN          # Undying Departed, Grenache (counted in main)
+cover: G-TD08/004EN           # Vampire Princess of Night Fog, Nightrose
 
 main:                           # 50 cards
   # Grade 0
-  G-TD08/014TH: 1               # Grenache
+  G-TD08/014EN: 1               # Grenache
   BT02/026TH: 2                 # Chappie the Ghostie
   # 16 triggers
-  PR/0632TH: 4                  # Rough Seas Banshee (Critical)
+  G-TD08/018EN: 4                  # Rough Seas Banshee (Critical)
   G-BT08/S32TH: 4               # Rampage Shade (Critical)
   PR/0740TH: 4                  # Dewey the Ghostie (Heal)
   PR/0564TH: 4                  # Mick the Ghostie and Family (Stand)
@@ -26,9 +26,9 @@ main:                           # 50 cards
   G-CP06/019TH: 3               # Negrolazy
   G-BT06/087TH: 2               # Skeleton Cannoneer
   PR/0256TH: 2                  # King Serpent
-  G-TD08/007TH: 2               # Negrorook
+  G-TD08/007EN: 2               # Negrorook
   # Grade 3
-  G-CHB03/S11TH: 4              # Nightrose (Night Fog)
+  G-TD08/004EN: 4              # Nightrose (Night Fog)
   G-CHB03/002TH: 2              # Nightrose (Starlight)
   G-BT06/083TH: 2               # Nightstorm
   MB/065TH: 1                   # Zombie Whale of the Ocean Depths

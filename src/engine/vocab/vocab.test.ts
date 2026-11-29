@@ -12,7 +12,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Card texts the engine doesn't run yet. A new entry here means a card needs a new code in the vocabulary.
-const KNOWN_GAPS: string[] = [];
+const KNOWN_GAPS: string[] = [
+  "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown condition no-gift-this-fight",
+  "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown code gift in gift(Protect, 2)",
+  "Pirate King of Secret Schemes, Bandit Rum #4 CONT: unknown code attack-hit-always in attack-hit-always(self)",
+  "Lord's Shadow, Sultana #1 AUTO: unknown timing boost(self, target=VC)",
+  "Pirate Swordsman, Colombard #1 AUTO: unknown condition self-boosted",
+];
 
 describe("vocabulary", () => {
   it("every card's ability codes are known, except the listed gaps", () => {

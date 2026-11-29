@@ -1,0 +1,12 @@
+ids: ["G-TD08/005EN"]
+name: "Undead Knight of the Corrupting Sword"
+format: [G]
+type: normal
+grade: 2
+power: 10000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities: []

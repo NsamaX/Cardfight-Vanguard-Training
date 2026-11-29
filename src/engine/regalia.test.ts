@@ -524,7 +524,7 @@ describe("Urth", () => {
   });
 
   it("without a Regalia heart, nothing happens", () => {
-    strideUrth("G-CHB03/S11TH");   // Nightrose (Night Fog)
+    strideUrth("G-TD08/004EN");   // Nightrose (Night Fog)
     expect(keys(s.players.me.drop)).toEqual(expect.arrayContaining([K.norn, K.hemera]));
     expect(s.players.me.circles.vc!.grants ?? []).toHaveLength(0);
   });

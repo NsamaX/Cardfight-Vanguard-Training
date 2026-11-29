@@ -1,0 +1,27 @@
+ids: ["G-TD08/012EN"]
+name: "Freddy the Ghostie"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 0
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(GC, self)"
+    cost: ["discard(1)"]
+    effect: ["no-hit(own-attacked, until=battle-end)"]
+  - kind: "CONT"
+    effect: ["keyword(Sentinel)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC) | **Cost:** Choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, choose up to one of your units that is being attacked, and that unit cannot be hit until end of that battle.
+
+  ### CONT
+
+  - Sentinel

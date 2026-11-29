@@ -36,7 +36,7 @@ describe("what the bot sees", () => {
 describe("guard decisions", () => {
   const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
     ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
-  const MIST = "G-CHB03/S11TH", ROOK = "G-TD08/007TH", BONE = "G-BT06/040TH", MICK = "PR/0564TH", LAZY = "G-CP06/019TH", SPOUT = "G-BT06/S11TH";
+  const MIST = "G-TD08/004EN", ROOK = "G-TD08/007EN", BONE = "G-BT06/040TH", MICK = "PR/0564TH", LAZY = "G-CP06/019TH", SPOUT = "G-BT06/S11TH";
 
   // The bot is attacked by a 21,000 vanguard (bot vanguard 11,000), with 25,000 total Shield in hand
   function attacked(damage: number, target: "vc" | "front_left" = "vc", hand = [MICK, MICK, LAZY]) {
@@ -78,7 +78,7 @@ describe("guard decisions", () => {
 describe("no wasted plays (from a real game, seed 621023972)", () => {
   const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
     ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
-  const MIST = "G-CHB03/S11TH", STORM = "G-BT06/083TH", GUNIT = "PR/0686TH", BONE = "G-BT06/040TH", MICK = "PR/0564TH", TOMMY = "G-CHB03/S12TH", STAR = "G-CHB03/002TH", DEWEY = "PR/0740TH";
+  const MIST = "G-TD08/004EN", STORM = "G-BT06/083TH", GUNIT = "PR/0686TH", BONE = "G-BT06/040TH", MICK = "PR/0564TH", TOMMY = "G-CHB03/S12TH", STAR = "G-CHB03/002TH", DEWEY = "PR/0740TH";
   const bot = new VanguardBot(db, "normal", decks, 1);
 
   it("Nightstorm at battle end: no card in the drop zone to call, doesn't pay CB", async () => {
@@ -129,7 +129,7 @@ describe("no wasted plays (from a real game, seed 621023972)", () => {
     s.players.bot.hand = [inst(s, DEWEY)];
     s.players.bot.gZone = [inst(s, GUNIT), inst(s, "G-FC04/043TH", false), inst(s, "G-FC04/043TH", false)];   // GB1
     s.players.bot.soul = [inst(s, BONE)];
-    s.players.bot.drop = [inst(s, STORM), inst(s, "G-CP06/019TH"), inst(s, "PR/0632TH")];
+    s.players.bot.drop = [inst(s, STORM), inst(s, "G-CP06/019TH"), inst(s, "G-TD08/018EN")];
     s.players.bot.damage = Array.from({ length: 4 }, () => inst(s, BONE));
     Object.assign(s, { turn: 7, turnPlayer: "me", phase: "battle", step: "guard", mulliganDone: ["me", "bot"],
       battle: { attacker: "vc", target: "vc", drivesLeft: 0, damageLeft: 0 } });
@@ -140,7 +140,7 @@ describe("no wasted plays (from a real game, seed 621023972)", () => {
     }
     const gc = s.players.bot.guardian.map((g) => g.key);
     expect(gc).toContain("G-FC04/043TH");
-    expect(gc).toContain("PR/0632TH");
+    expect(gc).toContain("G-TD08/018EN");
     expect(gc).not.toContain(STORM);
   });
 });
@@ -175,12 +175,12 @@ describe("bot formulas", () => {
   it("Grunatch loop: Nightrose chooses to call Grunatch back, CC2 twice (CC4) in one turn", async () => {
     let s = createGame(db, { seed: 3, decks, firstPlayer: "bot" });
     const b = s.players.bot;
-    b.circles = { vc: inst(s, "G-CHB03/S11TH"), back_center: inst(s, "G-TD08/014TH"), front_left: inst(s, "G-BT06/083TH") };
+    b.circles = { vc: inst(s, "G-TD08/004EN"), back_center: inst(s, "G-TD08/014EN"), front_left: inst(s, "G-BT06/083TH") };
     b.circles.back_center!.hollowed = true;
     b.circles.front_left!.hollowed = true;
     b.gZone = [inst(s, "PR/0686TH"), inst(s, "PR/0686TH")];                     // GB2
     b.damage = Array.from({ length: 4 }, () => inst(s, "G-BT06/040TH", false));   // no CB left
-    s.players.me.circles = { vc: inst(s, "G-CHB03/S11TH") };
+    s.players.me.circles = { vc: inst(s, "G-TD08/004EN") };
     Object.assign(s, { turn: 6, turnPlayer: "bot", phase: "battle", step: "attack", mulliganDone: ["me", "bot"] });
     refreshAwaiting(s);
     const bot = new VanguardBot(db, "normal", decks, 1);
@@ -194,7 +194,7 @@ describe("bot formulas", () => {
 describe("pro formulas: read the opponent and plan the whole turn", () => {
   const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
     ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
-  const MIST = "G-CHB03/S11TH", GUNIT = "PR/0686TH", BONE = "G-BT06/040TH", MICK = "PR/0564TH";
+  const MIST = "G-TD08/004EN", GUNIT = "PR/0686TH", BONE = "G-BT06/040TH", MICK = "PR/0564TH";
   const xdb = withHidden(db);
 
   // Bot's turn in the battle phase: bot has a G vanguard (26,000) + the given front row; opponent (me) at damage dmg with the given hand
@@ -284,7 +284,7 @@ describe("deck combos", () => {
     const cannon = r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "G-BT06/087TH" && c.steps.length === 2)!.profile;
     expect(cannon).toMatchObject({ cb: 2, cbNeed: 2, gb: 1, flipG: 1, draw: 1, disrupt: { ownTurn: 1, oppTurn: 0 } });
     expect(cannon.attacks.some((a) => a.crit === 2)).toBe(true);
-    const grunash = r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014TH") && c.profile.cc > 0)!.profile;
+    const grunash = r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)!.profile;
     expect(grunash).toMatchObject({ cc: 2, gb: 1, cb: 0 });
     const nora = r.combos.find((c) => c.steps[0].key === "G-FC04/043TH" && c.steps.length === 2)!.profile;
     expect(nora.shield).toBeGreaterThan(15000);
@@ -293,10 +293,10 @@ describe("deck combos", () => {
 
   it("marks vanguard-only pieces as VC, tags phase, and lists how to get drop pieces there", () => {
     const r = analyze(db, deck);
-    const nightFog = r.combos.find((c) => c.steps.some((s) => s.key === "G-CHB03/S11TH" && s.ability === 0))!;
-    expect(nightFog.steps.find((s) => s.key === "G-CHB03/S11TH")!.at).toBe("VC");
+    const nightFog = r.combos.find((c) => c.steps.some((s) => s.key === "G-TD08/004EN" && s.ability === 0))!;
+    expect(nightFog.steps.find((s) => s.key === "G-TD08/004EN")!.at).toBe("VC");
     expect(r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "PR/0256TH")?.phase).toBe("late");
-    expect(r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014TH") && c.profile.cc > 0)?.kind).toBe("farm");
+    expect(r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)?.kind).toBe("farm");
     const cannon = r.enablers.drop.get("G-BT06/087TH")!;
     expect(cannon).toEqual(expect.arrayContaining([{ how: "search", key: "BT02/026TH", ability: 0 }, { how: "hollow" }, { how: "guard" }]));
     expect(r.setupPiece.drop.get("G-BT06/087TH")).toBeGreaterThan(0);

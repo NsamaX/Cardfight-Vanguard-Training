@@ -1,0 +1,12 @@
+ids: ["G-TD08/009EN"]
+name: "Parting Shade"
+format: [G]
+type: normal
+grade: 1
+power: 8000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities: []

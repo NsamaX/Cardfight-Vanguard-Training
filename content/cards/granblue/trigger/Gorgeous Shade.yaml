@@ -1,0 +1,14 @@
+ids: ["G-TD08/015EN"]
+name: "Gorgeous Shade"
+format: [G]
+type: trigger
+trigger: draw
+grade: 0
+power: 5000
+shield: 5000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Ghost"
+clan: "Granblue"
+abilities: []

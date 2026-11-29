@@ -1,0 +1,25 @@
+ids: ["G-TD08/013EN"]
+name: "Lord's Shadow, Sultana"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "boost(self, target=VC)"
+    cond: ["GB(1)"]
+    effect: ["power(+4000, boosted, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 | **Timing:** When this unit boosts a vanguard
+    - **Effect:** The boosted unit gets Power+4000 until end of that battle.
+notes: |
+  Engine gap: the timing boost(self, target=VC) (when this unit boosts a vanguard) doesn't exist yet, so the ability never activates.
+  The target boosted is defined for battle-end(self, did=boost-RC); check it also works at boost time.
