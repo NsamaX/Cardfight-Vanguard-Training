@@ -105,7 +105,6 @@ export function strideOnto(db: CardDB, s: GameState, p: PlayerId, gUid: string, 
   const heart = ps.circles.vc!;
   // The old vanguard's (about to become the heart) AUTO (VC) "when your G unit strides" must be checked while it's still on VC
   emit(db, s, { kind: "stride", player: p, uid: g.uid, key: g.key });
-  leaveLegion(db, s, p);
   g.faceUp = true;
   g.rested = heart.rested;
   ps.heart = heart;
@@ -114,7 +113,7 @@ export function strideOnto(db: CardDB, s: GameState, p: PlayerId, gUid: string, 
   moved(db, s, { player: p, uid: g.uid, key: g.key, from: "G", to: "VC" });
 }
 
-// The vanguard stops being the vanguard (ridden upon, or becomes a heart): its Legion mate goes to the soul
+// The Legion vanguard is ridden upon (also as the heart under a G unit): its mate goes to the soul. Striding keeps the Legion
 function leaveLegion(db: CardDB, s: GameState, p: PlayerId) {
   const mate = s.players[p].mate;
   if (mate) moveCard(db, s, mate.uid, "soul");
@@ -139,7 +138,7 @@ export function rideOnto(db: CardDB, s: GameState, p: PlayerId, uid: string, out
   const underG = !!ps.heart;
   const old = underG ? ps.heart! : ps.circles.vc!;
   inst.rested = rest ?? old.rested;
-  if (!underG) leaveLegion(db, s, p);
+  leaveLegion(db, s, p);
   ps.soul.push(reset(old));
   moved(db, s, { player: p, uid: old.uid, key: old.key, from: "VC", to: "soul" });
   if (underG) ps.heart = inst; else ps.circles.vc = inst;

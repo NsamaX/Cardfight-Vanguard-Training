@@ -6,11 +6,11 @@ import { presetDecks } from "../data/decks";
 import { blocked } from "./abilities";
 import { apply, createGame, refreshAwaiting, usableActs } from "./game";
 import { attackPowerOf, criticalOf, powerOf } from "./rules";
-import { rideOnto } from "./zones";
+import { returnGUnit, rideOnto, strideOnto } from "./zones";
 import type { Action, CardInstance, GameState, PlayerId } from "./types";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
-const NOIR = "BT17/023EN", BLANC = "BT17/052EN", GRIS = "BT17/133EN", COCYTUS = "BT06/003EN", NIGHTMARE = "BT06/031EN", SKELETON_KNIGHT = "BT06/028EN";
+const NOIR = "BT17/023EN", BLANC = "BT17/052EN", GRIS = "BT17/133EN", COCYTUS = "BT06/003EN", NIGHTMARE = "BT06/031EN", SKELETON_KNIGHT = "BT06/028EN", BAD_BOUNTY = "V-SS05/020EN";
 
 let s: GameState;
 const act = (p: PlayerId, a: Action) => { s = apply(db, s, p, a).state; };
@@ -104,6 +104,31 @@ describe("Legion", () => {
     act("me", { type: "order-queue", index: s.queue.filter((e) => e.owner === "me").indexOf(entry) });
     expect(s.resolving?.choice).toMatchObject({ kind: "cards", min: 1, max: 1 });
     expect(me().drop).toHaveLength(3);
+  });
+
+  it("striding keeps the mate: the G unit gets only the heart's Power, and the Legion goes on after the G unit returns", () => {
+    const { noir, blanc } = setup();
+    legion(noir, blanc);
+    const g = inst(BAD_BOUNTY);
+    me().gZone.push(g);
+    strideOnto(db, s, "me", g.uid, []);
+    expect(me().mate?.uid).toBe(blanc.uid);
+    expect(attackPowerOf(db, me(), "vc")).toBe(15000 + 11000);
+    returnGUnit(db, s, "me", []);
+    expect(me().mate?.uid).toBe(blanc.uid);
+    expect(attackPowerOf(db, me(), "vc")).toBe(20000);
+  });
+
+  it("riding onto the heart while strided ends the Legion: the mate goes to the soul", () => {
+    const { noir, blanc } = setup();
+    legion(noir, blanc);
+    const g = inst(BAD_BOUNTY), next = inst(COCYTUS);
+    me().gZone.push(g);
+    me().hand.push(next);
+    strideOnto(db, s, "me", g.uid, []);
+    rideOnto(db, s, "me", next.uid, []);
+    expect(me().mate).toBeUndefined();
+    expect(me().soul.map((c) => c.uid)).toEqual(expect.arrayContaining([noir.uid, blanc.uid]));
   });
 
   it("riding a new vanguard puts the mate into the soul with the old vanguard", () => {

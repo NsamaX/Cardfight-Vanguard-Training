@@ -43,9 +43,11 @@ export function powerOf(db: CardDB, ps: PlayerState, circle: Circle): number {
   return base + modSum(inst, "power");
 }
 
-// Power of an attacking unit: a Legion vanguard attacks with its mate's Power added (defending, it has only its own)
+// Power of an attacking unit: a Legion vanguard attacks with its mate's Power added (defending, it has only its own).
+// A G unit strided on a Legion gets only the heart's Power; the mate stays and the Legion goes on when the G unit returns
 export function attackPowerOf(db: CardDB, ps: PlayerState, circle: Circle): number {
-  const mate = circle === "vc" ? ps.mate : undefined;
+  const vc = ps.circles.vc;
+  const mate = circle === "vc" && vc && db[vc.key].type !== "g-unit" ? ps.mate : undefined;
   return powerOf(db, ps, circle) + (mate ? (db[mate.key].power ?? 0) + modSum(mate, "power") : 0);
 }
 

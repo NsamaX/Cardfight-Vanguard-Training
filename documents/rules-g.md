@@ -70,7 +70,8 @@ The rules the program implements, and the reference for writing card ability cod
   - Attacked: only the vanguard's Power.
   - Critical and drive checks: the vanguard's (grade 3: 2 drive checks).
   - Some abilities trigger when a unit Legions, or need the vanguard to be Legion.
-- **Ridden upon:** the mate goes to the soul with the old vanguard.
+- **Ridden upon:** the mate goes to the soul with the old vanguard (also when a card rides onto the heart while strided).
+- **Stride:** the mate stays. The G unit gets only the heart's (the main card's) Power, not the mate's; when the G unit returns at the end of the turn, the pair is Legion again.
 
 ## Generation Break (GB)
 
