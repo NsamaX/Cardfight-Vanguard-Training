@@ -31,15 +31,15 @@ main:                           # 50 cards
   G-TD08/004EN: 4              # Nightrose (Night Fog)
   G-CHB03/006EN: 2              # Nightrose (Starlight)
   G-BT06/083TH: 2               # Nightstorm
-  MB/065TH: 1                   # Zombie Whale of the Ocean Depths
+  PR/0373EN: 1                   # Zombie Whale of the Ocean Depths
 
 g_zone:                         # 14 cards (max 16)
-  PR/0686TH: 4                  # Nightrose (G)
+  PR/0415EN: 4                  # Nightrose (G)
   G-CP06/037TH: 1               # Obadiah
-  G-FC04/019TH: 1               # Immortal Galleon
+  G-FC04/019EN: 1               # Immortal Galleon
   G-BT13/002TH: 1               # Megiddo
   G-FC03/049TH: 1               # Sebreeze
   G-CP08/S11TH: 2               # Negrolily
   G-FC04/043TH: 2               # Negronora
-  G-FC03/043TH: 1               # Deep Corpse Dragon
+  G-FC03/043EN: 1               # Deep Corpse Dragon
   MB/044TH: 1                   # Agleam

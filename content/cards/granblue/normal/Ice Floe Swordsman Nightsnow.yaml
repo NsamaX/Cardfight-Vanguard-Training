@@ -1,0 +1,31 @@
+ids: ["FC02/022EN"]
+name: "Ice Floe Swordsman, Nightsnow"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["LB(4)", "1/turn"]
+    cost: ["CB(1)", "retire-own(1)"]
+    effect: ["call(drop→RC, n=1)", "power(+5000, called, until=turn-end)"]
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["vc-grade=3"]
+    cost: ["CB(2)", "SB(2)"]
+    effect: ["ride(self, rest)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC | **Condition:** LB4 | **Cost:** CB1, choose one of your rear-guards, and retire it
+    - **Effect:** Choose a card from your drop zone, call it to (RC), and that unit gets Power+5000 until end of turn. This ability cannot be used for the rest of that turn.
+  - **Zone:** Drop zone | **Cost:** CB2, SB2
+    - **Effect:** If you have a grade 3 vanguard, ride this card as [Rest].
+notes: |
+  "This ability cannot be used for the rest of that turn" is coded as 1/turn.
+  Engine gaps: Limit Break LB(4) and ride(self) from the drop zone don't exist yet, so neither ACT can be used.

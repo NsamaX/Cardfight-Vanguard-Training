@@ -1,0 +1,14 @@
+ids: ["PR/0360EN"]
+name: "Jimmy the Ghostie"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Ghost"
+clan: "Granblue"
+abilities: []

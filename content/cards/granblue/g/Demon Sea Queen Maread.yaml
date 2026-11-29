@@ -1,0 +1,32 @@
+ids: ["G-FC03/007EN GR"]
+name: "Demon Sea Queen, Maread"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["CB(1)", "flip-G-up(1)", "discard(1)"]
+    effect: ["call(drop→RC, n≤G-faceup(same-name), filter=normal-unit & grade-sum≤4, to=different)", "power(+called-power, self, until=turn-end)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1, choose a face down card from your G zone, turn it face up, choose a card from your hand, and discard it
+    - **Effect:** Choose up to the same number of normal units from your drop zone as the number of face up cards named "Demon Sea Queen, Maread" in your G zone with the sum of their grades being 4 or less, call them to separate (RC), and increase this unit's Power by the sum of the original Power of the units called with this effect until end of turn.
+notes: |
+  Engine gap: the filter grade-sum≤4 doesn't exist yet, so nothing is called. Also check the amount called-power (sum of the called units' original Power) and n≤G-faceup(same-name).

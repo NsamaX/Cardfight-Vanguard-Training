@@ -7,7 +7,7 @@ import { powerOf } from "./rules";
 import type { Card, CardInstance, GameState } from "./types";
 
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
-const WHALE = "MB/065TH", INANNA = "G-BT14/019TH", ANGELICA = "G-BT14/020TH", HEMERA = "EB12/006TH", FLAP = "G-BT14/039TH";
+const WHALE = "PR/0373EN", INANNA = "G-BT14/019TH", ANGELICA = "G-BT14/020TH", HEMERA = "EB12/006TH", FLAP = "G-BT14/039TH";
 
 let s: GameState;
 const inst = (key: string, faceUp = true): CardInstance => ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });

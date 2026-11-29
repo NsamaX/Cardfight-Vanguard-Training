@@ -1,0 +1,29 @@
+ids: ["G-FC02/043EN RR"]
+name: "Seven Seas Sage, Plegeton"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "drop"
+    timing: "phase-start(ride, own)"
+    cond: ["vc-grade≥2", "vc-name(\"Seven Seas\")"]
+    cost: ["CB(2)"]
+    effect: ["ride(self, rest)"]
+  - kind: "AUTO"
+    timing: "enter(VC, self)"
+    effect: ["call(drop→RC, n≤1)", "retire(own, target=called, at=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** Drop Zone | **Timing:** At the beginning of your ride phase | **Cost:** CB2
+    - **Effect:** If you have a grade 2 or greater vanguard with "Seven Seas" in its card name, you may pay the cost. If you do, ride this card as [Rest].
+  - **Timing:** When this unit is placed on (VC)
+    - **Effect:** Choose up to one card from your drop zone, call it to (RC), and at the end of that turn, retire the unit called with this effect.
+notes: |
+  Engine gap: ride(self) from the drop zone doesn't exist yet, so the first ability does nothing.

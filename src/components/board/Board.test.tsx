@@ -119,7 +119,7 @@ describe("board", () => {
   });
 
   it.skip("strides through the G zone, then can choose the critical trigger target", () => {
-    const MIST = "G-TD08/004EN", STAR = "G-CHB03/006EN", GUNIT = "PR/0686TH", CRIT = "G-TD08/018EN";
+    const MIST = "G-TD08/004EN", STAR = "G-CHB03/006EN", GUNIT = "PR/0415EN", CRIT = "G-TD08/018EN";
     const s = createGame(db, { seed: 9, firstPlayer: "me", decks: { me: deck, bot: deck } });
     Object.assign(s, { phase: "ride", step: "stride", turn: 3, turnPlayer: "me", mulliganDone: ["me", "bot"] });
     s.players.me.circles.vc = inst(s, MIST);
@@ -150,7 +150,7 @@ describe("board", () => {
 
   it.skip("clicks through the whole off-turn shot combo on screen", () => {
     autoDecline = false;
-    const K = { mist: "G-TD08/004EN", star: "G-CHB03/006EN", serp: "G-CHB03/026EN", lazy: "G-BT06/019EN", dewey: "PR/0740TH", gunit: "PR/0686TH", lily: "G-CP08/S11TH" };
+    const K = { mist: "G-TD08/004EN", star: "G-CHB03/006EN", serp: "G-CHB03/026EN", lazy: "G-BT06/019EN", dewey: "PR/0740TH", gunit: "PR/0415EN", lily: "G-CP08/S11TH" };
     const s = createGame(db, { seed: 11, firstPlayer: "me", decks: { me: deck, bot: deck } });
     const me = s.players.me, bot = s.players.bot;
     const down = (k: string) => ({ ...inst(s, k), faceUp: false });

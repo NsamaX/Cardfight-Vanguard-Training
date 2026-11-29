@@ -1,0 +1,25 @@
+ids: ["PR/0663"]
+name: "Flame Chef, Dee"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Zombie"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "to-drop(self, from=RC, by=own-effect-or-cost)"
+    cond: ["GB(1)"]
+    cost: ["CB(1)", "discard(1)"]
+    effect: ["draw(1)", "power(+2000, own-unit, filter=rear-guard, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Condition:** GB1 | **Timing:** When this unit is put into the drop zone from (RC) by the effect or cost of your card | **Cost:** CB1, choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, draw a card, choose one of your rear-guards, and it gets Power+2000 until end of turn.
+notes: |
+  Only a Japanese printing was found (PR/0663, 炎の料理人 ディー); the name and text are translated by Claude from the Japanese card, so check them against an English source.
+  Engine gap: the filter rear-guard doesn't exist yet, so the +2000 is skipped. Also check that to-drop accepts by=own-effect-or-cost.

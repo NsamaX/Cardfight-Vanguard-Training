@@ -1,0 +1,38 @@
+ids: ["PR/0242EN"]
+name: "Sea Rumble Banshee"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["GB(1)"]
+    cost: ["CB(1)", "retire-own(1)"]
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    timing: "enter(RC, self, by=name(\"Sea Rumble Banshee\"))"
+    cond: ["self-hollowed"]
+    effect: ["power(+2000, self, until=turn-end)", "grant(AUTO[to-drop(self, from=RC, by=hollow) → CC(1)], self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Timing:** When this unit is placed on (RC) due to the effect of your "Sea Rumble Banshee"
+    - **Effect:** If this unit is hollowed, until end of turn, this unit gets Power+2000, and "AUTO: When this unit is put into the drop zone from (RC) due to the effect of the hollow ability, CC1.".
+
+  ### ACT
+
+  - **Zone:** Drop zone | **Condition:** GB1 | **Cost:** CB1, choose one of your rear-guards, and retire it
+    - **Effect:** Call this card to (RC).
+notes: |
+  Check that enter(RC, self, by=…) only fires when the call came from a "Sea Rumble Banshee" (its own ACT); if not, it fires on any placement.
+  Both AUTO abilities trigger on the same placement; the bonus only applies if the player resolves Hollow first.

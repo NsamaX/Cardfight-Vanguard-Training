@@ -1,0 +1,30 @@
+ids: ["G-FC02/020EN RRR"]
+name: "Loved by the Seven Seas, Nightmist"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn", "heart-name(\"Seven Seas\")"]
+    cost: ["CB(1)"]
+    effect: ["call(drop→RC, n≤2, to=different)", "retire(own, target=called, at=turn-end)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1
+    - **Effect:** If you have a heart card with "Seven Seas" in its card name, choose up to two cards from your drop zone, call them to separate (RC), and at the end of that turn, retire the units called with this effect.

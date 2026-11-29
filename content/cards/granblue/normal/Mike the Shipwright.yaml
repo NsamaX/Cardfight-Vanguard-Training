@@ -1,0 +1,29 @@
+ids: ["G-RC01/026EN RR"]
+name: "Mike the Shipwright"
+format: [G]
+type: normal
+grade: 1
+power: 5000
+shield: 5000
+critical: 1
+skill: boost
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "CONT"
+    effect: ["deck-limit(16)"]
+  - kind: "ACT"
+    zone: "VC/RC"
+    cost: ["rc-to-soul(1, filter=name(\"Mike the Shipwright\") & not-self)"]
+    effect: ["power(+self-power, self, until=turn-end)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC/RC | **Cost:** Choose one of your other "Mike the Shipwright" on (RC), and put it into your soul
+    - **Effect:** Increase this unit's Power by this unit's Power until end of turn.
+
+  ### CONT
+
+  - You may have up to sixteen "Mike the Shipwright" in your deck.
+notes: |
+  Engine gaps: deck-limit (more than four copies in a deck) and the cost rc-to-soul don't exist yet. Deck building still allows only four copies, and the ACT can't be used. Also check the amount self-power.

@@ -1,0 +1,24 @@
+ids: ["PR/0009EN"]
+name: "King Seahorse"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Kraken"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(boosted)"
+    cost: ["discard(1)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When an attack hits during the battle that this unit boosted | **Cost:** Choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, draw a card.
+notes: |
+  Check that the timing attack-hit(boosted) fires for the unit this card boosted.

@@ -1,0 +1,36 @@
+ids: ["G-RC01/011EN RRR"]
+name: "Lord of the Seven Seas, Nightmist"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=Granblue)"
+    cond: ["LB(4)"]
+    effect: ["power(+10000, own-VC, until=turn-end)", "call(drop→RC, n≤2, filter=Granblue)", "power(+5000, called, until=turn-end)", "retire(own, target=called, at=turn-end)"]
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["own-turn", "count-rc(Granblue)≥4"]
+    effect: ["power(+2000, self)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Lord)"]
+text: |
+  ### AUTO
+
+  - **Condition:** LB4 | **Timing:** When a <<Granblue>> rides this unit
+    - **Effect:** Choose your vanguard, and until end of turn, that unit gets Power+10000 and choose up to two <<Granblue>> from your drop zone, call them to (RC), those units called with this effect get Power+5000 until end of turn, and at the end of that turn, retire those units.
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** During your turn, if the number of <<Granblue>> rear-guards you have is four or more, this unit gets Power+2000.
+  - **Zone:** VC/RC
+    - **Effect:** Lord
+notes: |
+  Engine gaps: Limit Break LB(4) and the counter count-rc don't exist yet, so neither ability works. Lord is a placeholder keyword.

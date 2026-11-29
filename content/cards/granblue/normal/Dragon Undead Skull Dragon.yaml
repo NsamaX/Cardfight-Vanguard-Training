@@ -1,0 +1,33 @@
+ids: ["PR/0008EN"]
+name: "Dragon Undead, Skull Dragon"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self)"
+    cond: ["vc-clan(Granblue)"]
+    effect: ["power(+3000, self, until=battle-end)", "retire(self, at=turn-end)"]
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["CB(1)", "retire-own(1, filter=grade≥2 & Granblue)"]
+    effect: ["call(self→RC)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit attacks
+    - **Effect:** If you have a <<Granblue>> vanguard, this unit gets Power+3000 until end of that battle, and at the beginning of the end phase of that turn, retire this unit.
+
+  ### ACT
+
+  - **Zone:** Drop zone | **Cost:** CB1, choose one of your grade 2 or greater <<Granblue>> rear-guards, and retire it
+    - **Effect:** If you have a <<Granblue>> vanguard, call this card to (RC).
+notes: |
+  "At the beginning of the end phase" is coded as at=turn-end.

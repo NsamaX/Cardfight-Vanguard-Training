@@ -1,0 +1,32 @@
+ids: ["G-FC01/043EN RR"]
+name: "Pirate King of the Abyss, Blueheart"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["CB(1)"]
+    effect: ["call(drop→RC, n≤2, to=different-occupied)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1
+    - **Effect:** Choose up to two cards from your drop zone, and call them to separate (RC) with a unit.
+notes: |
+  Check that call() accepts to=different-occupied (separate circles that already have a unit); if not, the cards may go to empty circles.

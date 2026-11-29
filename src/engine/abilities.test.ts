@@ -9,7 +9,7 @@ const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const K = {
   mist: "G-TD08/004EN", star: "G-CHB03/006EN", gun: "G-BT06/087EN", serp: "G-CHB03/026EN", bone: "G-BT06/040EN",
   lazy: "G-BT06/019EN", tommy: "G-CHB03/S12TH", dewey: "PR/0740TH", crit: "G-TD08/018EN", rampage: "G-BT08/S32TH",
-  gunit: "PR/0686TH", lily: "G-CP08/S11TH", spout: "G-BT06/020EN",
+  gunit: "PR/0415EN", lily: "G-CP08/S11TH", spout: "G-BT06/020EN",
 };
 
 let s: GameState;
@@ -195,7 +195,7 @@ describe("pressing next with pending abilities", () => {
     me.circles = { vc: inst(K.mist) };
     me.hand = [inst(K.star)];
     me.damage = [inst(K.bone)];
-    me.gZone = [inst("G-FC04/019TH", false), ...Array.from({ length: 8 }, () => inst(K.gunit))];
+    me.gZone = [inst("G-FC04/019EN", false), ...Array.from({ length: 8 }, () => inst(K.gunit))];
     me.drop = [inst("G-BT06/083TH"), inst("G-BT06/094EN")];
     s.players.bot.circles.vc = inst(K.mist);
     Object.assign(s, { turn: 3, turnPlayer: "me", phase: "ride", step: "stride" });

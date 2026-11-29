@@ -1,0 +1,32 @@
+ids: ["G-FC01/020EN RRR"]
+name: "Ice Prison Hades Deity, Cocytus Negative"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn", "heart-name(\"Cocytus\")"]
+    cost: ["CB(1)", "mill(3)"]
+    effect: ["call(drop→RC, n=1)", "call(drop→RC, n=1, filter=grade≤1, if=called(name(\"Cocytus\"))≥1)", "power(+4000, called, until=turn-end, if=called(name(\"Cocytus\"))≥1)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1, put three cards from the top of your deck into your drop zone
+    - **Effect:** If you have a heart card with "Cocytus" in its card name, choose a card from your drop zone, and call it to (RC). Then, if the unit called with this effect has "Cocytus" in its card name, choose a grade 1 or less card from your drop zone, call it to (RC), and that unit gets Power+4000 until end of turn.
+notes: |
+  The +4000 should go only to the second (grade 1 or less) unit; called may also include the first. Check against the engine.

@@ -13,7 +13,7 @@ const K = {
   bone: "G-BT06/040EN",    // grade 1, 7000
   crit: "G-TD08/018EN",       // Critical trigger, 4000
   heal: "PR/0740TH",       // Heal trigger
-  gunit: "PR/0686TH",      // G unit 15000+
+  gunit: "PR/0415EN",      // G unit 15000+
   lily: "G-CP08/S11TH",    // G guardian Shield 15000
 };
 

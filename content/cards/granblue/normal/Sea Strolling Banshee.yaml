@@ -1,0 +1,22 @@
+ids: ["G-RC01/042EN R"]
+name: "Sea Strolling Banshee"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self, from=drop)"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["CB(1)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) from your drop zone | **Cost:** CB1
+    - **Effect:** If you have a <<Granblue>> vanguard, you may pay the cost. If you do, draw a card.

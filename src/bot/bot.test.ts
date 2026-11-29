@@ -78,7 +78,7 @@ describe("guard decisions", () => {
 describe("no wasted plays (from a real game, seed 621023972)", () => {
   const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
     ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
-  const MIST = "G-TD08/004EN", STORM = "G-BT06/083TH", GUNIT = "PR/0686TH", BONE = "G-BT06/040EN", MICK = "G-BT06/094EN", TOMMY = "G-CHB03/S12TH", STAR = "G-CHB03/006EN", DEWEY = "PR/0740TH";
+  const MIST = "G-TD08/004EN", STORM = "G-BT06/083TH", GUNIT = "PR/0415EN", BONE = "G-BT06/040EN", MICK = "G-BT06/094EN", TOMMY = "G-CHB03/S12TH", STAR = "G-CHB03/006EN", DEWEY = "PR/0740TH";
   const bot = new VanguardBot(db, "normal", decks, 1);
 
   it("Nightstorm at battle end: no card in the drop zone to call, doesn't pay CB", async () => {
@@ -111,7 +111,7 @@ describe("no wasted plays (from a real game, seed 621023972)", () => {
     s.players.me.circles.vc!.mods.push({ stat: "critical", value: 1, source: "effect", until: "turn-end" }, { stat: "power", value: 10000, source: "effect", until: "turn-end" });
     s.players.me.circles.front_left!.rested = true;
     s.players.me.circles.back_left!.rested = true;
-    s.players.bot.circles = { vc: inst(s, "MB/065TH") };
+    s.players.bot.circles = { vc: inst(s, "PR/0373EN") };
     s.players.bot.hand = [MICK, MICK, TOMMY].map((k) => inst(s, k));
     s.players.bot.damage = Array.from({ length: 4 }, () => inst(s, BONE));
     Object.assign(s, { turn: 7, turnPlayer: "me", phase: "battle", step: "guard", mulliganDone: ["me", "bot"],
@@ -178,7 +178,7 @@ describe("bot formulas", () => {
     b.circles = { vc: inst(s, "G-TD08/004EN"), back_center: inst(s, "G-TD08/014EN"), front_left: inst(s, "G-BT06/083TH") };
     b.circles.back_center!.hollowed = true;
     b.circles.front_left!.hollowed = true;
-    b.gZone = [inst(s, "PR/0686TH"), inst(s, "PR/0686TH")];                     // GB2
+    b.gZone = [inst(s, "PR/0415EN"), inst(s, "PR/0415EN")];                     // GB2
     b.damage = Array.from({ length: 4 }, () => inst(s, "G-BT06/040EN", false));   // no CB left
     s.players.me.circles = { vc: inst(s, "G-TD08/004EN") };
     Object.assign(s, { turn: 6, turnPlayer: "bot", phase: "battle", step: "attack", mulliganDone: ["me", "bot"] });
@@ -194,7 +194,7 @@ describe("bot formulas", () => {
 describe("pro formulas: read the opponent and plan the whole turn", () => {
   const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
     ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
-  const MIST = "G-TD08/004EN", GUNIT = "PR/0686TH", BONE = "G-BT06/040EN", MICK = "G-BT06/094EN";
+  const MIST = "G-TD08/004EN", GUNIT = "PR/0415EN", BONE = "G-BT06/040EN", MICK = "G-BT06/094EN";
   const xdb = withHidden(db);
 
   // Bot's turn in the battle phase: bot has a G vanguard (26,000) + the given front row; opponent (me) at damage dmg with the given hand
@@ -271,7 +271,7 @@ describe("bots playing each other", () => {
 describe("deck combos", () => {
   it("finds combos from ability code, classifies them, and keeps the pieces in hand", () => {
     const r = analyze(db, deck);
-    const nightroseG = r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "G-CHB03/026EN");
+    const nightroseG = r.combos.find((c) => c.steps[0].key === "PR/0415EN" && c.steps[1]?.key === "G-CHB03/026EN");
     expect(nightroseG?.kind).toBe("finisher");
     expect(nightroseG?.steps[1].at).toBe("drop");
     expect(r.combos.find((c) => c.steps[0].key === "G-CP08/S11TH")?.kind).toBe("defense");
@@ -281,7 +281,7 @@ describe("deck combos", () => {
 
   it("records each combo's resources, attacks, defense, and disruption", () => {
     const r = analyze(db, deck);
-    const cannon = r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "G-BT06/087EN" && c.steps.length === 2)!.profile;
+    const cannon = r.combos.find((c) => c.steps[0].key === "PR/0415EN" && c.steps[1]?.key === "G-BT06/087EN" && c.steps.length === 2)!.profile;
     expect(cannon).toMatchObject({ cb: 2, cbNeed: 2, gb: 1, flipG: 1, draw: 1, disrupt: { ownTurn: 1, oppTurn: 0 } });
     expect(cannon.attacks.some((a) => a.crit === 2)).toBe(true);
     const grunash = r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)!.profile;
@@ -295,7 +295,7 @@ describe("deck combos", () => {
     const r = analyze(db, deck);
     const nightFog = r.combos.find((c) => c.steps.some((s) => s.key === "G-TD08/004EN" && s.ability === 0))!;
     expect(nightFog.steps.find((s) => s.key === "G-TD08/004EN")!.at).toBe("VC");
-    expect(r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "G-CHB03/026EN")?.phase).toBe("late");
+    expect(r.combos.find((c) => c.steps[0].key === "PR/0415EN" && c.steps[1]?.key === "G-CHB03/026EN")?.phase).toBe("late");
     expect(r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)?.kind).toBe("farm");
     const cannon = r.enablers.drop.get("G-BT06/087EN")!;
     expect(cannon).toEqual(expect.arrayContaining([{ how: "search", key: "BT02/026EN", ability: 0 }, { how: "hollow" }, { how: "guard" }]));
