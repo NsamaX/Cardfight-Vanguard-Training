@@ -134,5 +134,9 @@ describe("special rules", () => {
     act("me", { type: "attack", attacker: "vc", target: "vc", booster: "back_center" });
     act("bot", { type: "end-guard" });
     expect(queued()).toEqual(expect.arrayContaining([me().circles.front_left!.uid, me().circles.back_center!.uid]));
+    const john = s.queue.find((e) => e.uid === me().circles.back_center!.uid)!;
+    expect(john.optional).toBe(true);   // "you may return this unit"
+    act("me", { type: "decline-queue", index: s.queue.filter((e) => e.owner === "me").indexOf(john) });
+    expect(me().circles.back_center?.key).toBe(JOHN);
   });
 });

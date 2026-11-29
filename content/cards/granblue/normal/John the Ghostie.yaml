@@ -13,11 +13,10 @@ abilities:
   - kind: "AUTO"
     zone: "RC"
     timing: "attack-hit(boosted, target=VC, filter=Granblue)"
+    optional: true
     effect: ["to-hand(self)"]
 text: |
   ### AUTO
 
   - **Zone:** RC | **Timing:** When an attack hits a vanguard during the battle that this unit boosted a <<Granblue>>
     - **Effect:** You may return this unit to your hand.
-notes: |
-  "You may return this unit" is coded without a choice: it always returns to hand.
