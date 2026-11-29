@@ -346,13 +346,19 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   hollow: {
     causes: (c, ab) => [{ move: { from: "RC", to: "drop", by: "hollow" }, who: c.pos[0] === "called" ? "chosen" : "self", filter: c.pos[0] === "called" ? callFilter(ab) : undefined }],
     forms: ["hollow(self)", "hollow(called)"], text: "Hollow: the unit is retired at the end of the turn (the player may choose not to hollow itself)",
+    // Already hollowed (e.g. called as hollowed by another effect): nothing to do, so the Hollow AUTO isn't offered again
+    canDo: (ctx) => {
+      if (ctx.c.pos[0] === "called") return true;
+      const at = sourceAt(ctx);
+      return at?.zone === "circle" && !at.inst.hollowed;
+    },
     run: (ctx) => {
       if (ctx.c.pos[0] === "called") {
         for (const d of ctx.r.done.called ?? []) { const i = locate(ctx.s, d.uid); if (i?.zone === "circle") i.inst.hollowed = true; }
         return true;
       }
       const at = sourceAt(ctx);
-      if (at?.zone !== "circle") return true;
+      if (at?.zone !== "circle" || at.inst.hollowed) return true;
       if (!ctx.r.confirmed && !ctx.r.answer?.option) return ask(ctx, { kind: "yesno", prompt: msg("choice.hollow", { card: ctx.db[at.inst.key].name }) });
       if (ctx.r.confirmed || ctx.r.answer?.option === "yes") { at.inst.hollowed = true; say(ctx, "log.hollow", { card: ctx.db[at.inst.key].name }, ctx.r.uid); }
       return true;

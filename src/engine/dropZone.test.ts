@@ -9,6 +9,7 @@ const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const FRANK = "BT01/037EN", PLEGETON = "G-FC02/043EN", COLOSSUS = "BT06/065EN", SKELETON_KNIGHT = "BT06/028EN", COCYTUS = "BT06/003EN";
 const BAD_BOUNTY = "V-SS05/020EN", SWORDMASTER = "BT06/013EN", DEADLY_SPIRIT = "BT06/029EN", DEADLY_NIGHTMARE = "BT06/031EN";
 const CAPTAIN = "BT02/013EN", SLASH_SHADE = "G-BT06/086EN", GUILE = "G-CHB03/030EN", STEERSMAN = "BT06/076EN", NIGHTSNOW = "FC02/022EN";
+const FRANKY = "G-CHB03/053EN", STYX = "G-CHB03/055EN";
 const SPIRIT_EXCEED = "BT02/002EN", SAMURAI_SPIRIT = "BT02/050EN", KNIGHT_SPIRIT = "BT02/052EN";
 
 let s: GameState;
@@ -143,6 +144,20 @@ describe("ACT from the drop zone", () => {
     if (s.resolving?.choice?.kind === "yesno") act("me", { type: "choose", option: "yes" });
     expect(me().circles.front_right!.uid).toBe(guile.uid);
     expect(me().circles.front_right!.hollowed).toBe(true);
+  });
+
+  it("Madness Franky called as hollowed by its ACT: its own Hollow AUTO doesn't ask again", () => {
+    const franky = inst(FRANKY), styx = inst(STYX);
+    main(inst(SLASH_SHADE));
+    me().drop = [franky];
+    me().circles.back_center = styx;
+    me().damage = [inst(GUILE)];
+    me().gZone = [inst(BAD_BOUNTY)];
+    act("me", { type: "activate", cardUid: franky.uid, abilityIndex: actIndex(FRANKY) });
+    act("me", { type: "select-target", uids: [], to: "front_left" });
+    expect(me().circles.front_left!.hollowed).toBe(true);
+    expect(s.queue).toHaveLength(0);
+    expect(s.resolving).toBeUndefined();
   });
 
   it("Guile Shade can't be used when every grade 1 or greater rear-guard is already rested", () => {
