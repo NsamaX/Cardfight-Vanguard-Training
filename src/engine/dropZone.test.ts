@@ -81,6 +81,19 @@ describe("ACT from the drop zone", () => {
     expect(me().drop.map((c) => c.key)).toEqual(expect.arrayContaining([DEADLY_SPIRIT, DEADLY_NIGHTMARE]));
   });
 
+  it("while a G unit is on VC, Deadly Swordmaster rides in place of the heart; the old heart goes to the soul", () => {
+    const heart = inst(COCYTUS), bounty = inst(BAD_BOUNTY), sword = inst(SWORDMASTER);
+    main(bounty);
+    me().heart = heart;
+    me().drop = [sword];
+    me().circles.front_left = inst(DEADLY_SPIRIT);
+    me().circles.back_left = inst(DEADLY_NIGHTMARE);
+    act("me", { type: "activate", cardUid: sword.uid, abilityIndex: actIndex(SWORDMASTER) });
+    expect(me().circles.vc!.uid).toBe(bounty.uid);
+    expect(me().heart!.uid).toBe(sword.uid);
+    expect(me().soul.map((c) => c.uid)).toEqual([heart.uid]);
+  });
+
   it("Captain Nightmist calls itself from the drop zone to a chosen circle", () => {
     const captain = inst(CAPTAIN);
     main(inst(SLASH_SHADE));

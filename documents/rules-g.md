@@ -57,6 +57,7 @@ The rules the program implements, and the reference for writing card ability cod
   - The G unit gets the heart's name and Power, e.g. a card printed 15000+ has Power = 15000 + the heart's Power.
   - The heart's abilities don't work while it's the heart.
   - The heart can't be used for an SB cost.
+  - A card ridden by an effect while a G unit is on VC (e.g. Deadly Swordmaster from the drop zone) replaces the heart; the old heart goes to the soul.
 - **At end of turn:** the G unit returns to the G zone face up, and the heart becomes the vanguard again.
   - A face-up G unit in the G zone can't stride again for the rest of the game.
 - **Drive:** G units have Triple Drive (3 drive checks).
