@@ -75,7 +75,7 @@ The rules the program implements, and the reference for writing card ability cod
 
 ## Lock
 
-- A locked rear-guard is turned face down and stays on its circle, but it isn't a unit: it can't attack, boost, intercept, or use abilities, and no card can be called or moved onto that circle.
+- A locked rear-guard is turned face down (only that card: cards under it stay under it) and stays on its circle, but it isn't a unit: it can't attack, boost, intercept, or use abilities, and no card can be called or moved onto that circle.
 - At the end of its owner's turn it turns face up and is a unit again (in the same stand/rest state).
 
 ## Generation Break (GB)

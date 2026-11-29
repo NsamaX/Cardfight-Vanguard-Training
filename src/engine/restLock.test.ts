@@ -68,7 +68,8 @@ describe("[Rest]", () => {
 describe("lock", () => {
   it("Cocytus \"Яeverse\" (LB4) locks a Granblue rear-guard: face down, nothing can be called there, unlocked at the end of the turn", () => {
     turn(COCYTUS_R);
-    const spirit = inst(SPIRIT), called = inst(NIGHTMARE);
+    const spirit = inst(SPIRIT), called = inst(NIGHTMARE), under = inst(NIGHTMARE);
+    spirit.soul = [under];
     me().circles.front_left = spirit;
     me().damage = [inst(NIGHTMARE), inst(NIGHTMARE), inst(NIGHTMARE), inst(NIGHTMARE)];
     me().drop = [called];
@@ -76,6 +77,7 @@ describe("lock", () => {
     expect(me().circles.front_left).toBeUndefined();
     expect(me().locked?.front_left?.uid).toBe(spirit.uid);
     expect(me().locked?.front_left?.faceUp).toBe(false);
+    expect(me().locked?.front_left?.soul?.map((c) => c.uid)).toEqual([under.uid]);   // only the card is locked
     if (s.resolving?.choice?.kind === "cards") act("me", { type: "select-target", uids: [called.uid] });
     expect(s.resolving?.choice).toMatchObject({ kind: "circle" });
     expect((s.resolving!.choice as { options: string[] }).options).not.toContain("front_left");
@@ -90,5 +92,6 @@ describe("lock", () => {
     expect(me().locked).toBeUndefined();
     expect(me().circles.front_left?.uid).toBe(spirit.uid);
     expect(me().circles.front_left?.faceUp).toBe(true);
+    expect(me().circles.front_left?.soul?.map((c) => c.uid)).toEqual([under.uid]);
   });
 });

@@ -91,11 +91,10 @@ export function retireUnit(db: CardDB, s: GameState, p: PlayerId, c: Circle, out
   moveCard(db, s, inst.uid, "drop", { by });
 }
 
-// Lock a rear-guard: it is turned face down and stays on its circle, but it isn't a unit (it can't do anything)
+// Lock a rear-guard: only the card itself is turned face down (the cards under it stay); it stays on its circle but isn't a unit
 export function lockUnit(db: CardDB, s: GameState, p: PlayerId, c: Circle, out: Out) {
   const ps = s.players[p], inst = ps.circles[c];
   if (!inst || c === "vc") return;
-  if (inst.soul?.length) for (const x of [...inst.soul]) moveCard(db, s, x.uid, "drop");
   const rested = inst.rested;
   delete ps.circles[c];
   (ps.locked ??= {})[c] = reset(inst, false);
