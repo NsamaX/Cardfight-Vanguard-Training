@@ -1,0 +1,37 @@
+ids: ["G-CHB03/051EN C"]
+name: "Jackie the Ghostie"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self, target=VC)"
+    cond: ["GB(1)"]
+    effect: ["power(+2000, self, until=battle-end)"]
+  - kind: "CONT"
+    zone: "RC"
+    cond: ["self-hollowed"]
+    effect: ["power(+2000, self)", "skill(intercept, self)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Zone:** RC | **Condition:** GB1 | **Timing:** When this unit attacks a vanguard
+    - **Effect:** This unit gets Power+2000 until end of that battle.
+
+  ### CONT
+
+  - **Zone:** RC
+    - **Effect:** If this unit is hollowed, this unit gets Power+2000, and "Intercept".
+notes: |
+  Engine gap: skill(intercept, self) (gaining Intercept) doesn't exist yet; the Power+2000 works.

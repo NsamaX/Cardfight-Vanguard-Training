@@ -1,0 +1,33 @@
+ids: ["G-CHB03/002EN GR"]
+name: "Pirate King of Redemption, Dragut"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn", "GB(2)"]
+    cost: ["CB(2)", "discard(1)"]
+    effect: ["call(drop→RC, n≤rc-count, to=different)", "opp-retires(opp-RC, n=called(has-hollow))", "draw(1, if=opp-rc-count=0)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn GB2 | **Cost:** CB2, choose a card from your hand, and discard it
+    - **Effect:** Choose up to the same number of cards from your drop zone as the number of your rear-guards, call them to separate (RC), and for each unit with the hollow ability that was called, your opponent chooses one of his or her rear-guards, and retires them. If your opponent has no rear-guards, you draw a card.
+notes: |
+  Engine gaps: the counters rc-count (our rear-guards) and opp-rc-count (the opponent's rear-guards) don't exist yet, so the call amount and the draw don't work.
+  "If your opponent has no rear-guards, you draw a card" is coded as one draw; check whether it is once per called hollow unit that finds no rear-guard to retire.

@@ -1,0 +1,25 @@
+ids: ["G-CHB03/025EN R"]
+name: "Seven Seas Crack Soldier, Nightjasper"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self, target=VC)"
+    cost: ["mill(2)"]
+    effect: ["grant(AUTO-RC[attack-hit(self) → CC(1, if=vc-name(\"Seven Seas\")) & SC(1, if=vc-name(\"Seven Seas\"))], self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit attacks a vanguard | **Cost:** Put two cards from the top of your deck into your drop zone
+    - **Effect:** You may pay the cost. If you do, until end of that battle, this unit gets "AUTO (RC): When this unit's attack hits, if you have a vanguard with "Seven Seas" in its card name, CC1/SC1.".
+notes: |
+  The second icon after CC1 reads as Soul Charge; the icon is small, so check it against another source.
+  Check that grant() accepts an if= inside the granted effect and until=battle-end.

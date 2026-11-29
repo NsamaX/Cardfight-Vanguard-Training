@@ -1,0 +1,30 @@
+ids: ["G-CHB03/005EN RRR"]
+name: "Diabolist of Corpse, Negrosonger"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Demon"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "battle-end(self, did=attack)"
+    cost: ["CB(1)", "flip-G-up(1, filter=same-name)", "discard(1)"]
+    effect: ["search(deck→drop, n≤1, look=top-4)", "call(drop→RC, n=1)", "power(+5000 per G-faceup, called, until=turn-end)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** At the end of the battle that this unit attacked | **Cost:** CB1, choose a face down card from your G zone with the same card name as this unit, turn it face up, choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, look at four cards from the top of your deck, put up to one card from among them into your drop zone, shuffle your deck, choose a card from your drop zone, call it to (RC), and it gets Power+5000 for each face up card in your G zone until end of turn.

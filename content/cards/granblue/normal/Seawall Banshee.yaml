@@ -1,0 +1,40 @@
+ids: ["G-CHB03/014EN RR"]
+name: "Seawall Banshee"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 0
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=hand)"
+    cost: ["discard(1)"]
+    effect: ["no-hit(own-attacked, until=battle-end)"]
+  - kind: "AUTO"
+    timing: "retired(self, from=RC)"
+    cond: ["GB(2)", "self-hollowed", "vc-name(\"Nightrose\")"]
+    cost: ["SB(1)", "discard(1)", "drop-to-deck-bottom(1, filter=name(\"Seawall Banshee\") & not-self)"]
+    effect: ["to-hand(self)"]
+  - kind: "CONT"
+    effect: ["keyword(Sentinel)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Timing:** When this unit is placed on (GC) from your hand | **Cost:** Choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, choose one of your units that is being attacked, and it cannot be hit until end of that battle.
+  - **Condition:** GB2 | **Timing:** When this hollowed unit is retired | **Cost:** SB1, choose a card from your hand, discard it, choose another "Seawall Banshee" from your drop zone, and put it on the bottom of your deck
+    - **Effect:** If you have a vanguard with "Nightrose" in its card name, you may pay the cost. If you do, return this card to your hand.
+
+  ### CONT
+
+  - Sentinel
+notes: |
+  Engine gap: the cost drop-to-deck-bottom (put a card from the drop zone on the bottom of the deck) doesn't exist yet, so the third ability never activates. Check that the filter not-self and to-hand(self) work.

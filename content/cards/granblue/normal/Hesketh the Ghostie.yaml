@@ -1,0 +1,32 @@
+ids: ["G-CHB03/048EN C"]
+name: "Hesketh the Ghostie"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["power(+3000, self, until=turn-end)", "rest(self, if=count-in-drop(name(\"Ghostie\"))≤3)"]
+  - kind: "ACT"
+    zone: "RC"
+    cond: ["1/turn"]
+    cost: ["CB(1)"]
+    effect: ["mill(1)", "stand(self, if=milled(name(\"Ghostie\"))≥1)", "power(+3000, self, until=turn-end, if=milled(name(\"Ghostie\"))≥1)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC)
+    - **Effect:** This unit gets Power+3000 until end of turn. If the number of cards in your drop zone with "Ghostie" in their card names is three or less, [Rest] this unit.
+
+  ### ACT
+
+  - **Zone:** RC | **Condition:** 1/Turn | **Cost:** CB1
+    - **Effect:** Put one card from the top of your deck into your drop zone, if that card is a card with "Ghostie" in its card name, [Stand] this unit, and it gets Power+3000 until end of turn.
+notes: |
+  Engine gap: rest(self) doesn't exist yet, so the unit is not rested.

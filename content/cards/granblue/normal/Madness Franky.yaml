@@ -1,0 +1,31 @@
+ids: ["G-CHB03/053EN C"]
+name: "Madness Franky"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Workeroid"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["GB(1)"]
+    cost: ["CB(1)", "rest-own(1, filter=grade-0)"]
+    effect: ["call(self→RC, to=empty)", "hollow(self)", "power(+4000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - Hollow
+
+  ### ACT
+
+  - **Zone:** Drop zone | **Condition:** GB1 | **Cost:** CB1, choose one of your grade 0 rear-guards, and [Rest] it
+    - **Effect:** Call this card to an open (RC) as hollowed, and it gets Power+4000 until end of turn.
+notes: |
+  Engine gap: the cost rest-own doesn't exist yet, so the ACT can't be used. Also check that an ACT with zone drop is offered from the drop zone.

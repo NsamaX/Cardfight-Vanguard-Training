@@ -8,7 +8,7 @@ import type { Action, CardInstance, Circle, GameState, PlayerId } from "./types"
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const K = {
   mist: "G-TD08/004EN",   // grade 3, 11000
-  star: "G-CHB03/002TH",   // grade 3, 11000
+  star: "G-CHB03/006EN",   // grade 3, 11000
   gun: "G-BT06/087TH",     // grade 2, 9000
   bone: "G-BT06/040TH",    // grade 1, 7000
   crit: "G-TD08/018EN",       // Critical trigger, 4000

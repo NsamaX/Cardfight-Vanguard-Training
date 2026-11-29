@@ -1,0 +1,29 @@
+ids: ["G-CHB03/012EN RR"]
+name: "Ghostie Leader, Demetria"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Demon"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "retired(own, from=RC)"
+    effect: ["call(drop→RC, n≤1, filter=normal-unit & name(\"Ghostie\") & grade<that-card)", "lose-ability(self, until=turn-end, if=called≥1)"]
+  - kind: "AUTO"
+    timing: "enter(VC, self)"
+    cost: ["SB(2, filter=race(\"Ghost\"))"]
+    effect: ["reveal-until(grade-1, hand=n≤1 & grade-1 & name(\"Ghostie\"), rest=drop)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When your rear-guard is retired
+    - **Effect:** Choose a normal unit with grade less than that unit and "Ghostie" in its card name from your drop zone, and you may call it to (RC). If you do, this unit loses this ability until end of turn.
+  - **Timing:** When this unit is placed on (VC) | **Cost:** SB2 (<Ghost>)
+    - **Effect:** You may pay the cost. If you do, reveal cards from the top of your deck until a grade 1 card is revealed, choose a grade 1 card with "Ghostie" in its card name from among them, put it into your hand, and put the rest into your drop zone.
+notes: |
+  The second cost icon reads as Soul Blast 2 limited to <Ghost> cards; the icon is small, so check it against another source.
+  Engine gaps: the filter grade<that-card, the effect lose-ability, the race filter race("Ghost") on a Soul Blast, and reveal-until don't exist yet. The first ability is skipped in part; the second never activates.

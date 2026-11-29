@@ -13,11 +13,33 @@ import { join } from "node:path";
 
 // Card texts the engine doesn't run yet. A new entry here means a card needs a new code in the vocabulary.
 const KNOWN_GAPS: string[] = [
+  "Pirate King of Redemption, Dragut #2 ACT: unknown amount n≤rc-count in call(drop→RC, n≤rc-count, to=different)",
+  "Pirate King of Redemption, Dragut #2 ACT: unknown condition opp-rc-count=0 in draw(1, if=opp-rc-count=0)",
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown condition no-gift-this-fight",
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown code gift in gift(Protect, 2)",
   "Pirate King of Secret Schemes, Bandit Rum #4 CONT: unknown code attack-hit-always in attack-hit-always(self)",
+  "Seven Seas Dignitary, Nightzeolla #2 AUTO: unknown condition LB(4)",
+  "Seven Seas Dignitary, Nightzeolla #2 AUTO: unknown code to-G-faceup in to-G-faceup(self)",
+  "Seven Seas Dignitary, Nightzeolla #2 AUTO: unknown code ride in ride(drop→VC, n≤1, filter=grade-3 & name(\"Seven Seas\"), rest)",
+  "Fatal Shade #2 AUTO: unknown code to-deck-bottom in to-deck-bottom(self)",
+  "Fatal Shade #2 AUTO: unknown filter not-grade-1 in call(drop→RC, n=1, filter=not-grade-1)",
+  "Ghostie Leader, Demetria #1 AUTO: unknown filter grade<that-card in call(drop→RC, n≤1, filter=normal-unit & name(\"Ghostie\") & grade<that-card)",
+  "Ghostie Leader, Demetria #1 AUTO: unknown code lose-ability in lose-ability(self, until=turn-end, if=called≥1)",
+  "Ghostie Leader, Demetria #2 AUTO: unknown filter race(\"Ghost\") in SB(2, filter=race(\"Ghost\"))",
+  "Ghostie Leader, Demetria #2 AUTO: unknown code reveal-until in reveal-until(grade-1, hand=n≤1 & grade-1 & name(\"Ghostie\"), rest=drop)",
+  "Guile Shade #4 ACT: unknown code rest-own in rest-own(1, filter=grade≥1)",
+  "Hesketh the Ghostie #1 AUTO: unknown code rest in rest(self, if=count-in-drop(name(\"Ghostie\"))≤3)",
+  "Jackie the Ghostie #3 CONT: unknown code skill in skill(intercept, self)",
   "Lord's Shadow, Sultana #1 AUTO: unknown timing boost(self, target=VC)",
+  "Madness Franky #2 ACT: unknown code rest-own in rest-own(1, filter=grade-0)",
+  "Maltreat Shade #2 AUTO: unknown code to-deck-bottom in to-deck-bottom(self)",
+  "Maltreat Shade #3 AUTO: unknown amount hollowed in power(+2000 per hollowed, self, until=battle-end)",
   "Pirate Swordsman, Colombard #1 AUTO: unknown condition self-boosted",
+  "Quincy the Ghostie #1 ACT: unknown code rc-to-deck-bottom in rc-to-deck-bottom(1, filter=grade-0)",
+  "Quincy the Ghostie #2 AUTO: unknown timing attacked(own-VC)",
+  "Quincy the Ghostie #2 AUTO: unknown code retire-self in retire-self",
+  "Seawall Banshee #3 AUTO: unknown code drop-to-deck-bottom in drop-to-deck-bottom(1, filter=name(\"Seawall Banshee\") & not-self)",
+  "Skeleton Marauder #2 ACT: unknown code rest-own in rest-own(1, filter=grade-1)",
 ];
 
 describe("vocabulary", () => {

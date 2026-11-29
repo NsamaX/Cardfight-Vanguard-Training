@@ -1,0 +1,36 @@
+ids: ["G-CHB03/060EN C"]
+name: "Screaming Banshee"
+format: [G]
+type: trigger
+trigger: stand
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    cond: ["GB(1)"]
+    effect: ["hollow(other-own-RC, n≤1, filter=has-hollow)"]
+  - kind: "AUTO"
+    timing: "to-drop(self, from=RC, by=hollow)"
+    cond: ["GB(1)"]
+    cost: ["bind(self)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Condition:** GB1 | **Timing:** When this unit is placed on (RC)
+    - **Effect:** Choose one of your other rear-guards with the hollow ability, and you may have it become hollowed.
+  - **Condition:** GB1 | **Timing:** When this unit is retired from (RC) due to the effect of the hollow ability
+    - **Effect:** You may bind this card face up. If you do, draw a card.
+notes: |
+  Check that hollow() accepts another rear-guard as the target (so far only self and called).

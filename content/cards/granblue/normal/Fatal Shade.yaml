@@ -1,0 +1,28 @@
+ids: ["G-CHB03/029EN R"]
+name: "Fatal Shade"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    timing: "to-drop(self, from=RC, by=hollow)"
+    cond: ["GB(1)", "vc-name(\"Nightrose\")"]
+    cost: ["SB(1)", "to-deck-bottom(self)"]
+    effect: ["call(drop→RC, n=1, filter=not-grade-1)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Condition:** GB1 | **Timing:** When this unit is retired from (RC) due to the effect of the hollow ability | **Cost:** SB1, put this card on the bottom of your deck
+    - **Effect:** If you have a vanguard with "Nightrose" in its card name, you may pay the cost. If you do, choose a non-grade 1 card from your drop zone, and call it to (RC).
+notes: |
+  Engine gaps: the cost to-deck-bottom(self) and the filter not-grade-1 don't exist yet, so the second ability never activates.

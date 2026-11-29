@@ -1,0 +1,35 @@
+ids: ["G-CHB03/013EN RR"]
+name: "Maltreat Shade"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    timing: "to-drop(self, from=RC, by=hollow)"
+    cond: ["GB(1)", "vc-name(\"Nightrose\")"]
+    cost: ["to-deck-bottom(self)"]
+    effect: ["CC(1)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self)"
+    cond: ["vc-name(\"Nightrose\")"]
+    effect: ["power(+2000 per hollowed, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Condition:** GB1 | **Timing:** When this unit is retired from (RC) due to the effect of the hollow ability
+    - **Effect:** If you have a vanguard with "Nightrose" in its card name, you may put this card on the bottom of your deck. If you do, CC1.
+  - **Zone:** RC | **Timing:** When this unit attacks
+    - **Effect:** If you have a vanguard with "Nightrose" in its card name, this unit gets Power+2000 for each of your hollowed units until end of that battle.
+notes: |
+  Engine gaps: to-deck-bottom(self) (put this card on the bottom of the deck) and the counter hollowed (our hollowed units) don't exist yet. The second ability never activates; the third adds no Power.

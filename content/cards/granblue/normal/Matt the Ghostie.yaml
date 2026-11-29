@@ -1,0 +1,30 @@
+ids: ["G-CHB03/054EN C"]
+name: "Matt the Ghostie"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["soul-in(self)"]
+    effect: ["mill(2)", "SC(1, if=milled(name(\"Ghostie\"))≥1)", "CC(1, if=milled(name(\"Ghostie\"))≥2)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** Put this unit into your soul
+    - **Effect:** Put two cards from the top of your deck into the drop zone. If you put a card with "Ghostie" in its card name, SC1, then, if you put two cards with "Ghostie" in their card names, CC1.
+notes: |
+  The first icon in the effect reads as Soul Charge; the icon is small, so check it against another source.

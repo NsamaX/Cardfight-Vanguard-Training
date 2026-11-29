@@ -7,7 +7,7 @@ import type { Action, CardInstance, GameState, PlayerId } from "./types";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const K = {
-  mist: "G-TD08/004EN", star: "G-CHB03/002TH", gun: "G-BT06/087TH", serp: "PR/0256TH", bone: "G-BT06/040TH",
+  mist: "G-TD08/004EN", star: "G-CHB03/006EN", gun: "G-BT06/087TH", serp: "G-CHB03/026EN", bone: "G-BT06/040TH",
   lazy: "G-CP06/019TH", tommy: "G-CHB03/S12TH", dewey: "PR/0740TH", crit: "G-TD08/018EN", rampage: "G-BT08/S32TH",
   gunit: "PR/0686TH", lily: "G-CP08/S11TH", spout: "G-BT06/S11TH",
 };

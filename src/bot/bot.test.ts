@@ -78,7 +78,7 @@ describe("guard decisions", () => {
 describe("no wasted plays (from a real game, seed 621023972)", () => {
   const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
     ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
-  const MIST = "G-TD08/004EN", STORM = "G-BT06/083TH", GUNIT = "PR/0686TH", BONE = "G-BT06/040TH", MICK = "PR/0564TH", TOMMY = "G-CHB03/S12TH", STAR = "G-CHB03/002TH", DEWEY = "PR/0740TH";
+  const MIST = "G-TD08/004EN", STORM = "G-BT06/083TH", GUNIT = "PR/0686TH", BONE = "G-BT06/040TH", MICK = "PR/0564TH", TOMMY = "G-CHB03/S12TH", STAR = "G-CHB03/006EN", DEWEY = "PR/0740TH";
   const bot = new VanguardBot(db, "normal", decks, 1);
 
   it("Nightstorm at battle end: no card in the drop zone to call, doesn't pay CB", async () => {
@@ -271,7 +271,7 @@ describe("bots playing each other", () => {
 describe("deck combos", () => {
   it("finds combos from ability code, classifies them, and keeps the pieces in hand", () => {
     const r = analyze(db, deck);
-    const nightroseG = r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "PR/0256TH");
+    const nightroseG = r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "G-CHB03/026EN");
     expect(nightroseG?.kind).toBe("finisher");
     expect(nightroseG?.steps[1].at).toBe("drop");
     expect(r.combos.find((c) => c.steps[0].key === "G-CP08/S11TH")?.kind).toBe("defense");
@@ -295,7 +295,7 @@ describe("deck combos", () => {
     const r = analyze(db, deck);
     const nightFog = r.combos.find((c) => c.steps.some((s) => s.key === "G-TD08/004EN" && s.ability === 0))!;
     expect(nightFog.steps.find((s) => s.key === "G-TD08/004EN")!.at).toBe("VC");
-    expect(r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "PR/0256TH")?.phase).toBe("late");
+    expect(r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "G-CHB03/026EN")?.phase).toBe("late");
     expect(r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)?.kind).toBe("farm");
     const cannon = r.enablers.drop.get("G-BT06/087TH")!;
     expect(cannon).toEqual(expect.arrayContaining([{ how: "search", key: "BT02/026TH", ability: 0 }, { how: "hollow" }, { how: "guard" }]));
@@ -312,7 +312,7 @@ describe("deck combos", () => {
   it("an unchanged deck reuses the saved combos, an edited deck recomputes", () => {
     const a = deckCombos(db, deck);
     expect(deckCombos(db, { ...deck })).toBe(a);
-    const edited = { ...deck, main: { ...deck.main, "PR/0256TH": 1 } };
+    const edited = { ...deck, main: { ...deck.main, "G-CHB03/026EN": 1 } };
     expect(deckCombos(db, edited)).not.toBe(a);
   });
 

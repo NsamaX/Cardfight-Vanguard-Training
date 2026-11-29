@@ -1,0 +1,44 @@
+ids: ["G-CHB03/030EN R"]
+name: "Guile Shade"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(own, filter=name(\"Nightrose\"), target=VC)"
+    cost: ["CB(1)", "soul-in(self)"]
+    effect: ["call(drop→RC, n=1, filter=grade-1)", "power(+3000, called, until=turn-end)"]
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["GB(1)"]
+    cost: ["SB(1)", "rest-own(1, filter=grade≥1)"]
+    effect: ["call(self→RC, to=empty)", "hollow(self)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - Hollow
+  - **Zone:** RC | **Timing:** When the attack of your unit with "Nightrose" in its card name hits a vanguard | **Cost:** CB1, put this unit into your soul
+    - **Effect:** You may pay the cost. If you do, choose a grade 1 card from your drop zone, call it to (RC), and it gets Power+3000 until end of turn.
+
+  ### ACT
+
+  - **Zone:** Drop zone | **Condition:** GB1 | **Cost:** SB1, choose a grade 1 or greater rear-guard, and [Rest] it
+    - **Effect:** Call this card to an open (RC) as hollowed.
+notes: |
+  Engine gap: the cost rest-own doesn't exist yet, so the ACT can't be used. Also check that an ACT with zone drop is offered from the drop zone.
+  Check that attack-hit(own, filter=…) triggers when another unit's attack hits.
+  "Call as hollowed" is coded as hollow(self), which lets the player decline; the card makes it hollowed without a choice.

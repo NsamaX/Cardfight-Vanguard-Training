@@ -1,0 +1,14 @@
+ids: ["G-CHB03/058EN C"]
+name: "Crusher Francesca"
+format: [G]
+type: trigger
+trigger: heal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Workeroid"
+clan: "Granblue"
+abilities: []

@@ -1,0 +1,35 @@
+ids: ["G-CHB03/047EN C"]
+name: "Clemmie the Ghostie"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "CONT"
+    zone: "RC"
+    cond: ["own-turn", "drop-count≥5"]
+    effect: ["power(+2000, self)"]
+  - kind: "CONT"
+    zone: "RC"
+    cond: ["own-turn", "drop-count≥5", "count-in-drop(name(\"Ghostie\"))≥10"]
+    effect: ["power(+5000, self)"]
+  - kind: "CONT"
+    zone: "GC"
+    cond: ["count-in-drop(name(\"Ghostie\"))≥10"]
+    effect: ["shield(+5000, self)"]
+text: |
+  ### CONT
+
+  - **Zone:** RC
+    - **Effect:** During your turn, if the number of cards in your drop zone is five or more, this unit gets Power+2000,
+  - **Zone:** RC
+    - **Effect:** then, if the number of cards with "Ghostie" in their card names is ten or more, this unit gets Power+5000.
+  - **Zone:** GC
+    - **Effect:** If the number of cards in your drop zone with "Ghostie" in their card names is ten or more, this unit gets Shield+5000.
+notes: |
+  The first CONT sentence on the card is split into two abilities (two text boxes), because a CONT effect has no if= per step.

@@ -1,0 +1,29 @@
+ids: ["G-CHB03/055EN C"]
+name: "Seven Seas Private, Styx"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, other-own, from=drop, filter=name(\"Seven Seas\"))"
+    cond: ["vc-grade≥3", "vc-name(\"Seven Seas\")"]
+    cost: ["soul-in(self)"]
+    effect: ["call(drop→RC, n=1, filter=grade≥1 & name(\"Seven Seas\"))", "retire(own, target=called, at=turn-end)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - **Zone:** RC | **Timing:** When your other unit with "Seven Seas" in its card name is placed on (RC) from drop zone | **Cost:** Put this unit into your soul
+    - **Effect:** If you have a grade 3 or greater vanguard with "Seven Seas" in its card name, you may pay the cost. If you do, choose a grade 1 or greater card with "Seven Seas" in its card name from your drop zone, call it to (RC), and at the end of that turn, retire that unit.
+notes: |
+  Check that enter(RC, other-own, from=drop) accepts filter=; if not, the ability triggers for any unit called from the drop zone.

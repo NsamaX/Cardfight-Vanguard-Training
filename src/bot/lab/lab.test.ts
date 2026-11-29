@@ -11,7 +11,7 @@ const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const board = () => labBoard(db, deck, {
   name: "test", vc: "G-TD08/004EN",
   hand: ["G-BT06/083TH", "G-BT06/040TH", "G-CHB03/S12TH", "G-CP06/019TH"],
-  drop: ["G-CP06/019TH", "PR/0256TH", "G-BT06/083TH", "G-TD08/007EN"],
+  drop: ["G-CP06/019TH", "G-CHB03/026EN", "G-BT06/083TH", "G-TD08/007EN"],
   soul: ["G-BT06/040TH", "G-CHB03/S12TH", "G-TD08/018EN"], cb: 4, damage: 5, gFaceUp: 2,
 });
 
@@ -24,7 +24,7 @@ describe("combo lab", () => {
     expect(me.damage.filter((d) => d.faceUp)).toHaveLength(4);
     expect(me.gZone.filter((g) => g.faceUp)).toHaveLength(2);
     expect(me.deck.some((c) => db[c.key].trigger)).toBe(false);
-    expect(me.drop.map((c) => c.key)).toContain("PR/0256TH");
+    expect(me.drop.map((c) => c.key)).toContain("G-CHB03/026EN");
   });
 
   it("checks reveal triggers without their effect, even a trigger put back into the deck during the turn", () => {

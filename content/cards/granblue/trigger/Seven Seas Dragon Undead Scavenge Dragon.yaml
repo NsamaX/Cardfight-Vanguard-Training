@@ -1,0 +1,14 @@
+ids: ["G-CHB03/056EN C"]
+name: "Seven Seas Dragon Undead, Scavenge Dragon"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Skeleton"
+clan: "Granblue"
+abilities: []

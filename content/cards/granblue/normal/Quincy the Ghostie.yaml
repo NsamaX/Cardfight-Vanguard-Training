@@ -1,0 +1,35 @@
+ids: ["G-CHB03/050EN C"]
+name: "Quincy the Ghostie"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["GB(1)"]
+    cost: ["CB(1)", "rc-to-deck-bottom(1, filter=grade-0)"]
+    effect: ["call(self→RC, to=empty)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attacked(own-VC)"
+    cond: ["vc-name(\"Ghostie\")"]
+    cost: ["retire-self"]
+    effect: ["power(+5000, own-VC, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When your vanguard with "Ghostie" in its card name is attacked | **Cost:** Retire this unit
+    - **Effect:** You may pay the cost. If you do, choose one of your vanguards, and it gets Power+5000 until end of that battle.
+
+  ### ACT
+
+  - **Zone:** Drop zone | **Condition:** GB1 | **Cost:** CB1, choose one of your grade 0 rear-guards, and put it on the bottom of your deck
+    - **Effect:** Call this card to an open (RC).
+notes: |
+  Engine gaps: the cost rc-to-deck-bottom, the timing attacked(own-VC), and the cost retire-self don't exist yet, so neither ability works. Also check that an ACT with zone drop is offered from the drop zone.
