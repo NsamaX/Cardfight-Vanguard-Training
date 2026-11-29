@@ -61,3 +61,7 @@ A web app for practicing Cardfight!! Vanguard (G era). Play a full game against 
 | Undo / redo | Arrows on the left of the middle bar |
 
 The buttons at the bottom right open **Decks**, **Replays**, **Online** and **Settings** (language, bot level, first player, seed), and **Reset** starts a new game with the same decks.
+
+## Credits
+
+Card data (names, stats, card text) comes from the [Cardfight!! Vanguard Wiki](https://cardfight.fandom.com/wiki/Category:Clan).
