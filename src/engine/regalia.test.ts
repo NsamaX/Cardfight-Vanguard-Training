@@ -466,7 +466,7 @@ describe("Verthandi", () => {
     const me = s.players.me, bot = s.players.bot;
     me.soul = [inst(K.norn), inst(K.hemera), inst(K.bragi)];
     me.circles.front_left = inst(K.hemera);
-    bot.circles = { vc: inst("PR/0740TH") };   // a 4000 Power vanguard, so the attack hits
+    bot.circles = { vc: inst("D-PV01/071EN") };   // a 4000 Power vanguard, so the attack hits
     bot.hand = [];
     act("me", { type: "activate", cardUid: me.circles.vc!.uid, abilityIndex: 0 });
     answerAll();

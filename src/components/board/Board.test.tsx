@@ -15,7 +15,7 @@ import { Board } from "./Board";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
-const BONE = "G-BT06/040EN", GUN = "G-BT06/087EN", TOMMY = "G-CHB03/S12TH";
+const BONE = "G-BT06/040EN", GUN = "G-BT06/087EN", TOMMY = "V-SS10/050EN";
 let root: Root, host: HTMLDivElement;
 
 beforeEach(() => { host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host); });
@@ -150,7 +150,7 @@ describe("board", () => {
 
   it.skip("clicks through the whole off-turn shot combo on screen", () => {
     autoDecline = false;
-    const K = { mist: "G-TD08/004EN", star: "G-CHB03/006EN", serp: "G-CHB03/026EN", lazy: "G-BT06/019EN", dewey: "PR/0740TH", gunit: "PR/0415EN", lily: "G-CP08/S11TH" };
+    const K = { mist: "G-TD08/004EN", star: "G-CHB03/006EN", serp: "G-CHB03/026EN", lazy: "G-BT06/019EN", dewey: "D-PV01/071EN", gunit: "PR/0415EN", lily: "V-SS10/038EN" };
     const s = createGame(db, { seed: 11, firstPlayer: "me", decks: { me: deck, bot: deck } });
     const me = s.players.me, bot = s.players.bot;
     const down = (k: string) => ({ ...inst(s, k), faceUp: false });
@@ -277,7 +277,7 @@ describe("board", () => {
 
   it("a trigger unit on the field shows its trigger mark in the corner, like in the deck editor", () => {
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
-    const DEWEY = "PR/0740TH";
+    const DEWEY = "D-PV01/071EN";
     Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
     s.players.me.circles = { vc: inst(s, TOMMY), back_left: inst(s, DEWEY) };
     refreshAwaiting(s);
@@ -396,7 +396,7 @@ describe("board", () => {
 
   it("a heal trigger with face-up and face-down damage: after the Power target, the damage zone opens to pick the card to heal", () => {
     let s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
-    const DEWEY = "PR/0740TH";
+    const DEWEY = "D-PV01/071EN";
     Object.assign(s, { mulliganDone: ["me", "bot"], turn: 4, turnPlayer: "bot", phase: "battle", step: "attack", queue: [] });
     const me = s.players.me, bot = s.players.bot;
     me.circles = { vc: inst(s, TOMMY) };
@@ -432,7 +432,7 @@ describe("board", () => {
     vi.useFakeTimers();
     try {
       const s = createGame(db, { seed: 7, firstPlayer: "me", decks: { me: deck, bot: deck } });
-      s.players.me.circles.vc = { ...inst(s, "PR/0740TH"), faceUp: false };   // a grade 0 vanguard with no ability when ridden upon
+      s.players.me.circles.vc = { ...inst(s, "D-PV01/071EN"), faceUp: false };   // a grade 0 vanguard with no ability when ridden upon
       s.players.me.hand.push(inst(s, BONE));
       render(s);
       click(button("Confirm"));

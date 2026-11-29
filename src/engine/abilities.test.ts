@@ -8,8 +8,8 @@ import type { Action, CardInstance, GameState, PlayerId } from "./types";
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const K = {
   mist: "G-TD08/004EN", star: "G-CHB03/006EN", gun: "G-BT06/087EN", serp: "G-CHB03/026EN", bone: "G-BT06/040EN",
-  lazy: "G-BT06/019EN", tommy: "G-CHB03/S12TH", dewey: "PR/0740TH", crit: "G-TD08/018EN", rampage: "G-BT08/S32TH",
-  gunit: "PR/0415EN", lily: "G-CP08/S11TH", spout: "G-BT06/020EN",
+  lazy: "G-BT06/019EN", tommy: "V-SS10/050EN", dewey: "D-PV01/071EN", crit: "G-TD08/018EN", rampage: "D-PV01/047EN",
+  gunit: "PR/0415EN", lily: "V-SS10/038EN", spout: "G-BT06/020EN",
 };
 
 let s: GameState;
@@ -196,13 +196,13 @@ describe("pressing next with pending abilities", () => {
     me.hand = [inst(K.star)];
     me.damage = [inst(K.bone)];
     me.gZone = [inst("G-FC04/019EN", false), ...Array.from({ length: 8 }, () => inst(K.gunit))];
-    me.drop = [inst("G-BT06/083TH"), inst("G-BT06/094EN")];
+    me.drop = [inst("V-SS09/129EN"), inst("G-BT06/094EN")];
     s.players.bot.circles.vc = inst(K.mist);
     Object.assign(s, { turn: 3, turnPlayer: "me", phase: "ride", step: "stride" });
     refreshAwaiting(s);
     act("me", { type: "stride", gUid: me.gZone[0].uid, discardUids: [me.hand[0].uid] });
     act("me", { type: "pass-queue" });                           // Nightrose (CB1, call 1) declined; Galleon resolves
-    const [storm, mick] = s.players.me.drop.filter((c) => c.key === "G-BT06/083TH" || c.key === "G-BT06/094EN").map((c) => c.uid);
+    const [storm, mick] = s.players.me.drop.filter((c) => c.key === "V-SS09/129EN" || c.key === "G-BT06/094EN").map((c) => c.uid);
     pick("me", storm);
     to("me", "front_left");
     pick("me", mick);
@@ -220,7 +220,7 @@ describe("other abilities", () => {
   it("Nightstorm: at the end of a battle attacking the vanguard, calls from the drop to any RC other than its own circle (can call over a unit)", () => {
     newGame();
     const me = s.players.me;
-    me.circles = { vc: inst(K.mist), front_left: inst("G-BT06/083TH"), front_right: inst("G-TD08/007EN") };
+    me.circles = { vc: inst(K.mist), front_left: inst("V-SS09/129EN"), front_right: inst("G-TD08/007EN") };
     me.circles.front_left!.hollowed = true;
     me.gZone = [inst(K.gunit)];
     me.damage = [inst(K.bone)];

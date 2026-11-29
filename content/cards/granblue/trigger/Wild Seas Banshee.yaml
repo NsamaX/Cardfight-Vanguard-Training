@@ -1,0 +1,27 @@
+ids: ["V-SS01/049EN RR"]
+name: "Wild Seas Banshee"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 4000
+shield: 15000
+critical: 1
+skill: boost
+trigger_power: 10000
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(own-VC)"
+    cond: ["GB(1)"]
+    cost: ["soul-in(self)"]
+    effect: ["draw(1)", "power(+10000, own-VC, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 | **Timing:** When your vanguard attacks | **Cost:** Put this unit into your soul
+    - **Effect:** Draw a card, and one of your vanguards gets Power+10000 until end of that battle.
+notes: |
+  The image is a V/D-era reprint; stats and text follow the image as the user chose (Shield 15000 and +10000 triggers).

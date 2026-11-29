@@ -1,0 +1,31 @@
+ids: ["D-PS01/043EN"]
+name: "Diabolist Princess Singing Under the Moonlight, Oriana"
+format: [G]
+type: g-guardian
+grade: 4
+shield: 15000
+critical: 1
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "G GUARDIAN"
+    timing: "step(guard, opp)"
+    cost: ["discard(1, filter=heal)"]
+    effect: ["call(G→GC, self)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self)"
+    cost: ["CB(1)"]
+    effect: ["critical(-1 per 10 drop, attacker, until=battle-end)"]
+text: |
+  ### G GUARDIAN
+
+  - **Timing:** Opponent Turn's Guard Step | **Cost:** Discard a card with [Heal] from your hand
+    - **Effect:** Call this card to your (GC) from face down.
+
+  ### AUTO
+
+  - **Timing:** When this unit is put on (GC) | **Cost:** CB1
+    - **Effect:** The attacking unit gets Critical-1 until end of that battle for every ten cards in your drop.
+notes: |
+  The image is a V/D-era reprint; stats and text follow the image as the user chose (Shield 15000 and +10000 triggers).
+  Engine gap: the target attacker doesn't exist yet, so the Critical isn't lowered.

@@ -78,7 +78,7 @@ describe("guard decisions", () => {
 describe("no wasted plays (from a real game, seed 621023972)", () => {
   const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
     ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
-  const MIST = "G-TD08/004EN", STORM = "G-BT06/083TH", GUNIT = "PR/0415EN", BONE = "G-BT06/040EN", MICK = "G-BT06/094EN", TOMMY = "G-CHB03/S12TH", STAR = "G-CHB03/006EN", DEWEY = "PR/0740TH";
+  const MIST = "G-TD08/004EN", STORM = "V-SS09/129EN", GUNIT = "PR/0415EN", BONE = "G-BT06/040EN", MICK = "G-BT06/094EN", TOMMY = "V-SS10/050EN", STAR = "G-CHB03/006EN", DEWEY = "D-PV01/071EN";
   const bot = new VanguardBot(db, "normal", decks, 1);
 
   it("Nightstorm at battle end: no card in the drop zone to call, doesn't pay CB", async () => {
@@ -127,20 +127,20 @@ describe("no wasted plays (from a real game, seed 621023972)", () => {
     s.players.me.heart = inst(s, MIST);
     s.players.bot.circles = { vc: inst(s, MIST) };
     s.players.bot.hand = [inst(s, DEWEY)];
-    s.players.bot.gZone = [inst(s, GUNIT), inst(s, "G-FC04/043TH", false), inst(s, "G-FC04/043TH", false)];   // GB1
+    s.players.bot.gZone = [inst(s, GUNIT), inst(s, "V-SS10/036EN", false), inst(s, "V-SS10/036EN", false)];   // GB1
     s.players.bot.soul = [inst(s, BONE)];
     s.players.bot.drop = [inst(s, STORM), inst(s, "G-BT06/019EN"), inst(s, "G-TD08/018EN")];
     s.players.bot.damage = Array.from({ length: 4 }, () => inst(s, BONE));
     Object.assign(s, { turn: 7, turnPlayer: "me", phase: "battle", step: "guard", mulliganDone: ["me", "bot"],
       battle: { attacker: "vc", target: "vc", drivesLeft: 0, damageLeft: 0 } });
     refreshAwaiting(s);
-    // Vanguard 26,000 vs 11,000, damage 4: only one Heal; use Necronora 15,000 + call Banshee 10,000 and Negrolazy 5,000 (not Nightstorm, Shield 0)
+    // Vanguard 26,000 vs 11,000, damage 4: Necronora 15,000 + Dewey 15,000 (D-PV01 print) + Negrolazy 5,000 from the drop; never Nightstorm (Shield 0)
     for (let i = 0; i < 20 && s.awaiting?.player === "bot" && !(s.awaiting.kind === "guard" && s.players.bot.guardian.length); i++) {
       s = apply(db, s, "bot", await bot.decide(s, s.awaiting!)).state;
     }
     const gc = s.players.bot.guardian.map((g) => g.key);
-    expect(gc).toContain("G-FC04/043TH");
-    expect(gc).toContain("G-TD08/018EN");
+    expect(gc).toContain("V-SS10/036EN");
+    expect(gc).toContain("G-BT06/019EN");
     expect(gc).not.toContain(STORM);
   });
 });
@@ -175,7 +175,7 @@ describe("bot formulas", () => {
   it("Grunatch loop: Nightrose chooses to call Grunatch back, CC2 twice (CC4) in one turn", async () => {
     let s = createGame(db, { seed: 3, decks, firstPlayer: "bot" });
     const b = s.players.bot;
-    b.circles = { vc: inst(s, "G-TD08/004EN"), back_center: inst(s, "G-TD08/014EN"), front_left: inst(s, "G-BT06/083TH") };
+    b.circles = { vc: inst(s, "G-TD08/004EN"), back_center: inst(s, "G-TD08/014EN"), front_left: inst(s, "V-SS09/129EN") };
     b.circles.back_center!.hollowed = true;
     b.circles.front_left!.hollowed = true;
     b.gZone = [inst(s, "PR/0415EN"), inst(s, "PR/0415EN")];                     // GB2
@@ -274,9 +274,9 @@ describe("deck combos", () => {
     const nightroseG = r.combos.find((c) => c.steps[0].key === "PR/0415EN" && c.steps[1]?.key === "G-CHB03/026EN");
     expect(nightroseG?.kind).toBe("finisher");
     expect(nightroseG?.steps[1].at).toBe("drop");
-    expect(r.combos.find((c) => c.steps[0].key === "G-CP08/S11TH")?.kind).toBe("defense");
+    expect(r.combos.find((c) => c.steps[0].key === "V-SS10/038EN")?.kind).toBe("defense");
     expect(r.combos.every((c) => c.score === c.value / c.difficulty)).toBe(true);
-    expect(r.handPiece.get("G-CHB03/S12TH")).toBeGreaterThan(0);
+    expect(r.handPiece.get("V-SS10/050EN")).toBeGreaterThan(0);
   });
 
   it("records each combo's resources, attacks, defense, and disruption", () => {
@@ -286,7 +286,7 @@ describe("deck combos", () => {
     expect(cannon.attacks.some((a) => a.crit === 2)).toBe(true);
     const grunash = r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)!.profile;
     expect(grunash).toMatchObject({ cc: 2, gb: 1, cb: 0 });
-    const nora = r.combos.find((c) => c.steps[0].key === "G-FC04/043TH" && c.steps.length === 2)!.profile;
+    const nora = r.combos.find((c) => c.steps[0].key === "V-SS10/036EN" && c.steps.length === 2)!.profile;
     expect(nora.shield).toBeGreaterThan(15000);
     expect(nora).toMatchObject({ sb: 1, flipG: 1, gb: 1 });
   });

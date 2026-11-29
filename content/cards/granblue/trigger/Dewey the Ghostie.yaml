@@ -1,14 +1,14 @@
-ids: ["PR/0740TH"]
+ids: ["D-PV01/071EN RR"]
 name: "Dewey the Ghostie"
 format: [G]
 type: trigger
 trigger: heal
 grade: 0
 power: 4000
-shield: 10000
+shield: 15000
 critical: 1
 skill: boost
-trigger_power: 5000
+trigger_power: 10000
 race: "Ghost"
 clan: "Granblue"
 abilities:
@@ -22,4 +22,4 @@ text: |
   - **Timing:** When this card is discarded from hand for the cost of calling a G GUARDIAN | **Cost:** Bind this card & bind another [Heal] trigger from drop
     - **Effect:** CC1 or SC1
 notes: |
-  The image is the D-PV01/071 reprint (Shield 15000, trigger +10000). Shield and trigger power here follow the G print.
+  The image is the D-PV01/071 reprint; stats follow it as the user chose (Shield 15000, trigger +10000).

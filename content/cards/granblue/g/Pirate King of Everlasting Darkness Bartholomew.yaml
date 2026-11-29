@@ -1,0 +1,42 @@
+ids: ["V-SS10/034EN TD"]
+name: "Pirate King of Everlasting Darkness, Bartholomew"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self)"
+    cost: ["CB(1)"]
+    effect: ["call(drop→RC, n≤3, filter=different-names)", "power(+5000, called, until=turn-end)"]
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["drop-count≥30"]
+    effect: ["opp-guard-min(3)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit attacks | **Cost:** CB1
+    - **Effect:** Choose up to three cards with different card names from your drop, call them to (RC), and those called units get Power+5000 until end of turn.
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** If your drop has thirty or more cards, when your opponent would call cards from hand to (GC), they must call three or more at the same time.
+notes: |
+  The image is a V/D-era reprint; stats and text follow the image as the user chose (Shield 15000 and +10000 triggers).
+  Engine gaps: the filter different-names and the CONT opp-guard-min don't exist yet. Nothing is called, and the opponent can guard with any number.

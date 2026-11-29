@@ -1,0 +1,25 @@
+ids: ["V-SS05/044EN RR"]
+name: "Chad the Ghostie"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 4000
+shield: 15000
+critical: 1
+skill: boost
+trigger_power: 10000
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "CONT"
+    zone: "hand"
+    cond: ["while(stride-cost)"]
+    effect: ["grade(+3, self)"]
+text: |
+  ### CONT
+
+  - **Zone:** Hand
+    - **Effect:** While paying the cost for STRIDE, this card may be discarded as a grade 3.
+notes: |
+  The image is a V/D-era reprint; stats and text follow the image as the user chose (Shield 15000 and +10000 triggers).

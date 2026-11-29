@@ -139,7 +139,7 @@ describe("ultimate stride: nation", () => {
 describe("a boost lasts only while the booster stays on its circle", () => {
   it("Rampage Shade boosts the Nightrose vanguard, then puts itself into the soul: the vanguard keeps only the +5000", () => {
     game("battle", "attack");
-    const rampage = inst("G-BT08/S32TH");
+    const rampage = inst("D-PV01/047EN");
     s.players.me.circles = { vc: inst(NIGHT_FOG), back_center: rampage };
     refreshAwaiting(s);
     act("me", { type: "attack", attacker: "vc", target: "vc", booster: "back_center" });

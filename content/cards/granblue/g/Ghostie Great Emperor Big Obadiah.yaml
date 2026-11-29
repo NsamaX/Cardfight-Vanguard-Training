@@ -1,0 +1,33 @@
+ids: ["V-SS01/025EN RRR"]
+name: "Ghostie Great Emperor, Big Obadiah"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["CB(1)", "flip-G-up(1)"]
+    effect: ["search(deck→drop, n≤5)", "call(drop→RC, n≤2 per G-faceup)", "power(+5000, called, until=turn-end)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1, turn a card from your G zone face up
+    - **Effect:** Search your deck for up to five cards, put them into your drop zone, shuffle your deck, call up to two cards from your drop zone to (RC) for each face up card in your G zone, and they get Power+5000 until end of turn.
+notes: |
+  The image is a V/D-era reprint; stats and text follow the image as the user chose (Shield 15000 and +10000 triggers).
+  Engine gap: the amount n≤2 per G-faceup doesn't exist yet, so nothing is called after the search.

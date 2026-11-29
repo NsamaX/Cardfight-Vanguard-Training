@@ -1,0 +1,33 @@
+ids: ["V-SS05/020EN RRR"]
+name: "Wight Legion Sailing Ship, Bad Bounty"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "battle-end(self, did=attack)"
+    cost: ["CB(1)", "discard(3)"]
+    effect: ["to-G-faceup(self)", "ride(drop→VC, n≤1, filter=grade-3, rest)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** At the end of the battle it attacked | **Cost:** CB1, discard three cards from your hand
+    - **Effect:** Put this unit into your G zone face up, and ride up to one grade 3 card from your drop zone as [Rest].
+notes: |
+  The image is a V/D-era reprint; stats and text follow the image as the user chose (Shield 15000 and +10000 triggers).
+  Engine gaps: to-G-faceup and ride from the drop zone don't exist yet, so the AUTO does nothing.

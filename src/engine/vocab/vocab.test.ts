@@ -14,6 +14,10 @@ import { join } from "node:path";
 // Card texts the engine doesn't run yet. A new entry here means a card needs a new code in the vocabulary.
 const KNOWN_GAPS: string[] = [
   "Demon Sea Queen, Maread #2 ACT: unknown filter grade-sum≤4 in call(drop→RC, n≤G-faceup(same-name), filter=normal-unit & grade-sum≤4, to=different)",
+  "Diabolist Princess Singing Under the Moonlight, Oriana #2 AUTO: unknown target attacker in critical(-1 per 10 drop, attacker, until=battle-end)",
+  "Ghostie Great Emperor, Big Obadiah #2 ACT: unknown amount n≤2 per G-faceup in call(drop→RC, n≤2 per G-faceup)",
+  "Pirate King of Everlasting Darkness, Bartholomew #2 AUTO: unknown filter different-names in call(drop→RC, n≤3, filter=different-names)",
+  "Pirate King of Everlasting Darkness, Bartholomew #3 CONT: unknown code opp-guard-min in opp-guard-min(3)",
   "Pirate King of Redemption, Dragut #2 ACT: unknown amount n≤rc-count in call(drop→RC, n≤rc-count, to=different)",
   "Pirate King of Redemption, Dragut #2 ACT: unknown condition opp-rc-count=0 in draw(1, if=opp-rc-count=0)",
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown condition no-gift-this-fight",
@@ -24,6 +28,8 @@ const KNOWN_GAPS: string[] = [
   "Seven Seas Dignitary, Nightzeolla #2 AUTO: unknown code ride in ride(drop→VC, n≤1, filter=grade-3 & name(\"Seven Seas\"), rest)",
   "Tempest-calling Pirate King, Goauche #2 AUTO: unknown code soul-to-drop in soul-to-drop(n≤5)",
   "Tempest-calling Pirate King, Goauche #2 AUTO: unknown amount n=dropped in call(drop→RC, n=dropped, to=different)",
+  "Wight Legion Sailing Ship, Bad Bounty #2 AUTO: unknown code to-G-faceup in to-G-faceup(self)",
+  "Wight Legion Sailing Ship, Bad Bounty #2 AUTO: unknown code ride in ride(drop→VC, n≤1, filter=grade-3, rest)",
   "Bale the Ghostie #2 AUTO: unknown condition battle-phase",
   "Bale the Ghostie #2 AUTO: unknown code to-deck-bottom in to-deck-bottom(self)",
   "Brutal Shade #1 CONT: unknown code lb-always in lb-always(own-VC)",

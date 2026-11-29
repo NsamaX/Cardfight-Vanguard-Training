@@ -12,9 +12,9 @@ const K = {
   gun: "G-BT06/087EN",     // grade 2, 9000
   bone: "G-BT06/040EN",    // grade 1, 7000
   crit: "G-TD08/018EN",       // Critical trigger, 4000
-  heal: "PR/0740TH",       // Heal trigger
+  heal: "D-PV01/071EN",       // Heal trigger
   gunit: "PR/0415EN",      // G unit 15000+
-  lily: "G-CP08/S11TH",    // G guardian Shield 15000
+  lily: "V-SS10/038EN",    // G guardian Shield 15000
 };
 
 // These tests cover the basic rules, so they answer "don't use" to every ability that asks (ability tests are in abilities.test.ts)
@@ -262,7 +262,7 @@ describe("stride and G guardian", () => {
   it("stride: Tommy the Ghostie Brothers (grade 1) counts as grade 3 when paying the cost, one discard is enough", () => {
     let s = strideReady();
     const g = s.players.bot.gZone.find((c) => c.key === K.gunit)!;
-    const tommy = toHand(s, "bot", "G-CHB03/S12TH");
+    const tommy = toHand(s, "bot", "V-SS10/050EN");
     s = act(s, "bot", { type: "stride", gUid: g.uid, discardUids: [tommy.uid] });
     expect(s.players.bot.circles.vc!.key).toBe(K.gunit);
     expect(s.players.bot.drop.map((c) => c.uid)).toContain(tommy.uid);

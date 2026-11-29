@@ -10,9 +10,9 @@ import { comboName, describeLine, shortNames, stepText } from "./notation";
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const board = () => labBoard(db, deck, {
   name: "test", vc: "G-TD08/004EN",
-  hand: ["G-BT06/083TH", "G-BT06/040EN", "G-CHB03/S12TH", "G-BT06/019EN"],
-  drop: ["G-BT06/019EN", "G-CHB03/026EN", "G-BT06/083TH", "G-TD08/007EN"],
-  soul: ["G-BT06/040EN", "G-CHB03/S12TH", "G-TD08/018EN"], cb: 4, damage: 5, gFaceUp: 2,
+  hand: ["V-SS09/129EN", "G-BT06/040EN", "V-SS10/050EN", "G-BT06/019EN"],
+  drop: ["G-BT06/019EN", "G-CHB03/026EN", "V-SS09/129EN", "G-TD08/007EN"],
+  soul: ["G-BT06/040EN", "V-SS10/050EN", "G-TD08/018EN"], cb: 4, damage: 5, gFaceUp: 2,
 });
 
 describe("combo lab", () => {
@@ -50,7 +50,7 @@ describe("combo lab", () => {
     // Text guide: short names, one sentence per step, attacks spelled out
     const name = shortNames(db, Object.keys(deck.main));
     expect(name("G-TD08/004EN")).toBe("Night Fog Nightrose");
-    expect(name("G-BT06/083TH")).toBe("Nightstorm");
+    expect(name("V-SS09/129EN")).toBe("Nightstorm");
     expect(comboName(steps, name)).not.toBe("");
     expect(steps.filter((x) => x.attack).map((x) => stepText(x, name)).every((t) => t.startsWith("Attack: "))).toBe(true);
 
