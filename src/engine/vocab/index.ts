@@ -32,19 +32,22 @@ export function delayOf(code: string): (typeof DELAY_POINTS)[number] | undefined
 
 export const withoutDelay = (code: string) => code.replace(/, at=(battle-end|turn-end)(?=[,)])/, "");
 
-// Run one step: skip it when its if= doesn't hold; true = done, false = waiting for an answer
+// Run one step: skip it when its if= doesn't hold, or when the engine doesn't know the code; true = done, false = waiting for an answer
 export function runCode(ctx: Omit<Ctx, "c"> | Ctx, code: string): boolean {
   const c = parseCode(code);
   const step: Ctx = { ...ctx, c };
   if (c.named.if && !condsHold(step, [c.named.if], "resolve")) return true;
   const spec = OPS[c.name];
-  if (!spec) throw new Error(`unknown ability code: ${code}`);
+  if (!spec) return true;
   return spec.run(step);
 }
 
+// A cost the engine doesn't know can't be paid, so its ability is never used for free
 export function canPayCode(ctx: Omit<Ctx, "c">, code: string): boolean {
   const c = parseCode(code);
-  return OPS[c.name]?.canPay?.({ ...ctx, c }) ?? true;
+  const spec = OPS[c.name];
+  if (!spec) return false;
+  return spec.canPay?.({ ...ctx, c }) ?? true;
 }
 
 export function canDoCode(ctx: Omit<Ctx, "c">, code: string): boolean {

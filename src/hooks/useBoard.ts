@@ -399,6 +399,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     setInspect(inst.uid);
     if (healing && mode?.kind === "trigger" && mode.powerTo && zone === "damage" && p === actor) { act({ type: "trigger-target", powerTo: mode.powerTo, healUid: inst.uid }); setPile(null); return; }
     if (offered.some((e) => e.uid === inst.uid)) { setPile(null); return; }
+    // A drop zone card's ACT (e.g. Granblue calling itself back): focus it to ask whether to use it
+    if (zone === "drop" && p === actor && acts.some((e) => e.uid === inst.uid)) { setFocus(inst.uid); setPile(null); return; }
     if (zone !== "gZone" || p !== actor || inst.faceUp) return;
     const type = db[inst.key].type;
     if (s.phase === "ride" && s.step === "stride" && type === "g-unit") { setMode({ kind: "stride", gUid: inst.uid, picks: mode?.kind === "stride" ? mode.picks : [] }); setPile(null); }

@@ -1,0 +1,162 @@
+// Abilities that work from the drop zone (Granblue): ACT and AUTO from there, calling itself back, and riding from the drop zone
+import { beforeEach, describe, expect, it } from "vitest";
+import { cardByKey as db } from "../data/cards";
+import { presetDecks } from "../data/decks";
+import { apply, createGame, refreshAwaiting, usableActs } from "./game";
+import type { Ability, Action, CardInstance, GameState, PlayerId } from "./types";
+
+const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
+const FRANK = "BT01/037EN", PLEGETON = "G-FC02/043EN", COLOSSUS = "BT06/065EN", SKELETON_KNIGHT = "BT06/028EN", COCYTUS = "BT06/003EN";
+const BAD_BOUNTY = "V-SS05/020EN", SWORDMASTER = "BT06/013EN", DEADLY_SPIRIT = "BT06/029EN", DEADLY_NIGHTMARE = "BT06/031EN";
+const CAPTAIN = "BT02/013EN", SLASH_SHADE = "G-BT06/086EN", GUILE = "G-CHB03/030EN", STEERSMAN = "BT06/076EN";
+
+let s: GameState;
+const act = (p: PlayerId, a: Action) => { s = apply(db, s, p, a).state; };
+const inst = (key: string, extra: Partial<CardInstance> = {}): CardInstance =>
+  ({ uid: "t" + s.nextUid++, key, rested: false, faceUp: true, hollowed: false, mods: [], usedThisTurn: [], grants: [], ...extra });
+const me = () => s.players.me;
+const actIndex = (key: string) => db[key].abilities.findIndex((a) => a.kind === "ACT");
+
+beforeEach(() => {
+  s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
+  act("me", { type: "mulligan", returnUids: [] });
+  act("bot", { type: "mulligan", returnUids: [] });
+});
+
+// Our main phase on turn 4 with this vanguard; the opponent's vanguard is grade 3
+function main(vc: CardInstance) {
+  me().circles = { vc };
+  s.players.bot.circles = { vc: inst(COCYTUS) };
+  Object.assign(s, { turn: 4, turnPlayer: "me", phase: "main", step: undefined, queue: [], resume: undefined });
+  refreshAwaiting(s);
+}
+
+// The opponent ends their turn: our turn starts and goes through the draw phase into the ride phase
+function toOurRidePhase(vc: CardInstance) {
+  me().circles = { vc };
+  s.players.bot.circles = { vc: inst(COCYTUS) };
+  Object.assign(s, { turn: 3, turnPlayer: "bot", phase: "battle", step: "attack", queue: [], resume: undefined });
+  refreshAwaiting(s);
+  act("bot", { type: "next-phase" });
+}
+
+describe("ACT from the drop zone", () => {
+  it("Monster Frank rides itself from the drop zone (SB3); the normal ride isn't used up", () => {
+    const vc = inst(SKELETON_KNIGHT), frank = inst(FRANK);
+    main(vc);
+    me().drop = [frank];
+    me().soul = me().deck.splice(0, 3).map((c) => ({ ...c, faceUp: true }));
+    expect(usableActs(db, s).map((a) => a.uid)).toContain(frank.uid);
+    act("me", { type: "activate", cardUid: frank.uid, abilityIndex: actIndex(FRANK) });
+    expect(me().circles.vc!.uid).toBe(frank.uid);
+    expect(me().soul.map((c) => c.uid)).toEqual([vc.uid]);
+    expect(me().drop.some((c) => c.uid === frank.uid)).toBe(false);
+    expect(s.rodeThisTurn).toBe(false);
+  });
+
+  it("Deadly Swordmaster's cost takes only a Deadly Spirit and a Deadly Nightmare (retire-own reads its filter)", () => {
+    const sword = inst(SWORDMASTER);
+    main(inst(SKELETON_KNIGHT));
+    me().drop = [sword];
+    me().circles.front_left = inst(CAPTAIN);
+    me().circles.front_right = inst(DEADLY_NIGHTMARE);
+    expect(usableActs(db, s).map((a) => a.uid)).not.toContain(sword.uid);
+
+    const spirit = inst(DEADLY_SPIRIT);
+    me().circles.front_left = spirit;
+    refreshAwaiting(s);
+    act("me", { type: "activate", cardUid: sword.uid, abilityIndex: actIndex(SWORDMASTER) });
+    expect(me().circles.vc!.uid).toBe(sword.uid);
+    expect(me().drop.map((c) => c.key)).toEqual(expect.arrayContaining([DEADLY_SPIRIT, DEADLY_NIGHTMARE]));
+  });
+
+  it("Captain Nightmist calls itself from the drop zone to a chosen circle", () => {
+    const captain = inst(CAPTAIN);
+    main(inst(SLASH_SHADE));
+    me().drop = [captain];
+    me().damage = [inst(GUILE)];
+    me().circles.back_left = inst(DEADLY_SPIRIT);
+    act("me", { type: "activate", cardUid: captain.uid, abilityIndex: actIndex(CAPTAIN) });
+    act("me", { type: "select-target", uids: [], to: "front_right" });
+    expect(me().circles.front_right!.uid).toBe(captain.uid);
+    expect(me().circles.back_left).toBeUndefined();
+  });
+
+  it("an ACT whose cost the engine can't pay yet (Guile Shade's rest-own) isn't offered", () => {
+    const guile = inst(GUILE);
+    main(inst(SLASH_SHADE));
+    me().drop = [guile];
+    me().soul = [inst(GUILE)];
+    me().circles.front_left = inst(DEADLY_SPIRIT);
+    me().gZone = [inst(BAD_BOUNTY)];   // face up: Generation Break 1
+    expect(usableActs(db, s).map((a) => a.uid)).not.toContain(guile.uid);
+  });
+});
+
+describe("AUTO from the drop zone", () => {
+  it("Hades Steersman (may) calls itself to the column of the grade 3 Granblue that was placed on VC", () => {
+    const steersman = inst(STEERSMAN), g3 = inst(COCYTUS);
+    me().circles = { vc: inst(SLASH_SHADE) };
+    me().hand = [g3];
+    me().drop = [steersman];
+    Object.assign(s, { turn: 4, turnPlayer: "me", phase: "ride", step: "ride", queue: [], resume: undefined });
+    refreshAwaiting(s);
+    act("me", { type: "ride", uid: g3.uid });
+    const entry = s.queue.find((e) => e.uid === steersman.uid);
+    expect(entry?.optional).toBe(true);
+    act("me", { type: "order-queue", index: s.queue.filter((e) => e.owner === "me").indexOf(entry!) });
+    expect(s.resolving?.choice).toMatchObject({ kind: "circle", options: ["back_center"] });
+    act("me", { type: "select-target", uids: [], to: "back_center" });
+    expect(me().circles.back_center!.uid).toBe(steersman.uid);
+  });
+});
+
+describe("riding from the drop zone", () => {
+  it("Plegeton (drop zone AUTO, ride phase start) rides as [Rest]; the normal ride is still available", () => {
+    const pleg = inst(PLEGETON);
+    me().drop = [pleg];
+    me().damage = [inst(GUILE), inst(GUILE)];
+    me().hand.push(inst(COCYTUS));   // a grade 3 in hand: no G assist
+    toOurRidePhase(inst(SLASH_SHADE));
+    expect(s.phase).toBe("ride");
+    expect(s.queue.map((e) => e.uid)).toContain(pleg.uid);
+    act("me", { type: "order-queue", index: s.queue.filter((e) => e.owner === "me").findIndex((e) => e.uid === pleg.uid) });
+    expect(me().circles.vc!.uid).toBe(pleg.uid);
+    expect(me().circles.vc!.rested).toBe(true);
+    expect(me().damage.every((c) => !c.faceUp)).toBe(true);
+    expect(s.rodeThisTurn).toBe(false);
+  });
+
+  it("Skeleton Colossus rides Skeleton Demon World Knight from the drop zone, then can't normal ride", () => {
+    const colossus = inst(COLOSSUS), knight = inst(SKELETON_KNIGHT), spirit = inst(DEADLY_SPIRIT);
+    me().drop = [knight];
+    me().hand = [spirit];   // a grade 2 in hand: no G assist
+    toOurRidePhase(colossus);
+    act("me", { type: "order-queue", index: s.queue.filter((e) => e.owner === "me").findIndex((e) => e.uid === colossus.uid) });
+    // The discard cost asks only when the drawn card is a Granblue too
+    const c = s.resolving?.choice;
+    if (c?.kind === "cards" && c.options.includes(spirit.uid)) act("me", { type: "select-target", uids: [spirit.uid] });
+    act("me", { type: "select-target", uids: [knight.uid] });
+    expect(me().circles.vc!.uid).toBe(knight.uid);
+    expect(me().soul.map((c) => c.uid)).toContain(colossus.uid);
+    const g3 = inst(COCYTUS);
+    me().hand.push(g3);
+    expect(() => act("me", { type: "ride", uid: g3.uid })).toThrow();
+  });
+
+  it("Bad Bounty goes to the G zone face up, then a grade 3 rides from the drop zone onto the heart's place as [Rest]", () => {
+    const heart = inst(COCYTUS), bounty = inst(BAD_BOUNTY), target = inst(COCYTUS);
+    const ab: Ability = { kind: "ACT", zone: "VC", effect: ["to-G-faceup(self)", "ride(drop→VC, n≤1, filter=grade-3, rest)"] };
+    bounty.grants = [ab];
+    main(bounty);
+    me().heart = heart;
+    me().drop = [target];
+    act("me", { type: "activate", cardUid: bounty.uid, abilityIndex: db[BAD_BOUNTY].abilities.length });
+    act("me", { type: "select-target", uids: [target.uid] });
+    expect(me().gZone.find((g) => g.uid === bounty.uid)?.faceUp).toBe(true);
+    expect(me().heart).toBeUndefined();
+    expect(me().circles.vc!.uid).toBe(target.uid);
+    expect(me().circles.vc!.rested).toBe(true);
+    expect(me().soul.map((c) => c.uid)).toContain(heart.uid);
+  });
+});

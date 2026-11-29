@@ -104,6 +104,7 @@ export function nextLabel(s: GameState): MsgKey | undefined {
   if (s.awaiting?.kind === "guard" || (s.awaiting?.kind === "order-queue" && s.battle && s.step === "guard")) return NEXT_LABEL["battle:guard"];
   if (s.awaiting?.kind !== "next-phase" && s.awaiting?.kind !== "order-queue") return undefined;
   if (stepKey(s) === "ride:stride" && s.strodeThisTurn) return "next.toMain";                // already strode, not a skip
+  if (stepKey(s) === "ride:ride" && s.rodeThisTurn) return "next.afterRide";                  // an effect took the normal ride (no-normal-ride)
   if (stepKey(s) === "main:" && s.turn === 1) return NEXT_LABEL["battle:attack"];                     // no battle on the first turn
   return NEXT_LABEL[stepKey(s)];
 }
@@ -111,7 +112,7 @@ export function nextLabel(s: GameState): MsgKey | undefined {
 // Step name shown in the middle of the bar while the turn player can still act in that step (the Skip button sits far right)
 export function stepText(s: GameState): MsgKey | undefined {
   if (s.phase === "draw" && s.queue.some((e) => e.key === "g-assist")) return "step.gAssist";
-  if (stepKey(s) === "ride:ride") return "step.ride";
+  if (stepKey(s) === "ride:ride" && !s.rodeThisTurn) return "step.ride";
   if (stepKey(s) === "ride:stride" && !s.strodeThisTurn) return "step.stride";
 }
 

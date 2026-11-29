@@ -25,5 +25,3 @@ text: |
     - **Effect:** If you have a grade 2 or greater vanguard with "Seven Seas" in its card name, you may pay the cost. If you do, ride this card as [Rest].
   - **Timing:** When this unit is placed on (VC)
     - **Effect:** Choose up to one card from your drop zone, call it to (RC), and at the end of that turn, retire the unit called with this effect.
-notes: |
-  Engine gap: ride(self) from the drop zone doesn't exist yet, so the first ability does nothing.

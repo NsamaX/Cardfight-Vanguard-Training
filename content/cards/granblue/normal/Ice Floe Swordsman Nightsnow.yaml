@@ -28,4 +28,4 @@ text: |
     - **Effect:** If you have a grade 3 vanguard, ride this card as [Rest].
 notes: |
   "This ability cannot be used for the rest of that turn" is coded as 1/turn.
-  Engine gaps: Limit Break LB(4) and ride(self) from the drop zone don't exist yet, so neither ACT can be used.
+  Engine gap: Limit Break LB(4) doesn't exist yet, so the first ACT can't be used.

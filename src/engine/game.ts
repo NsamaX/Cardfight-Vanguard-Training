@@ -1,7 +1,7 @@
 // G-era phase and battle mechanics + the hook into the ability system (abilities.ts)
 // apply() takes state + an action and returns a new state + events; never modifies the old state, and randomizes only via the seed
-import { actAt, blocked, condOk, declineEntry, emit, releaseDelayed, settle, startResolving, type ResumeHandlers } from "./abilities";
-import { collectMoves, drawCard, moveCard, moved, placeOnRC, retireUnit, strideOnto, type CardMove } from "./zones";
+import { actAt, blocked, condOk, declineEntry, emit, releaseDelayed, settle, startResolving, worksFromDrop, type ResumeHandlers } from "./abilities";
+import { collectMoves, drawCard, moveCard, moved, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, type CardMove } from "./zones";
 import { attackTaxes, guardianDiscardFilter, isUltimate, payRuleCost, refreshContinuous, strideCostOk } from "./cont";
 import { cardMatches } from "./vocab/filters";
 import { cloneState } from "./clone";
@@ -155,11 +155,13 @@ function activate(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { ty
   requirePhase(s, p, "main");
   const at = locate(s, a.cardUid);
   const fromG = at?.zone === "gZone" && !at.inst.faceUp;
-  if (!at || at.player !== p || (at.zone !== "circle" && !fromG)) throw new RuleError("err.actOwnField");
+  const fromDrop = at?.zone === "drop";
+  if (!at || at.player !== p || (at.zone !== "circle" && !fromG && !fromDrop)) throw new RuleError("err.actOwnField");
   const { key, ab } = actAt(db, at.inst, a.abilityIndex);
   if (ab?.kind !== "ACT") throw new RuleError("err.notAct");
   const zone = ab.zone ?? "";
-  const zoneOk = fromG ? zone === "G zone" : !zone || zone.split("/").some((z) => (z === "VC" ? at.circle === "vc" : z === "RC" ? at.circle !== "vc" : false));
+  const zoneOk = fromG ? zone === "G zone" : fromDrop ? worksFromDrop(ab)
+    : !zone || zone.split("/").some((z) => (z === "VC" ? at.circle === "vc" : z === "RC" ? at.circle !== "vc" : false));
   if (!zoneOk) throw new RuleError("err.actZone", { zone });
   if (!condOk(db, s, p, at.inst, key, ab, "resolve")) throw new RuleError("err.condUnmet");
   const entry = { owner: p, uid: at.inst.uid, key, ability: ab, label: `${name(db, at.inst)} [ACT]`, optional: true };
@@ -172,11 +174,13 @@ function activate(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { ty
 export function usableActs(db: CardDB, s: GameState): { uid: string; index: number; label: string; cost: string[] }[] {
   const p = s.turnPlayer;
   if (s.phase !== "main" || s.awaiting?.kind !== "next-phase") return [];
-  // Units' ACT, and ACT of face-down G zone cards that work from the G zone (e.g. Sebreeze)
+  // Units' ACT, ACT of face-down G zone cards that work from the G zone (e.g. Sebreeze), and ACT of drop zone cards that work from there
   const fromG = s.players[p].gZone.filter((g) => !g.faceUp && db[g.key].abilities.some((ab) => ab.kind === "ACT" && ab.zone === "G zone"));
-  return [...Object.values(s.players[p].circles), ...fromG].flatMap((inst) => !inst ? [] : [...db[inst.key].abilities, ...(inst.grants ?? [])].flatMap((ab, index) => {
+  const fromDrop = s.players[p].drop.filter((d) => db[d.key].abilities.some((ab) => ab.kind === "ACT" && worksFromDrop(ab)));
+  return [...Object.values(s.players[p].circles), ...fromG, ...fromDrop].flatMap((inst) => !inst ? [] : [...db[inst.key].abilities, ...(inst.grants ?? [])].flatMap((ab, index) => {
     if (ab.kind !== "ACT") return [];
     if (fromG.includes(inst) !== (ab.zone === "G zone")) return [];
+    if (fromDrop.includes(inst) !== worksFromDrop(ab)) return [];
     const label = `${name(db, inst)} [ACT]`;
     if (blocked(db, s, { owner: p, uid: inst.uid, key: actAt(db, inst, index).key, ability: ab, label, optional: true })) return [];
     return [{ uid: inst.uid, index, label, cost: ab.cost ?? [] }];
@@ -207,6 +211,7 @@ function mulligan(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { ty
 function startTurn(db: CardDB, s: GameState, out: Out) {
   const p = s.turnPlayer;
   s.rodeThisTurn = false;
+  s.riddenThisTurn = false;
   s.strodeThisTurn = false;
   s.battlesThisTurn = 0;
   ev(out, "turn-start", p, msg("log.turnStart", { turn: s.turn, player: playerMsg(p) }));
@@ -227,15 +232,22 @@ function queueGAssist(db: CardDB, s: GameState, p: PlayerId) {
   s.queue.push({ owner: p, uid: vc.uid, key: "g-assist", ability: { kind: "AUTO", effect: [`g-assist(${next})`] }, label: "G ASSIST", optional: true });
 }
 
-function finishDraw(_db: CardDB, s: GameState) {
+function finishDraw(db: CardDB, s: GameState) {
   s.phase = "ride";
   s.step = "ride";
+  emit(db, s, { kind: "phase-start", player: s.turnPlayer, phase: "ride" });
+}
+
+function enterMain(db: CardDB, s: GameState) {
+  s.phase = "main";
+  s.step = undefined;
+  emit(db, s, { kind: "phase-start", player: s.turnPlayer, phase: "main" });
 }
 
 // The stride step happens when both vanguards are grade 3 or higher, otherwise go straight to the main phase
 function enterStrideStep(db: CardDB, s: GameState) {
   if (bothVanguardsGrade3(db, s)) s.step = "stride";
-  else { s.phase = "main"; s.step = undefined; }
+  else enterMain(db, s);
 }
 
 // After riding (and once abilities triggered by the ride are done), go to the next step automatically
@@ -244,14 +256,14 @@ function finishRide(db: CardDB, s: GameState) {
 }
 
 // Striding happens once a turn, so the stride step ends with it (once abilities triggered by the stride are done)
-function finishStride(_db: CardDB, s: GameState) {
-  if (s.phase === "ride" && s.step === "stride") { s.phase = "main"; s.step = undefined; }
+function finishStride(db: CardDB, s: GameState) {
+  if (s.phase === "ride" && s.step === "stride") enterMain(db, s);
 }
 
 function nextPhase(db: CardDB, s: GameState, p: PlayerId, _a: Action, out: Out) {
   if (s.turnPlayer !== p || s.battle) throw new RuleError("err.cannotSkipPhase");
   if (s.phase === "ride" && s.step === "ride") enterStrideStep(db, s);
-  else if (s.phase === "ride") { s.phase = "main"; s.step = undefined; }
+  else if (s.phase === "ride") enterMain(db, s);
   else if (s.phase === "main" && s.turn === 1) endTurn(db, s, out);   // the first player can't attack on the first turn, so skip the battle phase
   else if (s.phase === "main") {
     s.phase = "battle";
@@ -268,20 +280,7 @@ function endTurn(db: CardDB, s: GameState, out: Out) {
   const ps = s.players[p];
   s.phase = "end";
   s.step = undefined;
-  const vc = ps.circles.vc!;
-  if (db[vc.key].type === "g-unit" && ps.heart) {
-    const heart = ps.heart;
-    heart.rested = vc.rested;
-    ps.circles.vc = heart;
-    ps.heart = undefined;
-    ps.gZone.push(reset(vc, true));
-    ev(out, "g-return", p, msg("log.gReturn", { card: name(db, vc) }), vc.uid);
-    if (ps.ultimateStrode) {
-      ps.ultimateStrode = false;
-      for (const g of [...ps.gZone]) moveCard(db, s, g.uid, "removed");
-      ev(out, "g-removed", p, msg("log.gZoneRemoved", { player: playerMsg(p) }));
-    }
-  }
+  returnGUnit(db, s, p, out);
   emit(db, s, { kind: "turn-end", player: p });
   releaseDelayed(s, "turn-end");
   retireEndOfTurn(db, s, out);
@@ -309,7 +308,7 @@ function finishEnd(db: CardDB, s: GameState, out: Out) {
       inst.grants = [];
     }
   }
-  s.players[s.turnPlayer].rodeLastTurn = s.rodeThisTurn;
+  s.players[s.turnPlayer].rodeLastTurn = !!s.riddenThisTurn;
   s.turn++;
   s.turnPlayer = other(s.turnPlayer);
   startTurn(db, s, out);
@@ -325,16 +324,8 @@ function ride(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type: 
   if (!inst) throw new RuleError("err.notInHand");
   const g = db[inst.key].grade, cur = vcGrade(db, ps);
   if (isG(db[inst.key]) || (g !== cur && g !== cur + 1)) throw new RuleError("err.rideGrade");
-  takeFrom(ps.hand, a.uid, "hand");
-  const old = ps.circles.vc!;
-  inst.rested = old.rested;
-  ps.soul.push(reset(old));
-  moved(db, s, { player: p, uid: old.uid, key: old.key, from: "VC", to: "soul" });
-  ps.circles.vc = inst;
   s.rodeThisTurn = true;
-  ev(out, "ride", p, msg("log.ride", { player: playerMsg(p), card: name(db, inst) }), inst.uid);
-  emit(db, s, { kind: "ridden-upon", player: p, uid: old.uid });
-  moved(db, s, { player: p, uid: inst.uid, key: inst.key, from: "hand", to: "VC" });
+  rideOnto(db, s, p, a.uid, out);
   s.resume = "ride-finish";
 }
 

@@ -106,7 +106,7 @@ One entry per ability on the card, in card order, using only codes from [vocabul
 ```yaml
 abilities:
   - kind: "AUTO"                # AUTO | ACT | CONT | STRIDE | ULTIMATE STRIDE | G GUARDIAN
-    zone: "RC"                  # where it works: VC | RC | GC | VC/RC | hand | G zone (omit = anywhere)
+    zone: "RC"                  # where it works: VC | RC | GC | VC/RC | hand | G zone | drop (omit = anywhere)
     timing: "enter(RC, self)"   # AUTO, STRIDE, G GUARDIAN only
     cond: ["GB(1)", "1/turn"]   # conditions
     cost: ["CB(1)"]             # costs
@@ -117,11 +117,11 @@ abilities:
 - **Words inside codes are English, as on the card:** clan names in `filter=` and `vc-clan(...)` match the `clan` field, e.g. `Granblue`; words in `name("...")` match the card name, e.g. `name("Nightrose")`.
 - **STRIDE / G GUARDIAN:** copy the pattern from a library card of the same type.
 - **No undefined codes:** every code must be one the engine knows. [vocabulary.md](../../../documents/vocabulary.md) sections 1–8 are generated from the engine's registry (`src/engine/vocab/`), so they list exactly what runs. After writing the file, run `npm run check-cards`: it lists any unknown code, condition, filter, target, or amount.
-- **A card text with no code yet:** unless the user asks for engine work, don't change the engine. Write the code the text needs anyway (a clear new name, e.g. `ride(self)`, `LB(4)`, `rest-own(1)`), so it is ready when the engine learns it, then:
-  1. Say in the card's `notes` what is missing and what happens during play, starting with `Engine gap:` (e.g. "Engine gap: ride(self) from the drop zone doesn't exist yet, so the ACT can't be used.").
+- **A card text with no code yet:** unless the user asks for engine work, don't change the engine. Write the code the text needs anyway (a clear new name, e.g. `LB(4)`, `rest-own(1)`), so it is ready when the engine learns it, then:
+  1. Say in the card's `notes` what is missing and what happens during play, starting with `Engine gap:` (e.g. "Engine gap: the cost rest-own doesn't exist yet, so the ACT can't be used.").
   2. Run `npm run check-cards` and copy its lines into `KNOWN_GAPS` in `src/engine/vocab/vocab.test.ts` (the test fails on any unlisted gap, and on a listed gap that is gone).
-  3. A code the checker accepts but you aren't sure the engine runs as the card means (e.g. an ACT from the drop zone, a `filter=` on a timing) gets a `Check that …` line in `notes`.
-  During play an unknown code is skipped and an unknown condition never holds. To support a code, add it to the registry in `src/engine/vocab/` (a filter, counter, condition, selector, timing, or op, with its `forms` and `text`; an op that moves cards also declares `causes` for `npm run chains`), run `npm run vocab-doc`, and add a test for the card.
+  3. A code the checker accepts but you aren't sure the engine runs as the card means (e.g. a `filter=` on a timing) gets a `Check that …` line in `notes`.
+  During play an unknown code is skipped, an unknown cost can't be paid, and an unknown condition never holds. To support a code, add it to the registry in `src/engine/vocab/` (a filter, counter, condition, selector, timing, or op, with its `forms` and `text`; an op that moves cards also declares `causes` for `npm run chains`), run `npm run vocab-doc`, and add a test for the card.
 
 ### Step 5: Write `text` (what the player reads)
 

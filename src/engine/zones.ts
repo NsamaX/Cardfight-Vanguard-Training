@@ -113,6 +113,41 @@ export function strideOnto(db: CardDB, s: GameState, p: PlayerId, gUid: string, 
   moved(db, s, { player: p, uid: g.uid, key: g.key, from: "G", to: "VC" });
 }
 
+// Ride a card onto VC (from hand in the ride step, or from the drop zone by an effect): the old vanguard goes to the soul.
+// With a G unit on VC, the card takes the heart's place and the old heart goes to the soul. rest: ride it as [Rest]
+export function rideOnto(db: CardDB, s: GameState, p: PlayerId, uid: string, out: Out, rest?: boolean): CardInstance {
+  const ps = s.players[p];
+  const { inst, from } = takeForCircle(s, uid);
+  const underG = !!ps.heart;
+  const old = underG ? ps.heart! : ps.circles.vc!;
+  inst.rested = rest ?? old.rested;
+  ps.soul.push(reset(old));
+  moved(db, s, { player: p, uid: old.uid, key: old.key, from: "VC", to: "soul" });
+  if (underG) ps.heart = inst; else ps.circles.vc = inst;
+  s.riddenThisTurn = true;
+  ev(out, "ride", p, msg("log.ride", { player: playerMsg(p), card: name(db, inst) }), inst.uid);
+  emit(db, s, { kind: "ridden-upon", player: p, uid: old.uid });
+  moved(db, s, { player: p, uid: inst.uid, key: inst.key, from, to: "VC" });
+  return inst;
+}
+
+// The G unit on VC returns to the G zone face up and its heart is the vanguard again (end phase, or an effect);
+// after an ultimate stride the whole G zone is removed from the game (rules 6.6.3.5)
+export function returnGUnit(db: CardDB, s: GameState, p: PlayerId, out: Out) {
+  const ps = s.players[p], vc = ps.circles.vc, heart = ps.heart;
+  if (!vc || db[vc.key].type !== "g-unit" || !heart) return;
+  heart.rested = vc.rested;
+  ps.circles.vc = heart;
+  ps.heart = undefined;
+  ps.gZone.push(reset(vc, true));
+  ev(out, "g-return", p, msg("log.gReturn", { card: name(db, vc) }), vc.uid);
+  if (ps.ultimateStrode) {
+    ps.ultimateStrode = false;
+    for (const g of [...ps.gZone]) moveCard(db, s, g.uid, "removed");
+    ev(out, "g-removed", p, msg("log.gZoneRemoved", { player: playerMsg(p) }));
+  }
+}
+
 // Take a card out of its zone to put it on a circle, returning the zone it came from
 export function takeForCircle(s: GameState, uid: string): { inst: CardInstance; from: Zone } {
   const at = locate(s, uid);

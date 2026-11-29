@@ -8,7 +8,7 @@ export type CardType = "normal" | "trigger" | "g-unit" | "g-guardian";
 
 export interface Ability {
   kind: AbilityKind;
-  zone?: string;       // "VC" | "RC" | "GC" | "VC/RC" | "hand" | "G zone"
+  zone?: string;       // "VC" | "RC" | "GC" | "VC/RC" | "hand" | "G zone" | "drop"
   timing?: string;     // timing code, see vocabulary.md
   cond?: string[];
   cost?: string[];
@@ -113,7 +113,7 @@ export type TriggerEvent =
   | { kind: "attack-hit"; player: PlayerId; uid: string; target: Circle }
   | { kind: "turn-end"; player: PlayerId }   // the end phase, after the G unit returns (player = the turn player)
   | { kind: "battle-end"; player: PlayerId; attackerUid: string; attackerCircle: Circle; boosterUid?: string; target: Circle }
-  | { kind: "phase-start"; player: PlayerId; phase: "battle" };
+  | { kind: "phase-start"; player: PlayerId; phase: "ride" | "main" | "battle" };
 
 // Abilities waiting in the check timing queue
 export interface QueueEntry {
@@ -165,7 +165,8 @@ export interface GameState {
   players: Record<PlayerId, PlayerState>;
   nextUid: number;
   mulliganDone: PlayerId[];
-  rodeThisTurn: boolean;
+  rodeThisTurn: boolean;            // the normal ride of the ride step is used up
+  riddenThisTurn?: boolean;         // a unit was ridden on the turn player's VC this turn (also by an effect)
   strodeThisTurn: boolean;
   battlesThisTurn?: number;         // battles started this turn, counting the current one (attack-count)
   battle?: Battle;

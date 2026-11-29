@@ -1,11 +1,11 @@
-// Units on the board: call, retire, stand, swap, hollow, can't be hit
+// Units on the board: call, ride from the drop zone, retire, stand, swap, hollow, can't be hit
 import { msg } from "../../../i18n/msg";
 import { RC, SAME_COLUMN, isG, other } from "../../rules";
 import { circleOf, ev, locate } from "../../state";
 import type { Ability, CardInstance, Circle, PlayerState, Zone } from "../../types";
-import { moveCard, placeOnRC, retireUnit, takeForCircle } from "../../zones";
+import { moveCard, placeOnRC, retireUnit, returnGUnit, rideOnto, takeForCircle } from "../../zones";
 import { amount, range } from "../counters";
-import { ask, askCards, checkChosen, matching, record, say, sourceAt } from "../ctx";
+import { ask, askCards, checkChosen, matching, record, say, sourceAt, thatCards } from "../ctx";
 import { isChoice, pickUnits } from "../selectors";
 import { parseCode, type Code } from "../../code";
 import type { Caused, Ctx, OpSpec } from "../types";
@@ -21,14 +21,20 @@ function circleOptions(ctx: Ctx, to?: string): Circle[] {
   if (to === "different") return RC.filter((c) => !ctx.r.usedCircles.includes(c));
   if (to === "not-self") return RC.filter((c) => c !== self);
   if (to === "same-column") {
-    if (self === "vc") return ["back_center"];
-    const pair = self && SAME_COLUMN[self];
+    // This unit's column; a card off the field (Hades Steersman in the drop zone) means the column of "that unit"
+    const that = thatCards(ctx)[0];
+    const ref = self ?? (that ? circleOf(ctx.s, ctx.owner, that) : undefined);
+    if (ref === "vc") return ["back_center"];
+    const pair = ref && SAME_COLUMN[ref];
     return pair ? [pair] : [];
   }
   return RC;
 }
 
-// call(drop→RC, n≤1, filter={filter}, to=…) / call(hand+drop→RC, …) / call(drop→GC, n≤2, filter=different-grades) / call(self→RC) (starter from the soul)
+// call(self→RC) works on this card in the soul (a starter) or in the drop zone
+const selfCallable = (ctx: Ctx) => { const z = sourceAt(ctx)?.zone; return z === "soul" || z === "drop"; };
+
+// call(drop→RC, n≤1, filter={filter}, to=…) / call(hand+drop→RC, …) / call(drop→GC, n≤2, filter=different-grades) / call(self→RC, to=…)
 function runCall(ctx: Ctx): boolean {
   const [src, dst] = ctx.c.pos[0].split("→");
   const ps = me(ctx), r = ctx.r;
@@ -36,8 +42,9 @@ function runCall(ctx: Ctx): boolean {
 
   if (src === "self") {
     const at = sourceAt(ctx);
-    if (at?.zone !== "soul") return true;
-    if (!r.answer) return ask(ctx, { kind: "circle", prompt: msg("choice.callSelf", { card: ctx.db[at.inst.key].name }), side: ctx.owner, options: RC });
+    const circles = circleOptions(ctx, ctx.c.named.to);
+    if (!at || !selfCallable(ctx) || !circles.length) return true;
+    if (!r.answer) return ask(ctx, { kind: "circle", prompt: msg("choice.callSelf", { card: ctx.db[at.inst.key].name }), side: ctx.owner, options: circles });
     if (r.answer.to) { const { inst, from } = takeForCircle(ctx.s, r.uid); placeOnRC(ctx.db, ctx.s, ctx.owner, inst, r.answer.to, from, ctx.out); }
     return true;
   }
@@ -95,6 +102,8 @@ function runCall(ctx: Ctx): boolean {
   }
 }
 
+const rideOptions = (ctx: Ctx) => matching(ctx, me(ctx).drop).filter((i) => !isG(ctx.db[i.key]));
+
 // The filter of the call in the same ability (what "the called units" can be)
 const callFilter = (ab: Ability) => [...(ab.cost ?? []), ...ab.effect].map(parseCode).find((x) => x.name === "call")?.named.filter;
 
@@ -108,16 +117,55 @@ function callCauses(c: Code): Caused[] {
 export const UNIT_OPS: Record<string, OpSpec> = {
   call: {
     causes: callCauses,
-    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(G→GC, self)"],
-    text: "Call cards to rear-guard circles (to= empty / different / not-self / same-column) or to the guardian circle",
+    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(G→GC, self)"],
+    text: "Call cards to rear-guard circles (to= empty / different / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone",
     // Something to call: a card in the named zones that passes the filter (e.g. "that card" is still in the drop zone)
     canDo: (ctx) => {
       const [src] = ctx.c.pos[0].split("→");
-      if (src === "self" || src === "G") return true;
+      if (src === "G") return true;
+      if (src === "self") return selfCallable(ctx) && circleOptions(ctx, ctx.c.named.to).length > 0;
       const ps = me(ctx);
       return matching(ctx, [...(src.includes("hand") ? ps.hand : []), ...(src.includes("drop") ? ps.drop : [])]).some((i) => !isG(ctx.db[i.key]));
     },
     run: runCall,
+  },
+  // ride(self, rest): this card rides from the drop zone; ride(drop→VC, n≤1, filter={filter}, rest): ride a chosen drop zone card.
+  // This isn't the ride step's normal ride (that one can still be used, unless no-normal-ride says otherwise)
+  ride: {
+    causes: (c) => [c.pos[0] === "self" ? { move: { from: "drop", to: "VC" }, who: "self" } : { move: { from: "drop", to: "VC" }, who: "chosen", filter: c.named.filter }],
+    forms: ["ride(self)", "ride(self, rest)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)"],
+    text: "Ride this card, or a chosen card, from the drop zone (rest = as [Rest]; the old vanguard goes to the soul)",
+    canDo: (ctx) => (ctx.c.pos[0] === "self" ? sourceAt(ctx)?.zone === "drop" : rideOptions(ctx).length > 0),
+    run: (ctx) => {
+      const rest = ctx.c.pos.includes("rest") || undefined;
+      let uid: string | undefined;
+      if (ctx.c.pos[0] === "self") {
+        if (sourceAt(ctx)?.zone !== "drop") return true;
+        uid = ctx.r.uid;
+      } else {
+        const opts = rideOptions(ctx);
+        if (!opts.length) return true;
+        const { min } = range(ctx, ctx.c.pos[1] ?? "n≤1", "n≤1");
+        if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.ridePick"), opts, Math.min(min, 1), 1);
+        uid = ctx.r.answer.uids[0];
+        if (!uid) return true;
+      }
+      record(ctx, "rode", [rideOnto(ctx.db, ctx.s, ctx.owner, uid, ctx.out, rest)]);
+      return true;
+    },
+  },
+  "no-normal-ride": {
+    forms: ["no-normal-ride(if=rode)"], text: "We can't normal ride for the rest of this turn's ride step",
+    run: (ctx) => { ctx.s.rodeThisTurn = true; return true; },
+  },
+  "to-G-faceup": {
+    causes: () => [{ move: { from: "VC", to: "G" }, who: "self" }],
+    forms: ["to-G-faceup(self)"], text: "Put this G unit into the G zone face up (its heart is the vanguard again)",
+    run: (ctx) => {
+      const at = sourceAt(ctx);
+      if (at?.zone === "circle" && at.circle === "vc") returnGUnit(ctx.db, ctx.s, ctx.owner, ctx.out);
+      return true;
+    },
   },
   // retire(opp-RC, n≤1) / retire(own, target=boosted) / retire(own, target=called): the target= selector wins over the first argument
   retire: {
@@ -137,10 +185,10 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   },
   "retire-own": {
     causes: () => [{ move: { from: "RC", to: "drop", by: "retire" }, who: "chosen" }],
-    forms: ["retire-own(#)"], text: "Retire our own rear-guards (usually a cost)",
-    canPay: (ctx) => rcUnits(ctx).filter((u) => u.uid !== ctx.r.uid).length >= num(ctx.c.pos[0]),
+    forms: ["retire-own(#)", "retire-own(#, filter={filter})"], text: "Retire our own rear-guards (usually a cost)",
+    canPay: (ctx) => matching(ctx, rcUnits(ctx)).filter((u) => u.uid !== ctx.r.uid).length >= num(ctx.c.pos[0]),
     run: (ctx) => {
-      const opts = rcUnits(ctx).filter((u) => u.uid !== ctx.r.uid);
+      const opts = matching(ctx, rcUnits(ctx)).filter((u) => u.uid !== ctx.r.uid);
       if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.retireOwn"), opts, 1, 1);
       retireUnit(ctx.db, ctx.s, ctx.owner, circleOf(ctx.s, ctx.owner, ctx.r.answer.uids[0])!, ctx.out, msg("reason.cost"));
       return true;

@@ -3,7 +3,7 @@ import { cardByKey as db } from "../data/cards";
 import { presetDecks } from "../data/decks";
 import { apply, createGame, refreshAwaiting } from "../engine/game";
 import type { CardInstance, GameState } from "../engine/types";
-import { abilitiesStarted, abilityResolving } from "./board";
+import { abilitiesStarted, abilityResolving, nextLabel, stepText } from "./board";
 
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
 const ANGELICA = "G-BT14/020TH", NORN = "EB12/012TH", GENIL = "G-BT14/067TH";
@@ -34,5 +34,20 @@ describe("abilitiesStarted", () => {
     expect(abilityResolving(db, r.state, "bot")).toBeUndefined();
     const done = apply(db, r.state, "me", { type: "select-target", uids: r.state.awaiting!.choice!.kind === "cards" ? r.state.awaiting!.choice!.options.slice(0, 1) : [] }).state;
     expect(abilityResolving(db, done, "me")).toBeUndefined();
+  });
+});
+
+describe("ride step bar", () => {
+  it("after an effect took the normal ride (Skeleton Colossus), the bar shows no Ride step and the button moves on instead of skipping", () => {
+    let s: GameState = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: regalia, bot: regalia } });
+    s = apply(db, s, "me", { type: "mulligan", returnUids: [] }).state;
+    s = apply(db, s, "bot", { type: "mulligan", returnUids: [] }).state;
+    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "ride", step: "ride", queue: [] });
+    refreshAwaiting(s);
+    expect(stepText(s)).toBe("step.ride");
+    expect(nextLabel(s)).toBe("btn.none");
+    s.rodeThisTurn = true;
+    expect(stepText(s)).toBeUndefined();
+    expect(nextLabel(s)).toBe("next.afterRide");
   });
 });

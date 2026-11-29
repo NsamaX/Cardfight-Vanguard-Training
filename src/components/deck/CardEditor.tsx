@@ -18,7 +18,7 @@ const IMG_W = 408, IMG_H = 595;   // half the size of the library card images
 const TYPES: CardType[] = ["normal", "trigger", "g-unit", "g-guardian"];
 const TRIGGERS = ["critical", "heal", "stand", "draw"] as const;
 const SKILLS = ["boost", "intercept", "twin-drive", "triple-drive"] as const;
-const ZONES = ["VC", "RC", "GC", "VC/RC", "hand", "G zone"];
+const ZONES = ["VC", "RC", "GC", "VC/RC", "hand", "G zone", "drop"];
 type Codes = Record<ListField | "timing" | "filter", string[]>;
 // The templates each field offers, shared with the nested editors (a granted ability has its own timing, cost, and effect lists)
 const CodesContext = createContext<Codes>({ timing: [], cond: [], cost: [], effect: [], filter: [] });

@@ -30,5 +30,5 @@ text: |
   - **Zone:** VC | **Condition:** LB4 | **Timing:** At the end of the battle that this unit attacked a vanguard | **Cost:** CB1 (a card with "Seven Seas" in its card name), choose two cards with "Seven Seas" in their card names from your hand, and discard them
     - **Effect:** You may pay the cost. If you do, put this unit into your G zone face up, choose up to one grade 3 card with "Seven Seas" in its card name from your drop zone, and ride it on (VC) as [Rest].
 notes: |
-  Engine gaps: Limit Break LB(4), putting a G unit into the G zone (to-G-faceup), and riding from the drop zone (ride) don't exist yet, so the ability never activates.
+  Engine gap: Limit Break LB(4) doesn't exist yet, so the ability never activates.
   Check that CB(1, filter=…) only turns cards with "Seven Seas" in their names.

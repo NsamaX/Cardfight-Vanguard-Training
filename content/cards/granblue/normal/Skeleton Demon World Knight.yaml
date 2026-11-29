@@ -21,5 +21,3 @@ text: |
 
   - **Zone:** VC | **Timing:** At the beginning of your ride phase | **Cost:** Choose a <<Granblue>> from your hand, and discard it
     - **Effect:** If your opponent has a grade 3 or greater vanguard, you may pay the cost. If you do, you may choose a card named "Ice Prison Necromancer, Cocytus" from your drop zone, and ride it. If you rode, you cannot normal ride during that ride phase.
-notes: |
-  Engine gaps: riding from the drop zone (ride), no-normal-ride, and the condition rode don't exist yet, so nothing is ridden.
