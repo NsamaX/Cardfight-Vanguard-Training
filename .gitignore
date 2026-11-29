@@ -13,6 +13,9 @@ src/data/content.json
 # raw card scans before tools/clean_images.py
 .temp/
 
+# card images live in the Supabase bucket (npm run sync-defaults); keep a backup outside git
+content/images/
+
 # Python
 __pycache__/
 *.pyc
