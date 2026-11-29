@@ -15,7 +15,7 @@ import { Board } from "./Board";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
-const BONE = "G-BT06/040TH", GUN = "G-BT06/087TH", TOMMY = "G-CHB03/S12TH";
+const BONE = "G-BT06/040EN", GUN = "G-BT06/087EN", TOMMY = "G-CHB03/S12TH";
 let root: Root, host: HTMLDivElement;
 
 beforeEach(() => { host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host); });
@@ -150,7 +150,7 @@ describe("board", () => {
 
   it.skip("clicks through the whole off-turn shot combo on screen", () => {
     autoDecline = false;
-    const K = { mist: "G-TD08/004EN", star: "G-CHB03/006EN", serp: "G-CHB03/026EN", lazy: "G-CP06/019TH", dewey: "PR/0740TH", gunit: "PR/0686TH", lily: "G-CP08/S11TH" };
+    const K = { mist: "G-TD08/004EN", star: "G-CHB03/006EN", serp: "G-CHB03/026EN", lazy: "G-BT06/019EN", dewey: "PR/0740TH", gunit: "PR/0686TH", lily: "G-CP08/S11TH" };
     const s = createGame(db, { seed: 11, firstPlayer: "me", decks: { me: deck, bot: deck } });
     const me = s.players.me, bot = s.players.bot;
     const down = (k: string) => ({ ...inst(s, k), faceUp: false });
@@ -253,7 +253,7 @@ describe("board", () => {
 
   it("a card with two abilities waiting: clicking it asks which one, naming them by number or as granted", () => {
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
-    const MICK = "PR/0564TH", name = db[MICK].name;
+    const MICK = "G-BT06/094EN", name = db[MICK].name;
     Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
     const mick = inst(s, MICK);
     s.players.me.circles = { vc: inst(s, TOMMY), front_left: mick };
@@ -375,7 +375,7 @@ describe("board", () => {
 
   it("one ability triggered by two events: each button names the card it is about, with unique keys", () => {
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
-    const MICK = "PR/0564TH", name = db[MICK].name;
+    const MICK = "G-BT06/094EN", name = db[MICK].name;
     Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
     const mick = inst(s, MICK), bone = inst(s, BONE), gun = inst(s, GUN);
     s.players.me.circles = { vc: inst(s, TOMMY), front_left: mick, front_right: bone, back_left: gun };

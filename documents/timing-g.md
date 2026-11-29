@@ -24,7 +24,7 @@ No library card acts in these phases. After the draw, the program asks whether t
 
 | Step | What happens | Timing code | Cards that act |
 |---|---|---|---|
-| Ride step | Ride onto the vanguard | `ridden-upon(self)`, `enter(VC, self)` | Grenache, Daylight Angel (Forerunner), Nightstorm, Angelica, Guile Shade, Matt, Styx (Forerunner), Demetria |
+| Ride step | Ride onto the vanguard | `ridden-upon(self)`, `enter(VC, self)` | Grenache, Daylight Angel (Forerunner), Nightstorm, Angelica, Guile Shade, Matt, Styx, Forbidden Space Banshee, Nightrunner (Forerunner), Demetria, Blackgick |
 | Stride step | Discard cards as the cost, then put a G unit on the vanguard | `step(stride, own)` | Every G unit, Tommy, Flap Angel (+2 grade when paying the cost) |
 | | After striding | `stride(own)` | Nightrose (Night Fog), Nightrose (Starlight), Angelica, Verthandi |
 | | The G unit is placed on VC | `enter(VC, self)` | Obadiah, Immortal Galleon, Megiddo, Urth, Jumble Dragon |
@@ -33,9 +33,10 @@ No library card acts in these phases. After the draw, the program asks whether t
 
 | What happens | Timing code | Cards that act |
 |---|---|---|
+| Start of main phase | `phase-start(main, own)` | Nightrunner (from the drop zone) |
 | Call a unit from hand to RC | `enter(RC, self)`, `enter(RC, self, from=hand)` | Tommy, Negrolazy, Honoly, every Hollow card, Hemera, Freyja, Bragi, Flap Angel |
-| Call from the drop zone by a card effect | `enter(RC, self, from=drop)`, `enter(RC, other-own, from=drop)` | Skeleton Cannoneer, King Serpent, Mick, Nightrose (Starlight), Swordmaster Mimic, Nightalert, Styx, Fabian (from the deck) |
-| Use an ACT | (no timing, used by choice) | Nightrose (G unit), Minerva, Inanna, Verthandi, Daylight Angel, Kukurihime, Undead Knight of the Cursing Spear, Graham, Dragut, Hesketh, Matt, Howard; from the drop zone (not supported yet): Guile Shade, Skeleton Marauder, Madness Franky, Quincy |
+| Call from the drop zone by a card effect | `enter(RC, self, from=drop)`, `enter(RC, other-own, from=drop)` | Skeleton Cannoneer, King Serpent, Mick, Nightrose (Starlight), Swordmaster Mimic, Nightalert, Styx, Fabian (from the deck), Raisruler, Headstart Zombie |
+| Use an ACT | (no timing, used by choice) | Nightrose (G unit), Minerva, Inanna, Verthandi, Daylight Angel, Kukurihime, Undead Knight of the Cursing Spear, Graham, Dragut, Hesketh, Matt, Howard, Blackgick, Forbidden Space Banshee; from the drop zone: Gast Dragon, Nightcrow (not supported yet: Guile Shade, Skeleton Marauder, Madness Franky, Quincy) |
 | A card goes from the soul to the drop zone (Soul Blast, during either turn) | `to-drop(self, from=soul)` | Norn, Achlis, Genil and Jotun (during your turn) |
 
 ### 5. Battle phase
@@ -43,7 +44,7 @@ No library card acts in these phases. After the draw, the program asks whether t
 | Step | What happens | Timing code | Cards that act |
 |---|---|---|---|
 | Start of battle phase | | `phase-start(battle, own)` | Nightrose (G unit) counts "Nightrose" in the drop zone |
-| Attack step | Declare the attack and boost | `attack(self)`, `attack(self, target=VC)`, `attack(own-VC)` | Negrorook, Zombie Whale, Rampage Shade, Minerva, Genil, Freyja, Bone Dragon, Undead Knight of the Cursing Spear, Greedy Mimic, Skeleton Underling Pirate, Colombard (not supported yet: "if boosted"), Maltreat Shade, Nightjasper, Fabian, Jackie, Sultana (not supported yet: "when this unit boosts") |
+| Attack step | Declare the attack and boost | `attack(self)`, `attack(self, target=VC)`, `attack(own-VC)` | Negrorook, Zombie Whale, Rampage Shade, Minerva, Genil, Freyja, Bone Dragon, Undead Knight of the Cursing Spear, Greedy Mimic, Skeleton Underling Pirate, Colombard (not supported yet: "if boosted"), Maltreat Shade, Nightjasper, Fabian, Jackie, Gast Dragon, Ruin Shade, Prisoner Dragon and Slash Shade (from the drop zone, when the vanguard attacks), Sultana (not supported yet: "when this unit boosts") |
 | Guard step | The defender calls guards to GC, intercepts, calls G guardians | `step(guard, opp)`, `enter(GC, self)`, `discarded(self, as=g-guardian-cost)` | Every G guardian, Gust Jinn, Waterspout Djinn, Freddy, Seawall Banshee, Negromode, Clemmie (GC), Cemetery Dragon (intercept), Jotun, Chappie, Dewey, Eir (Heal) |
 | Drive step | Drive checks (attacking vanguard only) | (trigger effects) | — |
 | Damage step | Resolve the hit, damage checks, retire a hit rear-guard | `retired(…, from=RC)`, `to-drop(own, from=RC)` (attacked side) | Nightrose (Night Fog) on the opponent's turn |

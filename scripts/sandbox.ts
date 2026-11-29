@@ -5,7 +5,7 @@
 //   npm run sandbox -- act '<json>' ['<json>' ...]   play actions in order, each by whoever the game waits for
 //   npm run sandbox -- show                    print the board now
 //
-// Scenario (YAML or JSON). A card is its key ("G-BT06/040TH") or its exact name. Everything but `deck` is optional.
+// Scenario (YAML or JSON). A card is its key ("G-BT06/040EN") or its exact name. Everything but `deck` is optional.
 //   title: Nightrose retire test
 //   seed: 1                  # for shuffles during the game
 //   turn: 5                  # odd turns belong to the first player

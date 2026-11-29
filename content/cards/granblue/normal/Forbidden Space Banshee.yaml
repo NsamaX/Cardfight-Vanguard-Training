@@ -1,0 +1,29 @@
+ids: ["G-BT06/041EN R"]
+name: "Forbidden Space Banshee"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cond: ["GB(1)"]
+    cost: ["CB(1)", "soul-in(self)"]
+    effect: ["search(deck→drop, n≤3, filter=has-hollow, look=top-10)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+
+  ### ACT
+
+  - **Zone:** RC | **Condition:** GB1 | **Cost:** CB1, put this unit into your soul
+    - **Effect:** Look at ten cards from the top of your deck, search for up to three cards with the hollow ability from among them, put them into your drop zone, and shuffle your deck.

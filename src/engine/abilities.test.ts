@@ -7,9 +7,9 @@ import type { Action, CardInstance, GameState, PlayerId } from "./types";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const K = {
-  mist: "G-TD08/004EN", star: "G-CHB03/006EN", gun: "G-BT06/087TH", serp: "G-CHB03/026EN", bone: "G-BT06/040TH",
-  lazy: "G-CP06/019TH", tommy: "G-CHB03/S12TH", dewey: "PR/0740TH", crit: "G-TD08/018EN", rampage: "G-BT08/S32TH",
-  gunit: "PR/0686TH", lily: "G-CP08/S11TH", spout: "G-BT06/S11TH",
+  mist: "G-TD08/004EN", star: "G-CHB03/006EN", gun: "G-BT06/087EN", serp: "G-CHB03/026EN", bone: "G-BT06/040EN",
+  lazy: "G-BT06/019EN", tommy: "G-CHB03/S12TH", dewey: "PR/0740TH", crit: "G-TD08/018EN", rampage: "G-BT08/S32TH",
+  gunit: "PR/0686TH", lily: "G-CP08/S11TH", spout: "G-BT06/020EN",
 };
 
 let s: GameState;
@@ -196,13 +196,13 @@ describe("pressing next with pending abilities", () => {
     me.hand = [inst(K.star)];
     me.damage = [inst(K.bone)];
     me.gZone = [inst("G-FC04/019TH", false), ...Array.from({ length: 8 }, () => inst(K.gunit))];
-    me.drop = [inst("G-BT06/083TH"), inst("PR/0564TH")];
+    me.drop = [inst("G-BT06/083TH"), inst("G-BT06/094EN")];
     s.players.bot.circles.vc = inst(K.mist);
     Object.assign(s, { turn: 3, turnPlayer: "me", phase: "ride", step: "stride" });
     refreshAwaiting(s);
     act("me", { type: "stride", gUid: me.gZone[0].uid, discardUids: [me.hand[0].uid] });
     act("me", { type: "pass-queue" });                           // Nightrose (CB1, call 1) declined; Galleon resolves
-    const [storm, mick] = s.players.me.drop.filter((c) => c.key === "G-BT06/083TH" || c.key === "PR/0564TH").map((c) => c.uid);
+    const [storm, mick] = s.players.me.drop.filter((c) => c.key === "G-BT06/083TH" || c.key === "G-BT06/094EN").map((c) => c.uid);
     pick("me", storm);
     to("me", "front_left");
     pick("me", mick);
@@ -340,14 +340,14 @@ describe("order of simultaneous abilities", () => {
     me.hand = [inst(K.lazy)];
     me.damage = [inst(K.star)];
     me.soul = [inst(K.bone)];
-    me.drop = [inst("PR/0564TH")];
+    me.drop = [inst("G-BT06/094EN")];
     me.gZone = [inst(K.gunit)];
     Object.assign(s, { turn: 3, turnPlayer: "me", phase: "main", step: undefined });
     refreshAwaiting(s);
     act("me", { type: "call", uid: me.hand[0].uid, to: "back_left" });
     skip("me", "Negrolazy", "0");                                // don't hollow Lazy
     use("me", "Negrolazy");                                      // CB1 + SB1 call Mick from the drop
-    pick("me", s.players.me.drop.find((c) => c.key === "PR/0564TH")!.uid);
+    pick("me", s.players.me.drop.find((c) => c.key === "G-BT06/094EN")!.uid);
     to("me", "back_right");
     expect(s.queue.map((e) => e.label)).toEqual(["Mick the Ghostie and Family [AUTO 1]", "Mick the Ghostie and Family [AUTO 2]"]);   // told apart
     use("me", "Mick", "0");                                        // hollow first
@@ -380,7 +380,7 @@ describe("order of simultaneous abilities", () => {
   it("Mick retired by Negrobone and called back by the same effect: its \"return to the deck\" leaves the new Mick on the circle", () => {
     newGame();
     const me = s.players.me;
-    const mick = inst("PR/0564TH");
+    const mick = inst("G-BT06/094EN");
     mick.grants = [{ kind: "AUTO", timing: "retired(self, from=RC)", effect: ["return-to-deck(self)"] }];
     me.circles = { vc: inst(K.mist), front_left: mick, back_left: inst(K.bone) };
     me.damage = [inst(K.star)];

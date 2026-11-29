@@ -1,0 +1,24 @@
+ids: ["G-BT06/089EN C"]
+name: "Seven Seas Helmsman, Nightcrow"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["vc-name(\"Seven Seas\")"]
+    cost: ["retire-own(1, filter=not-same-name)"]
+    effect: ["call(self→RC)"]
+text: |
+  ### ACT
+
+  - **Zone:** Drop zone | **Cost:** Choose one of your rear-guards not named "Seven Seas Helmsman, Nightcrow", and retire it
+    - **Effect:** If you have a vanguard with "Seven Seas" in its card name, call this card to (RC).
+notes: |
+  Check that an ACT with zone drop is offered from the drop zone, and that call(self→RC) works from there.

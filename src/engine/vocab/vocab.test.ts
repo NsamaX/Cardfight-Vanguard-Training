@@ -28,6 +28,7 @@ const KNOWN_GAPS: string[] = [
   "Ghostie Leader, Demetria #2 AUTO: unknown filter race(\"Ghost\") in SB(2, filter=race(\"Ghost\"))",
   "Ghostie Leader, Demetria #2 AUTO: unknown code reveal-until in reveal-until(grade-1, hand=n≤1 & grade-1 & name(\"Ghostie\"), rest=drop)",
   "Guile Shade #4 ACT: unknown code rest-own in rest-own(1, filter=grade≥1)",
+  "Headstart Zombie #2 AUTO: unknown condition not-self-hollowed in mill(1, if=not-self-hollowed)",
   "Hesketh the Ghostie #1 AUTO: unknown code rest in rest(self, if=count-in-drop(name(\"Ghostie\"))≤3)",
   "Jackie the Ghostie #3 CONT: unknown code skill in skill(intercept, self)",
   "Lord's Shadow, Sultana #1 AUTO: unknown timing boost(self, target=VC)",
@@ -39,6 +40,7 @@ const KNOWN_GAPS: string[] = [
   "Quincy the Ghostie #2 AUTO: unknown timing attacked(own-VC)",
   "Quincy the Ghostie #2 AUTO: unknown code retire-self in retire-self",
   "Seawall Banshee #3 AUTO: unknown code drop-to-deck-bottom in drop-to-deck-bottom(1, filter=name(\"Seawall Banshee\") & not-self)",
+  "Seven Seas Apprentice, Nightrunner #2 AUTO: unknown code rest in rest(self)",
   "Skeleton Marauder #2 ACT: unknown code rest-own in rest-own(1, filter=grade-1)",
 ];
 

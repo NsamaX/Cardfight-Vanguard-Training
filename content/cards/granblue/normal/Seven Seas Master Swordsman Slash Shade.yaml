@@ -1,0 +1,25 @@
+ids: ["G-BT06/086EN C"]
+name: "Seven Seas Master Swordsman, Slash Shade"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "drop"
+    timing: "attack(own-VC)"
+    cond: ["vc-name(\"Seven Seas\")"]
+    cost: ["CB(1)", "retire-own(1, filter=grade≥1)"]
+    effect: ["call(self→RC)", "power(+2000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** Drop zone | **Timing:** When your vanguard with "Seven Seas" in its card name attacks | **Cost:** CB1, choose one of your grade 1 or greater rear-guards, and retire it
+    - **Effect:** You may pay the cost. If you do, call this card to (RC), and this unit gets Power+2000 until end of turn.
+notes: |
+  Check that an AUTO with zone drop triggers from the drop zone, and that call(self→RC) works from there.

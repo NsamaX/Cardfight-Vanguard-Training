@@ -1,0 +1,14 @@
+ids: ["G-BT06/092EN C"]
+name: "Assault Command, Carignan"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Vampire"
+clan: "Granblue"
+abilities: []

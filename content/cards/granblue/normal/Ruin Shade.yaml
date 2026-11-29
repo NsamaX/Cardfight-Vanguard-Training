@@ -1,0 +1,23 @@
+ids: ["G-BT06/038EN R"]
+name: "Ruin Shade"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack(self)"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["mill(2)"]
+    effect: ["power(+2000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit attacks | **Cost:** Put two cards from the top of your deck into your drop zone
+    - **Effect:** If you have a <<Granblue>> vanguard, you may pay the cost. If you do, this unit gets Power+2000 until end of that battle.

@@ -10,9 +10,9 @@ import { comboName, describeLine, shortNames, stepText } from "./notation";
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const board = () => labBoard(db, deck, {
   name: "test", vc: "G-TD08/004EN",
-  hand: ["G-BT06/083TH", "G-BT06/040TH", "G-CHB03/S12TH", "G-CP06/019TH"],
-  drop: ["G-CP06/019TH", "G-CHB03/026EN", "G-BT06/083TH", "G-TD08/007EN"],
-  soul: ["G-BT06/040TH", "G-CHB03/S12TH", "G-TD08/018EN"], cb: 4, damage: 5, gFaceUp: 2,
+  hand: ["G-BT06/083TH", "G-BT06/040EN", "G-CHB03/S12TH", "G-BT06/019EN"],
+  drop: ["G-BT06/019EN", "G-CHB03/026EN", "G-BT06/083TH", "G-TD08/007EN"],
+  soul: ["G-BT06/040EN", "G-CHB03/S12TH", "G-TD08/018EN"], cb: 4, damage: 5, gFaceUp: 2,
 });
 
 describe("combo lab", () => {
@@ -29,7 +29,7 @@ describe("combo lab", () => {
 
   it("checks reveal triggers without their effect, even a trigger put back into the deck during the turn", () => {
     let s = board();
-    s.players.me.deck.unshift({ uid: "mick", key: "PR/0564TH", rested: false, faceUp: false, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
+    s.players.me.deck.unshift({ uid: "mick", key: "G-BT06/094EN", rested: false, faceUp: false, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
     Object.assign(s, { phase: "battle", step: "attack" });
     refreshAwaiting(s);
     s = apply(db, s, "me", { type: "attack", attacker: "vc", target: "vc" }).state;

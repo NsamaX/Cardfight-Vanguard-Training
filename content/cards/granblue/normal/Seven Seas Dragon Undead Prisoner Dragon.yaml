@@ -1,0 +1,24 @@
+ids: ["G-BT06/084EN C"]
+name: "Seven Seas Dragon Undead, Prisoner Dragon"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "drop"
+    timing: "attack(own-VC)"
+    cond: ["vc-name(\"Seven Seas\")"]
+    cost: ["CB(1)", "retire-own(1, filter=grade≥2)"]
+    effect: ["call(self→RC)", "power(+2000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** Drop zone | **Timing:** When your vanguard with "Seven Seas" in its card name attacks | **Cost:** CB1, choose one of your grade 2 or greater rear-guards, and retire it
+    - **Effect:** You may pay the cost. If you do, call this card to (RC), and this unit gets Power+2000 until end of turn.
+notes: |
+  Check that an AUTO with zone drop triggers from the drop zone, and that call(self→RC) works from there.

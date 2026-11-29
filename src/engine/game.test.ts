@@ -9,8 +9,8 @@ const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const K = {
   mist: "G-TD08/004EN",   // grade 3, 11000
   star: "G-CHB03/006EN",   // grade 3, 11000
-  gun: "G-BT06/087TH",     // grade 2, 9000
-  bone: "G-BT06/040TH",    // grade 1, 7000
+  gun: "G-BT06/087EN",     // grade 2, 9000
+  bone: "G-BT06/040EN",    // grade 1, 7000
   crit: "G-TD08/018EN",       // Critical trigger, 4000
   heal: "PR/0740TH",       // Heal trigger
   gunit: "PR/0686TH",      // G unit 15000+
@@ -377,7 +377,7 @@ describe("G assist", () => {
 
 describe("Shield", () => {
   it("a sentinel has Shield 0 as printed on the card, not 5000 by grade", () => {
-    expect(shieldOf(db, card(start(), "G-BT06/S11TH"))).toBe(0);
+    expect(shieldOf(db, card(start(), "G-BT06/020EN"))).toBe(0);
     expect(shieldOf(db, card(start(), K.bone))).toBe(5000);
   });
 });

@@ -1,0 +1,28 @@
+ids: ["G-BT06/090EN C"]
+name: "Headstart Zombie"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Zombie"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["hollow(self)", "retire(self, at=turn-end, if=self-hollowed)"]
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    cond: ["GB(1)"]
+    effect: ["search(deck→drop, n≤1, if=self-hollowed)", "mill(1, if=not-self-hollowed)"]
+text: |
+  ### AUTO
+
+  - Hollow
+  - **Condition:** GB1 | **Timing:** When this unit is placed on (RC)
+    - **Effect:** If this unit is hollowed, search your deck for up to one card, put it into your drop zone, and shuffle your deck, and if it is not, put the top card of your deck into your drop zone.
+notes: |
+  Both abilities trigger on the same placement; the search only happens if the player resolves Hollow first.
+  Engine gap: the condition not-self-hollowed doesn't exist yet, so the mill when not hollowed never happens.

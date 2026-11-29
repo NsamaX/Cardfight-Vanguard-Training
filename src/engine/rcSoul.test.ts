@@ -7,7 +7,7 @@ import { retireUnit } from "./zones";
 import type { Ability, Action, CardInstance, GameState, PlayerId } from "./types";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
-const GUN = "G-BT06/087TH", MIST = "G-TD08/004EN";
+const GUN = "G-BT06/087EN", MIST = "G-TD08/004EN";
 let s: GameState;
 const act = (p: PlayerId, a: Action) => { s = apply(db, s, p, a).state; };
 const inst = (key: string): CardInstance => ({ uid: "t" + s.nextUid++, key, rested: false, faceUp: true, hollowed: false, mods: [], usedThisTurn: [], grants: [] });

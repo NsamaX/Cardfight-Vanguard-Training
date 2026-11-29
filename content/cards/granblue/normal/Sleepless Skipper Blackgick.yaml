@@ -1,0 +1,30 @@
+ids: ["G-BT06/085EN C"]
+name: "Sleepless Skipper, Blackgick"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(VC, self)"
+    cost: ["CB(1)", "SB(1)"]
+    effect: ["call(drop→RC, n≤1, filter=grade≤2)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn", "GB(1)"]
+    cost: ["CB(1)"]
+    effect: ["call(drop→RC, n≤1)", "power(+5000, called, until=turn-end)", "retire(own, target=called, at=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC) | **Cost:** CB1, SB1
+    - **Effect:** You may pay the cost. If you do, choose up to one grade 2 or less card from your drop zone, and call it to (RC).
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn GB1 | **Cost:** CB1
+    - **Effect:** Choose up to one card from your drop zone, call it to (RC), that unit gets Power+5000 until end of turn, and at the end of that turn, retire the unit called with this effect.

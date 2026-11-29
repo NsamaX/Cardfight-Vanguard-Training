@@ -15,16 +15,16 @@ main:                           # 50 cards
   G-TD08/018EN: 4                  # Rough Seas Banshee (Critical)
   G-BT08/S32TH: 4               # Rampage Shade (Critical)
   PR/0740TH: 4                  # Dewey the Ghostie (Heal)
-  PR/0564TH: 4                  # Mick the Ghostie and Family (Stand)
+  G-BT06/094EN: 4                  # Mick the Ghostie and Family (Stand)
   # Grade 1
-  G-BT06/040TH: 4               # Negrobone
+  G-BT06/040EN: 4               # Negrobone
   G-CHB03/S12TH: 4              # Tommy the Ghostie Brothers
-  G-BT06/S11TH: 3               # Waterspout Djinn (Sentinel)
+  G-BT06/020EN: 3               # Waterspout Djinn (Sentinel)
   BT02/014TH: 1                 # Gust Jinn
   G-BT09/104TH: 1               # Light Elemental, Honoly
   # Grade 2
-  G-CP06/019TH: 3               # Negrolazy
-  G-BT06/087TH: 2               # Skeleton Cannoneer
+  G-BT06/019EN: 3               # Negrolazy
+  G-BT06/087EN: 2               # Skeleton Cannoneer
   G-CHB03/026EN: 2                  # King Serpent
   G-TD08/007EN: 2               # Negrorook
   # Grade 3
