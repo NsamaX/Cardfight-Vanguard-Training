@@ -13,16 +13,8 @@ import { join } from "node:path";
 
 // Card texts the engine doesn't run yet. A new entry here means a card needs a new code in the vocabulary.
 const KNOWN_GAPS: string[] = [
-  "Diabolist Princess Singing Under the Moonlight, Oriana #2 AUTO: unknown target attacker in critical(-1 per 10 drop, attacker, until=battle-end)",
-  "Pirate King of Everlasting Darkness, Bartholomew #3 CONT: unknown code opp-guard-min in opp-guard-min(3)",
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown condition no-gift-this-fight",
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown code gift in gift(Protect, 2)",
-  "Pirate King of Secret Schemes, Bandit Rum #4 CONT: unknown code attack-hit-always in attack-hit-always(self)",
-  "Demonic Sword Pirate, Dianne #3 AUTO: unknown granted ability in grant(CONT[own-turn & self-hollowed → power(+5000, self)], self, until=turn-end)",
-  "Jackie the Ghostie #3 CONT: unknown code skill in skill(intercept, self)",
-  "Rotten Sea Necromancer, Barbaros #1 AUTO: unknown timing drive-check(self, filter=grade-3 & Granblue)",
-  "Skeleton Assault Soldier #3 CONT: grant can't be used in a CONT ability",
-  "Cody the Ghostie #1 AUTO: unknown filter not-name(\"Ghostie\") in to-drop(own, from=RC, filter=not-name(\"Ghostie\"))",
   "Zeroth Dragon of Zenith Peak, Ultima #2 AUTO: unknown code search-call in search-call(deck, n=4, call=2, to=different, rest=deck-top)",
   "Zeroth Dragon of Zenith Peak, Ultima #2 AUTO: unknown code trigger-all-units in trigger-all-units(own, until=turn-end)",
 ];

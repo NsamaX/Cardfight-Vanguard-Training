@@ -38,6 +38,10 @@ export const SELECTORS: Record<string, SelectorSpec> = {
   "other-own-RC": { forms: ["other-own-RC"], text: "Our rear-guards other than this card (choose)", choose: "n≤1", pool: (ctx) => rcUnits(ctx).filter((u) => u.uid !== ctx.r.uid) },
   "front-row": { forms: ["front-row ≤#"], text: "Units in our front row (choose)", choose: "n≤3", pool: (ctx) => (["vc", "front_left", "front_right"] as Circle[]).map((c) => own(ctx).circles[c]).filter((i): i is CardInstance => !!i) },
   "opp-RC": { forms: ["opp-RC, n≤#"], text: "The opponent's rear-guards (choose)", choose: "n≤1", pool: (ctx) => rcUnits(ctx, other(ctx.owner)) },
+  attacker: {
+    forms: ["attacker"], text: "The opponent's unit attacking us (during their battle)",
+    pool: (ctx) => { const b = ctx.s.battle; const u = b && ctx.s.turnPlayer !== ctx.owner ? ctx.s.players[other(ctx.owner)].circles[b.attacker] : undefined; return u ? [u] : []; },
+  },
   "own-attacked": { forms: ["own-attacked"], text: "Our unit being attacked", pool: (ctx) => [attackedOwn(ctx)].filter((i): i is CardInstance => !!i) },
   "own-VC-attacked": { forms: ["own-VC-attacked"], text: "Our vanguard, if it's being attacked", pool: (ctx) => { const u = attackedOwn(ctx); return u && u === own(ctx).circles.vc ? [u] : []; } },
   boosted: {

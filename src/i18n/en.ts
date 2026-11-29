@@ -466,6 +466,7 @@ export const en = {
   "err.callGrade": "You can only call cards with grade no higher than your vanguard",
   "err.moveColumn": "Units can only move front/back within the same column",
   "err.circleLocked": "A locked card is on that circle",
+  "err.guardMin": "You must call {n} or more cards from your hand to the guardian circle at the same time",
   "err.moveEmpty": "No unit on the source circle",
   "err.firstTurnAttack": "The first player can't attack on the first turn",
   "err.attackFront": "Only front-row units can attack",

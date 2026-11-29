@@ -150,7 +150,7 @@ export function isTarget({ s, db, actor, choice, sel, mode }: TargetContext, p: 
   const unit = s.players[p].circles[c];
   if (choice) return choice.kind === "circle" && p === choice.side && choice.options.includes(c);
   if (mode?.kind === "trigger") return p === actor && !!unit;
-  if (s.step === "guard" && s.battle) return p === actor && p !== s.turnPlayer && canIntercept(c) && !!unit && cardIntercepts(db[unit.key]) && c !== s.battle.target;
+  if (s.step === "guard" && s.battle) return p === actor && p !== s.turnPlayer && canIntercept(c) && !!unit && cardIntercepts(db[unit.key], unit) && c !== s.battle.target;
   if (sel?.kind === "hand" && p === actor) {
     if (s.phase === "ride" && s.step === "ride") {
       // Ride: the same grade as the vanguard or one higher, once per turn

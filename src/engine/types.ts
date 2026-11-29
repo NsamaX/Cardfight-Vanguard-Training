@@ -15,6 +15,7 @@ export interface Ability {
   effect: string[];
   optional?: boolean;  // AUTO that can be declined even without a cost (cards created in the app)
   follows?: boolean;   // builds on the ability before it (e.g. needs what that one did); display only: indented under it
+  fromCont?: boolean;  // granted by a CONT (computed again after every change, see cont.ts)
 }
 
 export interface Card {
@@ -65,7 +66,7 @@ export interface CardInstance {
   rested: boolean;
   faceUp: boolean;
   hollowed: boolean;
-  mods: { stat: "power" | "critical" | "shield" | "drive"; value: number; source: string; until: "battle-end" | "turn-end" | "cont" }[];   // cont = from a CONT ability, computed again after every change
+  mods: { stat: "power" | "critical" | "shield" | "drive" | "intercept"; value: number; source: string; until: "battle-end" | "turn-end" | "cont" }[];   // cont = from a CONT ability, computed again after every change
   usedThisTurn: string[];   // 1/Turn abilities already used (ability key)
   grants?: Ability[];       // abilities granted by other cards (end at end of turn or on zone change)
   leaving?: boolean;    // a delayed effect will remove it from the field at the end of the turn (e.g. retire the called units)
@@ -117,10 +118,11 @@ export type TriggerEvent =
   | { kind: "legion"; player: PlayerId; uid: string }   // uid = the vanguard that Legioned
   | { kind: "attack"; player: PlayerId; uid: string; circle: Circle; target: Circle }
   | { kind: "boost"; player: PlayerId; uid: string; key: string; boostedUid: string; boostedKey: string; boostedCircle: Circle }   // uid = the booster
-  | { kind: "attack-hit"; player: PlayerId; uid: string; target: Circle }
+  | { kind: "attack-hit"; player: PlayerId; uid: string; key: string; boosterUid?: string; target: Circle; notHit?: boolean }   // notHit: attack-hit-always (Bandit Rum): only its own "when this unit's attack hits" abilities
   | { kind: "turn-end"; player: PlayerId }   // the end phase, after the G unit returns (player = the turn player)
   | { kind: "battle-end"; player: PlayerId; attackerUid: string; attackerCircle: Circle; boosterUid?: string; target: Circle }
-  | { kind: "phase-start"; player: PlayerId; phase: "ride" | "main" | "battle" };
+  | { kind: "phase-start"; player: PlayerId; phase: "ride" | "main" | "battle" }
+  | { kind: "guard-step"; player: PlayerId };   // the guard step begins; player = the one being attacked
 
 // Abilities waiting in the check timing queue
 export interface QueueEntry {

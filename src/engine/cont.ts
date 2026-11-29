@@ -17,13 +17,18 @@ const asResolving = (db: CardDB, owner: PlayerId, inst: CardInstance, key: strin
 });
 
 export function refreshContinuous(db: CardDB, s: GameState) {
-  for (const p of PLAYERS) for (const u of fieldUnits(s.players[p])) if (u.mods.some((m) => m.until === "cont")) u.mods = u.mods.filter((m) => m.until !== "cont");
+  for (const p of PLAYERS) for (const u of fieldUnits(s.players[p])) {
+    if (u.mods.some((m) => m.until === "cont")) u.mods = u.mods.filter((m) => m.until !== "cont");
+    if (u.grants?.some((g) => g.fromCont)) u.grants = u.grants.filter((g) => !g.fromCont);
+  }
   for (const p of PLAYERS) {
     for (const [circle, inst] of Object.entries(s.players[p].circles) as [Circle, CardInstance | undefined][]) {
       if (!inst) continue;
-      db[inst.key].abilities.forEach((ab, i) => {
+      // Printed CONT abilities, and CONT abilities granted until the end of the turn (Dianne)
+      const conts: [string, Ability][] = [...db[inst.key].abilities.map((ab, i) => [String(i), ab] as [string, Ability]),
+        ...(inst.grants ?? []).map((ab, i) => ["g" + i, ab] as [string, Ability])];
+      conts.forEach(([key, ab]) => {
         if (ab.kind !== "CONT" || !abilityZoneOk(ab.zone, circle)) return;
-        const key = String(i);
         if (!condsHold({ db, s, owner: p, source: inst, key }, ab.cond, "resolve")) return;
         const r = asResolving(db, p, inst, key, ab);
         for (const code of ab.effect) {
@@ -74,6 +79,27 @@ function nationOk(g: Card, vc?: Card): boolean {
 }
 
 export const isUltimate = (g: Card) => g.abilities.some((a) => a.kind === "ULTIMATE STRIDE");
+
+// Does the unit on this circle have an active CONT with this code (e.g. attack-hit-always)?
+export function contEffect(db: CardDB, s: GameState, p: PlayerId, circle: Circle, name: string): boolean {
+  const inst = s.players[p].circles[circle];
+  if (!inst) return false;
+  return db[inst.key].abilities.some((ab, i) => ab.kind === "CONT" && abilityZoneOk(ab.zone, circle) && ab.effect.some((e) => parseCode(e).name === name)
+    && condsHold({ db, s, owner: p, source: inst, key: String(i) }, ab.cond, "resolve"));
+}
+
+// opp-guard-min(n) (Bartholomew): the fewest hand cards the defender may call to GC at once (0 is always allowed); 1 = no limit
+export function guardMin(db: CardDB, s: GameState, attacker: PlayerId): number {
+  let min = 1;
+  for (const [circle, inst] of Object.entries(s.players[attacker].circles) as [Circle, CardInstance | undefined][]) {
+    if (!inst) continue;
+    db[inst.key].abilities.forEach((ab, i) => {
+      if (ab.kind !== "CONT" || !abilityZoneOk(ab.zone, circle) || !condsHold({ db, s, owner: attacker, source: inst, key: String(i) }, ab.cond, "resolve")) return;
+      for (const code of ab.effect) { const c = parseCode(code); if (c.name === "opp-guard-min") min = Math.max(min, parseInt(c.pos[0], 10) || 1); }
+    });
+  }
+  return min;
+}
 
 // Costs a CONT makes an attack pay (attack-tax(cost, RC): rear-guards attacking a vanguard), from either player's units
 export function attackTaxes(db: CardDB, s: GameState, attacker: Circle, target: Circle): string[] {

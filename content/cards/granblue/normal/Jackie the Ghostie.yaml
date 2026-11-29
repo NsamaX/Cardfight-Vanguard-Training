@@ -33,5 +33,3 @@ text: |
 
   - **Zone:** RC
     - **Effect:** If this unit is hollowed, this unit gets Power+2000, and "Intercept".
-notes: |
-  Engine gap: skill(intercept, self) (gaining Intercept) doesn't exist yet; the Power+2000 works.

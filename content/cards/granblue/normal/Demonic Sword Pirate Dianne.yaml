@@ -29,5 +29,3 @@ text: |
   - Hollow
   - **Zone:** Drop zone | **Condition:** GB1 | **Timing:** During your turn, when your G unit STRIDEs | **Cost:** CB1
     - **Effect:** You may pay the cost. If you do, call this card to (RC), and until end of turn, this unit gets "CONT: During your turn, if this unit is hollowed, this unit gets Power+5000.".
-notes: |
-  Engine gap: grant() can't give a CONT ability yet, so the +5000 doesn't apply; the call works. Also check that an AUTO with zone drop triggers from the drop zone.

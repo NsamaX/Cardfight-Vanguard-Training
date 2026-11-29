@@ -20,4 +20,4 @@ text: |
   - **Zone:** RC | **Timing:** When an attack hits a vanguard during the battle that this unit boosted a <<Granblue>>
     - **Effect:** You may return this unit to your hand.
 notes: |
-  Check that the timing attack-hit(boosted, …) fires for the unit this card boosted, and that to-hand(self) returns it from RC.
+  "You may return this unit" is coded without a choice: it always returns to hand.

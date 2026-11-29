@@ -38,14 +38,23 @@ function circlesFor(ctx: Ctx, to?: string): Circle[] {
   return RC;
 }
 
-// call(self→RC) works on this card in the soul (a starter) or in the drop zone
-const selfCallable = (ctx: Ctx) => { const z = sourceAt(ctx)?.zone; return z === "soul" || z === "drop"; };
+// call(self→RC) works on this card in the soul (a starter), the drop zone or the bind zone
+const selfCallable = (ctx: Ctx) => { const z = sourceAt(ctx)?.zone; return z === "soul" || z === "drop" || z === "bind"; };
 
 // call(drop→RC, n≤1, filter={filter}, to=…) / call(hand+drop→RC, …) / call(drop→GC, n≤2, filter=different-grades) / call(self→RC, to=…)
 function runCall(ctx: Ctx): boolean {
   const [src, dst] = ctx.c.pos[0].split("→");
   const ps = me(ctx), r = ctx.r;
   if (src === "G") return true;   // a G guardian calling itself: done by the rules (game.ts)
+
+  // call(self→GC): during a guard step, this card guards (Skeleton Assault Soldier from the bind zone)
+  if (src === "self" && dst === "GC") {
+    const at = sourceAt(ctx);
+    if (!at || !selfCallable(ctx) || !ctx.s.battle) return true;
+    ev(ctx.out, "call", ctx.owner, msg("log.callGC", { card: ctx.db[at.inst.key].name }), at.inst.uid);
+    moveCard(ctx.db, ctx.s, ctx.r.uid, "GC");
+    return true;
+  }
 
   if (src === "self") {
     const at = sourceAt(ctx);
@@ -142,12 +151,13 @@ function callCauses(c: Code): Caused[] {
 export const UNIT_OPS: Record<string, OpSpec> = {
   call: {
     causes: callCauses,
-    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(G→GC, self)"],
+    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→GC)", "call(G→GC, self)"],
     text: "Call cards to rear-guard circles (to= empty / different / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone",
     // Something to call: a card in the named zones that passes the filter (e.g. "that card" is still in the drop zone)
     canDo: (ctx) => {
       const [src] = ctx.c.pos[0].split("→");
       if (src === "G") return true;
+      if (src === "self" && ctx.c.pos[0].endsWith("GC")) return selfCallable(ctx) && !!ctx.s.battle;
       if (src === "self") return selfCallable(ctx) && circleOptions(ctx, ctx.c.named.to).length > 0;
       const ps = me(ctx);
       return matching(ctx, [...(src.includes("hand") ? ps.hand : []), ...(src.includes("drop") ? ps.drop : [])]).some((i) => !isG(ctx.db[i.key]));

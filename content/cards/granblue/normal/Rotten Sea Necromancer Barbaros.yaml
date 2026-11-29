@@ -28,5 +28,3 @@ text: |
 
   - **Zone:** VC
     - **Effect:** During your turn, if the number of <<Granblue>> rear-guards you have is four or more, this unit gets Power+3000.
-notes: |
-  Engine gap: the timing drive-check(self, filter=…) doesn't exist yet, so the first ability never activates.

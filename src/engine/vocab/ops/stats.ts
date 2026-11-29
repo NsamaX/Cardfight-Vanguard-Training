@@ -30,7 +30,7 @@ function targets(ctx: Ctx, bonus?: { stat: Stat; value: number }) {
 }
 
 // CONT: the same value and targets, but only selectors that need no choice ("all of your rear-guards get ...")
-function contMods(ctx: Ctx, stat: Stat | "drive", value: number) {
+function contMods(ctx: Ctx, stat: Stat | "drive" | "intercept", value: number) {
   if (!value || isChoice(ctx.c.pos[1] ?? "self")) return;
   const uids = targets(ctx);
   if (uids === false) return;
@@ -69,6 +69,18 @@ export const STAT_OPS: Record<string, OpSpec> = {
   ], "Change Power (until= battle-end or turn-end)"),
   shield: statOp("shield", ["shield(+#, {target}, {until})", "shield(+#, self, until=battle-end)", "shield(+#, self, per=returned, until=battle-end)"], "Change Shield"),
   critical: statOp("critical", ["critical(+#, self)", "critical(+#, {target}, {until})"], "Change Critical"),
+  // skill(intercept, self): the unit gets the Intercept skill (CONT: while the condition holds)
+  skill: {
+    forms: ["skill(intercept, self)"], text: "The unit gets a skill icon (intercept)",
+    cont: (ctx) => { if (ctx.c.pos[0] === "intercept") contMods(ctx, "intercept", 1); },
+    run: (ctx) => {
+      if (ctx.c.pos[0] !== "intercept") return true;
+      const uids = targets(ctx);
+      if (uids === false) return false;
+      for (const u of uids) { const at = locate(ctx.s, u); if (at?.zone === "circle") at.inst.mods.push({ stat: "intercept", value: 1, source: ctx.r.label, until: "turn-end" }); }
+      return true;
+    },
+  },
   drive: {
     forms: ["drive(+#, self)", "drive(-#, stood, until=turn-end)"], text: "Change drive (how many drive checks a vanguard makes)",
     cont: (ctx) => contMods(ctx, "drive", parseInt(ctx.c.pos[0], 10)),

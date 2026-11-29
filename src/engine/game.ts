@@ -2,7 +2,7 @@
 // apply() takes state + an action and returns a new state + events; never modifies the old state, and randomizes only via the seed
 import { actAt, blocked, condOk, declineEntry, emit, releaseDelayed, settle, startResolving, worksFromDrop, type ResumeHandlers } from "./abilities";
 import { collectMoves, drawCard, moveCard, moved, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, unlockAll, type CardMove } from "./zones";
-import { attackTaxes, guardianDiscardFilter, isUltimate, payRuleCost, refreshContinuous, strideCostOk } from "./cont";
+import { attackTaxes, contEffect, guardMin, guardianDiscardFilter, isUltimate, payRuleCost, refreshContinuous, strideCostOk } from "./cont";
 import { cardMatches } from "./vocab/filters";
 import { cloneState } from "./clone";
 import { shuffle } from "./rng";
@@ -90,7 +90,7 @@ const HANDLERS: { [T in Action["type"]]: Handler<T> } = {
   activate, "order-queue": orderQueue, "decline-queue": declineQueue, "pass-queue": passQueue, "select-target": selectTarget, choose,
 };
 
-const RESUME: ResumeHandlers = { "battle-continue": continueBattle, close: closeBattle, "close-finish": finishClose, "end-finish": finishEnd, "ride-finish": finishRide, "stride-finish": finishStride, "draw-finish": finishDraw };
+const RESUME: ResumeHandlers = { "battle-continue": continueBattle, close: closeBattle, "close-finish": finishClose, "end-finish": finishEnd, "ride-finish": finishRide, "stride-finish": finishStride, "draw-finish": finishDraw, "guard-start": startGuard };
 
 function requirePhase(s: GameState, p: PlayerId, phase: GameState["phase"], step?: string) {
   if (s.turnPlayer !== p) throw new RuleError("err.notYourTurn");
@@ -250,6 +250,11 @@ function enterStrideStep(db: CardDB, s: GameState) {
   else enterMain(db, s);
 }
 
+// The guard step begins once the abilities of the attack (and boost) are done: "at the beginning of the guard step" abilities trigger
+function startGuard(db: CardDB, s: GameState) {
+  if (s.battle && s.step === "guard") emit(db, s, { kind: "guard-step", player: other(s.turnPlayer) });
+}
+
 // After riding (and once abilities triggered by the ride are done), go to the next step automatically
 function finishRide(db: CardDB, s: GameState) {
   if (s.phase === "ride" && s.step === "ride") enterStrideStep(db, s);
@@ -406,6 +411,7 @@ function attack(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type
   s.step = "guard";
   ev(out, "attack", p, msg("log.attack", { card: name(db, atk), target: name(db, opp.circles[a.target]!), power: attackPowerOf(db, ps, a.attacker) }), atk.uid);
   emit(db, s, { kind: "attack", player: p, uid: atk.uid, circle: a.attacker, target: a.target });
+  s.resume = "guard-start";
   if (booster) emit(db, s, { kind: "boost", player: p, uid: booster.uid, key: booster.key, boostedUid: atk.uid, boostedKey: atk.key, boostedCircle: a.attacker });
 }
 
@@ -416,6 +422,8 @@ function requireGuard(s: GameState, p: PlayerId) {
 function guard(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type: "guard" }>, out: Out) {
   requireGuard(s, p);
   const ps = s.players[p];
+  const min = guardMin(db, s, other(p));
+  if (a.uids.length > 0 && a.uids.length < min) throw new RuleError("err.guardMin", { n: min });
   for (const uid of a.uids) {
     const inst = ps.hand.find((c) => c.uid === uid);
     if (!inst) throw new RuleError("err.notInHand");
@@ -424,7 +432,7 @@ function guard(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type:
   }
   for (const c of a.intercept ?? []) {
     const inst = ps.circles[c];
-    if (!inst || (c !== "front_left" && c !== "front_right") || c === s.battle!.target || !canIntercept(db[inst.key])) {
+    if (!inst || (c !== "front_left" && c !== "front_right") || c === s.battle!.target || !canIntercept(db[inst.key], inst)) {
       throw new RuleError("err.intercept");
     }
     moveCard(db, s, inst.uid, "GC");
@@ -535,7 +543,9 @@ function continueBattle(db: CardDB, s: GameState, out: Out) {
       b.hit = !!target && !b.noHit && ap >= dp;
       ev(out, b.hit ? "hit" : "no-hit", atkSide, msg(b.hit ? "log.hit" : "log.noHit", { atk: ap, def: dp }), target?.uid);
       const attacker = atk.circles[b.attacker];
-      if (b.hit && attacker) emit(db, s, { kind: "attack-hit", player: atkSide, uid: attacker.uid, target: b.target });
+      // attack-hit-always (Bandit Rum): its own "when this unit's attack hits" abilities activate even if the attack didn't hit
+      const always = !b.hit && !!attacker && contEffect(db, s, atkSide, b.attacker, "attack-hit-always");
+      if (attacker && (b.hit || always)) emit(db, s, { kind: "attack-hit", player: atkSide, uid: attacker.uid, key: attacker.key, boosterUid: b.boosterUid, target: b.target, notHit: !b.hit });
       if (b.hit && b.target === "vc") b.damageLeft = criticalOf(db, atk.circles[b.attacker] ?? target!);
       else if (b.hit) retireUnit(db, s, defSide, b.target, out, msg("reason.attacked"));
     }

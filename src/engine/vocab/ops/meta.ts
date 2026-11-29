@@ -12,10 +12,11 @@ import { pickUnits } from "../selectors";
 import type { OpSpec } from "../types";
 import { num } from "./resources";
 
-// AUTO-VC[timing → effect] / ACT-VC[cost & cost → effect & effect]: the ability inside a grant
+// AUTO-VC[timing → effect] / ACT-VC[cost & cost → effect & effect] / CONT[cond & cond → effect]: the ability inside a grant
 export function grantedAbility(code: string): Ability | undefined {
-  const m = code.match(/^(AUTO|ACT)(?:-([\w/]+))?\[(.*) → (.*)\]$/);
+  const m = code.match(/^(AUTO|ACT|CONT)(?:-([\w/]+))?\[(.*) → (.*)\]$/);
   if (!m) return undefined;
+  if (m[1] === "CONT") return { kind: "CONT", zone: m[2], cond: splitTop(m[3], "&"), effect: splitTop(m[4], "&") };
   return m[1] === "AUTO"
     ? { kind: "AUTO", zone: m[2], timing: m[3], effect: splitTop(m[4], "&") }
     : { kind: "ACT", zone: m[2], cost: splitTop(m[3], "&"), effect: splitTop(m[4], "&") };
@@ -23,8 +24,16 @@ export function grantedAbility(code: string): Ability | undefined {
 
 export const META_OPS: Record<string, OpSpec> = {
   grant: {
-    forms: ["grant(AUTO-RC[turn-end → draw(1)], {target}, until=turn-end)", "grant(ACT-VC[CB(1) → power(+5000, self)], {target}, until=turn-end)"],
-    text: "Give units an ability until the end of the turn: AUTO-zone[timing → effect & …] or ACT-zone[cost & … → effect & …]",
+    forms: ["grant(AUTO-RC[turn-end → draw(1)], {target}, until=turn-end)", "grant(ACT-VC[CB(1) → power(+5000, self)], {target}, until=turn-end)", "grant(CONT[own-turn & self-hollowed → power(+#, self)], self, until=turn-end)", "grant(AUTO[to-drop(self, from=RC) → bind(self)], self)"],
+    text: "Give units an ability until the end of the turn: AUTO-zone[timing → effect & …], ACT-zone[cost & … → effect & …] or CONT[cond & … → effect]; inside a CONT, the unit has it while the CONT's condition holds",
+    // In a CONT: the units have the ability while the condition holds (marked fromCont, recomputed after every change)
+    cont: (ctx) => {
+      const ab = grantedAbility(ctx.c.pos[0]);
+      if (!ab) return;
+      const uids = pickUnits(ctx, { who: ctx.c.pos[1] ?? "self" });
+      if (uids === false) return;
+      for (const u of uids) { const i = locate(ctx.s, u); if (i?.zone === "circle") (i.inst.grants ??= []).push({ ...ab, fromCont: true }); }
+    },
     run: (ctx) => {
       const ab = grantedAbility(ctx.c.pos[0]);
       if (!ab) return true;
@@ -90,6 +99,10 @@ export const META_OPS: Record<string, OpSpec> = {
   // Restates rule 6.6.3.5 (an ultimate-strided G unit returning removes the whole G zone), which the rules apply themselves
   "remove-G-zone": { forms: ["remove-G-zone(own, at=return-to-G)"], text: "The whole G zone is removed from the game when this G unit returns (ultimate stride rule)", passive: true, run: () => true },
   // CONT: attacking costs something (read by the rules when a unit attacks, see cont.ts)
+  // CONT: read by the rules when the battle is decided (game.ts)
+  "attack-hit-always": { forms: ["attack-hit-always(self)"], text: "This unit's \"when its attack hits\" abilities activate even if the attack didn't hit (CONT; Bandit Rum)", run: () => true, cont: () => {} },
+  // CONT: the opponent must call n or more cards from hand to GC at once (read by the rules when they guard, see cont.ts)
+  "opp-guard-min": { forms: ["opp-guard-min(#)"], text: "The opponent must call # or more cards from hand to GC at the same time (CONT; Bartholomew)", run: () => true, cont: () => {} },
   "attack-tax": { forms: ["attack-tax(CB(#), RC)"], text: "Rear-guards can't attack a vanguard unless the cost is paid (CONT; Honoly)", run: () => true, cont: () => {} },
   // CONT: read by the LB(n) condition (vocab/conditions.ts)
   "lb-always": { forms: ["lb-always(own-VC)"], text: "Our vanguard's Limit Break is active at any damage (CONT; Brutal Shade)", run: () => true, cont: () => {} },

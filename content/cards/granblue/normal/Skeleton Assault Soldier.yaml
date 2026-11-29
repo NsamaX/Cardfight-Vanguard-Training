@@ -32,6 +32,3 @@ text: |
 
   - **Zone:** RC
     - **Effect:** If this unit is hollowed, this unit gets "AUTO: When this unit is put into the drop zone from (RC), bind this card face up.".
-notes: |
-  Engine gap: a CONT can't grant an ability yet, so a hollowed unit isn't bound when it goes to the drop zone (and the bind-zone ability then has nothing to call).
-  Check that an AUTO with zone bind triggers from the bind zone, and that step(guard, own-attacked) and call(self→GC) work.

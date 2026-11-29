@@ -85,7 +85,7 @@ describe("calls with set rules and board amounts", () => {
     act("me", { type: "activate", cardUid: me().circles.vc!.uid, abilityIndex: actOf(DRAGUT) });
     expect(choice()).toMatchObject({ kind: "cards", max: 1 });
     expect(s.resolving!.choice).toBeDefined();
-    expect((s.resolving!.choice as { prompt: { params: { max: number } } }).prompt.params.max).toBe(2);
+    expect((s.resolving!.choice as unknown as { prompt: { params: { max: number } } }).prompt.params.max).toBe(2);
   });
 });
 

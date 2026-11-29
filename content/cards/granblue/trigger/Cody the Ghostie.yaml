@@ -22,5 +22,3 @@ text: |
 
   - **Zone:** Drop zone | **Timing:** When your unit without "Ghostie" in its card name is put into your drop zone from (RC) | **Cost:** CB1
     - **Effect:** You may pay the cost. If you do, call this card to an open (RC).
-notes: |
-  Engine gap: the filter not-name("Ghostie") doesn't exist yet, so the ability never activates. Also check that an AUTO with zone drop triggers from the drop zone.

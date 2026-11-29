@@ -2,7 +2,7 @@
 // Every function returns an Action intended to be legal; if it isn't, the caller uses fallbacks() instead
 import { gGuardianBlocked, usableActs } from "../engine/game";
 import { actAt } from "../engine/abilities";
-import { attackTaxes, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
+import { attackTaxes, guardMin, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { parseCode } from "../engine/code";
 import {
   BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, bothVanguardsGrade3, canBoost, canIntercept, criticalOf, driveOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, shieldOf, triggerPower, vcGrade,
@@ -408,7 +408,7 @@ function guardItems(db: CardDB, s: GameState, p: PlayerId): GuardItem[] {
   }
   for (const c of ["front_left", "front_right"] as Circle[]) {
     const u = ps.circles[c];
-    if (u && c !== s.battle!.target && canIntercept(db[u.key])) items.push({ intercept: c, shield: shieldOf(db, u), cost: unitValue(db, u) * 1.1 });
+    if (u && c !== s.battle!.target && canIntercept(db[u.key], u)) items.push({ intercept: c, shield: shieldOf(db, u), cost: unitValue(db, u) * 1.1 });
   }
   return items.sort((a, b) => b.shield - a.shield);
 }
@@ -562,7 +562,10 @@ export function guardPlans(db: CardDB, s: GameState, p: PlayerId): GuardPlan[] {
       }
     }
   }
-  return plans.sort((x, y) => x.cost - y.cost);
+  // Bartholomew (opp-guard-min): calling 1 to n-1 cards from hand at once isn't allowed
+  const min = guardMin(db, s, s.turnPlayer);
+  const allowed = (pl: GuardPlan) => pl.actions.every((x) => x.type !== "guard" || x.uids.length === 0 || x.uids.length >= min);
+  return plans.filter(allowed).sort((x, y) => x.cost - y.cost);
 }
 
 function guard(db: CardDB, s: GameState, p: PlayerId): Action {

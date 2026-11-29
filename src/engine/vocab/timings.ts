@@ -51,9 +51,18 @@ export const TIMINGS: Record<string, TimingSpec> = {
     forms: ["stride(own)", 'stride(own, filter=name("$"))'], text: "We stride a G unit (filter on its original card name)",
     matches: (e, c, _u, owner, db) => e.kind === "stride" && e.player === owner && (!c.named.filter || db[e.key].name.includes(quoted(c.named.filter))),
   },
+  // attack-hit(self | own, filter=… | boosted, target=VC): this unit's / our matching unit's / the unit this card boosted's attack hits
   "attack-hit": {
-    forms: ["attack-hit(self)", "attack-hit(self, target=VC)"], text: "This unit's attack hits (target= VC or RC)",
-    matches: (e, c, uid) => e.kind === "attack-hit" && e.uid === uid && side(c.named.target, e),
+    forms: ["attack-hit(self)", "attack-hit(self, target=VC)", "attack-hit(own, filter={filter}, target=VC)", "attack-hit(boosted, target=VC)"],
+    text: "An attack hits: this unit's (self), our unit's matching filter= (own), or the unit this card boosted (boosted); target= VC or RC",
+    matches: (e, c, uid, owner, db) => {
+      if (e.kind !== "attack-hit" || !side(c.named.target, e)) return false;
+      if (e.notHit) return c.pos[0] === "self" && e.uid === uid;   // attack-hit-always: only the attacker's own abilities
+      const fits = !c.named.filter || cardMatches(db[e.key], c.named.filter, { db });   // filter= on the attacking unit
+      if (c.pos[0] === "own") return e.player === owner && fits;
+      if (c.pos[0] === "boosted") return e.boosterUid === uid && fits;
+      return e.uid === uid;
+    },
   },
   "to-soul": {
     forms: ["to-soul(own)"], text: "A card is put into our soul (once per card)",
@@ -64,6 +73,11 @@ export const TIMINGS: Record<string, TimingSpec> = {
   attack: {
     forms: ["attack(self)", "attack(self, target=VC)", "attack(own-VC)"], text: "This unit (or our vanguard) attacks",
     matches: (e, c, uid, owner) => e.kind === "attack" && (c.pos[0] === "own-VC" ? e.player === owner && e.circle === "vc" : e.uid === uid && side(c.named.target, e)),
+  },
+  // drive-check(self, filter=…): our vanguard's drive check reveals a matching card (only a vanguard drive checks)
+  "drive-check": {
+    forms: ["drive-check(self, filter={filter})"], text: "This vanguard's drive check reveals a card (filter= which)",
+    matches: (e, c, _u, owner, db) => e.kind === "move" && e.by === "drive-check" && e.player === owner && (!c.named.filter || cardMatches(db[e.key], c.named.filter, { db })),
   },
   attacked: {
     forms: ["attacked(own-VC)"], text: "Our vanguard is attacked",
@@ -106,6 +120,10 @@ export const TIMINGS: Record<string, TimingSpec> = {
     matches: (e, c, uid, owner) => e.kind === "legion" && e.player === owner && (c.pos[0] === "own-VC" || e.uid === uid),
   },
   "phase-start": { forms: ["phase-start(ride, own)", "phase-start(main, own)", "phase-start(battle)"], text: "Our ride / main / battle phase starts", matches: (e, c, _u, owner) => e.kind === "phase-start" && e.player === owner && e.phase === c.pos[0] },
-  // STRIDE / G GUARDIAN abilities: the rules (game.ts) use them in their step, they never trigger as AUTO
-  step: { forms: ["step(stride, own)", "step(guard, opp)"], text: "Used in this step by the rules (STRIDE, G GUARDIAN)", matches: () => false },
+  // STRIDE / G GUARDIAN abilities: the rules (game.ts) use them in their step. As an AUTO, step(guard, own-attacked):
+  // the guard step of a battle where our unit is attacked begins (Skeleton Assault Soldier from the bind zone)
+  step: {
+    forms: ["step(stride, own)", "step(guard, opp)", "step(guard, own-attacked)"], text: "Used in this step by the rules (STRIDE, G GUARDIAN); as an AUTO, step(guard, own-attacked): the guard step of a battle in which our unit is attacked begins",
+    matches: (e, c, _u, owner) => e.kind === "guard-step" && c.pos[0] === "guard" && c.pos[1] === "own-attacked" && e.player === owner,
+  },
 };

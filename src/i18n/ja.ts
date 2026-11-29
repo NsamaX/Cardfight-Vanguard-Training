@@ -463,6 +463,7 @@ export const ja: Dict = {
   "err.callGrade": "コールできるのはヴァンガード以下のグレードのカードのみです",
   "err.moveColumn": "移動できるのは同じ縦列の前後のみです",
   "err.circleLocked": "そのサークルにはロックされたカードがあります",
+  "err.guardMin": "手札からガーディアンサークルには{n}枚以上を同時にコールしなければなりません",
   "err.moveEmpty": "移動元のサークルにユニットがいません",
   "err.firstTurnAttack": "先攻は最初のターンにアタックできません",
   "err.attackFront": "アタックできるのは前列のユニットのみです",

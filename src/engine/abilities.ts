@@ -40,11 +40,11 @@ export function abilityZoneOk(zone: string | undefined, where: string): boolean 
   if (!zone) return true;
   return zone.split("/").some((z) =>
     z === "VC" ? where === "vc" : z === "RC" ? RC.includes(where as Circle) : z === "GC" ? where === "guardian"
-      : z === "hand" || z === "drop" ? where === z : z === "G zone" ? where === "gZone" : false);
+      : z === "hand" || z === "drop" || z === "bind" ? where === z : z === "G zone" ? where === "gZone" : false);
 }
 
 export const worksFromDrop = (ab: Ability) => !!ab.zone?.split("/").includes("drop");
-const autoFromDrop = (db: CardDB, inst: CardInstance) => db[inst.key].abilities.some((a) => a.kind === "AUTO" && worksFromDrop(a));
+const autoFrom = (db: CardDB, inst: CardInstance, zone: "drop" | "bind") => db[inst.key].abilities.some((a) => a.kind === "AUTO" && !!a.zone?.split("/").includes(zone));
 
 export function condOk(db: CardDB, s: GameState, owner: PlayerId, inst: CardInstance, key: string, ab: Ability, phase: "trigger" | "resolve"): boolean {
   return condsHold({ db, s, owner, source: inst, key }, ab.cond, phase);
@@ -73,8 +73,8 @@ function collectTriggers(db: CardDB, s: GameState) {
       for (const g of ps.guardian) cands.push({ inst: g, where: "guardian", grants: g.grants ?? [] });
       // The card the event is about may have just left the board: it can still trigger its own ability (with the grants it had)
       const selfUid = "uid" in e && e.player === p ? e.uid : undefined;
-      // Drop zone cards with an AUTO that works from there (e.g. "at the beginning of your ride phase"); the card the event is about is added below
-      for (const d of ps.drop) if (d.uid !== selfUid && autoFromDrop(db, d)) cands.push({ inst: d, where: "drop", grants: [] });
+      // Drop zone and bind zone cards with an AUTO that works from there (e.g. "at the beginning of your ride phase"); the card the event is about is added below
+      for (const zone of ["drop", "bind"] as const) for (const d of ps[zone]) if (d.uid !== selfUid && autoFrom(db, d, zone)) cands.push({ inst: d, where: zone, grants: [] });
       const known = selfUid ? cands.find((c) => c.inst.uid === selfUid) : undefined;
       if (selfUid) {
         const at = locate(s, selfUid);
@@ -100,7 +100,7 @@ function collectTriggers(db: CardDB, s: GameState) {
 }
 
 // AUTO abilities the player may decline: marked optional, has a cost, or the first effect is a "may" (starter calling itself, choosing to hollow)
-const MAY_FIRST = /^(call\(self→RC(, to=[\w-]+)?\)|hollow\(self\))$/;
+const MAY_FIRST = /^(call\(self→(RC|GC)(, to=[\w-]+)?\)|hollow\(self\))$/;
 export const isOptional = (ab: Ability) => !!ab.optional || !!ab.cost?.length || MAY_FIRST.test(ab.effect[0] ?? "");
 
 // ---------- Delayed steps ("at the end of that battle / turn, ...") ----------
