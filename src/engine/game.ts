@@ -1,7 +1,7 @@
 // G-era phase and battle mechanics + the hook into the ability system (abilities.ts)
 // apply() takes state + an action and returns a new state + events; never modifies the old state, and randomizes only via the seed
 import { actAt, blocked, condOk, declineEntry, emit, releaseDelayed, settle, startResolving, worksFromDrop, type ResumeHandlers } from "./abilities";
-import { collectMoves, drawCard, moveCard, moved, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, type CardMove } from "./zones";
+import { collectMoves, drawCard, moveCard, moved, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, unlockAll, type CardMove } from "./zones";
 import { attackTaxes, guardianDiscardFilter, isUltimate, payRuleCost, refreshContinuous, strideCostOk } from "./cont";
 import { cardMatches } from "./vocab/filters";
 import { cloneState } from "./clone";
@@ -281,6 +281,7 @@ function endTurn(db: CardDB, s: GameState, out: Out) {
   s.phase = "end";
   s.step = undefined;
   returnGUnit(db, s, p, out);
+  unlockAll(db, s, p, out);
   emit(db, s, { kind: "turn-end", player: p });
   releaseDelayed(s, "turn-end");
   retireEndOfTurn(db, s, out);
@@ -355,6 +356,7 @@ function call(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type: 
   requirePhase(s, p, "main");
   if (!RC.includes(a.to)) throw new RuleError("err.callRcOnly");
   const ps = s.players[p];
+  if (ps.locked?.[a.to]) throw new RuleError("err.circleLocked");
   const inst = ps.hand.find((c) => c.uid === a.uid);
   if (!inst) throw new RuleError("err.notInHand");
   if (isG(db[inst.key]) || db[inst.key].grade > vcGrade(db, ps)) throw new RuleError("err.callGrade");
@@ -366,6 +368,7 @@ function move(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type: 
   requirePhase(s, p, "main");
   if (SAME_COLUMN[a.from] !== a.to) throw new RuleError("err.moveColumn");
   const ps = s.players[p];
+  if (ps.locked?.[a.to]) throw new RuleError("err.circleLocked");
   const unit = ps.circles[a.from];
   if (!unit) throw new RuleError("err.moveEmpty");
   const swap = ps.circles[a.to];

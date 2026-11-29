@@ -24,6 +24,7 @@ export function cloneState(s: GameState): GameState {
     };
     if (p.heart) r.heart = card(p.heart);
     if (p.mate) r.mate = card(p.mate);
+    if (p.locked) r.locked = Object.fromEntries(Object.entries(p.locked).filter(([, u]) => u).map(([c, u]) => [c, card(u!)]));
     return r;
   };
   // The rest is small: generic copy (cards inside point to the same copies as on the board)

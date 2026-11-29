@@ -76,6 +76,7 @@ export interface PlayerState {
   circles: Partial<Record<Circle, CardInstance>>;
   heart?: CardInstance;
   mate?: CardInstance;       // Legion: the card placed beside the vanguard (its Power adds when the vanguard attacks)
+  locked?: Partial<Record<Circle, CardInstance>>;   // locked cards: face down on their circle, not units (nothing can be called there); unlocked at the end of the owner's turn
   legionTurn?: number;       // the turn this player last Legioned (once per turn)
   guardian: CardInstance[];
   hand: CardInstance[];

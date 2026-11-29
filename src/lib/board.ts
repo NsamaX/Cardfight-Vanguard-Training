@@ -158,9 +158,9 @@ export function isTarget({ s, db, actor, choice, sel, mode }: TargetContext, p: 
       const g = vcGrade(db, s.players[p]);
       return c === "vc" && !s.rodeThisTurn && !!card && !isG(card) && (card.grade === g || card.grade === g + 1);
     }
-    if (s.phase === "main") return RC.includes(c);
+    if (s.phase === "main") return RC.includes(c) && !s.players[p].locked?.[c];
   }
-  if (sel?.kind === "circle" && s.phase === "main" && p === actor) return SAME_COLUMN[sel.circle] === c;
+  if (sel?.kind === "circle" && s.phase === "main" && p === actor) return SAME_COLUMN[sel.circle] === c && !s.players[p].locked?.[c];
   if (sel?.kind === "attack" && p !== actor) return sel.front && FRONT.includes(c) && !!unit;
   return false;
 }
@@ -194,7 +194,7 @@ export function sourcePiles(s: GameState, uids: string[]): Record<PlayerId, Set<
   const out: Record<PlayerId, Set<string>> = { me: new Set(), bot: new Set() };
   for (const u of uids) {
     const at = locate(s, u);
-    if (at && at.zone !== "circle" && at.zone !== "hand" && at.zone !== "guardian" && at.zone !== "mate") out[at.player].add(at.zone === "heart" ? "soul" : at.zone);
+    if (at && at.zone !== "circle" && at.zone !== "hand" && at.zone !== "guardian" && at.zone !== "mate" && at.zone !== "locked") out[at.player].add(at.zone === "heart" ? "soul" : at.zone);
   }
   return out;
 }

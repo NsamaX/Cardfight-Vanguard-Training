@@ -39,6 +39,5 @@ text: |
   - **Zone:** Drop zone | **Condition:** GB1 | **Cost:** SB1, choose a grade 1 or greater rear-guard, and [Rest] it
     - **Effect:** Call this card to an open (RC) as hollowed.
 notes: |
-  Engine gap: the cost rest-own doesn't exist yet, so the ACT can't be used. Also check that an ACT with zone drop is offered from the drop zone.
   Check that attack-hit(own, filter=…) triggers when another unit's attack hits.
   "Call as hollowed" is coded as hollow(self), which lets the player decline; the card makes it hollowed without a choice.

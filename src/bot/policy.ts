@@ -190,7 +190,7 @@ export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Ac
   for (const inst of distinctByKey(ps.hand)) {
     const card = db[inst.key];
     if (isG(card) || card.grade > g || isSentinel(card)) continue;
-    for (const to of RC) out.push({ action: { type: "call", uid: inst.uid, to }, score: callScore(db, s, p, inst, to) });
+    for (const to of RC) if (!ps.locked?.[to]) out.push({ action: { type: "call", uid: inst.uid, to }, score: callScore(db, s, p, inst, to) });
   }
   return out.sort((a, b) => b.score - a.score);
 }
@@ -219,7 +219,7 @@ function mainAction(db: CardDB, s: GameState, p: PlayerId): Action {
   for (const front of ["front_left", "front_right"] as Circle[]) {
     const back = SAME_COLUMN[front]!;
     const f = ps.circles[front], b = ps.circles[back];
-    if (b && !canBoost(db[b.key]) && (!f || canBoost(db[f.key]))) return { type: "move", from: back, to: front };
+    if (b && !canBoost(db[b.key]) && (!f || canBoost(db[f.key])) && !ps.locked?.[front]) return { type: "move", from: back, to: front };
   }
   const best = rankedCalls(db, s, p)[0];
   if (best && best.score > 0) return best.action;

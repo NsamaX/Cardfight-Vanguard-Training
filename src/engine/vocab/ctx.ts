@@ -27,7 +27,8 @@ export const thatCards = (ctx: Ctx) => ctx.r.thatCards ?? [eventUid(ctx.r.event)
 export function matching(ctx: Ctx, list: CardInstance[], flt = ctx.c.named.filter ?? ""): CardInstance[] {
   const source = sourceAt(ctx)?.inst ?? ctx.source;
   const vc = ctx.s.players[ctx.owner].circles.vc;
-  const env = { db: ctx.db, source: source && ctx.db[source.key], sourceKey: source?.key, thatUids: thatCards(ctx), vcName: vc && ctx.db[vc.key].name };
+  const milled = (ctx.r.done.milled ?? []).map((d) => ({ uid: d.uid, grade: ctx.db[d.key].grade }));
+  const env = { db: ctx.db, source: source && ctx.db[source.key], sourceKey: source?.key, thatUids: thatCards(ctx), vcName: vc && ctx.db[vc.key].name, milled };
   return list.filter((i) => cardMatches(ctx.db[i.key], flt, { ...env, uid: i.uid }));
 }
 

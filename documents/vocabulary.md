@@ -113,6 +113,9 @@ Codes that can be paid as a cost (the engine checks whether they can be paid bef
 | `reveal(#, filter=…)` | Reveal cards from hand (they stay in hand) | Flap Angel, Tommy the Ghostie Brothers |
 | `soul-in(self)` | Put this unit into the soul (usually a cost) | Daylight Angel, Kukurihime, Captain Nightkid, Pinot Gris, Forbidden Space Banshee, Guiding Zombie, Guile Shade, Matt the Ghostie, Peter the Ghostie, Gina, Styx, Nightalert, Skeleton Assault Troops Captain, Graham the Ghostie, Howard the Ghostie, Rampage Shade, Rough Seas Banshee, Wild Seas Banshee |
 | `retire-own(#)`<br>`retire-own(#, filter=…)` | Retire our own rear-guards (usually a cost) | Negrolily, Captain Nightmist, Deadly Nightmare, Deadly Spirit, Deadly Swordmaster, Skull Dragon, Gast Dragon, Nightsnow, Barbaros, Samurai Spirit, Sea Rumble Banshee, Prisoner Dragon, Nightcrow, Slash Shade, Negrobolt, Pinot Noir |
+| `rest-own(#)`<br>`rest-own(#, filter=…)` | [Rest] our standing rear-guards (a cost; filter= which ones) | Guile Shade, Madness Franky, Skeleton Marauder |
+| `lock-own(#, filter=…)` | Lock our rear-guards (a cost): face down, not a unit, unlocked at the end of our turn | Cocytus "Яeverse" |
+| `rest-self` | [Rest] this unit (a cost) | Raistutor |
 
 ## 5. Effects
 
@@ -139,6 +142,7 @@ Codes that can be paid as a cost (the engine checks whether they can be paid bef
 | `retire(target)`<br>`retire(opp-RC, n≤#)`<br>`retire(own, target=boosted)`<br>`retire(own, target=called, at=turn-end)` | Retire units | Nightmist, Immortal Galleon, Dianne, Ghoul Dragon, Skull Dragon, Fabian the Ghostie, Fatal Shade, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Madness Franky, Maltreat Shade, Nightstorm, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Nightrunner, Styx, Plegeton, Skeleton Assault Soldier, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Blackgick, Swordmaster Mimic, Grenache, Nightrose, Negrolazy, Negrobone, Negrorook, Raisruler, Raistutor, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee |
 | `opp-retires(opp-RC, n=#)`<br>`opp-retires(opp-RC, n=soul-charged(filter))` | The opponent chooses and retires that many of their own rear-guards | Inanna, Dragut |
 | `stand(own, filter=…)`<br>`stand(own, filter=…, at=battle-end)` | Stand units | Minerva, Hesketh the Ghostie |
+| `rest(self)` | [Rest] this unit (an effect, e.g. called as [Rest]) | Hesketh the Ghostie, Nightrunner |
 | `swap(self, other-own-RC)` | Switch this rear-guard with another of our rear-guards (may skip) | Megiddo |
 | `hollow(self)`<br>`hollow(called)` | Hollow: the unit is retired at the end of the turn (the player may choose not to hollow itself) | Nightrose, Dianne, Fabian the Ghostie, Fatal Shade, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Madness Franky, Maltreat Shade, Nightstorm, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Skeleton Assault Soldier, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Swordmaster Mimic, Grenache, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee |
 | `no-hit(own-attacked, until=battle-end)`<br>`no-hit(own-attacked, filter=…, until=battle-end)`<br>`no-hit(own-VC-attacked, until=battle-end)`<br>`no-hit(own-unit, filter=…, until=battle-end)` | The chosen unit can't be hit this battle (only the attacked one makes a difference) | Jotun, Freddy the Ghostie, Gust Jinn, Seawall Banshee, Waterspout Djinn |
@@ -200,6 +204,8 @@ Which units an effect acts on (the second argument of `power`, `grant`, `retire`
 | `G-GUARDIAN` | A G guardian |
 | `has-hollow` | Has the Hollow ability |
 | `has-revelation` | Has the Revelation keyword |
+| `same-grade-as-milled` | The same grade as a card this ability put into the drop zone from the deck |
+| `not-milled` | Not a card this ability put into the drop zone from the deck |
 | `that-card` | The card the triggering event was about |
 | `clan("…")`<br>`Granblue` | Of this clan (a bare capitalized word is a clan name too) |
 | `different-grades` | All chosen cards have different grades (set rule) |

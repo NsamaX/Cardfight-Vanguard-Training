@@ -4,7 +4,7 @@ import { RC, SAME_COLUMN, isG, other } from "../../rules";
 import { circleOf, ev, locate } from "../../state";
 import type { Ability, CardInstance, Circle, PlayerState, Zone } from "../../types";
 import { shuffle } from "../../rng";
-import { moveCard, placeMate, placeOnRC, retireUnit, returnGUnit, rideOnto, takeForCircle } from "../../zones";
+import { lockUnit, moveCard, placeMate, placeOnRC, retireUnit, returnGUnit, rideOnto, takeForCircle } from "../../zones";
 import { amount, range } from "../counters";
 import { ask, askCards, checkChosen, matching, record, say, sourceAt, thatCards } from "../ctx";
 import { isChoice, pickUnits } from "../selectors";
@@ -16,7 +16,12 @@ const me = (ctx: Ctx): PlayerState => ctx.s.players[ctx.owner];
 const rcUnits = (ctx: Ctx, p = ctx.owner) => RC.map((c) => ctx.s.players[p].circles[c]).filter((i): i is CardInstance => !!i);
 const why = (ctx: Ctx) => (ctx.r.carry?.at === "turn-end" ? msg("reason.turnEnd") : msg("reason.effect", { label: ctx.r.label }));
 
+// Circles a card may be called to: never one with a locked card on it
 function circleOptions(ctx: Ctx, to?: string): Circle[] {
+  return circlesFor(ctx, to).filter((c) => !me(ctx).locked?.[c]);
+}
+
+function circlesFor(ctx: Ctx, to?: string): Circle[] {
   const ps = me(ctx), self = circleOf(ctx.s, ctx.owner, ctx.r.uid);
   if (to === "empty") return RC.filter((c) => !ps.circles[c]);
   if (to === "different") return RC.filter((c) => !ctx.r.usedCircles.includes(c));
@@ -101,6 +106,12 @@ function runCall(ctx: Ctx): boolean {
     r.local.card = undefined;
     r.local.count = count + 1;
   }
+}
+
+const restable = (ctx: Ctx) => matching(ctx, rcUnits(ctx)).filter((u) => !u.rested);
+function restUnit(ctx: Ctx, u: CardInstance) {
+  u.rested = true;
+  say(ctx, "log.rest", { card: ctx.db[u.key].name }, u.uid);
 }
 
 const rideOptions = (ctx: Ctx) => matching(ctx, me(ctx).drop).filter((i) => !isG(ctx.db[i.key]));
@@ -248,6 +259,37 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       record(ctx, "stood", units);
       return true;
     },
+  },
+  // rest-own(1, filter={filter}): a cost, [Rest] standing rear-guards of ours
+  "rest-own": {
+    forms: ["rest-own(#)", "rest-own(#, filter={filter})"], text: "[Rest] our standing rear-guards (a cost; filter= which ones)",
+    canPay: (ctx) => restable(ctx).length >= num(ctx.c.pos[0]),
+    run: (ctx) => {
+      const n = num(ctx.c.pos[0]);
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.restOwn", { n }), restable(ctx), n, n);
+      for (const u of ctx.r.answer.uids) restUnit(ctx, locate(ctx.s, u)!.inst);
+      return true;
+    },
+  },
+  // lock-own(1, filter={filter}): a cost, lock one of our rear-guards (face down until the end of our turn)
+  "lock-own": {
+    forms: ["lock-own(#, filter={filter})"], text: "Lock our rear-guards (a cost): face down, not a unit, unlocked at the end of our turn",
+    canPay: (ctx) => matching(ctx, rcUnits(ctx)).length >= num(ctx.c.pos[0]),
+    run: (ctx) => {
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.lockOwn"), matching(ctx, rcUnits(ctx)), 1, 1);
+      for (const u of ctx.r.answer.uids) lockUnit(ctx.db, ctx.s, ctx.owner, circleOf(ctx.s, ctx.owner, u)!, ctx.out);
+      return true;
+    },
+  },
+  // rest-self: a cost, [Rest] this unit (it must be standing)
+  "rest-self": {
+    forms: ["rest-self"], text: "[Rest] this unit (a cost)",
+    canPay: (ctx) => { const at = sourceAt(ctx); return at?.zone === "circle" && !at.inst.rested; },
+    run: (ctx) => { const at = sourceAt(ctx); if (at?.zone === "circle") restUnit(ctx, at.inst); return true; },
+  },
+  rest: {
+    forms: ["rest(self)"], text: "[Rest] this unit (an effect, e.g. called as [Rest])",
+    run: (ctx) => { const at = sourceAt(ctx); if (at?.zone === "circle" && !at.inst.rested) restUnit(ctx, at.inst); return true; },
   },
   swap: {
     forms: ["swap(self, other-own-RC)"], text: "Switch this rear-guard with another of our rear-guards (may skip)",

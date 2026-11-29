@@ -25,5 +25,3 @@ text: |
   - Forerunner
   - **Zone:** Drop zone | **Timing:** At the beginning of your main phase | **Cost:** Put four cards from the top of your deck into your drop zone
     - **Effect:** If you have a vanguard with "Seven Seas" in its card name, you may pay the cost. If you do, call this card to (RC) as [Rest], and at the end of that turn, retire this unit.
-notes: |
-  Engine gap: rest(self) doesn't exist yet, so the unit is called standing. Check that an AUTO with zone drop triggers from the drop zone.

@@ -73,6 +73,11 @@ The rules the program implements, and the reference for writing card ability cod
 - **Ridden upon:** the mate goes to the soul with the old vanguard (also when a card rides onto the heart while strided).
 - **Stride:** the mate stays. The G unit gets only the heart's (the main card's) Power, not the mate's; when the G unit returns at the end of the turn, the pair is Legion again.
 
+## Lock
+
+- A locked rear-guard is turned face down and stays on its circle, but it isn't a unit: it can't attack, boost, intercept, or use abilities, and no card can be called or moved onto that circle.
+- At the end of its owner's turn it turns face up and is a unit again (in the same stand/rest state).
+
 ## Generation Break (GB)
 
 **GB X** is active while you have X or more face-up G units on VC and in your G zone combined (per the card text).

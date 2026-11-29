@@ -70,6 +70,7 @@ export interface FilterEnv {
   thatUids?: string[];   // cards the triggering event was about ("that card")
   uid?: string;          // the tested card's uid on the board, if any
   vcName?: string;       // the name of the ability owner's vanguard (same-name-as-VC)
+  milled?: { uid: string; grade: number }[];   // cards this ability milled (same-grade-as-milled, not-milled)
 }
 
 // A move a code causes, for chain search: who moved (self = this card, chosen = a card matching filter, opp = an opponent's card)

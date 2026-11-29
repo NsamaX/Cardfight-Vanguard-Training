@@ -9,6 +9,7 @@ const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const FRANK = "BT01/037EN", PLEGETON = "G-FC02/043EN", COLOSSUS = "BT06/065EN", SKELETON_KNIGHT = "BT06/028EN", COCYTUS = "BT06/003EN";
 const BAD_BOUNTY = "V-SS05/020EN", SWORDMASTER = "BT06/013EN", DEADLY_SPIRIT = "BT06/029EN", DEADLY_NIGHTMARE = "BT06/031EN";
 const CAPTAIN = "BT02/013EN", SLASH_SHADE = "G-BT06/086EN", GUILE = "G-CHB03/030EN", STEERSMAN = "BT06/076EN", NIGHTSNOW = "FC02/022EN";
+const SPIRIT_EXCEED = "BT02/002EN", SAMURAI_SPIRIT = "BT02/050EN", KNIGHT_SPIRIT = "BT02/052EN";
 
 let s: GameState;
 const act = (p: PlayerId, a: Action) => { s = apply(db, s, p, a).state; };
@@ -106,13 +107,42 @@ describe("ACT from the drop zone", () => {
     expect(me().circles.back_left).toBeUndefined();
   });
 
-  it("an ACT whose cost the engine can't pay yet (Guile Shade's rest-own) isn't offered", () => {
-    const guile = inst(GUILE);
+  it("an ACT whose cost the engine can't pay yet (Spirit Exceed's rc-to-soul) isn't offered", () => {
+    const exceed = inst(SPIRIT_EXCEED);
+    main(inst(SLASH_SHADE));
+    me().drop = [exceed];
+    me().circles.front_left = inst(SAMURAI_SPIRIT);
+    me().circles.front_right = inst(KNIGHT_SPIRIT);
+    expect(usableActs(db, s).map((a) => a.uid)).not.toContain(exceed.uid);
+  });
+
+  it("Guile Shade (GB1): SB1 and [Rest] a grade 1 or greater rear-guard, then it calls itself to an open RC as hollowed", () => {
+    const guile = inst(GUILE), standing = inst(DEADLY_SPIRIT), grade0 = inst(GUILE);
     main(inst(SLASH_SHADE));
     me().drop = [guile];
     me().soul = [inst(GUILE)];
-    me().circles.front_left = inst(DEADLY_SPIRIT);
+    me().circles.front_left = standing;
+    me().circles.back_center = grade0;
     me().gZone = [inst(BAD_BOUNTY)];   // face up: Generation Break 1
+    act("me", { type: "activate", cardUid: guile.uid, abilityIndex: actIndex(GUILE) });
+    // only the grade 1 or greater rear-guard can be rested, so it is chosen by itself
+    expect(me().circles.front_left!.uid).toBe(standing.uid);
+    expect(me().circles.front_left!.rested).toBe(true);
+    expect(me().circles.back_center!.rested).toBe(false);
+    act("me", { type: "select-target", uids: [], to: "front_right" });
+    if (s.resolving?.choice?.kind === "yesno") act("me", { type: "choose", option: "yes" });
+    expect(me().circles.front_right!.uid).toBe(guile.uid);
+    expect(me().circles.front_right!.hollowed).toBe(true);
+  });
+
+  it("Guile Shade can't be used when every grade 1 or greater rear-guard is already rested", () => {
+    const guile = inst(GUILE), rested = inst(DEADLY_SPIRIT);
+    rested.rested = true;
+    main(inst(SLASH_SHADE));
+    me().drop = [guile];
+    me().soul = [inst(GUILE)];
+    me().circles.front_left = rested;
+    me().gZone = [inst(BAD_BOUNTY)];
     expect(usableActs(db, s).map((a) => a.uid)).not.toContain(guile.uid);
   });
 });

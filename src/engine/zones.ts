@@ -11,6 +11,7 @@ import type { Ability, CardInstance, Circle, GameState, MoveEvent, PlayerId, Zon
 export function zoneOf(at: NonNullable<ReturnType<typeof locate>>): Zone {
   if (at.zone === "circle") return at.circle === "vc" ? "VC" : "RC";
   if (at.zone === "heart" || at.zone === "mate") return "VC";
+  if (at.zone === "locked") return "RC";
   if (at.zone === "gZone") return "G";
   if (at.zone === "guardian") return "GC";
   if (at.zone === "rcSoul") return "RC-soul";
@@ -88,6 +89,30 @@ export function retireUnit(db: CardDB, s: GameState, p: PlayerId, c: Circle, out
   if (!inst) return;
   ev(out, "retired", p, msg("log.retired", { card: name(db, inst), why }), inst.uid);
   moveCard(db, s, inst.uid, "drop", { by });
+}
+
+// Lock a rear-guard: it is turned face down and stays on its circle, but it isn't a unit (it can't do anything)
+export function lockUnit(db: CardDB, s: GameState, p: PlayerId, c: Circle, out: Out) {
+  const ps = s.players[p], inst = ps.circles[c];
+  if (!inst || c === "vc") return;
+  if (inst.soul?.length) for (const x of [...inst.soul]) moveCard(db, s, x.uid, "drop");
+  const rested = inst.rested;
+  delete ps.circles[c];
+  (ps.locked ??= {})[c] = reset(inst, false);
+  inst.rested = rested;
+  ev(out, "lock", p, msg("log.lock", { card: name(db, inst) }), inst.uid);
+}
+
+// At the end of the owner's turn, locked cards turn face up and are units again
+export function unlockAll(db: CardDB, s: GameState, p: PlayerId, out: Out) {
+  const ps = s.players[p];
+  for (const [c, inst] of Object.entries(ps.locked ?? {}) as [Circle, CardInstance | undefined][]) {
+    if (!inst) continue;
+    inst.faceUp = true;
+    ps.circles[c] = inst;
+    ev(out, "unlock", p, msg("log.unlock", { card: name(db, inst) }), inst.uid);
+  }
+  ps.locked = undefined;
 }
 
 // Place a unit on RC; if a unit is already there, the old unit is retired. from: the zone it came from

@@ -28,5 +28,3 @@ text: |
 
   - **Zone:** RC | **Condition:** 1/Turn | **Cost:** CB1
     - **Effect:** Put one card from the top of your deck into your drop zone, if that card is a card with "Ghostie" in its card name, [Stand] this unit, and it gets Power+3000 until end of turn.
-notes: |
-  Engine gap: rest(self) doesn't exist yet, so the unit is not rested.

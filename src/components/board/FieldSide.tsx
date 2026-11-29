@@ -60,6 +60,7 @@ export function FieldSide({ p, ps, selUid, pickedCircle, lightOf, soulLight, atk
                 if (ps.heart) return <><span className="heart mate-under"><CardView inst={ps.mate} noRotate /></span>{view}</>;
                 return <span className={`legion ${unit.rested ? "rested" : ""}`}><CardView inst={ps.mate} noName noRotate />{view}</span>;
               })()}
+              {ps.locked?.[c] && <><CardView inst={ps.locked[c]!} /><span className="tag">{t("card.locked")}</span></>}
               {unit?.hollowed && <span className="tag">{t("card.hollow")}</span>}
               {/* The soul, stacked unseen under VC: cards going into or out of the soul fly to and from VC */}
               {c === "vc" && <span className="soul-stack">{ps.soul.filter((s) => s.uid !== soulCard?.uid).map((s) => <CardView key={s.uid} inst={s} noRotate plain />)}</span>}

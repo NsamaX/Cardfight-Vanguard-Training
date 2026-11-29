@@ -44,10 +44,10 @@ export function candidates(db: CardDB, s: GameState, p: PlayerId): Action[] {
         const g = vcGrade(db, ps);
         for (const c of distinctByKey(ps.hand)) {
           if (isG(db[c.key]) || db[c.key].grade > g) continue;
-          for (const to of RC) out.push({ type: "call", uid: c.uid, to });
+          for (const to of RC) if (!ps.locked?.[to]) out.push({ type: "call", uid: c.uid, to });
         }
         for (const [from, to] of Object.entries(SAME_COLUMN) as [Circle, Circle][]) {
-          if (ps.circles[from] && FRONT.includes(from)) out.push({ type: "move", from, to });
+          if (ps.circles[from] && FRONT.includes(from) && !ps.locked?.[to]) out.push({ type: "move", from, to });
         }
         for (const a of usableActs(db, s)) out.push({ type: "activate", cardUid: a.uid, abilityIndex: a.index });
       }

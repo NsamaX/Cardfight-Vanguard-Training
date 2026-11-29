@@ -34,6 +34,7 @@ export function table(db: CardDB, names: Record<PlayerId, string>, opts: TableOp
       }
       if (ps.heart) out.push(`  heart        ${name(ps.heart.key)}`);
   if (ps.mate) out.push(`  legion mate  ${name(ps.mate.key)} [${ps.mate.uid}]`);
+  for (const [c, u] of Object.entries(ps.locked ?? {})) if (u) out.push(`  ${c.padEnd(12)} LOCKED ${name(u.key)} [${u.uid}]`);
       const faceUpDmg = ps.damage.filter((d) => d.faceUp).length;
       out.push(`  damage ${ps.damage.length} (face up ${faceUpDmg}): ${ps.damage.map((d) => `${name(d.key)}${d.faceUp ? "" : " (down)"} [${d.uid}]`).join(", ")}`);
       out.push(`  soul ${ps.soul.length}: ${ps.soul.map((x) => name(x.key)).join(", ")}`);

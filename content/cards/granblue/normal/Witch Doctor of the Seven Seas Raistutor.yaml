@@ -13,11 +13,11 @@ abilities:
   - kind: "ACT"
     zone: "RC"
     cost: ["rest-self"]
-    effect: ["mill(1)", "call(drop→RC, n≤1, filter=same-grade-as-milled & not-self, to=empty, if=milled(name(\"Seven Seas\"))≥1)", "retire(own, target=called, at=turn-end)"]
+    effect: ["mill(1)", "call(drop→RC, n≤1, filter=same-grade-as-milled & not-milled, to=empty, if=milled(name(\"Seven Seas\"))≥1)", "retire(own, target=called, at=turn-end)"]
 text: |
   ### ACT
 
   - **Zone:** RC | **Cost:** [Rest] this unit
     - **Effect:** Put the top card of your deck into your drop zone. If that card is a card with "Seven Seas" in its card name, choose up to one of your other cards from your drop zone with the same grade as that card, and call it to an open (RC). At the end of that turn, retire the unit called with this effect.
 notes: |
-  Engine gaps: the cost rest-self and the filter same-grade-as-milled don't exist yet, so the ACT can't be used.
+  "Your other cards" means other than the milled card, coded as not-milled.
