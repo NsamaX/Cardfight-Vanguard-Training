@@ -43,6 +43,12 @@ export function powerOf(db: CardDB, ps: PlayerState, circle: Circle): number {
   return base + modSum(inst, "power");
 }
 
+// Power of an attacking unit: a Legion vanguard attacks with its mate's Power added (defending, it has only its own)
+export function attackPowerOf(db: CardDB, ps: PlayerState, circle: Circle): number {
+  const mate = circle === "vc" ? ps.mate : undefined;
+  return powerOf(db, ps, circle) + (mate ? (db[mate.key].power ?? 0) + modSum(mate, "power") : 0);
+}
+
 export const criticalOf = (db: CardDB, inst: CardInstance) => (db[inst.key].critical ?? 0) + modSum(inst, "critical");
 
 // Values printed on the card per the .yaml file; cards with no printed Shield (grade 3, G units) = 0

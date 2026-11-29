@@ -49,7 +49,7 @@ export const circleOf = (s: GameState, p: PlayerId, uid: string): Circle | undef
 
 // Find a card by uid in every zone
 // rcSoul = in the soul of the rear-guard on that circle
-export function locate(s: GameState, uid: string): { player: PlayerId; inst: CardInstance; zone: PileZone | "circle" | "heart" | "rcSoul"; circle?: Circle } | undefined {
+export function locate(s: GameState, uid: string): { player: PlayerId; inst: CardInstance; zone: PileZone | "circle" | "heart" | "mate" | "rcSoul"; circle?: Circle } | undefined {
   for (const p of PLAYERS) {
     const ps = s.players[p];
     const c = circleOf(s, p, uid);
@@ -59,6 +59,7 @@ export function locate(s: GameState, uid: string): { player: PlayerId; inst: Car
       if (inst) return { player: p, inst, zone: "rcSoul", circle: rc };
     }
     if (ps.heart?.uid === uid) return { player: p, inst: ps.heart, zone: "heart" };
+    if (ps.mate?.uid === uid) return { player: p, inst: ps.mate, zone: "mate" };
     for (const z of PILE_ZONES) {
       const inst = ps[z].find((i) => i.uid === uid);
       if (inst) return { player: p, inst, zone: z };
@@ -74,6 +75,7 @@ export function pull(s: GameState, uid: string): { inst: CardInstance; zone: str
   const ps = s.players[at.player];
   if (at.zone === "circle") delete ps.circles[at.circle!];
   else if (at.zone === "heart") ps.heart = undefined;
+  else if (at.zone === "mate") ps.mate = undefined;
   else if (at.zone === "rcSoul") takeFrom(ps.circles[at.circle!]!.soul!, uid, "RC soul");
   else takeFrom(ps[at.zone], uid, at.zone);
   return at;

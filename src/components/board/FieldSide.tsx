@@ -52,8 +52,11 @@ export function FieldSide({ p, ps, selUid, pickedCircle, lightOf, soulLight, atk
               {unit && (() => {
                 const power = powerOf(db, ps, c) + (bonus[c] ?? 0);
                 const base = powerOf(db, ps, c) - unit.mods.reduce((n, m) => n + (m.stat === "power" ? m.value : 0), 0);
-                return <CardView inst={unit} power={power} noName mark powerUp={power > base} critUp={criticalOf(db, unit) - (db[unit.key].critical ?? 0)}
-                  selected={unit.uid === selUid} picked={pickedCircle === c} />;
+                const view = <CardView inst={unit} power={power} noName mark powerUp={power > base} critUp={criticalOf(db, unit) - (db[unit.key].critical ?? 0)}
+                  selected={unit.uid === selUid} picked={pickedCircle === c} noRotate={c === "vc" && !!ps.mate} />;
+                // Legion: the mate sits on the left of the vanguard as one picture; the pair rests together
+                if (c !== "vc" || !ps.mate) return view;
+                return <span className={`legion ${unit.rested ? "rested" : ""}`}><CardView inst={ps.mate} noName noRotate />{view}</span>;
               })()}
               {unit?.hollowed && <span className="tag">{t("card.hollow")}</span>}
               {/* The soul, stacked unseen under VC: cards going into or out of the soul fly to and from VC */}

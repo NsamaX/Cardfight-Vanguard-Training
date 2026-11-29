@@ -23,6 +23,7 @@ export function cloneState(s: GameState): GameState {
       soul: cards(p.soul), damage: cards(p.damage), gZone: cards(p.gZone), bind: cards(p.bind), removed: cards(p.removed ?? []),
     };
     if (p.heart) r.heart = card(p.heart);
+    if (p.mate) r.mate = card(p.mate);
     return r;
   };
   // The rest is small: generic copy (cards inside point to the same copies as on the board)

@@ -62,6 +62,16 @@ The rules the program implements, and the reference for writing card ability cod
   - A face-up G unit in the G zone can't stride again for the rest of the game.
 - **Drive:** G units have Triple Drive (3 drive checks).
 
+## Legion
+
+- **How:** an ACT of the vanguard, `Legion 20000 "name"`: if the opponent's vanguard is grade 3 or greater, return 4 cards from your drop zone to your deck, search your deck for the named card (the mate), put it beside the vanguard, and shuffle. Once per turn.
+- **The pair:** the mate's art joins the vanguard's into one picture (the mate on the left).
+  - Attacking: Power = the vanguard's + the mate's, e.g. 11000 + 9000 = 20000 (the number on the card).
+  - Attacked: only the vanguard's Power.
+  - Critical and drive checks: the vanguard's (grade 3: 2 drive checks).
+  - Some abilities trigger when a unit Legions, or need the vanguard to be Legion.
+- **Ridden upon:** the mate goes to the soul with the old vanguard.
+
 ## Generation Break (GB)
 
 **GB X** is active while you have X or more face-up G units on VC and in your G zone combined (per the card text).

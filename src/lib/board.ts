@@ -1,5 +1,5 @@
 // Board-screen rules (pure functions, no React): which circles are clickable, battle numbers, and finding the card being viewed
-import { BEHIND, FRONT, RC, SAME_COLUMN, canBoost as cardBoosts, canIntercept as cardIntercepts, circleMsg, isG, other, powerOf, shieldOf, vcGrade, type CardDB } from "../engine/rules";
+import { BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, canBoost as cardBoosts, canIntercept as cardIntercepts, circleMsg, isG, other, powerOf, shieldOf, vcGrade, type CardDB } from "../engine/rules";
 import { abilityTag, locate, playerMsg, pull } from "../engine/state";
 import type { CardInstance, Choice, Circle, GameEvent, GameState, PlayerId } from "../engine/types";
 import { msg, type Msg, type MsgKey } from "../i18n/msg";
@@ -172,7 +172,7 @@ export function battleSummary(db: CardDB, s: GameState) {
   const b = s.battle;
   if (!b) return undefined;
   const atkP = s.turnPlayer, defP = other(atkP);
-  const attack = powerOf(db, s.players[atkP], b.attacker);
+  const attack = attackPowerOf(db, s.players[atkP], b.attacker);
   const defense = powerOf(db, s.players[defP], b.target);
   const guardians = s.players[defP].guardian;
   const shield = guardians.reduce((n, g) => n + shieldOf(db, g), 0);
@@ -194,7 +194,7 @@ export function sourcePiles(s: GameState, uids: string[]): Record<PlayerId, Set<
   const out: Record<PlayerId, Set<string>> = { me: new Set(), bot: new Set() };
   for (const u of uids) {
     const at = locate(s, u);
-    if (at && at.zone !== "circle" && at.zone !== "hand" && at.zone !== "guardian") out[at.player].add(at.zone === "heart" ? "soul" : at.zone);
+    if (at && at.zone !== "circle" && at.zone !== "hand" && at.zone !== "guardian" && at.zone !== "mate") out[at.player].add(at.zone === "heart" ? "soul" : at.zone);
   }
   return out;
 }

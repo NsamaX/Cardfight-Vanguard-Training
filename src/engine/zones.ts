@@ -10,7 +10,7 @@ import type { Ability, CardInstance, Circle, GameState, MoveEvent, PlayerId, Zon
 // The zone a located card is in, as move events name it
 export function zoneOf(at: NonNullable<ReturnType<typeof locate>>): Zone {
   if (at.zone === "circle") return at.circle === "vc" ? "VC" : "RC";
-  if (at.zone === "heart") return "VC";
+  if (at.zone === "heart" || at.zone === "mate") return "VC";
   if (at.zone === "gZone") return "G";
   if (at.zone === "guardian") return "GC";
   if (at.zone === "rcSoul") return "RC-soul";
@@ -105,12 +105,30 @@ export function strideOnto(db: CardDB, s: GameState, p: PlayerId, gUid: string, 
   const heart = ps.circles.vc!;
   // The old vanguard's (about to become the heart) AUTO (VC) "when your G unit strides" must be checked while it's still on VC
   emit(db, s, { kind: "stride", player: p, uid: g.uid, key: g.key });
+  leaveLegion(db, s, p);
   g.faceUp = true;
   g.rested = heart.rested;
   ps.heart = heart;
   ps.circles.vc = g;
   ev(out, "stride", p, msg("log.stride", { player: playerMsg(p), card: name(db, g), heart: name(db, heart) }), g.uid);
   moved(db, s, { player: p, uid: g.uid, key: g.key, from: "G", to: "VC" });
+}
+
+// The vanguard stops being the vanguard (ridden upon, or becomes a heart): its Legion mate goes to the soul
+function leaveLegion(db: CardDB, s: GameState, p: PlayerId) {
+  const mate = s.players[p].mate;
+  if (mate) moveCard(db, s, mate.uid, "soul");
+}
+
+// Put a card from the deck beside the vanguard as its Legion mate
+export function placeMate(db: CardDB, s: GameState, p: PlayerId, uid: string, out: Out) {
+  const ps = s.players[p];
+  const { inst, from } = takeForCircle(s, uid);
+  ps.mate = reset(inst);
+  ps.legionTurn = s.turn;
+  ev(out, "legion", p, msg("log.legion", { player: playerMsg(p), card: name(db, ps.circles.vc!), mate: name(db, inst) }), inst.uid);
+  moved(db, s, { player: p, uid: inst.uid, key: inst.key, from, to: "VC" });
+  emit(db, s, { kind: "legion", player: p, uid: ps.circles.vc!.uid });
 }
 
 // Ride a card onto VC (from hand in the ride step, or from the drop zone by an effect): the old vanguard goes to the soul.
@@ -121,6 +139,7 @@ export function rideOnto(db: CardDB, s: GameState, p: PlayerId, uid: string, out
   const underG = !!ps.heart;
   const old = underG ? ps.heart! : ps.circles.vc!;
   inst.rested = rest ?? old.rested;
+  if (!underG) leaveLegion(db, s, p);
   ps.soul.push(reset(old));
   moved(db, s, { player: p, uid: old.uid, key: old.key, from: "VC", to: "soul" });
   if (underG) ps.heart = inst; else ps.circles.vc = inst;

@@ -36,5 +36,4 @@ text: |
   - **Zone:** VC
     - **Effect:** Legion 20000 "Dragon Undead, Ghoul Dragon" (If your opponent's vanguard is grade 3 or greater, this unit may return four cards from your drop zone into your deck once, search your deck for the specified card, and Legion)
 notes: |
-  Engine gap: Legion (the ACT, legion(…), and the condition self-legion / vc-legion and the timing legion(…)) doesn't exist yet, so the Legion abilities never work.
   Engine gap: the condition middle-column-other-unit (another unit in our middle column) doesn't exist yet, so the +3000 never applies.

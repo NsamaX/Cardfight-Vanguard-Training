@@ -38,6 +38,7 @@ function ownedInstances(s: GameState, p: PlayerId): CardInstance[] {
   const ps = s.players[p];
   const list: CardInstance[] = [...Object.values(ps.circles).filter((i): i is CardInstance => !!i)];
   if (ps.heart) list.push(ps.heart);
+  if (ps.mate) list.push(ps.mate);
   for (const z of PILE_ZONES) list.push(...ps[z]);
   const b = s.battle;
   if (b?.checkCard) {

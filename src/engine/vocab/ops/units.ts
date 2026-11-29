@@ -3,11 +3,12 @@ import { msg } from "../../../i18n/msg";
 import { RC, SAME_COLUMN, isG, other } from "../../rules";
 import { circleOf, ev, locate } from "../../state";
 import type { Ability, CardInstance, Circle, PlayerState, Zone } from "../../types";
-import { moveCard, placeOnRC, retireUnit, returnGUnit, rideOnto, takeForCircle } from "../../zones";
+import { shuffle } from "../../rng";
+import { moveCard, placeMate, placeOnRC, retireUnit, returnGUnit, rideOnto, takeForCircle } from "../../zones";
 import { amount, range } from "../counters";
 import { ask, askCards, checkChosen, matching, record, say, sourceAt, thatCards } from "../ctx";
 import { isChoice, pickUnits } from "../selectors";
-import { parseCode, type Code } from "../../code";
+import { parseCode, quoted, type Code } from "../../code";
 import type { Caused, Ctx, OpSpec } from "../types";
 import { num } from "./resources";
 
@@ -151,6 +152,33 @@ export const UNIT_OPS: Record<string, OpSpec> = {
         if (!uid) return true;
       }
       record(ctx, "rode", [rideOnto(ctx.db, ctx.s, ctx.owner, uid, ctx.out, rest)]);
+      return true;
+    },
+  },
+  // legion(20000, name("…")): if the opponent's vanguard is grade 3 or greater, once per turn: return 4 drop zone cards to the deck,
+  // search the deck for the named card, put it beside the vanguard (Legion), and shuffle. 20000 is the pair's printed Power together
+  legion: {
+    causes: (c) => [{ move: { from: "drop", to: "deck" }, who: "chosen" }, { move: { from: "deck", to: "VC" }, who: "chosen", filter: c.pos[1] }],
+    forms: ['legion(#, name("$"))'], text: "Legion with the named card (ACT of the vanguard; once per turn, the opponent's vanguard grade 3 or greater, return 4 drop zone cards to the deck)",
+    canDo: (ctx) => {
+      const ps = me(ctx), opp = ctx.s.players[other(ctx.owner)].circles.vc;
+      return ps.circles.vc?.uid === ctx.r.uid && !ps.mate && ps.legionTurn !== ctx.s.turn && ps.drop.length >= 4 && !!opp && ctx.db[opp.key].grade >= 3;
+    },
+    run: (ctx) => {
+      const ps = me(ctx), r = ctx.r;
+      if (!r.local.returned) {
+        if (!r.answer?.uids) return askCards(ctx, msg("choice.legionReturn"), ps.drop, 4, 4);
+        for (const u of r.answer.uids) moveCard(ctx.db, ctx.s, u, "deck");
+        r.local.returned = 1;
+        r.answer = undefined;
+      }
+      const mateName = quoted(ctx.c.pos[1]);
+      const opts = matching(ctx, ps.deck, ctx.c.pos[1]);
+      if (opts.length && !r.answer?.uids) return askCards(ctx, msg("choice.legionMate", { card: mateName }), opts, 1, 1);
+      if (opts.length) placeMate(ctx.db, ctx.s, ctx.owner, r.answer!.uids![0], ctx.out);
+      else say(ctx, "log.legionNoMate", { card: mateName });
+      [ps.deck, ctx.s.rngState] = shuffle(ps.deck, ctx.s.rngState);
+      say(ctx, "log.shuffle");
       return true;
     },
   },

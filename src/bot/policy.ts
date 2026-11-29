@@ -5,7 +5,7 @@ import { actAt } from "../engine/abilities";
 import { attackTaxes, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { parseCode } from "../engine/code";
 import {
-  BEHIND, FRONT, RC, SAME_COLUMN, bothVanguardsGrade3, canBoost, canIntercept, criticalOf, driveOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, shieldOf, triggerPower, vcGrade,
+  BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, bothVanguardsGrade3, canBoost, canIntercept, criticalOf, driveOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, shieldOf, triggerPower, vcGrade,
   type CardDB,
 } from "../engine/rules";
 import { circleOf, locate } from "../engine/state";
@@ -151,7 +151,7 @@ function pressureVs(db: CardDB, s: GameState, p: PlayerId, oppVc: number, place:
     const back = BEHIND[c]!;
     const bu = at(back);
     const boost = bu && canBoost(db[bu.key]) ? db[bu.key].power ?? 0 : 0;
-    const base = c === "vc" || u === ps.circles[c] ? powerOf(db, ps, c) : db[u.key].power ?? 0;
+    const base = c === "vc" || u === ps.circles[c] ? attackPowerOf(db, ps, c) : db[u.key].power ?? 0;
     n += forced(base + boost, oppVc);
   }
   return n;
@@ -229,7 +229,7 @@ function mainAction(db: CardDB, s: GameState, p: PlayerId): Action {
 // ---------- Battle phase ----------
 
 export function attackPower(db: CardDB, ps: PlayerState, a: Circle, booster?: Circle) {
-  return powerOf(db, ps, a) + (booster ? powerOf(db, ps, booster) : 0);
+  return attackPowerOf(db, ps, a) + (booster ? powerOf(db, ps, booster) : 0);
 }
 
 export function attackOptions(db: CardDB, s: GameState, p: PlayerId): Extract<Action, { type: "attack" }>[] {
@@ -474,7 +474,7 @@ function laterAttacks(db: CardDB, s: GameState, p: PlayerId): { need: number; cr
     const back = BEHIND[c]!;
     const bu = atk.circles[back];
     const boost = bu && !bu.rested && canBoost(db[bu.key]) ? powerOf(db, atk, back) : 0;
-    const need = powerOf(db, atk, c) + boost - def + 1;
+    const need = attackPowerOf(db, atk, c) + boost - def + 1;
     if (need > 0) out.push({ need: Math.ceil(need / 5000) * 5000, crit: criticalOf(db, u) });
   }
   // If the opponent's attacking vanguard reveals a Stand, a rear-guard that already attacked can attack again
@@ -482,7 +482,7 @@ function laterAttacks(db: CardDB, s: GameState, p: PlayerId): { need: number; cr
   const vc = atk.circles.vc;
   if (b.attacker === "vc" && vc && chanceOf(db, s, s.turnPlayer, "stand", driveOf(db, vc)) >= 0.3) {
     const again = (["front_left", "front_right"] as Circle[]).map((c) => atk.circles[c]).filter((u) => u?.rested)
-      .map((u) => powerOf(db, atk, circleOf(s, s.turnPlayer, u!.uid)!) + strongestTrigger(db, "stand") - def + 1).sort((x, y) => y - x)[0];
+      .map((u) => attackPowerOf(db, atk, circleOf(s, s.turnPlayer, u!.uid)!) + strongestTrigger(db, "stand") - def + 1).sort((x, y) => y - x)[0];
     if (again && again > 0) out.push({ need: Math.ceil(again / 5000) * 5000, crit: 1 });
   }
   return out;
@@ -500,7 +500,7 @@ export function guardPlans(db: CardDB, s: GameState, p: PlayerId): GuardPlan[] {
   const atkPs = s.players[s.turnPlayer];
   const plans: GuardPlan[] = [];
   if (b.noHit) return [{ actions: [{ type: "end-guard" }], cost: 0, label: "no-hit" }];
-  const A = powerOf(db, atkPs, b.attacker);
+  const A = attackPowerOf(db, atkPs, b.attacker);
   const D = powerOf(db, ps, b.target) + ps.guardian.reduce((n, g) => n + shieldOf(db, g), 0);
   const atk = atkPs.circles[b.attacker];
   const drives = atk && b.attacker === "vc" ? driveOf(db, atk) : 0;
@@ -859,7 +859,7 @@ function triggerTarget(db: CardDB, s: GameState, p: PlayerId): Action {
   };
   if (t.during === "damage" || s.turnPlayer !== p) return { type: "trigger-target", powerTo: "vc", extraTo: t.kind === "critical" ? "vc" : undefined, healUid: heal() };
   const opp = s.players[other(p)];
-  const ap = powerOf(db, ps, b.attacker);
+  const ap = attackPowerOf(db, ps, b.attacker);
   const dp = powerOf(db, opp, b.target) + opp.guardian.reduce((n, g) => n + shieldOf(db, g), 0);
   const blocked = b.noHit || !opp.circles[b.target];
   // Front-row units that haven't attacked, where trigger Power adds pressure

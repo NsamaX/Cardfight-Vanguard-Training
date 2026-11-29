@@ -8,7 +8,7 @@ import { cloneState } from "./clone";
 import { shuffle } from "./rng";
 import { msg, type Msg } from "../i18n/msg";
 import {
-  BEHIND, FRONT, PLAYERS, RC, SAME_COLUMN, RuleError, bothVanguardsGrade3, canBoost, canIntercept, circleMsg, criticalOf, driveOf, isG, other, powerOf, shieldOf,
+  BEHIND, FRONT, PLAYERS, RC, SAME_COLUMN, RuleError, attackPowerOf, bothVanguardsGrade3, canBoost, canIntercept, circleMsg, criticalOf, driveOf, isG, other, powerOf, shieldOf,
   triggerPower,
   vcGrade,
   type CardDB,
@@ -401,7 +401,7 @@ function attack(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type
   }
   s.battle = { attacker: a.attacker, booster: a.booster, boosterUid: booster?.uid, target: a.target, drivesLeft: 0, damageLeft: 0 };
   s.step = "guard";
-  ev(out, "attack", p, msg("log.attack", { card: name(db, atk), target: name(db, opp.circles[a.target]!), power: powerOf(db, ps, a.attacker) }), atk.uid);
+  ev(out, "attack", p, msg("log.attack", { card: name(db, atk), target: name(db, opp.circles[a.target]!), power: attackPowerOf(db, ps, a.attacker) }), atk.uid);
   emit(db, s, { kind: "attack", player: p, uid: atk.uid, circle: a.attacker, target: a.target });
 }
 
@@ -526,7 +526,7 @@ function continueBattle(db: CardDB, s: GameState, out: Out) {
     const atk = s.players[atkSide], def = s.players[defSide];
     const target = def.circles[b.target];
     if (b.hit === undefined) {
-      const ap = powerOf(db, atk, b.attacker);
+      const ap = attackPowerOf(db, atk, b.attacker);
       const dp = powerOf(db, def, b.target) + def.guardian.reduce((n, g) => n + shieldOf(db, g), 0);
       b.hit = !!target && !b.noHit && ap >= dp;
       ev(out, b.hit ? "hit" : "no-hit", atkSide, msg(b.hit ? "log.hit" : "log.noHit", { atk: ap, def: dp }), target?.uid);

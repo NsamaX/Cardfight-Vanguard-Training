@@ -75,6 +75,8 @@ export interface CardInstance {
 export interface PlayerState {
   circles: Partial<Record<Circle, CardInstance>>;
   heart?: CardInstance;
+  mate?: CardInstance;       // Legion: the card placed beside the vanguard (its Power adds when the vanguard attacks)
+  legionTurn?: number;       // the turn this player last Legioned (once per turn)
   guardian: CardInstance[];
   hand: CardInstance[];
   deck: CardInstance[];
@@ -109,6 +111,7 @@ export type TriggerEvent =
   | MoveEvent
   | { kind: "stride"; player: PlayerId; uid: string; key: string }
   | { kind: "ridden-upon"; player: PlayerId; uid: string }
+  | { kind: "legion"; player: PlayerId; uid: string }   // uid = the vanguard that Legioned
   | { kind: "attack"; player: PlayerId; uid: string; circle: Circle; target: Circle }
   | { kind: "attack-hit"; player: PlayerId; uid: string; target: Circle }
   | { kind: "turn-end"; player: PlayerId }   // the end phase, after the G unit returns (player = the turn player)

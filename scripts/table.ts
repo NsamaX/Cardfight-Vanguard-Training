@@ -33,6 +33,7 @@ export function table(db: CardDB, names: Record<PlayerId, string>, opts: TableOp
         out.push(`  ${c.padEnd(12)} ${name(u.key)} | P${powerOf(db, ps, c)}${mods ? ` (${mods > 0 ? "+" : ""}${mods})` : ""} C${criticalOf(db, u)}${u.rested ? " REST" : ""}${u.hollowed ? " HOLLOW" : ""}${u.grants?.length ? ` +${u.grants.length} granted` : ""} [${u.uid}]`);
       }
       if (ps.heart) out.push(`  heart        ${name(ps.heart.key)}`);
+  if (ps.mate) out.push(`  legion mate  ${name(ps.mate.key)} [${ps.mate.uid}]`);
       const faceUpDmg = ps.damage.filter((d) => d.faceUp).length;
       out.push(`  damage ${ps.damage.length} (face up ${faceUpDmg}): ${ps.damage.map((d) => `${name(d.key)}${d.faceUp ? "" : " (down)"} [${d.uid}]`).join(", ")}`);
       out.push(`  soul ${ps.soul.length}: ${ps.soul.map((x) => name(x.key)).join(", ")}`);

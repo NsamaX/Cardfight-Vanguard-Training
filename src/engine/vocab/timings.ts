@@ -78,6 +78,10 @@ export const TIMINGS: Record<string, TimingSpec> = {
     forms: ["discarded(self, from=hand, as=g-guardian-cost)", "discarded(self)"], text: "This card is discarded from hand (as= for which cost)",
     matches: (e, c, uid, owner, db) => moveOk(e, c, db) && e.from === "hand" && e.to === "drop" && whose(c.pos[0], e, uid, owner),
   },
+  legion: {
+    forms: ["legion(self)", "legion(own-VC)"], text: "This unit Legions (self), or our vanguard Legions (own-VC)",
+    matches: (e, c, uid, owner) => e.kind === "legion" && e.player === owner && (c.pos[0] === "own-VC" || e.uid === uid),
+  },
   "phase-start": { forms: ["phase-start(ride, own)", "phase-start(main, own)", "phase-start(battle)"], text: "Our ride / main / battle phase starts", matches: (e, c, _u, owner) => e.kind === "phase-start" && e.player === owner && e.phase === c.pos[0] },
   // STRIDE / G GUARDIAN abilities: the rules (game.ts) use them in their step, they never trigger as AUTO
   step: { forms: ["step(stride, own)", "step(guard, opp)"], text: "Used in this step by the rules (STRIDE, G GUARDIAN)", matches: () => false },
