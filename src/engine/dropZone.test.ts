@@ -8,7 +8,7 @@ import type { Ability, Action, CardInstance, GameState, PlayerId } from "./types
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const FRANK = "BT01/037EN", PLEGETON = "G-FC02/043EN", COLOSSUS = "BT06/065EN", SKELETON_KNIGHT = "BT06/028EN", COCYTUS = "BT06/003EN";
 const BAD_BOUNTY = "V-SS05/020EN", SWORDMASTER = "BT06/013EN", DEADLY_SPIRIT = "BT06/029EN", DEADLY_NIGHTMARE = "BT06/031EN";
-const CAPTAIN = "BT02/013EN", SLASH_SHADE = "G-BT06/086EN", GUILE = "G-CHB03/030EN", STEERSMAN = "BT06/076EN";
+const CAPTAIN = "BT02/013EN", SLASH_SHADE = "G-BT06/086EN", GUILE = "G-CHB03/030EN", STEERSMAN = "BT06/076EN", NIGHTSNOW = "FC02/022EN";
 
 let s: GameState;
 const act = (p: PlayerId, a: Action) => { s = apply(db, s, p, a).state; };
@@ -52,6 +52,17 @@ describe("ACT from the drop zone", () => {
     expect(me().soul.map((c) => c.uid)).toEqual([vc.uid]);
     expect(me().drop.some((c) => c.uid === frank.uid)).toBe(false);
     expect(s.rodeThisTurn).toBe(false);
+  });
+
+  it("Nightsnow rides as [Stand] over a vanguard that has already attacked (rested), so it can attack again", () => {
+    const vc = inst(COCYTUS, { rested: true }), snow = inst(NIGHTSNOW);
+    main(vc);
+    me().drop = [snow];
+    me().damage = [inst(GUILE), inst(GUILE)];
+    me().soul = [inst(GUILE), inst(GUILE)];
+    act("me", { type: "activate", cardUid: snow.uid, abilityIndex: db[NIGHTSNOW].abilities.findIndex((a) => a.zone === "drop") });
+    expect(me().circles.vc!.uid).toBe(snow.uid);
+    expect(me().circles.vc!.rested).toBe(false);
   });
 
   it("Deadly Swordmaster's cost takes only a Deadly Spirit and a Deadly Nightmare (retire-own reads its filter)", () => {

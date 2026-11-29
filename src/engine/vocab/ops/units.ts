@@ -133,11 +133,11 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   // This isn't the ride step's normal ride (that one can still be used, unless no-normal-ride says otherwise)
   ride: {
     causes: (c) => [c.pos[0] === "self" ? { move: { from: "drop", to: "VC" }, who: "self" } : { move: { from: "drop", to: "VC" }, who: "chosen", filter: c.named.filter }],
-    forms: ["ride(self)", "ride(self, rest)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)"],
-    text: "Ride this card, or a chosen card, from the drop zone (rest = as [Rest]; the old vanguard goes to the soul)",
+    forms: ["ride(self)", "ride(self, rest)", "ride(self, stand)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)"],
+    text: "Ride this card, or a chosen card, from the drop zone (rest = as [Rest], stand = as [Stand], neither = as the old vanguard was; the old vanguard goes to the soul)",
     canDo: (ctx) => (ctx.c.pos[0] === "self" ? sourceAt(ctx)?.zone === "drop" : rideOptions(ctx).length > 0),
     run: (ctx) => {
-      const rest = ctx.c.pos.includes("rest") || undefined;
+      const rest = ctx.c.pos.includes("rest") ? true : ctx.c.pos.includes("stand") ? false : undefined;
       let uid: string | undefined;
       if (ctx.c.pos[0] === "self") {
         if (sourceAt(ctx)?.zone !== "drop") return true;

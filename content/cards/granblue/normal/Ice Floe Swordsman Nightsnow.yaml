@@ -18,14 +18,14 @@ abilities:
     zone: "drop"
     cond: ["vc-grade=3"]
     cost: ["CB(2)", "SB(2)"]
-    effect: ["ride(self, rest)"]
+    effect: ["ride(self, stand)"]
 text: |
   ### ACT
 
   - **Zone:** VC | **Condition:** LB4 | **Cost:** CB1, choose one of your rear-guards, and retire it
     - **Effect:** Choose a card from your drop zone, call it to (RC), and that unit gets Power+5000 until end of turn. This ability cannot be used for the rest of that turn.
   - **Zone:** Drop zone | **Cost:** CB2, SB2
-    - **Effect:** If you have a grade 3 vanguard, ride this card as [Rest].
+    - **Effect:** If you have a grade 3 vanguard, ride this card as [Stand].
 notes: |
   "This ability cannot be used for the rest of that turn" is coded as 1/turn.
   Engine gap: Limit Break LB(4) doesn't exist yet, so the first ACT can't be used.
