@@ -1,0 +1,24 @@
+ids: ["BT02/051EN C"]
+name: "Evil Shade"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "boost(self, target=VC, filter=Granblue)"
+    cost: ["mill(2)"]
+    effect: ["power(+4000, boosted, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit boosts a <<Granblue>> vanguard | **Cost:** Put two cards from the top of your deck into your drop zone
+    - **Effect:** You may pay the cost. If you do, the boosted unit gets Power+4000 until end of that battle.
+notes: |
+  Engine gap: the timing boost(self, …) doesn't exist yet, so the ability never activates.

@@ -1,0 +1,31 @@
+ids: ["BT02/011EN RR"]
+name: "King of Demonic Seas, Basskirk"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Gillman"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "phase-start(main, own)"
+    effect: ["SC(1)", "power(+2000, self, until=turn-end)"]
+  - kind: "ACT"
+    zone: "VC/RC"
+    cost: ["SB(8)", "CB(5)"]
+    effect: ["call(drop→RC, n≤5, filter=Granblue, to=different)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** At the beginning of your main phase
+    - **Effect:** SC1, and this unit gets Power+2000 until end of turn.
+
+  ### ACT
+
+  - **Zone:** VC/RC | **Cost:** SB8, CB5
+    - **Effect:** Choose up to five <<Granblue>> from your drop zone, and call them to separate (RC).
+notes: |
+  The cost icons read as SB8 and CB5 (the card's printed order); the icons are small, so check them against another source.

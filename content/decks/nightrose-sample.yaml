@@ -10,7 +10,7 @@ cover: G-TD08/004EN           # Vampire Princess of Night Fog, Nightrose
 main:                           # 50 cards
   # Grade 0
   G-TD08/014EN: 1               # Grenache
-  BT02/026TH: 2                 # Chappie the Ghostie
+  BT02/026EN: 2                 # Chappie the Ghostie
   # 16 triggers
   G-TD08/018EN: 4                  # Rough Seas Banshee (Critical)
   G-BT08/S32TH: 4               # Rampage Shade (Critical)
@@ -20,7 +20,7 @@ main:                           # 50 cards
   G-BT06/040EN: 4               # Negrobone
   G-CHB03/S12TH: 4              # Tommy the Ghostie Brothers
   G-BT06/020EN: 3               # Waterspout Djinn (Sentinel)
-  BT02/014TH: 1                 # Gust Jinn
+  BT02/014EN: 1                 # Gust Jinn
   G-BT09/104TH: 1               # Light Elemental, Honoly
   # Grade 2
   G-BT06/019EN: 3               # Negrolazy

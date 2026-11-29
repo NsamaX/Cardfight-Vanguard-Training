@@ -1,0 +1,23 @@
+ids: ["BT02/012EN RR"]
+name: "Witch Doctor of the Abyss, Negromarl"
+format: [G]
+type: normal
+grade: 3
+power: 8000
+critical: 1
+skill: twin-drive
+race: "Demon"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(VC/RC, self)"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["CB(2)"]
+    effect: ["call(drop→RC, n=1)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC) or (RC) | **Cost:** CB2
+    - **Effect:** If you have a <<Granblue>> vanguard, you may pay the cost. If you do, choose a card from your drop zone, and call it to (RC).
+notes: |
+  Check that the timing enter(VC/RC, self) triggers on both circles.

@@ -298,7 +298,7 @@ describe("deck combos", () => {
     expect(r.combos.find((c) => c.steps[0].key === "PR/0686TH" && c.steps[1]?.key === "G-CHB03/026EN")?.phase).toBe("late");
     expect(r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)?.kind).toBe("farm");
     const cannon = r.enablers.drop.get("G-BT06/087EN")!;
-    expect(cannon).toEqual(expect.arrayContaining([{ how: "search", key: "BT02/026TH", ability: 0 }, { how: "hollow" }, { how: "guard" }]));
+    expect(cannon).toEqual(expect.arrayContaining([{ how: "search", key: "BT02/026EN", ability: 0 }, { how: "hollow" }, { how: "guard" }]));
     expect(r.setupPiece.drop.get("G-BT06/087EN")).toBeGreaterThan(0);
   });
 

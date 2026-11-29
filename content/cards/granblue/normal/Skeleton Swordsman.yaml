@@ -1,0 +1,21 @@
+ids: ["BT02/049EN C"]
+name: "Skeleton Swordsman"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=RC)"
+    cond: ["vc-clan(Granblue)"]
+    effect: ["shield(+5000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit intercepts
+    - **Effect:** If you have a <<Granblue>> vanguard, this unit gets Shield+5000 until end of that battle.

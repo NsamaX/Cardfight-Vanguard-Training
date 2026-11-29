@@ -1,0 +1,33 @@
+ids: ["BT02/013EN RR"]
+name: "Captain Nightmist"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["own-turn", "name-in-drop(\"Captain Nightmist\")"]
+    effect: ["power(+3000, self)"]
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["CB(1)", "retire-own(1, filter=grade≥1 & Granblue)"]
+    effect: ["call(self→RC)"]
+text: |
+  ### ACT
+
+  - **Zone:** Drop zone | **Cost:** CB1, choose one of your grade 1 or greater <<Granblue>> rear-guards, and retire it
+    - **Effect:** If you have a <<Granblue>> vanguard, call this card to (RC).
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** During your turn, if you have a card named "Captain Nightmist" in your drop zone, this unit gets Power+3000.
+notes: |
+  Check that an ACT with zone drop is offered from the drop zone.

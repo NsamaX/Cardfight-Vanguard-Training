@@ -1,0 +1,23 @@
+ids: ["BT02/002EN RRR"]
+name: "Spirit Exceed"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["vc-grade≥2"]
+    cost: ["rc-to-soul(1, filter=name(\"Samurai Spirit\"))", "rc-to-soul(1, filter=name(\"Knight Spirit\"))"]
+    effect: ["ride(self)"]
+text: |
+  ### ACT
+
+  - **Zone:** Drop zone | **Cost:** Choose a unit named "Samurai Spirit" and a unit named "Knight Spirit" from your (RC), and put them into your soul
+    - **Effect:** If you have a grade 2 or greater vanguard, ride this card.
+notes: |
+  Engine gaps: the cost rc-to-soul (put chosen rear-guards into the soul) and ride(self) from the drop zone don't exist yet, so the ACT can't be used.

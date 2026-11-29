@@ -1,0 +1,24 @@
+ids: ["BT02/025EN R"]
+name: "Dancing Cutlass"
+format: [G]
+type: normal
+grade: 1
+power: 5000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["SB(2)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) | **Cost:** SB2
+    - **Effect:** If you have a <<Granblue>> vanguard, you may pay the cost. If you do, draw a card.
+notes: |
+  The cost icon reads as Soul Blast 2; the icon is small, so check it against another source.

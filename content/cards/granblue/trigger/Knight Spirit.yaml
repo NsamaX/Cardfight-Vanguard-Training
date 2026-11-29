@@ -1,0 +1,14 @@
+ids: ["BT02/052EN C"]
+name: "Knight Spirit"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Ghost"
+clan: "Granblue"
+abilities: []
