@@ -1,0 +1,38 @@
+ids: ["BT13/017EN RR"]
+name: "Ice Prison Hades Emperor, Cocytus \"Яeverse\""
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["LB(4)"]
+    cost: ["mill(3)", "lock-own(1, filter=Granblue)"]
+    effect: ["call(drop→RC, n=1, filter=Granblue)", "power(+3000, called, until=turn-end)"]
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["count-in-soul(name(\"Ice Prison Necromancer, Cocytus\"))≥1"]
+    effect: ["power(+2000, self)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Lord)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC | **Condition:** LB4 | **Cost:** Put the top three cards of your deck into your drop zone, choose one of your <<Granblue>> rear-guards, and lock it
+    - **Effect:** Choose one <<Granblue>> from your drop zone, call it to (RC), and that unit gets Power+3000 until end of turn. (The locked card is turned face down, and cannot do anything. It turns face up at end of the owner's turn.)
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** If you have a card named "Ice Prison Necromancer, Cocytus" in your soul, this unit gets Power+2000.
+  - **Zone:** VC/RC
+    - **Effect:** Lord (If you have a unit without a same clan as this unit, this unit cannot attack)
+notes: |
+  The card name is written with the Cyrillic Я as printed ("Яeverse"), matching the wiki list.
+  Engine gaps: Limit Break LB(4) and the cost lock-own (lock) don't exist yet, so the ACT can't be used. Lord is only a placeholder keyword, so the unit can still attack beside other clans.

@@ -1,0 +1,32 @@
+ids: ["BT13/036EN R"]
+name: "Rotten Sea Necromancer, Barbaros"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Gillman"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "drive-check(self, filter=grade-3 & Granblue)"
+    cost: ["retire-own(1, filter=grade≥3 & Granblue)"]
+    effect: ["call(drop→RC, n=1, filter=Granblue, to=empty)"]
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["own-turn", "count-rc(Granblue)≥4"]
+    effect: ["power(+3000, self)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit's drive check reveals a grade 3 <<Granblue>> | **Cost:** Choose one of your grade 3 or greater <<Granblue>> rear-guards, and retire it
+    - **Effect:** You may pay the cost. If you do, choose a <<Granblue>> from your drop zone, and call it to an open (RC).
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** During your turn, if the number of <<Granblue>> rear-guards you have is four or more, this unit gets Power+3000.
+notes: |
+  Engine gaps: the timing drive-check(self, filter=…) and the counter count-rc don't exist yet, so neither ability works.

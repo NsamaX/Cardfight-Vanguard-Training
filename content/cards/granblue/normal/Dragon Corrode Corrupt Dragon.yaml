@@ -1,0 +1,21 @@
+ids: ["BT13/085EN C"]
+name: "Dragon Corrode, Corrupt Dragon"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Zombie"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self, from=drop)"
+    cond: ["vc-clan(Granblue)"]
+    effect: ["power(+3000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) from your drop zone
+    - **Effect:** If you have a <<Granblue>> vanguard, this unit gets Power+3000 until end of turn.

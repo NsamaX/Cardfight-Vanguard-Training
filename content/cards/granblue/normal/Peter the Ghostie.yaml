@@ -1,0 +1,29 @@
+ids: ["BT13/086EN C"]
+name: "Peter the Ghostie"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["CB(1)", "mill(2)", "soul-in(self)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** CB1, put two cards from the top of your deck into your drop zone, put this unit into your soul
+    - **Effect:** If you have a <<Granblue>> vanguard, draw a card.
