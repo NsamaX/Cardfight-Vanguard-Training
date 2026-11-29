@@ -50,6 +50,7 @@ Used in `cond` and in `if=`. A term is a named condition below, or a counter (se
 | Code | Meaning | Cards |
 |---|---|---|
 | `GB(#)` | Generation Break n or more | Inanna, Minerva, Laurier, Freyja, Jotun, Genil, Bragi, Dreaming Dragon, Negronora, Nightrose, Dragut, Immortal Galleon, Bale the Ghostie, Dianne, Cemetery Dragon, Bone Dragon, Fabian the Ghostie, Fatal Shade, Dee, Forbidden Space Banshee, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Sultana, Madness Franky, Maltreat Shade, Nightstorm, Colombard, Quincy the Ghostie, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Blackgick, Swordmaster Mimic, Undead Knight of the Cursing Spear, Grenache, Negrolazy, Negrobone, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee, Wild Seas Banshee |
+| `LB(#)` | Limit Break: n or more cards in our damage zone (or lb-always for our vanguard) | Nightzeolla, Nightsnow, Cocytus "Яeverse", Cocytus, Nightmist |
 | `1/turn` | Once per turn | Inanna, Minerva, Verthandi, Maread, Big Obadiah, Cocytus Negative, Nightmist, Dragut, Blueheart, Nightrose, Hesketh the Ghostie, Nightsnow, Blackgick |
 | `own-turn` | During our turn | Jotun, Genil, Verthandi, Dreaming Dragon, Captain Nightmist, Clemmie the Ghostie, Dianne, Nightmist, Barbaros, Nightrose |
 | `self-hollowed` | This card is hollowed | Dianne, Fabian the Ghostie, Fatal Shade, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Madness Franky, Maltreat Shade, Nightstorm, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Skeleton Assault Soldier, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Swordmaster Mimic, Grenache, Nightrose, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee |
@@ -145,6 +146,7 @@ Codes that can be paid as a cost (the engine checks whether they can be paid bef
 | `stride-from-G(self)` | STRIDE this card from the G zone onto VC (an ACT used from the G zone) | Sebreeze, Bandit Rum |
 | `remove-G-zone(own, at=return-to-G)` | The whole G zone is removed from the game when this G unit returns (ultimate stride rule) | Megiddo, Ultima |
 | `attack-tax(CB(#), RC)` | Rear-guards can't attack a vanguard unless the cost is paid (CONT; Honoly) | Honoly |
+| `lb-always(own-VC)` | Our vanguard's Limit Break is active at any damage (CONT; Brutal Shade) | Brutal Shade |
 | `keyword(Sentinel)`<br>`keyword(Revelation)` | A keyword (Sentinel: deck limit and guard rules; others are placeholders) | Inanna, Jotun, Freddy the Ghostie, Gust Jinn, Cocytus "Яeverse", Nightmist, Reef Banshee, Seawall Banshee, Stormride Ghost Ship, Waterspout Djinn |
 | `all-clan(self)` | Counts as every clan for deck building | Sebreeze, Agleam, Honoly |
 

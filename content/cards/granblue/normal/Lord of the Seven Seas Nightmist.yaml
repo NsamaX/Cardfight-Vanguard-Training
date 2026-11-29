@@ -33,4 +33,4 @@ text: |
   - **Zone:** VC/RC
     - **Effect:** Lord
 notes: |
-  Engine gaps: Limit Break LB(4) and the counter count-rc don't exist yet, so neither ability works. Lord is a placeholder keyword.
+  Engine gap: the counter count-rc doesn't exist yet, so the CONT never applies. Lord is a placeholder keyword.

@@ -91,6 +91,8 @@ export const META_OPS: Record<string, OpSpec> = {
   "remove-G-zone": { forms: ["remove-G-zone(own, at=return-to-G)"], text: "The whole G zone is removed from the game when this G unit returns (ultimate stride rule)", passive: true, run: () => true },
   // CONT: attacking costs something (read by the rules when a unit attacks, see cont.ts)
   "attack-tax": { forms: ["attack-tax(CB(#), RC)"], text: "Rear-guards can't attack a vanguard unless the cost is paid (CONT; Honoly)", run: () => true, cont: () => {} },
+  // CONT: read by the LB(n) condition (vocab/conditions.ts)
+  "lb-always": { forms: ["lb-always(own-VC)"], text: "Our vanguard's Limit Break is active at any damage (CONT; Brutal Shade)", run: () => true, cont: () => {} },
   keyword: { forms: ["keyword(Sentinel)", "keyword(Revelation)"], text: "A keyword (Sentinel: deck limit and guard rules; others are placeholders)", passive: true, run: () => true },
   "all-clan": { forms: ["all-clan(self)"], text: "Counts as every clan for deck building", passive: true, run: () => true },
 };

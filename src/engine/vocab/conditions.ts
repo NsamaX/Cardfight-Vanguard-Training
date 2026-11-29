@@ -1,7 +1,7 @@
 // Conditions: an ability's cond list and an effect's if=. A term is a named predicate, e.g. own-turn or vc-name("Regalia"),
 // or a comparison of a counter with a number, e.g. souled≥2, G-faceup(name("Regalia"))≥2, opp-vc-grade=2
 import { quoted, splitTop } from "../code";
-import { generationBreak, hasHollow } from "../rules";
+import { RC, generationBreak, hasHollow } from "../rules";
 import { COUNTERS, counterRef } from "./counters";
 import type { PredicateSpec, Scope } from "./types";
 
@@ -12,8 +12,20 @@ const vcNames = (sc: Scope) => {
   return [vc?.name ?? "", ps.heart && vc?.type === "g-unit" ? sc.db[ps.heart.key].name : ""].join(" ");
 };
 
+// Brutal Shade on our RC: our vanguard's Limit Break is active at any damage (CONT lb-always(own-VC))
+const lbAlways = (sc: Scope) => {
+  const ps = sc.s.players[sc.owner];
+  if (!sc.source || ps.circles.vc?.uid !== sc.source.uid) return false;
+  return RC.some((c) => {
+    const u = ps.circles[c];
+    return !!u && sc.db[u.key].abilities.some((ab) => ab.kind === "CONT" && ab.zone?.split("/").includes("RC") && ab.effect.includes("lb-always(own-VC)")
+      && condsHold({ ...sc, source: u }, ab.cond, "resolve"));
+  });
+};
+
 export const PREDICATES: Record<string, PredicateSpec> = {
   GB: { forms: ["GB(#)"], text: "Generation Break n or more", test: (sc, n) => generationBreak(sc.db, sc.s.players[sc.owner]) >= +n },
+  LB: { forms: ["LB(#)"], text: "Limit Break: n or more cards in our damage zone (or lb-always for our vanguard)", test: (sc, n) => sc.s.players[sc.owner].damage.length >= +n || lbAlways(sc) },
   "1/turn": { forms: ["1/turn"], text: "Once per turn", test: (sc) => !sc.source || !sc.key || !sc.source.usedThisTurn.includes(sc.key) },
   "own-turn": { forms: ["own-turn"], text: "During our turn", test: (sc) => sc.s.turnPlayer === sc.owner },
   // As a cond it's checked when resolving (the unit may be hollowed by another ability that resolves first)

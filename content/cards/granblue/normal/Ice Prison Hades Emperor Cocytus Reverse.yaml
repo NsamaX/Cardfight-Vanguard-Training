@@ -35,4 +35,4 @@ text: |
     - **Effect:** Lord (If you have a unit without a same clan as this unit, this unit cannot attack)
 notes: |
   The card name is written with the Cyrillic Я as printed ("Яeverse"), matching the wiki list.
-  Engine gaps: Limit Break LB(4) and the cost lock-own (lock) don't exist yet, so the ACT can't be used. Lord is only a placeholder keyword, so the unit can still attack beside other clans.
+  Engine gap: the cost lock-own (lock) doesn't exist yet, so the ACT can't be used. Lord is only a placeholder keyword, so the unit can still attack beside other clans.
