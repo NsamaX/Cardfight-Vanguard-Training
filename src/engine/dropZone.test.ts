@@ -123,7 +123,7 @@ describe("AUTO from the drop zone", () => {
 });
 
 describe("riding from the drop zone", () => {
-  it("Plegeton (drop zone AUTO, ride phase start) rides as [Rest]; the normal ride is still available", () => {
+  it("Plegeton (drop zone AUTO, ride phase start) rides as [Stand]; the normal ride is still available", () => {
     const pleg = inst(PLEGETON);
     me().drop = [pleg];
     me().damage = [inst(GUILE), inst(GUILE)];
@@ -133,7 +133,7 @@ describe("riding from the drop zone", () => {
     expect(s.queue.map((e) => e.uid)).toContain(pleg.uid);
     act("me", { type: "order-queue", index: s.queue.filter((e) => e.owner === "me").findIndex((e) => e.uid === pleg.uid) });
     expect(me().circles.vc!.uid).toBe(pleg.uid);
-    expect(me().circles.vc!.rested).toBe(true);
+    expect(me().circles.vc!.rested).toBe(false);
     expect(me().damage.every((c) => !c.faceUp)).toBe(true);
     expect(s.rodeThisTurn).toBe(false);
   });
@@ -155,9 +155,10 @@ describe("riding from the drop zone", () => {
     expect(() => act("me", { type: "ride", uid: g3.uid })).toThrow();
   });
 
-  it("Bad Bounty goes to the G zone face up, then a grade 3 rides from the drop zone onto the heart's place as [Rest]", () => {
-    const heart = inst(COCYTUS), bounty = inst(BAD_BOUNTY), target = inst(COCYTUS);
-    const ab: Ability = { kind: "ACT", zone: "VC", effect: ["to-G-faceup(self)", "ride(drop→VC, n≤1, filter=grade-3, rest)"] };
+  // Bad Bounty's effect rides as [Stand] (after attacking it is rested), Nightzeolla's as [Rest]
+  it.each([["stand", false], ["rest", true]] as const)("a G unit goes to the G zone face up, then a grade 3 rides from the drop zone in its place (%s)", (state, rested) => {
+    const heart = inst(COCYTUS), bounty = inst(BAD_BOUNTY, { rested: true }), target = inst(COCYTUS);
+    const ab: Ability = { kind: "ACT", zone: "VC", effect: ["to-G-faceup(self)", `ride(drop→VC, n≤1, filter=grade-3, ${state})`] };
     bounty.grants = [ab];
     main(bounty);
     me().heart = heart;
@@ -167,7 +168,7 @@ describe("riding from the drop zone", () => {
     expect(me().gZone.find((g) => g.uid === bounty.uid)?.faceUp).toBe(true);
     expect(me().heart).toBeUndefined();
     expect(me().circles.vc!.uid).toBe(target.uid);
-    expect(me().circles.vc!.rested).toBe(true);
+    expect(me().circles.vc!.rested).toBe(rested);
     expect(me().soul.map((c) => c.uid)).toContain(heart.uid);
   });
 });

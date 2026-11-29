@@ -17,7 +17,7 @@ abilities:
     zone: "VC"
     timing: "battle-end(self, did=attack)"
     cost: ["CB(1)", "discard(3)"]
-    effect: ["to-G-faceup(self)", "ride(drop→VC, n≤1, filter=grade-3, rest)"]
+    effect: ["to-G-faceup(self)", "ride(drop→VC, n≤1, filter=grade-3, stand)"]
 text: |
   ### STRIDE
 
@@ -27,6 +27,6 @@ text: |
   ### AUTO
 
   - **Zone:** VC | **Timing:** At the end of the battle it attacked | **Cost:** CB1, discard three cards from your hand
-    - **Effect:** Put this unit into your G zone face up, and ride up to one grade 3 card from your drop zone as [Rest].
+    - **Effect:** Put this unit into your G zone face up, and ride up to one grade 3 card from your drop zone as [Stand].
 notes: |
   The image is a V/D-era reprint; stats and text follow the image as the user chose (Shield 15000 and +10000 triggers).
