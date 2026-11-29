@@ -24,5 +24,3 @@ text: |
   - Hollow
   - **Condition:** GB1 | **Timing:** When this unit is retired from (RC) due to the effect of the hollow ability | **Cost:** SB1, put this card on the bottom of your deck
     - **Effect:** If you have a vanguard with "Nightrose" in its card name, you may pay the cost. If you do, choose a non-grade 1 card from your drop zone, and call it to (RC).
-notes: |
-  Engine gaps: the cost to-deck-bottom(self) and the filter not-grade-1 don't exist yet, so the second ability never activates.

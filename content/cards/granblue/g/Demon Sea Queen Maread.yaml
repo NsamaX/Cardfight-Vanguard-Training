@@ -29,4 +29,4 @@ text: |
   - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1, choose a face down card from your G zone, turn it face up, choose a card from your hand, and discard it
     - **Effect:** Choose up to the same number of normal units from your drop zone as the number of face up cards named "Demon Sea Queen, Maread" in your G zone with the sum of their grades being 4 or less, call them to separate (RC), and increase this unit's Power by the sum of the original Power of the units called with this effect until end of turn.
 notes: |
-  Engine gap: the filter grade-sum≤4 doesn't exist yet, so nothing is called. Also check the amount called-power (sum of the called units' original Power) and n≤G-faceup(same-name).
+  Engine gaps: the filter grade-sum≤4 and the amount called-power (sum of the called units' original Power) don't exist yet, so nothing is called and the Power isn't added. Also check n≤G-faceup(same-name).

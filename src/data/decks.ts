@@ -38,11 +38,19 @@ export function validateDeck(deck: Deck): Msg[] {
   if (heals > 4) errors.push(msg("deck.err.heals"));
   const sentinels = sumWhere(deck.main, (k) => isSentinel(card(k)));
   if (sentinels > 4) errors.push(msg("deck.err.sentinels"));
-  // Cards with the same name count together even with different codes (reprints in different sets)
+  // Cards with the same name count together even with different codes (reprints in different sets);
+  // a card with deck-limit(n) (Mike the Shipwright: 16) allows n copies instead of 4
+  const limitOf = (k: string) => {
+    const code = card(k).abilities.flatMap((a) => a.effect).find((e) => e.startsWith("deck-limit("));
+    return code ? Number(code.slice("deck-limit(".length, -1)) : 4;
+  };
   const overCopies = (r: Record<string, number>) => {
-    const byName = new Map<string, number>();
-    for (const [k, n] of Object.entries(r)) byName.set(card(k).name, (byName.get(card(k).name) ?? 0) + n);
-    for (const [name, n] of byName) if (n > 4) errors.push(msg("deck.err.copies", { card: name }));
+    const byName = new Map<string, { n: number; limit: number }>();
+    for (const [k, n] of Object.entries(r)) {
+      const was = byName.get(card(k).name);
+      byName.set(card(k).name, { n: (was?.n ?? 0) + n, limit: Math.max(was?.limit ?? 0, limitOf(k)) });
+    }
+    for (const [name, { n, limit }] of byName) if (n > limit) errors.push(msg("deck.err.copies", { card: name }));
   };
   overCopies(deck.main);
   for (const k of Object.keys(deck.main)) {

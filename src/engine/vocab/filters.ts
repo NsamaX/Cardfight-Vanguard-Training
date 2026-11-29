@@ -10,6 +10,10 @@ export const FILTERS: Record<string, FilterSpec> = {
   "grade-": { forms: ["grade-#"], text: "Grade exactly n", test: (c, n) => c.grade === +n },
   "grade≤": { forms: ["grade≤#"], text: "Grade n or less", test: (c, n) => c.grade <= +n },
   "grade≥": { forms: ["grade≥#"], text: "Grade n or more", test: (c, n) => c.grade >= +n },
+  "not-grade-": { forms: ["not-grade-#"], text: "Any grade but n", test: (c, n) => c.grade !== +n },
+  "grade<that-card": { forms: ["grade<that-card"], text: "A lower grade than the card the triggering event was about", test: (c, _a, env) => env.thatGrade !== undefined && c.grade < env.thatGrade },
+  race: { forms: ['race("$")'], text: "Of this race, e.g. race(\"Ghost\")", test: (c, arg) => c.race === quoted(arg) },
+  "not-self": { forms: ["not-self"], text: "Not the ability's own card", test: (_c, _a, env) => !env.uid || env.uid !== env.sourceUid },
   name: { forms: ['name("$")'], text: "Has this word in its card name", test: (c, arg) => c.name.includes(quoted(arg)) },
   "same-name": { forms: ["same-name"], text: "The same card as the ability's source", test: (c, _a, env) => !env.sourceKey || c.key === env.sourceKey },
   "same-name-as-VC": { forms: ["same-name-as-VC"], text: "The same card name as our vanguard", test: (c, _a, env) => !!env.vcName && c.name === env.vcName },
@@ -35,7 +39,8 @@ export const SET_RULES: Record<string, { text: string; ok(cards: Card[]): boolea
 
 // Split one filter term into its registry name and argument, e.g. grade-3 → ["grade-", "3"], name("X") → ["name", '"X"']
 export function filterTerm(t: string): [string, string] | undefined {
-  const m = t.match(/^(grade-|grade≤|grade≥)(\d+)$/);
+  if (t === "grade<that-card") return [t, ""];
+  const m = t.match(/^(grade-|grade≤|grade≥|not-grade-)(\d+)$/);
   if (m) return [m[1], m[2]];
   const call = t.match(/^([\w-]+)\((.*)\)$/);
   if (call && FILTERS[call[1]]) return [call[1], call[2]];

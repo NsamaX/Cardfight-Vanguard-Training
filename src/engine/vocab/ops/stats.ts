@@ -11,8 +11,10 @@ type Stat = "power" | "shield" | "critical";
 // e.g. Power+5000 (no thousands separator, as printed on the card)
 const statMsg = (stat: Stat | "drive", value: number): Msg => msg(`stat.${stat}`, { v: `${value > 0 ? "+" : ""}${value}` });
 
-// "+3000", "+3000 per souled", "+1000 per 2 drop"; per=<counter> multiplies too (per=returned)
+// "+3000", "+3000 per souled", "+1000 per 2 drop"; per=<counter> multiplies too (per=returned); "+self-power": a counter's value
 function valueOf(ctx: Ctx): number {
+  const byCounter = ctx.c.pos[0].match(/^([+-])([a-z][\w-]*)$/);
+  if (byCounter) return (byCounter[1] === "-" ? -1 : 1) * amount(ctx, byCounter[2]);
   const m = ctx.c.pos[0].match(/^([+-]\d+)(?: per (.+))?$/);
   if (!m) return 0;
   return +m[1] * (m[2] ? amount(ctx, m[2]) : 1) * (ctx.c.named.per ? amount(ctx, ctx.c.named.per) : 1);

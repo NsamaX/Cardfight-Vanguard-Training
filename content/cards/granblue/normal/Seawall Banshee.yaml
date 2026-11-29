@@ -36,5 +36,3 @@ text: |
   ### CONT
 
   - Sentinel
-notes: |
-  Engine gap: the cost drop-to-deck-bottom (put a card from the drop zone on the bottom of the deck) doesn't exist yet, so the third ability never activates. Check that the filter not-self and to-hand(self) work.

@@ -27,5 +27,3 @@ text: |
 
   - **Timing:** When this unit is placed on (VC) | **Cost:** CB1, SB1, choose a face down card named "Tempest-calling Pirate King, Goauche" from your G zone, and turn it face up
     - **Effect:** You may pay the cost. If you do, choose up to five cards from your soul, put them into your drop zone, choose the same number of cards from your drop zone as the number of cards put into your drop zone with this effect, call them to separate (RC), and those units get Power+1000 for each face up card in your G zone until end of turn.
-notes: |
-  Engine gaps: the effect soul-to-drop (put chosen soul cards into the drop zone, not as a cost) and the counter dropped don't exist yet, so nothing is called.

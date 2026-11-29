@@ -34,5 +34,5 @@ text: |
   - **Zone:** VC/RC
     - **Effect:** Restraint (This unit cannot attack.)
 notes: |
-  Engine gaps: Restraint is only a placeholder keyword (the unit can still attack), and lose-ability doesn't exist yet, so the unit never loses Restraint.
+  Engine gap: Restraint is only a placeholder keyword (the unit can still attack), so losing it changes nothing.
   Check that enter(RC, own, from=drop, filter=…) triggers for any of our units called from the drop zone.

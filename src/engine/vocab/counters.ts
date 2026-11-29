@@ -1,6 +1,6 @@
 // Counters: numbers an ability can read, used in conditions (souled≥2), amounts (n=count-in-drop(…)), and "for each" (per souled)
-import { generationBreak, other } from "../rules";
-import type { CardInstance } from "../types";
+import { generationBreak, other, powerOf } from "../rules";
+import type { CardInstance, Circle } from "../types";
 import { cardMatches } from "./filters";
 import type { CounterSpec, Scope } from "./types";
 
@@ -37,6 +37,16 @@ export const COUNTERS: Record<string, CounterSpec> = {
   "soul-charged": { ...did("charged", "Cards this ability soul charged"), forms: ["soul-charged({filter})"] },
   stood: did("stood", "Units this ability stood"),
   milled: did("milled", "Cards this ability put into the drop zone from the deck"),
+  dropped: did("dropped", "Cards this ability put into the drop zone from the soul (soul-to-drop)"),
+  "self-power": {
+    forms: ["self-power"], text: "This unit's Power now (power(+self-power, self): double it)",
+    count: (sc) => {
+      const ps = sc.s.players[sc.owner];
+      const c = (Object.keys(ps.circles) as Circle[]).find((k) => ps.circles[k]?.uid === sc.source?.uid);
+      return c ? powerOf(sc.db, ps, c) : 0;
+    },
+  },
+  hollowed: { forms: ["hollowed"], text: "Our hollowed units", count: (sc) => Object.values(sc.s.players[sc.owner].circles).filter((u) => u?.hollowed).length },
   "hollow-milled": { ...did("milled", "Cards with Hollow this ability put into the drop zone from the deck", "has-hollow"), forms: ["hollow-milled"] },
 };
 

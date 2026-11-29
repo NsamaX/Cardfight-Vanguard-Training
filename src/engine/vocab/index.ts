@@ -78,6 +78,8 @@ function checkCode(code: string, where: string, out: string[]) {
   if (n && !knownRange(n)) bad(`amount ${n}`);
   const per = c.pos[0]?.match(/ per (.+)$/);
   if (per && !knownAmount(per[1])) bad(`amount ${per[1]}`);
+  const byCounter = c.pos[0]?.match(/^[+-]([a-z][\w-]*)$/);
+  if (byCounter && !knownAmount(byCounter[1])) bad(`amount ${byCounter[1]}`);
   if (c.name === "choose") for (const o of c.pos) checkCode(o, where, out);
   if (c.name === "grant") {
     const ab = grantedAbility(c.pos[0]);

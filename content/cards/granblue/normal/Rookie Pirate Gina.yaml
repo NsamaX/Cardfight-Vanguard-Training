@@ -26,5 +26,3 @@ text: |
 
   - **Zone:** RC | **Cost:** Put this unit into your soul, choose a normal unit from your hand, and discard it
     - **Effect:** Look at the top card of your deck, put it on the top or bottom of your deck, and draw a card. If the number of face up cards in your G zone is one or more, choose one of your units, and it gets Power+5000 until end of turn.
-notes: |
-  Engine gap: look-top (look at the top card and put it on the top or bottom) doesn't exist yet; the draw and the Power+5000 work.

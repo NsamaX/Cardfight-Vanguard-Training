@@ -31,5 +31,3 @@ text: |
     - **Effect:** If you have a vanguard with "Nightrose" in its card name, you may put this card on the bottom of your deck. If you do, CC1.
   - **Zone:** RC | **Timing:** When this unit attacks
     - **Effect:** If you have a vanguard with "Nightrose" in its card name, this unit gets Power+2000 for each of your hollowed units until end of that battle.
-notes: |
-  Engine gaps: to-deck-bottom(self) (put this card on the bottom of the deck) and the counter hollowed (our hollowed units) don't exist yet. The second ability never activates; the third adds no Power.

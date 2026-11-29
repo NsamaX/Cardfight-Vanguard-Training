@@ -31,5 +31,3 @@ text: |
 
   - **Zone:** Drop zone | **Condition:** GB1 | **Cost:** CB1, choose one of your grade 0 rear-guards, and put it on the bottom of your deck
     - **Effect:** Call this card to an open (RC).
-notes: |
-  Engine gaps: the cost rc-to-deck-bottom, the timing attacked(own-VC), and the cost retire-self don't exist yet, so neither ability works. Also check that an ACT with zone drop is offered from the drop zone.

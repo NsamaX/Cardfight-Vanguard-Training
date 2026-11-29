@@ -27,6 +27,11 @@ function intoSoul(ctx: Ctx, uids: string[]) {
   record(ctx, "souled", insts);
 }
 
+// The bottom of the deck is its end (the top is index 0)
+function toBottom(ctx: Ctx, uids: string[]) {
+  for (const u of uids) { const inst = moveCard(ctx.db, ctx.s, u, "deck"); say(ctx, "log.toDeckBottom", { card: cardName(ctx, inst) }, u); }
+}
+
 // How many: "n≤3" is positional, but "n=1" / "n=2..3" parse as a named argument (n)
 const howMany = (ctx: Ctx) => ctx.c.pos[1] ?? (ctx.c.named.n !== undefined ? `n=${ctx.c.named.n}` : "all");
 
@@ -209,9 +214,14 @@ export const CARD_OPS: Record<string, OpSpec> = {
     },
   },
   "to-hand": {
-    causes: (c) => [{ move: { from: "drop", to: "hand" }, who: "chosen", filter: c.named.filter }],
-    forms: ["to-hand(drop, n≤#, filter={filter})"], text: "Return cards from the drop zone to hand",
+    causes: (c) => [c.pos[0] === "self" ? { move: { from: "drop", to: "hand" }, who: "self" } : { move: { from: "drop", to: "hand" }, who: "chosen", filter: c.named.filter }],
+    forms: ["to-hand(drop, n≤#, filter={filter})", "to-hand(self)"], text: "Return cards from the drop zone (or this card) to hand",
     run: (ctx) => {
+      if (ctx.c.pos[0] === "self") {
+        const at = sourceAt(ctx);
+        if (at && at.zone !== "hand") { const inst = moveCard(ctx.db, ctx.s, ctx.r.uid, "hand"); say(ctx, "log.toHand", { card: cardName(ctx, inst) }, inst.uid); }
+        return true;
+      }
       const ps = me(ctx), opts = matching(ctx, ps.drop);
       if (!opts.length) return true;
       const { min, max } = range(ctx, ctx.c.pos[1], "n≤1");
@@ -222,4 +232,79 @@ export const CARD_OPS: Record<string, OpSpec> = {
     },
   },
   shuffle: { forms: ["shuffle(deck)"], text: "Shuffle the deck", run: (ctx) => { shuffleDeck(ctx); return true; } },
+  // to-deck-bottom(self): this card (e.g. just put into the drop zone) goes to the bottom of the deck (usually a cost)
+  "to-deck-bottom": {
+    causes: () => [{ move: { from: "drop", to: "deck" }, who: "self" }],
+    forms: ["to-deck-bottom(self)"], text: "Put this card on the bottom of the deck (usually a cost, from the drop zone)",
+    canPay: (ctx) => { const z = sourceAt(ctx)?.zone; return !!z && z !== "deck"; },
+    run: (ctx) => { if (sourceAt(ctx)) toBottom(ctx, [ctx.r.uid]); return true; },
+  },
+  // drop-to-deck-bottom(1, filter={filter}): a cost, chosen drop zone cards go to the bottom of the deck
+  "drop-to-deck-bottom": {
+    causes: (c) => [{ move: { from: "drop", to: "deck" }, who: "chosen", filter: c.named.filter }],
+    forms: ["drop-to-deck-bottom(#, filter={filter})"], text: "Put chosen drop zone cards on the bottom of the deck (a cost)",
+    canPay: (ctx) => matching(ctx, me(ctx).drop).length >= num(ctx.c.pos[0]),
+    run: (ctx) => {
+      const n = num(ctx.c.pos[0]);
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.toDeckBottom", { n }), matching(ctx, me(ctx).drop), n, n);
+      toBottom(ctx, ctx.r.answer.uids);
+      return true;
+    },
+  },
+  // soul-to-drop(n≤5): an effect (not Soul Blast), chosen soul cards go to the drop zone; remembered as "dropped"
+  "soul-to-drop": {
+    causes: () => [{ move: { from: "soul", to: "drop" }, who: "chosen" }],
+    forms: ["soul-to-drop(n≤#)"], text: "Put up to n chosen soul cards into the drop zone (an effect; counter dropped)",
+    canDo: (ctx) => me(ctx).soul.length > 0,
+    run: (ctx) => {
+      const { max } = range(ctx, ctx.c.pos[0], "n≤1");
+      const top = Math.min(max, me(ctx).soul.length);
+      if (!top) return true;
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.soulToDrop", { n: top }), me(ctx).soul, 0, top);
+      const dropped = ctx.r.answer.uids.map((u) => moveCard(ctx.db, ctx.s, u, "drop"));
+      for (const inst of dropped) say(ctx, "log.soulToDrop", { card: cardName(ctx, inst) }, inst.uid);
+      record(ctx, "dropped", dropped);
+      return true;
+    },
+  },
+  // look-top(1, top-or-bottom): look at the top card, keep it on top or put it on the bottom
+  "look-top": {
+    forms: ["look-top(1, top-or-bottom)"], text: "Look at the top card of the deck and put it on the top or the bottom",
+    run: (ctx) => {
+      const ps = me(ctx), top = ps.deck[0];
+      if (!top) return true;
+      if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.lookTopOrBottom", { card: cardName(ctx, top) }), options: ["top", "bottom"] });
+      if (ctx.r.answer.option === "bottom") { ps.deck.push(ps.deck.shift()!); say(ctx, "log.toBottom"); }
+      else say(ctx, "log.keepTop");
+      return true;
+    },
+  },
+  // reveal-until(grade-1, hand=n≤1 & {filter}, rest=drop): reveal from the top until a card matching the first filter;
+  // up to n of the revealed cards matching the hand= filter go to hand, the rest to the drop zone
+  "reveal-until": {
+    causes: () => [{ move: { from: "deck", to: "hand" }, who: "chosen" }, { move: { from: "deck", to: "drop" }, who: "chosen" }],
+    forms: ["reveal-until({filter}, hand=n≤# & {filter}, rest=drop)"],
+    text: "Reveal cards from the top of the deck until one matches; choose some for hand (hand= how many and which), the rest go to the drop zone",
+    run: (ctx) => {
+      const ps = me(ctx), r = ctx.r;
+      if (r.local.revealed === undefined) {
+        const shown: CardInstance[] = [];
+        for (const inst of ps.deck) {
+          shown.push(inst);
+          say(ctx, "log.revealTop", { card: cardName(ctx, inst) }, inst.uid);
+          if (matching(ctx, [inst], ctx.c.pos[0]).length) break;
+        }
+        r.local.revealed = shown.map((i) => i.uid).join(",");
+      }
+      const revealed = String(r.local.revealed).split(",").filter(Boolean).map((u) => ps.deck.find((d) => d.uid === u)).filter((i): i is CardInstance => !!i);
+      const [n, ...flt] = (ctx.c.named.hand ?? "n≤1").split(" & ");
+      const opts = matching(ctx, revealed, flt.join(" & "));
+      const { min, max } = range(ctx, n, "n≤1");
+      if (opts.length && !r.answer?.uids) return askCards(ctx, msg("choice.revealUntilHand", { n: max }), opts, Math.min(min, opts.length), Math.min(max, opts.length));
+      const picked = r.answer?.uids ?? [];
+      for (const u of picked) { const inst = moveCard(ctx.db, ctx.s, u, "hand"); say(ctx, "log.searchHand", { card: cardName(ctx, inst) }, u); }
+      if (ctx.c.named.rest === "drop") for (const inst of revealed.filter((i) => !picked.includes(i.uid))) { moveCard(ctx.db, ctx.s, inst.uid, "drop"); say(ctx, "log.searchDrop", { card: cardName(ctx, inst) }, inst.uid); }
+      return true;
+    },
+  },
 };

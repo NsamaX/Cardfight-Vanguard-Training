@@ -20,5 +20,3 @@ text: |
 
   - **Zone:** RC | **Timing:** When this unit's attack hits a vanguard | **Cost:** CB1, retire this unit
     - **Effect:** If you have a <<Granblue>> vanguard, you may pay the cost. If you do, choose a <<Granblue>> other than a card named "Death Seeker, Thanatos" from your drop zone, and call it to (RC).
-notes: |
-  Engine gap: the cost retire-self doesn't exist yet, so the ability never activates.

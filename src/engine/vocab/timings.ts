@@ -58,6 +58,10 @@ export const TIMINGS: Record<string, TimingSpec> = {
     forms: ["attack(self)", "attack(self, target=VC)", "attack(own-VC)"], text: "This unit (or our vanguard) attacks",
     matches: (e, c, uid, owner) => e.kind === "attack" && (c.pos[0] === "own-VC" ? e.player === owner && e.circle === "vc" : e.uid === uid && side(c.named.target, e)),
   },
+  attacked: {
+    forms: ["attacked(own-VC)"], text: "Our vanguard is attacked",
+    matches: (e, c, _u, owner) => e.kind === "attack" && e.player !== owner && c.pos[0] === "own-VC" && e.target === "vc",
+  },
   // boost(self, target=VC, filter=…): this unit boosts (a vanguard / a rear-guard; filter= on the boosted unit)
   boost: {
     forms: ["boost(self)", "boost(self, target=VC)", "boost(self, target=VC, filter={filter})", "boost(self, filter={filter})"],

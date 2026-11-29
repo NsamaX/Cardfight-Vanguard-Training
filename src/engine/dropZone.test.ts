@@ -107,13 +107,23 @@ describe("ACT from the drop zone", () => {
     expect(me().circles.back_left).toBeUndefined();
   });
 
-  it("an ACT whose cost the engine can't pay yet (Spirit Exceed's rc-to-soul) isn't offered", () => {
-    const exceed = inst(SPIRIT_EXCEED);
+  it("an ACT whose cost the engine doesn't know isn't offered", () => {
+    const unit = inst(SAMURAI_SPIRIT);
+    unit.grants = [{ kind: "ACT", zone: "RC", cost: ["made-up-cost(1)"], effect: ["draw(1)"] }];
+    main(inst(SLASH_SHADE));
+    me().circles.front_left = unit;
+    expect(usableActs(db, s).map((a) => a.uid)).not.toContain(unit.uid);
+  });
+
+  it("Spirit Exceed puts Samurai Spirit and Knight Spirit from RC into the soul and rides itself from the drop zone", () => {
+    const exceed = inst(SPIRIT_EXCEED), samurai = inst(SAMURAI_SPIRIT), knight = inst(KNIGHT_SPIRIT);
     main(inst(SLASH_SHADE));
     me().drop = [exceed];
-    me().circles.front_left = inst(SAMURAI_SPIRIT);
-    me().circles.front_right = inst(KNIGHT_SPIRIT);
-    expect(usableActs(db, s).map((a) => a.uid)).not.toContain(exceed.uid);
+    me().circles.front_left = samurai;
+    me().circles.front_right = knight;
+    act("me", { type: "activate", cardUid: exceed.uid, abilityIndex: actIndex(SPIRIT_EXCEED) });
+    expect(me().circles.vc!.uid).toBe(exceed.uid);
+    expect(me().soul.map((c) => c.uid)).toEqual(expect.arrayContaining([samurai.uid, knight.uid]));
   });
 
   it("Guile Shade (GB1): SB1 and [Rest] a grade 1 or greater rear-guard, then it calls itself to an open RC as hollowed", () => {

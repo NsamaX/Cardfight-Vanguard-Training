@@ -27,9 +27,14 @@ export const PREDICATES: Record<string, PredicateSpec> = {
   GB: { forms: ["GB(#)"], text: "Generation Break n or more", test: (sc, n) => generationBreak(sc.db, sc.s.players[sc.owner]) >= +n },
   LB: { forms: ["LB(#)"], text: "Limit Break: n or more cards in our damage zone (or lb-always for our vanguard)", test: (sc, n) => sc.s.players[sc.owner].damage.length >= +n || lbAlways(sc) },
   "1/turn": { forms: ["1/turn"], text: "Once per turn", test: (sc) => !sc.source || !sc.key || !sc.source.usedThisTurn.includes(sc.key) },
+  "battle-phase": { forms: ["battle-phase"], text: "During a battle phase (either player's)", test: (sc) => sc.s.phase === "battle" },
   "own-turn": { forms: ["own-turn"], text: "During our turn", test: (sc) => sc.s.turnPlayer === sc.owner },
-  // As a cond it's checked when resolving (the unit may be hollowed by another ability that resolves first)
-  "self-hollowed": { forms: ["self-hollowed"], text: "This card is hollowed", test: (sc, _a, phase) => phase === "trigger" || !!sc.source?.hollowed },
+  // As a cond it's checked when resolving (the unit may be hollowed by another ability that resolves first);
+  // a card that has left the field (Seawall Banshee "when this hollowed unit is retired") keeps what held when it triggered
+  "self-hollowed": {
+    forms: ["self-hollowed"], text: "This card is hollowed",
+    test: (sc, _a, phase) => phase === "trigger" || !!sc.source?.hollowed || !Object.values(sc.s.players[sc.owner].circles).some((u) => u?.uid === sc.source?.uid),
+  },
   "vc-name": { forms: ['vc-name("$")'], text: "Our vanguard (or its heart) has this word in its name", test: (sc, a) => vcNames(sc).includes(quoted(a)) },
   "heart-name": { forms: ['heart-name("$")'], text: "Our heart card has this word in its name", test: (sc, a) => { const h = sc.s.players[sc.owner].heart; return !!h && sc.db[h.key].name.includes(quoted(a)); } },
   "vc-clan": { forms: ['vc-clan("$")'], text: "Our vanguard is of this clan", test: (sc, a) => { const vc = sc.s.players[sc.owner].circles.vc; return !!vc && sc.db[vc.key].clan === (quoted(a) || a); } },

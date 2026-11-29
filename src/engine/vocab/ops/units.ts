@@ -108,6 +108,16 @@ function runCall(ctx: Ctx): boolean {
   }
 }
 
+function rcTo(ctx: Ctx, to: "deck" | "soul", prompt: ReturnType<typeof msg>): boolean {
+  const n = num(ctx.c.pos[0]);
+  if (!ctx.r.answer?.uids) return askCards(ctx, prompt, matching(ctx, rcUnits(ctx)), n, n);
+  for (const u of ctx.r.answer.uids) {
+    const inst = moveCard(ctx.db, ctx.s, u, to);
+    say(ctx, to === "deck" ? "log.toDeckBottom" : "log.soulIn", { card: ctx.db[inst.key].name }, u);
+  }
+  return true;
+}
+
 const restable = (ctx: Ctx) => matching(ctx, rcUnits(ctx)).filter((u) => !u.rested);
 function restUnit(ctx: Ctx, u: CardInstance) {
   u.rested = true;
@@ -230,6 +240,35 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       const opts = matching(ctx, rcUnits(ctx)).filter((u) => u.uid !== ctx.r.uid);
       if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.retireOwn"), opts, 1, 1);
       retireUnit(ctx.db, ctx.s, ctx.owner, circleOf(ctx.s, ctx.owner, ctx.r.answer.uids[0])!, ctx.out, msg("reason.cost"));
+      return true;
+    },
+  },
+  "retire-self": {
+    causes: () => [{ move: { from: "RC", to: "drop", by: "retire" }, who: "self" }],
+    forms: ["retire-self"], text: "Retire this unit (a cost)",
+    canPay: (ctx) => { const at = sourceAt(ctx); return at?.zone === "circle" && at.circle !== "vc"; },
+    run: (ctx) => { const at = sourceAt(ctx); if (at?.zone === "circle" && at.circle !== "vc") retireUnit(ctx.db, ctx.s, ctx.owner, at.circle!, ctx.out, msg("reason.cost")); return true; },
+  },
+  // rc-to-deck-bottom(1, filter={filter}) / rc-to-soul(1, filter={filter}): a cost, chosen rear-guards go to the bottom of the deck / into the soul
+  "rc-to-deck-bottom": {
+    causes: (c) => [{ move: { from: "RC", to: "deck" }, who: "chosen", filter: c.named.filter }],
+    forms: ["rc-to-deck-bottom(#, filter={filter})"], text: "Put chosen rear-guards of ours on the bottom of the deck (a cost)",
+    canPay: (ctx) => matching(ctx, rcUnits(ctx)).length >= num(ctx.c.pos[0]),
+    run: (ctx) => rcTo(ctx, "deck", msg("choice.rcToDeckBottom", { n: num(ctx.c.pos[0]) })),
+  },
+  "rc-to-soul": {
+    causes: (c) => [{ move: { from: "RC", to: "soul" }, who: "chosen", filter: c.named.filter }],
+    forms: ["rc-to-soul(#, filter={filter})"], text: "Put chosen rear-guards of ours into the soul (a cost)",
+    canPay: (ctx) => matching(ctx, rcUnits(ctx)).length >= num(ctx.c.pos[0]),
+    run: (ctx) => rcTo(ctx, "soul", msg("choice.rcToSoul", { n: num(ctx.c.pos[0]) })),
+  },
+  // lose-ability(self, until=turn-end): this ability can't trigger again this turn. lose-ability(self, Restraint, …): keywords are placeholders, nothing to lose
+  "lose-ability": {
+    forms: ["lose-ability(self, until=turn-end)", "lose-ability(self, Restraint, until=turn-end)"], text: "This unit loses this ability (or a keyword) until the end of the turn",
+    run: (ctx) => {
+      if (ctx.c.pos[1]) return true;
+      const at = sourceAt(ctx);
+      if (at) at.inst.usedThisTurn.push(`lost:${ctx.r.key}`);
       return true;
     },
   },

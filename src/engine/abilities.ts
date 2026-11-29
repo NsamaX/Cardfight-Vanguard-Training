@@ -85,6 +85,7 @@ function collectTriggers(db: CardDB, s: GameState) {
       for (const { inst, where, grants } of cands) {
         for (const [key, ab] of abilitiesOf(db, inst, grants)) {
           if (!triggers(db, ab, e, inst.uid, p)) continue;
+          if (inst.usedThisTurn.includes(`lost:${key}`)) continue;   // lose-ability: this ability is gone until the end of the turn
           // Only a card that has left the field skips the zone check: one still on a circle (e.g. attacking from VC) needs its ability's zone
           if ((inst.uid !== selfUid || known) && !abilityZoneOk(ab.zone, where)) continue;
           if (!condOk(db, s, p, inst, key, ab, "trigger")) continue;

@@ -26,5 +26,3 @@ text: |
     - **Effect:** This unit gets Power+2000 until end of turn.
   - **Timing:** When this unit is put into the drop zone from (RC) during each battle phase | **Cost:** Put this card on the bottom of your deck from your drop zone
     - **Effect:** If you have a vanguard with "Nightrose" in its card name, you may pay the cost. If you do, CC1.
-notes: |
-  Engine gaps: the condition battle-phase and the cost to-deck-bottom(self) don't exist yet, so the second ability never activates.

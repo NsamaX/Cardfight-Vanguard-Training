@@ -36,6 +36,7 @@ code(main value, parameter=value)
 | `turn-end` | The end of the turn | Dreaming Dragon |
 | `ridden-upon(self)` | This vanguard is ridden upon | Daylight Angel, Captain Nightkid, Dianne, Pinot Gris, Forbidden Space Banshee, Guiding Zombie, Guile Shade, Nightmist, Matt the Ghostie, Peter the Ghostie, Gina, Nightrunner, Styx, Skeleton Assault Troops Captain, Grenache |
 | `attack(self)`<br>`attack(self, target=VC)`<br>`attack(own-VC)` | This unit (or our vanguard) attacks | Minerva, Freyja, Genil, Nightrose, Bartholomew, Bone Dragon, Malefic Dragon, Skull Dragon, Fabian the Ghostie, Gast Dragon, Greed Shade, Greedy Mimic, Cocytus, Jackie the Ghostie, Maltreat Shade, Nightstorm, Colombard, Rambling Shade, Ruin Shade, Nightjasper, Prisoner Dragon, Slash Shade, Nightalert, Skeleton Underling Pirate, Undead Knight of the Cursing Spear, Undead Pirate of the Cursed Rifle, Undead Pirate of the Frigid Night, Negrobolt, Negrorook, Pinot Noir, Zombie Whale of the Ocean Depths, Rampage Shade, Wild Seas Banshee |
+| `attacked(own-VC)` | Our vanguard is attacked | Quincy the Ghostie |
 | `boost(self)`<br>`boost(self, target=VC)`<br>`boost(self, target=VC, filter=…)`<br>`boost(self, filter=…)` | This unit boosts (target= VC or RC: the boosted unit's circle; filter= on the boosted unit) | Cleaving Shade, Dragon Spirit, Evil Shade, Sultana |
 | `boosted(self)`<br>`boosted(self, by=filter)` | This unit is boosted (by= on the boosting unit) | God-eating Zombie Shark, Stormride Ghost Ship |
 | `battle-end(self, did=attack)`<br>`battle-end(self, did=attack-VC)`<br>`battle-end(self, did=boost-RC)` | The end of a battle in which this unit attacked (a vanguard) or boosted a rear-guard | Negrosonger, Nightzeolla, Bad Bounty, Nightstorm, Negrobone, Megiddo |
@@ -55,6 +56,7 @@ Used in `cond` and in `if=`. A term is a named condition below, or a counter (se
 | `GB(#)` | Generation Break n or more | Inanna, Minerva, Laurier, Freyja, Jotun, Genil, Bragi, Dreaming Dragon, Negronora, Nightrose, Dragut, Immortal Galleon, Bale the Ghostie, Dianne, Cemetery Dragon, Bone Dragon, Fabian the Ghostie, Fatal Shade, Dee, Forbidden Space Banshee, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Sultana, Madness Franky, Maltreat Shade, Nightstorm, Colombard, Quincy the Ghostie, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Blackgick, Swordmaster Mimic, Undead Knight of the Cursing Spear, Grenache, Negrolazy, Negrobone, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee, Wild Seas Banshee |
 | `LB(#)` | Limit Break: n or more cards in our damage zone (or lb-always for our vanguard) | Nightzeolla, Nightsnow, Cocytus "Яeverse", Cocytus, Nightmist |
 | `1/turn` | Once per turn | Inanna, Minerva, Verthandi, Maread, Big Obadiah, Cocytus Negative, Nightmist, Dragut, Blueheart, Nightrose, Hesketh the Ghostie, Nightsnow, Blackgick |
+| `battle-phase` | During a battle phase (either player's) | Bale the Ghostie |
 | `own-turn` | During our turn | Jotun, Genil, Verthandi, Dreaming Dragon, Captain Nightmist, Clemmie the Ghostie, Dianne, Nightmist, Barbaros, Nightrose |
 | `self-hollowed` | This card is hollowed | Dianne, Fabian the Ghostie, Fatal Shade, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Madness Franky, Maltreat Shade, Nightstorm, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Skeleton Assault Soldier, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Swordmaster Mimic, Grenache, Nightrose, Negrolazy, Negrorook, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee |
 | `vc-name("…")` | Our vanguard (or its heart) has this word in its name | Freyja, Norn, Jotun, Bragi, Achlis, Bandit Rum, Bale the Ghostie, Fatal Shade, Maltreat Shade, Quincy the Ghostie, Seawall Banshee, Nightrunner, Nightjasper, Prisoner Dragon, Nightcrow, Slash Shade, Styx, Plegeton, Nightalert, Negrolazy, Negrobone, Raisruler, Rampage Shade |
@@ -95,6 +97,9 @@ Numbers a code can read: in a comparison (`G-faceup≥1`), as an amount (`n≤G-
 | `soul-charged(filter)` | Cards this ability soul charged |
 | `stood`<br>`stood(filter)` | Units this ability stood |
 | `milled`<br>`milled(filter)` | Cards this ability put into the drop zone from the deck |
+| `dropped`<br>`dropped(filter)` | Cards this ability put into the drop zone from the soul (soul-to-drop) |
+| `self-power` | This unit's Power now (power(+self-power, self): double it) |
+| `hollowed` | Our hollowed units |
 | `hollow-milled` | Cards with Hollow this ability put into the drop zone from the deck |
 
 ## 4. Costs
@@ -112,7 +117,12 @@ Codes that can be paid as a cost (the engine checks whether they can be paid bef
 | `discard(#)`<br>`discard(#, filter=heal)`<br>`discard(n, grade-sum≥3)` | Discard cards from hand (filter= which ones) | Sebreeze, Agleam, Inanna, Iris, Urth, Eir, Minerva, Laurier, Flap Angel, Jotun, Maread, Oriana, Negrosonger, Negronora, Negromode, Deep Corpse Dragon, Jumble Dragon, Big Obadiah, Obadiah, Negrolily, Cocytus Negative, Nightmist, Nightrose, Bartholomew, Dragut, Bandit Rum, Blueheart, Nightzeolla, Goauche, Immortal Galleon, Bad Bounty, Dee, Freddy the Ghostie, Gust Jinn, King Seahorse, Gina, Seawall Banshee, Nightspinel, Skeleton Colossus, Skeleton Demon World Knight, Tommy the Ghostie Brothers, Undead Pirate of the Cursed Rifle, Waterspout Djinn, Bernard the Ghostie, Megiddo, Ultima |
 | `reveal(#, filter=…)` | Reveal cards from hand (they stay in hand) | Flap Angel, Tommy the Ghostie Brothers |
 | `soul-in(self)` | Put this unit into the soul (usually a cost) | Daylight Angel, Kukurihime, Captain Nightkid, Pinot Gris, Forbidden Space Banshee, Guiding Zombie, Guile Shade, Matt the Ghostie, Peter the Ghostie, Gina, Styx, Nightalert, Skeleton Assault Troops Captain, Graham the Ghostie, Howard the Ghostie, Rampage Shade, Rough Seas Banshee, Wild Seas Banshee |
+| `to-deck-bottom(self)` | Put this card on the bottom of the deck (usually a cost, from the drop zone) | Bale the Ghostie, Fatal Shade, Maltreat Shade |
+| `drop-to-deck-bottom(#, filter=…)` | Put chosen drop zone cards on the bottom of the deck (a cost) | Seawall Banshee |
 | `retire-own(#)`<br>`retire-own(#, filter=…)` | Retire our own rear-guards (usually a cost) | Negrolily, Captain Nightmist, Deadly Nightmare, Deadly Spirit, Deadly Swordmaster, Skull Dragon, Gast Dragon, Nightsnow, Barbaros, Samurai Spirit, Sea Rumble Banshee, Prisoner Dragon, Nightcrow, Slash Shade, Negrobolt, Pinot Noir |
+| `retire-self` | Retire this unit (a cost) | Thanatos, Quincy the Ghostie |
+| `rc-to-deck-bottom(#, filter=…)` | Put chosen rear-guards of ours on the bottom of the deck (a cost) | Quincy the Ghostie |
+| `rc-to-soul(#, filter=…)` | Put chosen rear-guards of ours into the soul (a cost) | Mike the Shipwright, Spirit Exceed |
 | `rest-own(#)`<br>`rest-own(#, filter=…)` | [Rest] our standing rear-guards (a cost; filter= which ones) | Guile Shade, Madness Franky, Skeleton Marauder |
 | `lock-own(#, filter=…)` | Lock our rear-guards (a cost): face down, not a unit, unlocked at the end of our turn | Cocytus "Яeverse" |
 | `rest-self` | [Rest] this unit (a cost) | Raistutor |
@@ -132,14 +142,18 @@ Codes that can be paid as a cost (the engine checks whether they can be paid bef
 | `to-deck(drop, all)`<br>`to-deck(drop+soul, n=#..#, filter=…)` | Return cards to the deck (filter same-grade = all chosen share a grade) | Laurier, Dreaming Dragon |
 | `to-deck-top(self)` | Put this unit on the top of the deck | Dreaming Dragon |
 | `return-to-deck(self)` | Shuffle this card from the drop zone into the deck | Mick the Ghostie and Family |
-| `to-hand(drop, n≤#, filter=…)` | Return cards from the drop zone to hand | Jotun, John the Ghostie, Seawall Banshee |
+| `to-hand(drop, n≤#, filter=…)`<br>`to-hand(self)` | Return cards from the drop zone (or this card) to hand | Jotun, John the Ghostie, Seawall Banshee |
 | `shuffle(deck)` | Shuffle the deck | Laurier, Flap Angel, Dreaming Dragon |
+| `soul-to-drop(n≤#)` | Put up to n chosen soul cards into the drop zone (an effect; counter dropped) | Goauche |
+| `look-top(1, top-or-bottom)` | Look at the top card of the deck and put it on the top or the bottom | Gina |
+| `reveal-until(filter, hand=n≤# & filter, rest=drop)` | Reveal cards from the top of the deck until one matches; choose some for hand (hand= how many and which), the rest go to the drop zone | Demetria |
 | `call(drop→RC, n≤#, filter=…)`<br>`call(hand+drop→RC, n≤#, filter=…, to=empty)`<br>`call(drop→RC, n=#, filter=that-card)`<br>`call(drop→GC, n≤#, filter=different-grades)`<br>`call(self→RC)`<br>`call(self→RC, to=empty)`<br>`call(G→GC, self)` | Call cards to rear-guard circles (to= empty / different / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone | Agleam, Iris, Eir, Laurier, Daylight Angel, Maread, Oriana, Negrosonger, Negronora, Negromode, Deep Corpse Dragon, Jumble Dragon, Big Obadiah, Obadiah, Negrolily, Cocytus Negative, Nightmist, Nightrose, Bartholomew, Dragut, Bandit Rum, Blueheart, Goauche, Immortal Galleon, Captain Nightkid, Captain Nightmist, Carl the Ghostie, Deadly Nightmare, Deadly Spirit, Thanatos, Dianne, Skull Dragon, Fabian the Ghostie, Fatal Shade, Pinot Gris, Forbidden Space Banshee, Demetria, Gast Dragon, Guiding Zombie, Guile Shade, Nightsnow, Cocytus "Яeverse", Cocytus, Basskirk, Madness Franky, Matt the Ghostie, Nightstorm, Peter the Ghostie, Pinot Blanc, Colombard, Quincy the Ghostie, Reef Banshee, Gina, Barbaros, Samurai Spirit, Sea Rumble Banshee, Nightrunner, Prisoner Dragon, Nightcrow, Slash Shade, Nightspinel, Styx, Plegeton, Skeleton Assault Soldier, Skeleton Assault Troops Captain, Skeleton Marauder, Blackgick, Undead Knight of the Cursing Spear, Grenache, Negrolazy, Negrobone, Negromarl, Negrobolt, Raisruler, Raistutor, Pinot Noir, Cody the Ghostie, Hades Steersman, Megiddo |
 | `ride(self)`<br>`ride(self, rest)`<br>`ride(self, stand)`<br>`ride(drop→VC, n≤1, filter=…)`<br>`ride(drop→VC, n≤1, filter=…, rest)` | Ride this card, or a chosen card, from the drop zone (rest = as [Rest], stand = as [Stand], neither = as the old vanguard was; the old vanguard goes to the soul) | Nightzeolla, Bad Bounty, Deadly Swordmaster, Nightsnow, Monster Frank, Plegeton, Skeleton Colossus, Skeleton Demon World Knight, Spirit Exceed |
 | `legion(#, name("…"))` | Legion with the named card (ACT of the vanguard; once per turn, the opponent's vanguard grade 3 or greater, return 4 drop zone cards to the deck) | Negrobolt, Pinot Noir |
 | `no-normal-ride(if=rode)` | We can't normal ride for the rest of this turn's ride step | Skeleton Colossus, Skeleton Demon World Knight |
 | `to-G-faceup(self)` | Put this G unit into the G zone face up (its heart is the vanguard again) | Nightzeolla, Bad Bounty |
 | `retire(target)`<br>`retire(opp-RC, n≤#)`<br>`retire(own, target=boosted)`<br>`retire(own, target=called, at=turn-end)` | Retire units | Nightmist, Immortal Galleon, Dianne, Ghoul Dragon, Skull Dragon, Fabian the Ghostie, Fatal Shade, Gast Dragon, Supreme Solger, Guile Shade, Gianmario, Headstart Zombie, Jackie the Ghostie, Madness Franky, Maltreat Shade, Nightstorm, Rambling Shade, Sea Rumble Banshee, Seawall Banshee, Nightrunner, Styx, Plegeton, Skeleton Assault Soldier, Skeleton Cannoneer, Skeleton Marauder, Skeleton Underling Pirate, Blackgick, Swordmaster Mimic, Grenache, Nightrose, Negrolazy, Negrobone, Negrorook, Raisruler, Raistutor, Zombie Whale of the Ocean Depths, Mick the Ghostie and Family, Screaming Banshee |
+| `lose-ability(self, until=turn-end)`<br>`lose-ability(self, Restraint, until=turn-end)` | This unit loses this ability (or a keyword) until the end of the turn | Demetria, Stormride Ghost Ship |
 | `opp-retires(opp-RC, n=#)`<br>`opp-retires(opp-RC, n=soul-charged(filter))` | The opponent chooses and retires that many of their own rear-guards | Inanna, Dragut |
 | `stand(own, filter=…)`<br>`stand(own, filter=…, at=battle-end)` | Stand units | Minerva, Hesketh the Ghostie |
 | `rest(self)` | [Rest] this unit (an effect, e.g. called as [Rest]) | Hesketh the Ghostie, Nightrunner |
@@ -159,6 +173,7 @@ Codes that can be paid as a cost (the engine checks whether they can be paid bef
 | `attack-tax(CB(#), RC)` | Rear-guards can't attack a vanguard unless the cost is paid (CONT; Honoly) | Honoly |
 | `lb-always(own-VC)` | Our vanguard's Limit Break is active at any damage (CONT; Brutal Shade) | Brutal Shade |
 | `keyword(Sentinel)`<br>`keyword(Revelation)` | A keyword (Sentinel: deck limit and guard rules; others are placeholders) | Inanna, Jotun, Freddy the Ghostie, Gust Jinn, Cocytus "Яeverse", Nightmist, Reef Banshee, Seawall Banshee, Stormride Ghost Ship, Waterspout Djinn |
+| `deck-limit(#)` | A deck may have up to n copies of this card instead of 4 (deck building; Mike the Shipwright) | Mike the Shipwright |
 | `all-clan(self)` | Counts as every clan for deck building | Sebreeze, Agleam, Honoly |
 
 In a CONT ability, `power`, `shield`, `critical`, `drive`, and `grade` apply for as long as the condition holds (targets that need no choice only).
@@ -194,6 +209,10 @@ Which units an effect acts on (the second argument of `power`, `grant`, `retire`
 | `grade-#` | Grade exactly n |
 | `grade≤#` | Grade n or less |
 | `grade≥#` | Grade n or more |
+| `not-grade-#` | Any grade but n |
+| `grade<that-card` | A lower grade than the card the triggering event was about |
+| `race("…")` | Of this race, e.g. race("Ghost") |
+| `not-self` | Not the ability's own card |
 | `name("…")` | Has this word in its card name |
 | `same-name` | The same card as the ability's source |
 | `same-name-as-VC` | The same card name as our vanguard |
