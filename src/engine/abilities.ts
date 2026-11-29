@@ -88,6 +88,9 @@ function collectTriggers(db: CardDB, s: GameState) {
           // Only a card that has left the field skips the zone check: one still on a circle (e.g. attacking from VC) needs its ability's zone
           if ((inst.uid !== selfUid || known) && !abilityZoneOk(ab.zone, where)) continue;
           if (!condOk(db, s, p, inst, key, ab, "trigger")) continue;
+          // A 1/turn ability already waiting: it can resolve only once, so this event joins that offer
+          const waiting = ab.cond?.includes("1/turn") && s.queue.find((q) => q.owner === p && q.uid === inst.uid && q.key === key && !q.carry);
+          if (waiting) { (waiting.more ??= []).push(e); continue; }
           s.queue.push({ owner: p, uid: inst.uid, key, ability: ab, event: e, label: label(db, inst, ab, key), optional: isOptional(ab) });
         }
       }
@@ -166,7 +169,11 @@ const toResolving = (entry: QueueEntry, activated: boolean): Resolving => ({
   ...entry, ops: [...(entry.ability.cost ?? []), ...entry.ability.effect].filter((o) => !isPassive(o)),
   i: 0, asked: activated || !(entry.ability.cost?.length), confirmed: activated, local: {},
   done: Object.fromEntries(Object.entries(entry.carry?.done ?? {}).map(([k, v]) => [k, [...v]])), usedCircles: [],
+  thatCards: entry.more?.length ? thatUids([entry]) : undefined,
 });
+
+// The cards the events of these entries were about (an entry may hold several events, see QueueEntry.more)
+const thatUids = (entries: QueueEntry[]) => entries.flatMap((e) => [e.event, ...(e.more ?? [])]).map(eventUid).filter((u): u is string => !!u);
 
 function stepCtx(db: CardDB, s: GameState, r: Resolving, out: Out): Omit<Ctx, "c"> {
   return { db, s, owner: r.owner, source: locate(s, r.uid)?.inst, key: r.key, r, out };
@@ -208,7 +215,7 @@ export function startResolving(db: CardDB, s: GameState, entry: QueueEntry, out:
   const r = toResolving(entry, activated);
   if (entry.ability.cond?.includes("1/turn")) {
     const same = s.queue.filter((e) => e.owner === entry.owner && e.uid === entry.uid && e.key === entry.key);
-    if (same.length) r.thatCards = [entry, ...same].map((e) => eventUid(e.event)).filter((u): u is string => !!u);
+    if (same.length) r.thatCards = thatUids([entry, ...same]);
   }
   s.resolving = r;
   ev(out, "ability", entry.owner, msg("log.abilityStart", { label: entry.label }), entry.uid);

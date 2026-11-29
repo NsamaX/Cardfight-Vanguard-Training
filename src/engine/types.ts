@@ -127,6 +127,7 @@ export interface QueueEntry {
   key: string;          // index of the ability on the card, or "g<n>" for granted abilities
   ability: Ability;
   event?: TriggerEvent;
+  more?: TriggerEvent[];   // a 1/turn ability triggered again while waiting: one offer, and any of these events can be "that card"
   label: string;
   optional: boolean;    // can be declined (has a cost, or a "may" effect)
   blocked?: boolean;    // can't be used right now (marked while it waits): not offered while others can go first
