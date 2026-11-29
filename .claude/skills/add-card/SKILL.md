@@ -13,12 +13,22 @@ Reference docs: the card file format in [README.md](../../../README.md#content-f
 
 | What | Where | File name |
 |---|---|---|
-| Raw card image | `.temp/` | Anything, e.g. `VGE_BT02-014EN.webp` |
+| One raw card image | `.temp/` | Anything, e.g. `G-RC02-002EN-ZR.webp` |
+| A whole clan (wiki downloads) | `.temp/<folder>/<grade>/` (sometimes `.temp/<folder>/<set>/<grade>/`) | The wiki's file name: card code + rarity, e.g. `G-TD08-004EN.webp`, `BT02-026EN_R.webp`, `VGE_BT02-014EN.webp` |
+| The clan's wiki page (to check completeness) | `.temp/<folder>/` | `<Clan> _ Cardfight!! Vanguard Wiki _ Fandom.htm` |
 | Raw sleeve image | `.temp/sleeves/` | Anything |
 
 If the user doesn't name the file, look for files in `.temp/` not yet in `SOURCES` (and files in `.temp/sleeves/` not yet in `SLEEVES`) of `tools/clean_images.py`. If there are several, ask which ones to add.
 
-Never edit or delete files in `.temp/`: the script rebuilds every image from them on each run.
+Don't edit or delete files in `.temp/` unless the user asks: the script rebuilds images from them on each run.
+
+### A whole clan
+
+1. **Check it is complete:** parse the "List of <clan> cards" tables (Grade 0–4) from the saved wiki page, read each image's name bar (crop the name bars of many cards into one sheet instead of opening every image), and report cards missing, duplicated (same card, different codes), or not on the list. The per-grade folder counts should match the wiki's grade tables.
+2. **Make the images first:** add `"<folder>": "<clan folder>"` to `FOLDERS` in `tools/clean_images.py` and run it (step 6). Every image is named by the code in its file name, so no card file is needed yet.
+3. **Add the cards one set at a time** (e.g. G-TD08, then G-CHB03), commit after each set, and report each set before starting the next. Read several cards per look by cropping the top (grade, shield, skill, trigger) and the text box of 2–3 cards into one sheet.
+4. **Library cards already in the set:** change their `ids` to the English code and replace the old code everywhere it is referenced (`content/decks/`, `src/**/*.test.ts`, `scripts/`). Keep the abilities unless the English text differs.
+5. **After the last set:** the user runs `npm run sync-defaults` (see Publish). Old card keys left in players' libraries and decks that reference them need cleaning in Supabase; ask before touching anyone's data.
 
 ---
 
@@ -26,11 +36,11 @@ Never edit or delete files in `.temp/`: the script rebuilds every image from the
 
 ### Step 1: Read the card image
 
-Open the image and note the following. If anything is unreadable (too small, cropped, blurry), ask the user. Don't guess.
+Open the image and note the following. If text is small, crop and enlarge that part of the image before reading it. If anything is still unreadable, ask the user. Don't guess; when an icon is too small to be sure (e.g. Soul Blast vs Soul Charge), say what you read and note it in `notes`.
 
 | Data | Where on the card |
 |---|---|
-| Card number and rarity | Bottom left, e.g. `BT02/014TH RR` |
+| Card number and rarity | Bottom left, e.g. `G-TD08/004EN` or `BT02/014EN RR` |
 | Card name | Name bar at the bottom |
 | Grade | Top left (G units and G guardians = 4) |
 | Power / Critical | Bottom bar |
@@ -40,10 +50,11 @@ Open the image and note the following. If anything is unreadable (too small, cro
 | Race and clan | Bottom bar under the name |
 | Ability text | Text box |
 
-**Card language:** `name`, `race`, `clan`, and `text` are in English as on the EN card. `ids` use the Thai card number (ending in `TH`), because decks and images reference cards by that number.
-- **English card image:** use the name, race, clan, and text from the image verbatim, then ask the user for the Thai card number.
-- **Other language:** ask the user for the English name and text. If the user asks you to translate, use the same terminology as other library cards and note in `notes` which language it was translated from.
-- **Reprint from another era (e.g. D-PV01, V-SS10):** stats and abilities may differ from the G version (e.g. Shield 15000 or a +10000 trigger). Ask the user which values to use, and note in `notes` which version the image is and where the values came from.
+**Card language:** `name`, `race`, `clan`, and `text` are in English as on the EN card, and `ids` use the English card number printed on the image (ending in `EN`). Decks and images reference cards by that number.
+- **English card image:** use the number, name, race, clan, and text from the image verbatim.
+- **Other language (e.g. a Japanese-only promo):** translate the name and text with the same terminology as other library cards, use the printed number (e.g. `PR/0663`), and note in `notes` that it was translated from the Japanese card.
+- **Reprint from another era (e.g. D-PV01, V-SS10):** use the stats and text printed on the image (e.g. Shield 15000, +10000 triggers), and note in `notes` which reprint the image is.
+- **The clan field holds a nation** (Zeroth Dragons, e.g. `Magallanica`, `United Sanctuary`): keep it as printed, put the card in `content/cards/<nation>/g/`, and make sure `content/nations.yaml` maps that nation to the library's clans.
 
 ### Step 2: Check whether the card already exists
 
@@ -64,7 +75,7 @@ Search `content/cards/` for the name. If a card with the same name and word-for-
 **Fields (in this order):**
 
 ```yaml
-ids: ["BT02/014TH RR"]          # number + rarity as printed; the part before the space is the card code
+ids: ["BT02/014EN RR"]          # number + rarity as printed; the part before the space is the card code
 name: "Gust Jinn"               # exactly as on the card, including ,
 format: [G]
 type: normal                    # normal | trigger | g-unit | g-guardian
@@ -84,8 +95,9 @@ notes: |                        # optional
   ...
 ```
 
-- If the rarity is cut off or there's a stamp, add it in parentheses in `ids`, e.g. `"BT02/026TH R (Fighters Road Thailand 2018 stamp)"`.
+- If the rarity is cut off or there's a stamp, add it in parentheses in `ids`, e.g. `"BT02/026EN R (stamp)"`. If the file name's rarity differs from the card, follow the card.
 - A card with no abilities gets `abilities: []` and no `text`.
+- A sentence that does two things with "then, if …" inside a CONT is two CONT abilities with their own `cond` (a CONT effect has no `if=` per step); write the text as two lines too, so the text and abilities pair up (see `Clemmie the Ghostie.yaml`).
 
 ### Step 4: Write `abilities` (code the engine runs)
 
@@ -105,7 +117,11 @@ abilities:
 - **Words inside codes are English, as on the card:** clan names in `filter=` and `vc-clan(...)` match the `clan` field, e.g. `Granblue`; words in `name("...")` match the card name, e.g. `name("Nightrose")`.
 - **STRIDE / G GUARDIAN:** copy the pattern from a library card of the same type.
 - **No undefined codes:** every code must be one the engine knows. [vocabulary.md](../../../documents/vocabulary.md) sections 1–8 are generated from the engine's registry (`src/engine/vocab/`), so they list exactly what runs. After writing the file, run `npm run check-cards`: it lists any unknown code, condition, filter, target, or amount.
-- **A card text with no code yet:** add the code to the registry in `src/engine/vocab/` (a filter, counter, condition, selector, timing, or op, with its `forms` and `text`; an op that moves cards also declares `causes` for `npm run chains`), run `npm run vocab-doc`, and add a test for the card. If you can't support it now, tell the user; `npm run check-cards` and the `KNOWN_GAPS` list in `src/engine/vocab/vocab.test.ts` keep track of it, and during play that code is skipped (an unknown condition never holds).
+- **A card text with no code yet:** unless the user asks for engine work, don't change the engine. Write the code the text needs anyway (a clear new name, e.g. `ride(self)`, `LB(4)`, `rest-own(1)`), so it is ready when the engine learns it, then:
+  1. Say in the card's `notes` what is missing and what happens during play, starting with `Engine gap:` (e.g. "Engine gap: ride(self) from the drop zone doesn't exist yet, so the ACT can't be used.").
+  2. Run `npm run check-cards` and copy its lines into `KNOWN_GAPS` in `src/engine/vocab/vocab.test.ts` (the test fails on any unlisted gap, and on a listed gap that is gone).
+  3. A code the checker accepts but you aren't sure the engine runs as the card means (e.g. an ACT from the drop zone, a `filter=` on a timing) gets a `Check that …` line in `notes`.
+  During play an unknown code is skipped and an unknown condition never holds. To support a code, add it to the registry in `src/engine/vocab/` (a filter, counter, condition, selector, timing, or op, with its `forms` and `text`; an op that moves cards also declares `causes` for `npm run chains`), run `npm run vocab-doc`, and add a test for the card.
 
 ### Step 5: Write `text` (what the player reads)
 
@@ -131,14 +147,17 @@ Copy the English text from the card verbatim. Group by kind in this order: ULTIM
 
 ### Step 6: Make the card image
 
-1. Add a line to `SOURCES` in `tools/clean_images.py`, alphabetically: `"file in .temp": "name in the card file"` (must match `name` exactly, or the script stops).
-2. Run `python tools/clean_images.py`. It trims the background, resizes to 544×793, evens out brightness and saturation with the other cards, rounds the corners, and saves `content/images/<clan>/<card code with / replaced by _>.png`.
-3. The script rebuilds every image in `SOURCES` each run. Entries with no raw file in `.temp/` print "Skipped", which is normal; images already in `content/images/<clan>/` are kept.
-4. **Always look at the result** next to other cards in `content/images/<clan>/`: trimmed tight to the card, no white or black edge left, not tilted, colors not washed out or oversaturated. If something is off, tell the user the likely cause (e.g. the raw image has a non-white background or was shot at an angle). Don't change script values that apply to every card.
+1. Tell `tools/clean_images.py` about the raw image:
+   - **One image:** add a line to `SOURCES`, alphabetically: `"file in .temp": "name in the card file"` (must match `name` exactly, or the script stops). The image is named after the card file's first `ids` code.
+   - **A folder of wiki downloads:** add `"<folder in .temp>": "<clan folder>"` to `FOLDERS`. Every image in it (any depth) is named after the code in its file name (`G-BT08-S29EN-SP.webp` → `G-BT08_S29EN.png`); a file with no code in its name is skipped and reported.
+2. Run `python tools/clean_images.py`. It trims the background, resizes to 544×793, evens out brightness and saturation with the other cards, rounds the corners, and saves `content/images/<clan>/<card code with / replaced by _>.png`. Entries with no raw file print "Skipped", which is normal; images already in `content/images/<clan>/` are kept.
+3. **Always look at the result** next to other cards in `content/images/<clan>/` (several cards in one sheet): trimmed tight to the card, no white, grey, or black edge left, not tilted, colors not washed out or oversaturated.
+4. **If the crop is off, fix it yourself, don't just report it:** a photo shot at an angle or a scan with a frame the automatic crop misses gets its four card corners in `CORNERS` (`"raw file name": [top-left, top-right, bottom-right, bottom-left]` in raw-image pixels). Find them by drawing a pixel grid over the raw image (and zooming into the edges), then rerun the script and look again; the card is straightened from those points. Don't change script values that apply to every card. Tell the user if the raw image itself is too small or blurry to give a good card.
+5. `content/images/` is not in git (the app loads images from the Supabase bucket); remind the user to keep a backup of it.
 
 ### Step 7: Update the docs
 
-- **[vocabulary.md](../../../documents/vocabulary.md):** add the card name to the "Cards" column of every code it uses, add a row to the section 5 table if it causes or waits for an event that chains with other cards, and update the card count in the intro.
+- **[vocabulary.md](../../../documents/vocabulary.md):** run `npm run vocab-doc`; sections 1–8 (including the "Cards" columns) are generated from the card files. By hand: add a row to the section 9 table if the card causes or waits for an event that chains with other cards.
 - **[timing-g.md](../../../documents/timing-g.md):** add the card name to the "Cards that act" column of the timings it acts at.
 - Don't add the card to the sample deck unless the user asks.
 
@@ -149,7 +168,14 @@ npm run typecheck
 npm test
 ```
 
-Both regenerate `src/data/content.json` from `content/` first, so a malformed YAML file fails here.
+Both regenerate `src/data/content.json` from `content/` first, so a malformed YAML file fails here. Failures you will meet:
+- `vocab.test.ts`: a gap missing from `KNOWN_GAPS` (step 4).
+- `cardText.test.ts` (text round trip): every text line needs the `- **Zone:** …` / `  - **Effect:** …` shape or a single keyword line; a zoneless sentence such as "You may have up to sixteen …" is written as a keyword line (`- You may have …`).
+- A test that names a card by its old code, or whose expected result changed because a card's stats changed (e.g. a reprint's Shield): update the test's data, keep what it checks.
+
+### Step 9: Commit
+
+Commit on `main` once the checks pass (for a whole clan, once per set). The message says what changed for the player, including which abilities don't work yet.
 
 ---
 
@@ -170,6 +196,6 @@ The app reads the default set from Supabase, not from `content/`. Tell the user 
 Cover all of these:
 - Files created or changed, with paths
 - Anything unreadable from the image, or guessed/translated (nothing guessed without saying so)
-- Ability codes the engine doesn't support yet, and what happens during play
-- The image check result, and the `npm run typecheck` / `npm test` results
+- Ability codes the engine doesn't support yet, and what happens during play (they are in the card's `notes` and `KNOWN_GAPS`)
+- The image check result (and any card you straightened with `CORNERS`), and the `npm run typecheck` / `npm test` results
 - That `npm run sync-defaults` is needed to publish

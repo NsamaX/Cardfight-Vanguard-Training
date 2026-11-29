@@ -90,7 +90,7 @@ Beta (= Nightmare; the only level players can pick for now). It doesn't ultimate
 | `content/sleeves/`               | Sleeve images, 440×640 |
 
 `<clan>` is the card's `clan` in lowercase with spaces → `-`. **Card code** = the first part of the first `ids` entry
-(`"G-CHB03/S11TH SP"` → `G-CHB03/S11TH`). **Card fields:** `ids`, `name`, `format`, `type`, `trigger`, `grade`, `power`,
+(`"G-TD08/004EN"` → `G-TD08/004EN`, `"BT02/014EN RR"` → `BT02/014EN`). **Card fields:** `ids`, `name`, `format`, `type`, `trigger`, `grade`, `power`,
 `shield`, `critical`, `skill`, `trigger_power`, `race`, `clan`, `abilities` (codes the engine runs: `kind`, `zone`,
 `timing`, `cond`, `cost`, `effect`, optional `follows`), `text` (the real card text in Markdown, grouped by kind), `notes`.
 **Deck fields:** `name`, `format`, `starter` (counted in `main`), `main` (50), `g_zone` (max 16), `sleeve`, `g_sleeve`, `cover`.

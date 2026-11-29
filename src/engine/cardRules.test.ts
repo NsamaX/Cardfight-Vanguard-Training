@@ -132,7 +132,8 @@ describe("ultimate stride: nation", () => {
     expect(db[NIGHT_FOG].nation).toBe("Magallanica");
     expect(db[MEGIDDO].nation).toBe("Magallanica");
     expect(db[SEBREEZE].nation).toBe("all");
-    expect(db[ANGELICA].nation).toBeUndefined();
+    expect(db[ANGELICA].nation).toBe("United Sanctuary");
+    expect(db["G-RC02/002EN"].nation).toBe("United Sanctuary");
   });
 });
 

@@ -41,6 +41,7 @@ CORNERS = {
 SOURCES = {
     "D-PV01-028EN-RR_(Sample).webp": "Light Elemental, Honoly",
     "G-FC03-049EN-RR.webp": "Air Element, Sebreeze",
+    "G-RC02-002EN-ZR.webp": "Zeroth Dragon of Zenith Peak, Ultima",
     "G-RC02-006EN-ZR_(Sample).webp": "Zeroth Dragon of Distant Sea, Megiddo",
     "PR-0255EN.webp": "Light Element, Agleam",
 }

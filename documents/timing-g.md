@@ -28,7 +28,7 @@ No library card acts in these phases. After the draw, the program asks whether t
 | Ride step | Ride onto the vanguard | `ridden-upon(self)`, `enter(VC, self)` | Grenache, Daylight Angel (Forerunner), Nightstorm, Angelica, Guile Shade, Matt, Styx, Forbidden Space Banshee, Nightrunner, Gina, Captain Nightkid, Skeleton Assault Troops Captain, Guiding Zombie, Peter, Pinot Gris, Dianne (Forerunner), Lord of the Seven Seas Nightmist (LB4, not supported yet), Plegeton, Demetria, Blackgick, Supreme Solger, Cocytus, Hades Steersman (from the drop zone) |
 | Stride step | Discard cards as the cost, then put a G unit on the vanguard | `step(stride, own)` | Every G unit, Tommy, Flap Angel (+2 grade when paying the cost), Chad (counts as grade 3) |
 | | After striding | `stride(own)` | Nightrose (Night Fog), Nightrose (Starlight), Angelica, Verthandi, Dianne (from the drop zone) |
-| | The G unit is placed on VC | `enter(VC, self)` | Obadiah, Immortal Galleon, Megiddo, Urth, Jumble Dragon, Goauche |
+| | The G unit is placed on VC | `enter(VC, self)` | Obadiah, Immortal Galleon, Megiddo, Ultima (not supported yet), Urth, Jumble Dragon, Goauche |
 
 ### 4. Main phase
 

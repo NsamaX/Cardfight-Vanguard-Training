@@ -1,0 +1,34 @@
+ids: ["G-RC02/002EN ZR"]
+name: "Zeroth Dragon of Zenith Peak, Ultima"
+format: [G]
+type: g-unit
+grade: 4
+power: "25000+"
+critical: 1
+skill: triple-drive
+race: "Zeroth Dragon"
+clan: "United Sanctuary"
+abilities:
+  - kind: "ULTIMATE STRIDE"
+    timing: "step(stride, own)"
+    cond: ["G-faceup≥3"]
+    cost: ["discard(1, filter=same-name-as-VC)"]
+    effect: ["stride(self)", "remove-G-zone(own, at=return-to-G)"]
+  - kind: "AUTO"
+    timing: "enter(VC, self)"
+    cost: ["CB(2)"]
+    effect: ["search-call(deck, n=4, call=2, to=different, rest=deck-top)", "trigger-all-units(own, until=turn-end)"]
+text: |
+  ### ULTIMATE STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose a card with the same card name as your vanguard from your hand, and discard it
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Timing:** When placed on (VC) | **Cost:** CB2
+    - **Effect:** Search your deck for four cards, shuffle your deck, call two cards from among them to separate (RC), and put the rest on the top of your deck in any order. Until end of turn, choose all of your units for your trigger effects.
+notes: |
+  The clan field holds the nation United Sanctuary, as printed on the card; it can ultimate stride on a Genesis vanguard (content/nations.yaml).
+  The ultimate stride condition (three or more face up cards in the G zone) is the rules' condition (6.6.3), copied from Megiddo; the card's reminder text doesn't print it.
+  Engine gaps: search-call (search four, call two, put the rest on top in any order) and trigger-all-units (trigger effects apply to all our units) don't exist yet, so after paying CB2 nothing happens.

@@ -64,6 +64,6 @@ Notes from past games: `.temp/playtest-notes.md`.
 ## Cards and Images
 
 - `/add-card` skill (`.claude/skills/add-card/`): add a card or sleeve from an image the user placed in `.temp/`.
-- `python tools/clean_images.py` (PyYAML, numpy, Pillow): raw scans in `.temp/` → `content/images/<clan>/`, sleeves in
+- `python tools/clean_images.py` (PyYAML, numpy, Pillow): raw scans in `.temp/` (one file per card in SOURCES, or a whole folder of wiki downloads in FOLDERS) → `content/images/<clan>/`, sleeves in
   `.temp/sleeves/` → `content/sleeves/` (listed in `SOURCES` / `SLEEVES`).
 - `npm run sync-defaults`: upload `content/` to Supabase after a card, deck or image changes.

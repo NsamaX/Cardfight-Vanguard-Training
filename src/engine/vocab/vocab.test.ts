@@ -103,6 +103,8 @@ const KNOWN_GAPS: string[] = [
   "Young Pirate Noble, Pinot Noir #1 ACT: unknown code legion in legion(20000, name(\"Pirate Belle, Pinot Blanc\"))",
   "Young Pirate Noble, Pinot Noir #2 AUTO: unknown timing legion(self)",
   "Cody the Ghostie #1 AUTO: unknown filter not-name(\"Ghostie\") in to-drop(own, from=RC, filter=not-name(\"Ghostie\"))",
+  "Zeroth Dragon of Zenith Peak, Ultima #2 AUTO: unknown code search-call in search-call(deck, n=4, call=2, to=different, rest=deck-top)",
+  "Zeroth Dragon of Zenith Peak, Ultima #2 AUTO: unknown code trigger-all-units in trigger-all-units(own, until=turn-end)",
 ];
 
 describe("vocabulary", () => {
