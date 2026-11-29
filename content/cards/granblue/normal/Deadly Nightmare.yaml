@@ -1,0 +1,24 @@
+ids: ["BT06/031EN R"]
+name: "Deadly Nightmare"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["SB(2)", "retire-own(1, filter=Granblue)"]
+    effect: ["call(self→RC)"]
+text: |
+  ### ACT
+
+  - **Zone:** Drop Zone | **Cost:** SB2, choose one of your <<Granblue>> rear-guards, and retire it
+    - **Effect:** If you have a <<Granblue>> vanguard, call this card to (RC).
+notes: |
+  Check that an ACT with zone drop is offered from the drop zone.

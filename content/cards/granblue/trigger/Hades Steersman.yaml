@@ -1,0 +1,25 @@
+ids: ["BT06/076EN C"]
+name: "Hades Steersman"
+format: [G]
+type: trigger
+trigger: stand
+grade: 0
+power: 3000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "drop"
+    timing: "enter(VC, own, filter=grade-3 & Granblue)"
+    effect: ["call(self→RC, to=same-column)"]
+text: |
+  ### AUTO
+
+  - **Zone:** Drop Zone | **Timing:** When your grade 3 <<Granblue>> is placed on (VC)
+    - **Effect:** You may call this card to (RC) of the same column as that unit.
+notes: |
+  Check that enter(VC, own, filter=…) applies the filter and that an AUTO with zone drop triggers from the drop zone.

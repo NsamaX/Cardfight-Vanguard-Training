@@ -1,0 +1,29 @@
+ids: ["BT06/003EN RRR"]
+name: "Ice Prison Necromancer, Cocytus"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["LB(4)"]
+    effect: ["power(+5000, self, until=battle-end)"]
+  - kind: "AUTO"
+    timing: "enter(VC, self)"
+    cost: ["CB(2)"]
+    effect: ["call(drop→RC, n=1, filter=Granblue)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** LB4 | **Timing:** When this unit attacks a vanguard
+    - **Effect:** This unit gets Power+5000 until end of that battle.
+  - **Timing:** When this unit is placed on (VC) | **Cost:** CB2
+    - **Effect:** You may pay the cost. If you do, choose a <<Granblue>> from your drop zone, and call it to (RC).
+notes: |
+  Engine gap: Limit Break LB(4) doesn't exist yet, so the first ability never activates.

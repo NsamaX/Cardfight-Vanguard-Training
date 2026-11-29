@@ -1,0 +1,24 @@
+ids: ["BT06/069EN C"]
+name: "Dragon Spirit"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "boost(self, filter=name(\"Ice Prison Necromancer, Cocytus\"))"
+    cost: ["SB(1)"]
+    effect: ["power(+5000, boosted, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit boosts a unit named "Ice Prison Necromancer, Cocytus" | **Cost:** SB1
+    - **Effect:** You may pay the cost. If you do, the boosted unit gets Power+5000 until end of that battle.
+notes: |
+  Engine gap: the timing boost(self, …) doesn't exist yet, so the ability never activates.

@@ -1,0 +1,21 @@
+ids: ["BT06/027EN R"]
+name: "Master Swordsman, Nightstorm"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack(self, target=VC)"
+    cond: ["vc-clan(Granblue)"]
+    effect: ["power(+2000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit attacks a vanguard
+    - **Effect:** If you have a <<Granblue>> vanguard, this unit gets Power+2000 until end of that battle.

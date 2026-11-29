@@ -1,0 +1,20 @@
+ids: ["BT06/068EN C"]
+name: "Ripple Banshee"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["power(+2000, other-own, n=1, filter=Granblue, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC)
+    - **Effect:** Choose another of your <<Granblue>>, and that unit gets Power+2000 until end of turn.

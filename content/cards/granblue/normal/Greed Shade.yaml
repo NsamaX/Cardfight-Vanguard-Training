@@ -1,0 +1,24 @@
+ids: ["BT06/077EN C"]
+name: "Greed Shade"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack(self)"
+    cond: ["hand>opp-hand"]
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit attacks
+    - **Effect:** If the number of cards in your hand is greater than your opponent's, this unit gets Power+3000 until end of that battle.
+notes: |
+  Engine gap: comparing hand sizes (hand>opp-hand) doesn't exist yet, so the ability never activates.

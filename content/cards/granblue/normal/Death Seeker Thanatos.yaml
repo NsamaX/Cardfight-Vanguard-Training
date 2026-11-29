@@ -1,0 +1,24 @@
+ids: ["BT06/014EN RR"]
+name: "Death Seeker, Thanatos"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(self, target=VC)"
+    cond: ["vc-clan(Granblue)"]
+    cost: ["CB(1)", "retire-self"]
+    effect: ["call(drop→RC, n=1, filter=Granblue & not-same-name)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit's attack hits a vanguard | **Cost:** CB1, retire this unit
+    - **Effect:** If you have a <<Granblue>> vanguard, you may pay the cost. If you do, choose a <<Granblue>> other than a card named "Death Seeker, Thanatos" from your drop zone, and call it to (RC).
+notes: |
+  Engine gap: the cost retire-self doesn't exist yet, so the ability never activates.

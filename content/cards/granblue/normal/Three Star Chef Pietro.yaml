@@ -1,0 +1,22 @@
+ids: ["BT06/030EN R"]
+name: "Three Star Chef, Pietro"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack-hit(self, target=VC)"
+    cond: ["vc-clan(Granblue)"]
+    effect: ["CC(1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit's attack hits a vanguard
+    - **Effect:** If you have a <<Granblue>> vanguard, choose a card from your damage zone, and turn it face up.

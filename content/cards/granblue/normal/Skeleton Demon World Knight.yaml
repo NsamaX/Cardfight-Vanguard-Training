@@ -1,0 +1,25 @@
+ids: ["BT06/028EN R"]
+name: "Skeleton Demon World Knight"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Skeleton"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "phase-start(ride, own)"
+    cond: ["opp-vc-grade≥3"]
+    cost: ["discard(1, filter=Granblue)"]
+    effect: ["ride(drop→VC, n≤1, filter=name(\"Ice Prison Necromancer, Cocytus\"))", "no-normal-ride(if=rode)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** At the beginning of your ride phase | **Cost:** Choose a <<Granblue>> from your hand, and discard it
+    - **Effect:** If your opponent has a grade 3 or greater vanguard, you may pay the cost. If you do, you may choose a card named "Ice Prison Necromancer, Cocytus" from your drop zone, and ride it. If you rode, you cannot normal ride during that ride phase.
+notes: |
+  Engine gaps: riding from the drop zone (ride), no-normal-ride, and the condition rode don't exist yet, so nothing is ridden.

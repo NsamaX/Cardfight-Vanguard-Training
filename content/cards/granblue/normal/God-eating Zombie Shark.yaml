@@ -1,0 +1,22 @@
+ids: ["BT06/061EN C"]
+name: "God-eating Zombie Shark"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Zombie"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "boosted(self, by=Granblue)"
+    effect: ["power(+2000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit is boosted by a <<Granblue>>
+    - **Effect:** This unit gets Power+2000 until end of that battle.
+notes: |
+  Engine gap: the timing boosted(self, by=…) doesn't exist yet, so the ability never activates.

@@ -1,0 +1,21 @@
+ids: ["BT06/066EN C"]
+name: "Child Frank"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Workeroid"
+clan: "Granblue"
+abilities:
+  - kind: "ACT"
+    zone: "VC/RC"
+    cost: ["CB(1)"]
+    effect: ["power(+1000, self, until=turn-end)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC/RC | **Cost:** CB1
+    - **Effect:** This unit gets Power+1000 until end of turn.

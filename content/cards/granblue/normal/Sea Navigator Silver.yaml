@@ -1,0 +1,24 @@
+ids: ["BT06/064EN C"]
+name: "Sea Navigator, Silver"
+format: [G]
+type: normal
+grade: 2
+power: 7000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack-hit(self, target=VC)"
+    cond: ["count-rc(Granblue & not-self)≥4"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit's attack hits a vanguard
+    - **Effect:** If you have four or more other <<Granblue>> rear-guards, draw a card.
+notes: |
+  Engine gap: the counter count-rc (our rear-guards matching a filter) doesn't exist yet, so the ability never draws.

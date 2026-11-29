@@ -1,0 +1,22 @@
+ids: ["BT06/070EN C"]
+name: "Undead Pirate of the Cursed Rifle"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack(self)"
+    cost: ["discard(1)"]
+    effect: ["power(+4000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit attacks | **Cost:** Choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, this unit gets Power+4000 until end of that battle.

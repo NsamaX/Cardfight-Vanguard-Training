@@ -1,0 +1,38 @@
+ids: ["BT06/062EN C"]
+name: "Stormride Ghost Ship"
+format: [G]
+type: normal
+grade: 2
+power: 11000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Restraint)"]
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "enter(RC, own, from=drop, filter=Granblue)"
+    effect: ["lose-ability(self, Restraint, until=turn-end)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "boosted(self, by=Granblue)"
+    effect: ["power(+5000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When your <<Granblue>> is placed on (RC) from the drop zone
+    - **Effect:** This unit loses "Restraint" until end of turn.
+  - **Zone:** VC | **Timing:** When this unit is boosted by a <<Granblue>>
+    - **Effect:** This unit gets Power+5000 until end of that battle.
+
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** Restraint (This unit cannot attack.)
+notes: |
+  Engine gaps: Restraint is only a placeholder keyword (the unit can still attack), and lose-ability and boosted(self, by=…) don't exist yet, so the +5000 never applies.
+  Check that enter(RC, own, from=drop, filter=…) triggers for any of our units called from the drop zone.

@@ -1,0 +1,31 @@
+ids: ["BT06/071EN C"]
+name: "Captain Nightkid"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Vampire"
+clan: "Granblue"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=Granblue)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["CB(1)", "soul-in(self)"]
+    effect: ["search(deck→drop, n≤1, filter=Granblue, look=top-10)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When another <<Granblue>> rides this unit
+    - **Effect:** You may call this card to (RC).
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** CB1, put this unit into your soul
+    - **Effect:** Look at up to ten cards from the top of your deck, search for up to one <<Granblue>> from among them, put it into your drop zone, and shuffle your deck.
+notes: |
+  Check that ridden-upon(self) accepts by= (the riding card must be <<Granblue>>); otherwise it works like Forerunner for any clan.

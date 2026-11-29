@@ -1,0 +1,32 @@
+ids: ["BT06/013EN RR"]
+name: "Deadly Swordmaster"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Ghost"
+clan: "Granblue"
+abilities:
+  - kind: "CONT"
+    zone: "VC/RC"
+    cond: ["own-non-clan(Granblue)"]
+    effect: ["power(-2000, self)"]
+  - kind: "ACT"
+    zone: "drop"
+    cond: ["vc-grade≥2", "vc-clan(Granblue)"]
+    cost: ["retire-own(1, filter=name(\"Deadly Spirit\"))", "retire-own(1, filter=name(\"Deadly Nightmare\"))"]
+    effect: ["ride(self)"]
+text: |
+  ### ACT
+
+  - **Zone:** Drop Zone | **Cost:** Choose a unit named "Deadly Spirit" and a unit named "Deadly Nightmare" from your (RC), and retire them
+    - **Effect:** If you have a grade 2 or greater <<Granblue>> vanguard, ride this card.
+
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** If you have a non-<<Granblue>> vanguard or rear-guard, this unit gets Power-2000.
+notes: |
+  Engine gaps: the condition own-non-clan (a non-Granblue unit on our field) and ride(self) from the drop zone don't exist yet. The CONT never applies; the ACT can't be used.
