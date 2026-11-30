@@ -3,7 +3,22 @@
 What Claude can run in this project to play, test and inspect the game without a browser. All are run from the project
 root; each `npm run` script regenerates `src/data/content.json` first.
 
-## Sandbox — test card abilities
+## Skill check — every card at once
+
+`npm run check-skills [-- <name part>]` (`src/cardcheck/`). For each AUTO and ACT ability, builds a board from the card file
+alone (filler cards with no abilities, plus real cards its filters ask for), meets its conditions and costs, sets it off with
+real actions (call, ride, stride, attack, guard; a card moved by "some effect" for drop / soul / retire timings), and plays
+every answer to its questions. Cases per ability: it triggers; it triggers on the opponent's turn (timings that don't need our
+turn); it doesn't when one condition fails or one cost can't be paid. After every step it checks: no crash or refused offered
+answer, no card lost or duplicated, every choice can be answered, forced abilities don't wait for a click, the next button
+isn't a phase step on the non-turn player's decision.
+
+- Report: `.temp/skill-check.md`, problems grouped by cause (one fix often clears many abilities), then the abilities it
+  couldn't set up or play fully: look at those in the sandbox.
+- It checks that abilities run and the game stays playable, not that an effect's numbers match the card text.
+- Not checked yet: CONT, STRIDE, G GUARDIAN, ULTIMATE STRIDE abilities.
+
+## Sandbox — test card abilities by hand
 
 `scripts/sandbox.ts`. Set up any board from a scenario file, then play both sides; the user watches live at
 http://localhost:3000/?sandbox (dev server only; the page polls `.temp/sandbox.json` through `/api/sandbox` every second
@@ -58,7 +73,8 @@ Notes from past games: `.temp/playtest-notes.md`.
 
 | Command | What it checks |
 | ------- | -------------- |
-| `npm test` | Every test (engine rules, cards, bot, board, online) |
+| `npm test` | Every test (engine rules, bot, board, online, the skill check itself) |
+| `npm run check-skills` | Every card's AUTO/ACT abilities (see Skill check) |
 | `npm run typecheck` | `src/` only; scripts need a temporary tsconfig that includes them |
 
 ## Cards and Images

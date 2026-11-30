@@ -18,6 +18,8 @@
     "combos": "vite-node scripts/combos.ts --",
     "precheck-cards": "npm run content",
     "check-cards": "vite-node scripts/check-cards.ts",
+    "precheck-skills": "npm run content",
+    "check-skills": "node scripts/vite-node.mjs scripts/check-skills.ts --",
     "prevocab-doc": "npm run content",
     "vocab-doc": "vite-node scripts/vocab-doc.ts",
     "prechains": "npm run content",

@@ -27,6 +27,7 @@ signed-in players (Google) get their own copy of it in Supabase. What the app do
 | `src/hooks/`            | Screen state: `useBoard` (clicks → engine actions), `useLibrary` (load/save cards, decks, sleeves), `useMatch` (online lockstep), `useAuth`, `useCardFlight` (card animations) |
 | `src/lib/`              | Non-React helpers: board rules (`board.ts`), deck editing, ability drafts and the code picker for the card editor, card text ↔ plain text (`cardText.ts`), settings, Supabase access (`library.ts`, `online.ts`, `supabase.ts`), image resizing |
 | `src/engine/`           | Game state and rules: phases and actions (`game.ts`), ability resolver (`abilities.ts`), CONT and card-driven rules (`cont.ts`), code parser (`code.ts`), ability vocabulary (`vocab/`), shared types (`types.ts`) |
+| `src/cardcheck/`        | The skill check: every AUTO/ACT set off on a board built from its card file, every answer played, the game must stay playable |
 | `src/bot/`              | The bot: rules (`policy.ts`), search (`search.ts`), evaluation, `arena.ts` (bot vs bot), `lab/` (combo lab boards and search) |
 | `src/data/`             | In-memory card registry (bundled set, replaced by the Supabase library at runtime), default decks, deck validation, sleeves |
 | `src/replay/`           | Replay format (`types.ts`), playback (`play.ts`), guest storage |
@@ -124,6 +125,7 @@ Restart the dev server after editing content files.
 | `npm run combos -- <deck>`    | Strongest turns of a deck, by playing them with the engine |
 | `npm run chains`              | Combo chains from the ability codes |
 | `npm run check-cards`         | Ability codes in `content/cards/` the engine doesn't run |
+| `npm run check-skills`        | Every card's AUTO/ACT abilities played on a board built for each (report in `.temp/skill-check.md`) |
 | `npm run vocab-doc`           | Regenerate sections 1–8 of `documents/vocabulary.md` |
 
 ---
@@ -132,7 +134,8 @@ Restart the dev server after editing content files.
 
 - **UI text:** add the key to `src/i18n/en.ts` and `ja.ts` (typecheck fails if they differ). Engine and lib use
   `msg("key", {...})` / `throw new RuleError("key", {...})`; components use `const t = useT()`.
-- **A rule or card bug** gets a test in `src/engine/*.test.ts` with the fix.
+- **A rule bug** gets a test in `src/engine/*.test.ts` with the fix. **A card bug** isn't tested card by card: fix it, then
+  `npm run check-skills`; a bug that check can't see becomes a new check in `src/cardcheck/` (it then covers every card).
 - **Commits** go on `main`; the message says what changed for the player.
 
 ---

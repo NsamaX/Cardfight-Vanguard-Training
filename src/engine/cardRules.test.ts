@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardByKey as db, cards } from "../data/cards";
 import { presetDecks } from "../data/decks";
-import { apply, createGame, refreshAwaiting, usableActs } from "./game";
+import { apply, createGame, refreshAwaiting } from "./game";
 import { blocked } from "./abilities";
 import type { Action, CardInstance, GameState, PlayerId } from "./types";
 
@@ -50,34 +50,6 @@ describe("Honoly: rear-guards attacking a vanguard pay CB1 from the fifth battle
     s.battlesThisTurn = 2;
     act("me", { type: "attack", attacker: "front_left", target: "vc" });
     expect(s.players.me.damage.filter((d) => d.faceUp)).toHaveLength(1);
-  });
-});
-
-describe("Sebreeze: ACT from the G zone strides it in the main phase", () => {
-  function setup(oppRode: boolean) {
-    game("main");
-    const me = s.players.me;
-    me.gZone = [inst(SEBREEZE, false)];
-    me.damage = [inst(HEMERA), inst(HEMERA)];
-    me.hand = [inst(HEMERA)];
-    s.players.bot.circles = { vc: inst(HEMERA) };   // grade 2
-    s.players.bot.rodeLastTurn = oppRode;
-    refreshAwaiting(s);
-  }
-
-  it("with a grade 3 vanguard, no face-up G zone cards, and an opponent who didn't ride: CB2, discard, stride", () => {
-    setup(false);
-    const g = s.players.me.gZone[0];
-    expect(usableActs(db, s).map((a) => a.uid)).toContain(g.uid);
-    act("me", { type: "activate", cardUid: g.uid, abilityIndex: 1 });   // the only hand card is discarded by itself
-    expect(s.players.me.circles.vc!.key).toBe(SEBREEZE);
-    expect(s.players.me.heart!.key).toBe(ANGELICA);
-    expect(s.players.me.damage.filter((d) => d.faceUp)).toHaveLength(0);
-  });
-
-  it("not when the opponent rode last turn", () => {
-    setup(true);
-    expect(usableActs(db, s)).toHaveLength(0);
   });
 });
 

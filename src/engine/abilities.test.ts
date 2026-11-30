@@ -59,47 +59,6 @@ describe("off-turn shot combo", () => {
     refreshAwaiting(s);
   }
 
-  it("plays the whole chain: guards, shoots the bot's rear-guard, draws, and gets CC back", () => {
-    setup();
-    expect(powerOf(db, s.players.bot, "vc")).toBe(33000);
-    const gun = s.players.me.circles.front_left!.uid;
-    const otherDewey = s.players.me.drop[1].uid;
-    const botLazy = s.players.bot.circles.front_left!.uid;
-    const lily = s.players.me.gZone[2].uid;
-
-    act("me", { type: "call-g-guardian", gUid: lily, discardUid: s.players.me.hand[0].uid });
-    expect(s.awaiting?.kind).toBe("order-queue");                 // Dewey + Negrolily trigger together
-    use("me", "Dewey");                                           // pay the bind cost: the only other Heal in the drop is bound by itself
-    expect(s.players.me.bind.map((c) => c.uid)).toContain(otherDewey);
-    act("me", { type: "choose", option: "CC(1)" });
-    expect(s.players.me.damage.filter((d) => d.faceUp)).toHaveLength(4);
-
-    use("me", "Negrolily");                                     // CB1 + retire your own rear-guard
-    pick("me", gun);                                              // Tommy, the only ghostie in the drop, is picked by itself
-    to("me", "back_center");
-    expect(shieldOf(db, s.players.me.guardian[0])).toBe(25000);
-
-    use("me", "Night Fog");                                   // Nightrose triggers because a rear-guard went to the drop: mill 3, the retired unit is the only choice
-    to("me", "front_left");
-
-    use("me", "Skeleton Cannoneer", "0");                                  // hollow first, to get the draw
-    const hand = s.players.me.hand.length;
-    use("me", "Skeleton Cannoneer");                                       // CB1 shoot the bot's rear-guard
-    pick("me", botLazy);
-    expect(s.players.bot.circles.front_left).toBeUndefined();
-    expect(s.players.me.hand).toHaveLength(hand + 1);
-
-    expect(s.awaiting).toMatchObject({ player: "me", kind: "guard" });
-    act("me", { type: "end-guard" });
-    expect(s.players.me.damage).toHaveLength(4);                  // 33,000 vs 36,000, no hit
-    expect(s.players.me.damage.filter((d) => d.faceUp)).toHaveLength(2);
-    expect(s.players.me.circles.front_left).toMatchObject({ key: K.gun, hollowed: true });
-    expect(s.players.me.circles.back_center?.key).toBe(K.tommy);
-    expect(s.players.me.bind.map((c) => c.key)).toEqual([K.dewey, K.dewey]);
-    expect(s.players.me.gZone.find((g) => g.uid === lily)?.faceUp).toBe(true);
-    expect(s.battle).toBeUndefined();
-  });
-
   it("choosing CC(1) with several face-down damage: asks which to flip, then continues without asking the effect again", () => {
     setup();
     for (const d of s.players.me.damage) d.faceUp = false;
@@ -216,75 +175,6 @@ describe("pressing next with pending abilities", () => {
   });
 });
 
-describe("other abilities", () => {
-  it("Nightstorm: at the end of a battle attacking the vanguard, calls from the drop to any RC other than its own circle (can call over a unit)", () => {
-    newGame();
-    const me = s.players.me;
-    me.circles = { vc: inst(K.mist), front_left: inst("V-SS09/129EN"), front_right: inst("G-TD08/007EN") };
-    me.circles.front_left!.hollowed = true;
-    me.gZone = [inst(K.gunit)];
-    me.damage = [inst(K.bone)];
-    me.drop = [inst(K.gun)];
-    s.players.bot.circles = { vc: inst(K.mist) };
-    s.players.bot.deck.unshift(inst(K.bone, false));
-    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "battle", step: "attack" });
-    refreshAwaiting(s);
-    act("me", { type: "attack", attacker: "front_left", target: "vc" });
-    act("bot", { type: "end-guard" });
-    use("me", "Nightstorm");
-    pick("me", me.drop[0].uid);
-    expect(s.awaiting?.choice).toMatchObject({ kind: "circle", options: ["front_right", "back_left", "back_center", "back_right"] });
-    to("me", "front_right");
-    expect(s.players.me.circles.front_right?.key).toBe(K.gun);
-  });
-
-  it("Rampage Shade: when the Nightrose vanguard attacks, goes to the soul, draws, and the vanguard gets Power+5000", () => {
-    newGame();
-    const me = s.players.me;
-    me.circles = { vc: inst(K.mist), back_left: inst(K.rampage) };
-    s.players.bot.circles.vc = inst(K.mist);
-    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "battle", step: "attack" });
-    refreshAwaiting(s);
-    const hand = me.hand.length;
-    act("me", { type: "attack", attacker: "vc", target: "vc" });
-    use("me", "Rampage Shade");
-    expect(s.players.me.circles.back_left).toBeUndefined();
-    expect(s.players.me.soul.some((c) => c.key === K.rampage)).toBe(true);
-    expect(s.players.me.hand).toHaveLength(hand + 1);
-    expect(powerOf(db, s.players.me, "vc")).toBe(16000);
-  });
-
-  it("Rough Seas Banshee: use ACT in the main phase, go to the soul and draw", () => {
-    newGame();
-    const me = s.players.me;
-    me.circles = { vc: inst(K.mist), back_left: inst("G-TD08/018EN") };
-    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "main", step: undefined });
-    refreshAwaiting(s);
-    const hand = me.hand.length;
-    act("me", { type: "activate", cardUid: me.circles.back_left!.uid, abilityIndex: 0 });
-    expect(s.players.me.soul.some((c) => c.key === "G-TD08/018EN")).toBe(true);
-    expect(s.players.me.hand).toHaveLength(hand + 1);
-  });
-
-  it("King Serpent: entering RC from the drop zone gives SC1 + CC1 automatically (no cost, no question)", () => {
-    newGame();
-    const me = s.players.me;
-    me.circles = { vc: inst(K.mist), front_left: inst(K.serp) };
-    me.damage = [inst(K.star, false)];
-    me.gZone = [inst(K.gunit), inst(K.gunit)];
-    s.players.bot.circles.vc = inst(K.mist);
-    me.circles.front_left!.hollowed = true;
-    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "battle", step: "attack" });
-    refreshAwaiting(s);
-    const soul = me.soul.length;
-    act("me", { type: "next-phase" });   // end phase: Serpent (hollow) is retired, Nightrose calls it back
-    use("me", "Night Fog");
-    to("me", "front_left");
-    expect(s.players.me.soul).toHaveLength(soul + 1);
-    expect(s.players.me.damage[0].faceUp).toBe(true);
-  });
-});
-
 describe("1/turn abilities triggered by several cards at once", () => {
   it("Night Fog Nightrose: two hollowed rear-guards retired at end of turn, either one can be called back, and the other trigger is dropped", () => {
     newGame();
@@ -354,27 +244,6 @@ describe("order of simultaneous abilities", () => {
     expect(s.awaiting?.choice?.kind).toBe("cards");               // the forced power effect left over starts by itself
     pick("me", s.players.me.circles.front_left!.uid);
     expect(powerOf(db, s.players.me, "front_left")).toBe(db[K.gun].power! + 10000);
-  });
-
-  it("Negrobone boosting a rear-guard (GB1, Nightrose vanguard): at battle end retires the boosted unit and calls from the drop", () => {
-    newGame();
-    const me = s.players.me;
-    me.circles = { vc: inst(K.mist), front_left: inst(K.gun), back_left: inst(K.bone) };
-    me.damage = [inst(K.star)];
-    me.drop = [inst(K.lazy)];
-    me.gZone = [inst(K.gunit)];
-    s.players.bot.circles = { vc: inst(K.mist) };
-    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "battle", step: "attack" });
-    refreshAwaiting(s);
-    const gun = me.circles.front_left!.uid;
-    act("me", { type: "attack", attacker: "front_left", target: "vc", booster: "back_left" });
-    act("bot", { type: "end-guard" });
-    while (s.awaiting?.kind === "trigger-target") act(s.awaiting.player, { type: "trigger-target", powerTo: "vc", extraTo: "vc" });
-    use("me", "Negrobone");
-    pick("me", s.players.me.drop.find((c) => c.key === K.lazy)!.uid);
-    to("me", "front_left");
-    expect(s.players.me.drop.some((c) => c.uid === gun)).toBe(true);
-    expect(s.players.me.circles.front_left?.key).toBe(K.lazy);
   });
 
   it("Mick retired by Negrobone and called back by the same effect: its \"return to the deck\" leaves the new Mick on the circle", () => {

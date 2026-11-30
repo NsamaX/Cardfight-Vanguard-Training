@@ -82,6 +82,21 @@ export function apply(db: CardDB, state: GameState, player: PlayerId, action: Ac
   return { state: s, events: out, moves };
 }
 
+// A change made by a tool rather than a player's action (e.g. a card moved as some other card's effect would move it),
+// run as one engine step: the abilities it sets off and the rest of the game settle as after an action
+export function applyChange(db: CardDB, state: GameState, change: (s: GameState, out: Out) => void): Result {
+  const s: GameState = cloneState(state);
+  const out: Out = [];
+  const { moves } = collectMoves(() => {
+    refreshContinuous(db, s);
+    change(s, out);
+    settle(db, s, out, RESUME);
+    refreshContinuous(db, s);
+    refreshAwaiting(s);
+  });
+  return { state: s, events: out, moves };
+}
+
 type Handler<T extends Action["type"]> = (db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type: T }>, out: Out) => void;
 
 const HANDLERS: { [T in Action["type"]]: Handler<T> } = {

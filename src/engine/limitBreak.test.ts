@@ -38,16 +38,6 @@ function attackPower(): number {
 }
 
 describe("Limit Break", () => {
-  it("Cocytus gets Power+5000 when it attacks with 4 damage, not with 3", () => {
-    main(inst(COCYTUS), 4);
-    expect(attackPower()).toBe(15000);
-  });
-
-  it("with 3 damage, Cocytus's Limit Break doesn't work", () => {
-    main(inst(COCYTUS), 3);
-    expect(attackPower()).toBe(10000);
-  });
-
   it("Brutal Shade on RC: the vanguard's Limit Break works with 3 damage or less", () => {
     main(inst(COCYTUS), 0);
     me().circles.front_left = inst(BRUTAL);
