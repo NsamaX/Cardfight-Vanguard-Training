@@ -153,7 +153,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     board.setState(undealt(initial, true));
     setTimeout(() => board.setState(initial), MOVE_MS);
   }, [started]);
-  const next = nextLabel(s);
+  const next = nextLabel(s, db);
   const question = board.question();
   const showNext = started && !deckOpen && !board.mulligan && !question && !board.botTurn && !view && !(online && s.winner);
   const step = showNext ? stepText(s) : undefined;
@@ -219,7 +219,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {view && <div className="panel-foot replay-foot">{view.foot}</div>}
       </LogPanel>
       <CardHover.Provider value={board.setHover}>
-      <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}${board.focusSources ? " focus-sources" : ""}` : undefined}>
+      <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}` : undefined}>
         <GameMenu items={menuItems} label={t("btn.menu")} board={mainRef} home={menuHome} layout={`${viewSet.layout} ${viewSet.boardOnly}`} />
         {hand(other(bottom))}
         {side(other(bottom))}

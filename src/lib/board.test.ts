@@ -68,3 +68,23 @@ describe("next button on the other player's abilities", () => {
     expect(nextLabel(s)).toBe("next.toMain");
   });
 });
+
+describe("riding over the starter", () => {
+  it("with Forerunner pending, the button says Main: it declines the call (the starter stays in the soul) and goes on to the main phase", () => {
+    const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
+    let s: GameState = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
+    s = apply(db, s, "me", { type: "mulligan", returnUids: [] }).state;
+    s = apply(db, s, "bot", { type: "mulligan", returnUids: [] }).state;
+    if (s.queue.length) s = apply(db, s, "me", { type: "decline-queue", index: 0 }).state;
+    const starter = s.players.me.circles.vc!;
+    const g1 = s.players.me.deck.find((c) => db[c.key].grade === 1 && db[c.key].type === "normal")!;
+    s.players.me.deck = s.players.me.deck.filter((c) => c !== g1);
+    s.players.me.hand.push({ ...g1, faceUp: true });
+    s = apply(db, s, "me", { type: "ride", uid: g1.uid }).state;
+    expect(s.awaiting?.kind).toBe("order-queue");
+    expect(nextLabel(s, db)).toBe("next.toMain");
+    s = apply(db, s, "me", { type: "pass-queue" }).state;
+    expect(s.phase).toBe("main");
+    expect(s.players.me.soul.map((c) => c.uid)).toContain(starter.uid);
+  });
+});

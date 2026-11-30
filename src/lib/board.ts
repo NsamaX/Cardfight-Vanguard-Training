@@ -1,5 +1,5 @@
 // Board-screen rules (pure functions, no React): which circles are clickable, battle numbers, and finding the card being viewed
-import { BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, canBoost as cardBoosts, canIntercept as cardIntercepts, circleMsg, isG, other, powerOf, shieldOf, vcGrade, type CardDB } from "../engine/rules";
+import { BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, bothVanguardsGrade3, canBoost as cardBoosts, canIntercept as cardIntercepts, circleMsg, isG, other, powerOf, shieldOf, vcGrade, type CardDB } from "../engine/rules";
 import { abilityTag, locate, playerMsg, pull } from "../engine/state";
 import type { CardInstance, Choice, Circle, GameEvent, GameState, PlayerId } from "../engine/types";
 import { msg, type Msg, type MsgKey } from "../i18n/msg";
@@ -100,12 +100,15 @@ const NEXT_LABEL: Record<string, MsgKey> = {
   "draw:": "btn.none", "ride:ride": "btn.none", "ride:stride": "btn.none", "main:": "next.toBattle", "battle:attack": "next.endTurn",
   "battle:guard": "next.noMoreGuard",
 };
-export function nextLabel(s: GameState): MsgKey | undefined {
+export function nextLabel(s: GameState, db?: CardDB): MsgKey | undefined {
   if (s.awaiting?.kind === "guard" || (s.awaiting?.kind === "order-queue" && s.battle && s.step === "guard")) return NEXT_LABEL["battle:guard"];
   if (s.awaiting?.kind !== "next-phase" && s.awaiting?.kind !== "order-queue") return undefined;
   // The other player's abilities waiting during this turn: the button only skips them, it doesn't move the turn on
   if (s.awaiting.player !== s.turnPlayer) return "btn.none";
   if (stepKey(s) === "ride:stride" && s.strodeThisTurn) return "next.toMain";                // already strode, not a skip
+  // Just rode with an ability pending (e.g. the starter's Forerunner): the button declines it and the turn goes on to the main
+  // phase (the stride step first when both vanguards are grade 3)
+  if (stepKey(s) === "ride:ride" && s.rodeThisTurn && s.awaiting.kind === "order-queue" && db && !bothVanguardsGrade3(db, s)) return "next.toMain";
   if (stepKey(s) === "ride:ride" && s.rodeThisTurn) return "next.afterRide";                  // an effect took the normal ride (no-normal-ride)
   if (stepKey(s) === "main:" && s.turn === 1) return NEXT_LABEL["battle:attack"];                     // no battle on the first turn
   return NEXT_LABEL[stepKey(s)];

@@ -16,6 +16,10 @@ const flights = new WeakMap<HTMLElement, HTMLElement>();
 // The ghost is position: fixed inside the board (main), so it isn't clipped by the source/target zone and floats above other cards,
 // but stays under dialogs (.veil), which sit in the same isolated layer
 // look: the ghost's appearance (unset = the card's look at its new place) delay: wait before flying; meanwhile the ghost stays at the old place
+// A short slide within one circle (a soul card peeking out beside VC, or going back under it) stays inside the circle, under
+// the cards there, and is quick: the vanguard riding on or leaving covers it, as a real card goes under the vanguard
+const slides = (el: HTMLElement, from: Spot, to: Spot) => !!el.closest(".slot") && Math.hypot(from.x - to.x, from.y - to.y) < el.offsetWidth;
+
 function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, delay = 0) {
   const w = el.offsetWidth, h = el.offsetHeight;
   const ghost = look.cloneNode(true) as HTMLElement;
@@ -24,8 +28,15 @@ function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, dela
   ghost.classList.add("ghost");
   const css = getComputedStyle(el);
   for (const v of ["--sleeve", "--g-sleeve"]) ghost.style.setProperty(v, css.getPropertyValue(v));
-  Object.assign(ghost.style, { left: `${to.x - w / 2}px`, top: `${to.y - h / 2}px`, width: `${w}px`, height: `${h}px` });
-  (el.closest("main") ?? document.body).appendChild(ghost);
+  const slot = slides(el, from, to) ? el.closest<HTMLElement>(".slot") : undefined;
+  if (slot) {
+    const r = slot.getBoundingClientRect();
+    Object.assign(ghost.style, { position: "absolute", zIndex: "auto", left: `${to.x - w / 2 - r.left}px`, top: `${to.y - h / 2 - r.top}px`, width: `${w}px`, height: `${h}px` });
+    slot.prepend(ghost);
+  } else {
+    Object.assign(ghost.style, { left: `${to.x - w / 2}px`, top: `${to.y - h / 2}px`, width: `${w}px`, height: `${h}px` });
+    (el.closest("main") ?? document.body).appendChild(ghost);
+  }
   flights.get(el)?.remove();
   flights.set(el, ghost);
   el.style.visibility = "hidden";
@@ -33,7 +44,7 @@ function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, dela
   const anim = ghost.animate([
     { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)${turn(from.turned)}` },
     { transform: `translate(0px, 0px)${turn(to.turned)}` },
-  ], { duration: MOVE_MS, delay, easing: MOVE_EASE, fill: "both" });
+  ], { duration: slot ? FLIP_MS : MOVE_MS, delay: slot ? 0 : delay, easing: MOVE_EASE, fill: "both" });
   const done = () => {
     ghost.remove();
     if (flights.get(el) !== ghost) return;
@@ -97,7 +108,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
       else flying.push({ el, from, now, look, uid });
     }
     // Each step starts once the last step in which something flew has landed (cards entering the hand fly in Hand, and count too)
-    const shown = new Set([...flying.map((f) => f.uid), ...(moves ?? []).filter((m) => m.to === "hand" && inHand.has(m.uid) && !prevHand.has(m.uid)).map((m) => m.uid)]);
+    const shown = new Set([...flying.filter((f) => !slides(f.el, f.from, f.now)).map((f) => f.uid), ...(moves ?? []).filter((m) => m.to === "hand" && inHand.has(m.uid) && !prevHand.has(m.uid)).map((m) => m.uid)]);
     const delay = new Map<string, number>();
     let start = 0, clock = 0;
     moves?.forEach((m, i) => {

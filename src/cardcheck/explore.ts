@@ -53,7 +53,7 @@ export function explore(db: CardDB, plan: Plan): Explored {
     const { s, step, path } = stack.pop()!;
     out.nodes++;
     watch(s);
-    check(s, uids, path, find, name);
+    check(db, s, uids, path, find, name);
     if (s.winner || !s.awaiting || path.length > MAX_DEPTH) { if (path.length > MAX_DEPTH) out.capped = true; continue; }
     const d = s.awaiting;
     const branches: { label: string; run: () => Result; step: number; scripted?: boolean }[] = [];
@@ -132,7 +132,7 @@ function describe(s: GameState, p: string, a: Action, name: (s: GameState, uid: 
 
 // ---------- What must hold in every state ----------
 
-function check(s: GameState, uids: string, path: string[], find: (k: string, d: string, p: string[]) => void, name: (s: GameState, uid: string) => string) {
+function check(db: CardDB, s: GameState, uids: string, path: string[], find: (k: string, d: string, p: string[]) => void, name: (s: GameState, uid: string) => string) {
   const now = allUids(s);
   if (new Set(now).size !== now.length) find("cards", `a card is in two places: ${now.filter((u, i) => now.indexOf(u) !== i).map((u) => name(s, u)).join(", ")}`, path);
   else if ([...now].sort().join(",") !== uids) find("cards", `cards lost or created (${now.length} cards, expected ${uids.split(",").length})`, path);
@@ -156,6 +156,6 @@ function check(s: GameState, uids: string, path: string[], find: (k: string, d: 
     const alone = open.filter((e) => !e.optional && !open.some((o) => o !== e && o.moment === e.moment));
     if (alone.length || (open.length === 1 && !open[0].optional)) find("forced-click", `a forced ability that didn't trigger together with another waits for a click: ${(alone.length ? alone : open).map((e) => e.label).join(", ")}`, path);
   }
-  const label = nextLabel(s);
+  const label = nextLabel(s, db);
   if (d.player !== s.turnPlayer && label && PHASE_LABELS.has(label)) find("button", `the ${d.player} side (not the turn player) is shown the "${label}" button while deciding ${d.kind}`, path);
 }
