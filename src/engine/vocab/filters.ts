@@ -68,6 +68,21 @@ export function cardMatches(card: Card, flt: string, env: FilterEnv): boolean {
 // Would these cards together satisfy the filter's set rules? (choosing one card at a time: only offer cards that keep the set valid)
 export const setOk = (cards: Card[], flt: string) => filterTerms(flt).every((t) => !SET_RULES[t] || SET_RULES[t].ok(cards));
 
+// Indexes of `size` cards that together satisfy the filter's set rules (the first such set in list order), or undefined
+export function findSet(cards: Card[], flt: string, size: number): number[] | undefined {
+  const pick: number[] = [];
+  const go = (from: number): boolean => {
+    if (pick.length === size) return true;
+    for (let i = from; i <= cards.length - (size - pick.length); i++) {
+      pick.push(i);
+      if (setOk(pick.map((k) => cards[k]), flt) && go(i + 1)) return true;
+      pick.pop();
+    }
+    return false;
+  };
+  return go(0) ? pick : undefined;
+}
+
 export function checkSet(cards: Card[], flt: string) {
   for (const t of filterTerms(flt)) {
     const rule = SET_RULES[t];

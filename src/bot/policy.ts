@@ -4,6 +4,7 @@ import { gGuardianBlocked, usableActs } from "../engine/game";
 import { actAt } from "../engine/abilities";
 import { attackTaxes, guardMin, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { parseCode } from "../engine/code";
+import { findSet, setOk } from "../engine/vocab/filters";
 import {
   BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, bothVanguardsGrade3, canBoost, canIntercept, criticalOf, driveOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, shieldOf, triggerPower, vcGrade,
   type CardDB,
@@ -812,7 +813,16 @@ function selectTarget(db: CardDB, s: GameState, p: PlayerId): Action {
     default: uids = top(() => 0, Math.max(c.min, Math.min(1, c.max)));
   }
   if (uids.length < c.min) uids = [...uids, ...c.options.filter((u) => !uids.includes(u))].slice(0, c.min);
-  return { type: "select-target", uids: uids.slice(0, c.max) };
+  uids = uids.slice(0, c.max);
+  // A set rule in the filter (same-grade, different-grades): keep the preferred cards first, but choose a set the rule accepts
+  const flt = op?.named.filter ?? "";
+  const cardOf = (u: string) => db[locate(s, u)!.inst.key];
+  if (flt && uids.length && !setOk(uids.map(cardOf), flt)) {
+    const order = [...uids, ...c.options.filter((u) => !uids.includes(u))];
+    const found = findSet(order.map(cardOf), flt, uids.length);
+    if (found) uids = found.map((k) => order[k]);
+  }
+  return { type: "select-target", uids };
 }
 
 // Units that benefit from extra Power: those that will still attack or still boost

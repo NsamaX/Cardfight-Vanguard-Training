@@ -5,6 +5,7 @@ import { ev } from "../../state";
 import { drawCard, moveCard } from "../../zones";
 import type { CardInstance, PlayerState } from "../../types";
 import { range } from "../counters";
+import { findSet } from "../filters";
 import { ask, askCards, checkChosen, matching, record, say, sourceAt } from "../ctx";
 import type { Ctx, OpSpec } from "../types";
 import { num } from "./resources";
@@ -31,6 +32,9 @@ function intoSoul(ctx: Ctx, uids: string[]) {
 function toBottom(ctx: Ctx, uids: string[]) {
   for (const u of uids) { const inst = moveCard(ctx.db, ctx.s, u, "deck"); say(ctx, "log.toDeckBottom", { card: cardName(ctx, inst) }, u); }
 }
+
+// Can the player choose `min` cards from the pool that satisfy the filter's set rules (same-grade, different-grades)?
+const setPossible = (ctx: Ctx, pool: CardInstance[], min: number) => !!findSet(pool.map((i) => ctx.db[i.key]), ctx.c.named.filter ?? "", min);
 
 // How many: "n≤3" is positional, but "n=1" / "n=2..3" parse as a named argument (n)
 const howMany = (ctx: Ctx) => ctx.c.pos[1] ?? (ctx.c.named.n !== undefined ? `n=${ctx.c.named.n}` : "all");
@@ -153,6 +157,7 @@ export const CARD_OPS: Record<string, OpSpec> = {
         if (!pool.length) return true;
         const { min, max } = range(ctx, amount, "n≤1");
         const top = Math.min(max, pool.length);
+        if (!setPossible(ctx, pool, Math.min(min, top))) return true;
         if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.toSoul", { n: top, min: Math.min(min, top) }), pool, Math.min(min, top), top);
         uids = ctx.r.answer.uids;
         checkChosen(ctx, uids);
@@ -184,7 +189,7 @@ export const CARD_OPS: Record<string, OpSpec> = {
       if (amount === "all") uids = pool.map((i) => i.uid);
       else {
         const { min, max } = range(ctx, amount, "n≤1");
-        if (pool.length < Math.max(min, 1)) return true;
+        if (pool.length < Math.max(min, 1) || !setPossible(ctx, pool, min)) return true;
         if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.toDeck", { n: Math.min(max, pool.length), min }), pool, min, Math.min(max, pool.length));
         uids = ctx.r.answer.uids;
         checkChosen(ctx, uids);

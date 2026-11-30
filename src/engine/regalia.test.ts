@@ -4,6 +4,7 @@ import { countCards, presetDecks, startingDecks, validateDeck } from "../data/de
 import { apply, createGame, refreshAwaiting } from "./game";
 import { driveOf, powerOf } from "./rules";
 import type { Action, CardInstance, GameState, PlayerId } from "./types";
+import { policy } from "../bot/policy";
 
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
 const K = {
@@ -578,6 +579,46 @@ describe("Laurier with more cards than it may return", () => {
     expect(s.players.me.drop.filter((c) => c.key === K.hemera)).toHaveLength(2);
     const g = s.players.me.guardian.find((c) => c.key === laurier)!;
     expect(g.mods.filter((m) => m.stat === "shield").reduce((n, m) => n + m.value, 0)).toBe(10000);
+  });
+});
+
+// Production: the bot answered Laurier with the first two cards offered (different grades), the answer was refused, and the game stopped
+describe("Laurier and the same-grade rule", () => {
+  function laurierWith(drop: string[]) {
+    mainPhase(K.angelica);
+    const me = s.players.me, bot = s.players.bot;
+    const laurier = "G-FC04/030TH", eir = "G-BT14/022TH";
+    me.gZone = [inst(laurier, false), inst("G-FC03/030TH", false), inst(K.minerva, true)];
+    me.drop = drop.map((k) => inst(k));
+    me.soul = [];
+    me.hand = [inst(eir)];
+    bot.circles = { vc: inst(K.angelica) };
+    Object.assign(s, { turnPlayer: "bot", phase: "battle", step: "attack" });
+    refreshAwaiting(s);
+    act("bot", { type: "attack", attacker: "vc", target: "vc" });
+    for (let i = 0; i < 5 && s.awaiting?.player === "bot"; i++) act("bot", { type: "pass-queue" });
+    act("me", { type: "call-g-guardian", gUid: me.gZone[0].uid, discardUid: me.hand[0].uid });
+    for (let i = 0; i < 10 && s.awaiting?.player === "me"; i++) {
+      const a = s.awaiting;
+      if (a.kind === "order-queue") act("me", { type: "order-queue", index: 0 });
+      else if (a.choice?.kind === "yesno") act("me", { type: "choose", option: "yes" });
+      else if (a.choice?.kind === "cards" && a.choice.min >= 2) return a.choice;
+      else if (a.choice?.kind === "cards") pick("me", a.choice.options[0]);
+      else break;
+    }
+    return undefined;
+  }
+
+  it("the bot chooses cards of one grade even when the first ones offered differ", () => {
+    const choice = laurierWith([K.angelica, K.hemera, K.norn]);
+    expect(choice?.options).toHaveLength(3);
+    act("me", policy(db, s, "me"));
+    expect(keys(s.players.me.drop)).toEqual([K.angelica, "G-BT14/022TH"]);
+  });
+
+  it("with no two cards of one grade, it returns nothing instead of asking for an impossible choice", () => {
+    expect(laurierWith([K.angelica, K.hemera, "G-BT14/021TH"])).toBeUndefined();
+    expect(s.players.me.drop).toHaveLength(3 + 1);   // the discarded Eir joins them
   });
 });
 
