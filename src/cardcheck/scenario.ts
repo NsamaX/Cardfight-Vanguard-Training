@@ -487,7 +487,19 @@ function timing(b: Builder, card: Card, ab: Ability, t: Code, c: CardInstance, f
       steps.push({ change: inject(mover.uid, "RC", empty, { cause: causeKey ? OWNER : undefined, causeKey }), what: `place ${b.db[mover.key].name} on RC from ${from ?? "hand"}` });
       return;
     }
-    case "move": case "to-drop": case "retired": case "discarded": case "to-soul": {
+    case "discarded":
+      if (t.named.as === "g-guardian-cost") {
+        setPhase("battle", "attack");
+        attack(OPP, "vc");
+        const by = t.named.by;
+        const gKey = by ? realMatches(b.db, card, by, true).find((x) => x.type === "g-guardian")?.key : f.gg;
+        if (!gKey) return `no G guardian for by=${by}`;
+        const g = b.add(OWNER, "gZone", gKey, 1, false)[0];
+        steps.push({ player: OWNER, action: { type: "call-g-guardian", gUid: g.uid, discardUid: c.uid } });
+        return;
+      }
+    // falls through
+    case "move": case "to-drop": case "retired": case "to-soul": {
       if ((ab.cond ?? []).some((x) => x.includes("battle-phase"))) setPhase("battle", "attack"); else setPhase("main");
       if (v.kind === "opp-turn") oppTurn(b);
       const to: Zone = t.name === "move" ? (t.named.to as Zone) : t.name === "to-soul" ? "soul" : "drop";

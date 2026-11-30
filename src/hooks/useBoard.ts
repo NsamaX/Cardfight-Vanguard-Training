@@ -614,6 +614,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     redo: future.length && !readOnly && !staged && !online ? () => travel(false) : undefined,
     act, unguard, clickHand, clickCircle, clickPileCard, toggleChoicePick, question, next,
     canNext: !botTurn && !readOnly && (s.awaiting?.kind === "next-phase" || s.awaiting?.kind === "guard" || ordering),
+    // Abilities that triggered together and must be ordered: only their cards can be clicked, so the rest of the board dims
+    focusSources: !botTurn && !readOnly && ordering && !skippable && offered.length > 0,
     botTurn, hiddenHand: remote, reveal, desync, shuffling,
     shownAbility: shownAbility ?? (remote && !readOnly && !staged ? abilityResolving(db, s, remote) : undefined),
     actions, readOnly,

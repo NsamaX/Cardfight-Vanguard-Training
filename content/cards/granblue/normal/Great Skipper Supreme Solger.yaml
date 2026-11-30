@@ -39,4 +39,3 @@ text: |
     - **Effect:** Then, if this unit is hollowed, this unit gets Power+2000.
 notes: |
   The CONT sentence on the card is split into two abilities (two text boxes), because a CONT effect has no if= per step.
-  Engine gap: enter(VC/RC, self) is never matched (enter takes one circle), so the mill(2) ability never triggers.

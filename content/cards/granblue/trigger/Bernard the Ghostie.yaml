@@ -13,7 +13,7 @@ race: "Ghost"
 clan: "Granblue"
 abilities:
   - kind: "AUTO"
-    timing: "discarded(self, from=hand, as=g-guardian-cost, filter=name(\"Diabolist of Solicitation, Negronora\"))"
+    timing: "discarded(self, from=hand, as=g-guardian-cost, by=name(\"Diabolist of Solicitation, Negronora\"))"
     cost: ["discard(1, filter=grade≤1)"]
     effect: ["draw(1)"]
 text: |
@@ -21,5 +21,3 @@ text: |
 
   - **Timing:** When this card is discarded from hand for the cost of calling "Diabolist of Solicitation, Negronora" from the G zone | **Cost:** Choose a grade 1 or less card from your hand, and discard it
     - **Effect:** You may pay the cost. If you do, draw a card.
-notes: |
-  Engine gap: filter= on discarded(…) tests the discarded card itself, not the G guardian being called, so this never triggers.

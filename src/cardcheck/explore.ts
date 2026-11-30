@@ -152,7 +152,9 @@ function check(s: GameState, uids: string, path: string[], find: (k: string, d: 
     const mine = s.queue.filter((e) => e.owner === d.player);
     if (!mine.length) find("queue", "asked to order abilities but none of theirs is waiting", path);
     const open = mine.filter((e) => !e.blocked);
-    if (open.length && open.every((e) => !e.optional)) find("forced-click", `only forced abilities waiting, the player must click to go on: ${open.map((e) => e.label).join(", ")}`, path);
+    // Choosing the order is for abilities that triggered together; a forced one that triggered on its own must not wait for a click
+    const alone = open.filter((e) => !e.optional && !open.some((o) => o !== e && o.moment === e.moment));
+    if (alone.length || (open.length === 1 && !open[0].optional)) find("forced-click", `a forced ability that didn't trigger together with another waits for a click: ${(alone.length ? alone : open).map((e) => e.label).join(", ")}`, path);
   }
   const label = nextLabel(s);
   if (d.player !== s.turnPlayer && label && PHASE_LABELS.has(label)) find("button", `the ${d.player} side (not the turn player) is shown the "${label}" button while deciding ${d.kind}`, path);

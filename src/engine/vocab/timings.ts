@@ -37,10 +37,10 @@ function moveOk(e: TriggerEvent, c: Code, db: CardDB): e is MoveEvent {
 
 export const TIMINGS: Record<string, TimingSpec> = {
   enter: {
-    forms: ["enter(RC, self)", "enter(VC, self)", "enter(GC, self)", "enter(RC, self, from=hand)", "enter(RC, other-own, from=drop)", "enter(RC, own, from=drop)",
+    forms: ["enter(RC, self)", "enter(VC, self)", "enter(VC/RC, self)", "enter(GC, self)", "enter(RC, self, from=hand)", "enter(RC, other-own, from=drop)", "enter(RC, own, from=drop)",
       "enter(RC, other-own, from=drop, filter={filter})", "enter(VC, own, filter={filter})", 'enter(RC, self, by=name("$"))'],
-    text: "A card is placed on a circle (from= where it came from)",
-    matches: (e, c, uid, owner, db) => moveOk(e, c, db) && e.to === c.pos[0] && whose(c.pos[1], e, uid, owner),
+    text: "A card is placed on a circle (VC/RC: either; from= where it came from)",
+    matches: (e, c, uid, owner, db) => moveOk(e, c, db) && c.pos[0].split("/").includes(e.to) && whose(c.pos[1], e, uid, owner),
   },
   move: {
     forms: ["move(self, from=hand, to=drop)", "move(own, from=deck, to=drop)", "move(opp, from=RC, to=drop)", "move(own, to=bind, filter={filter})",
@@ -113,7 +113,8 @@ export const TIMINGS: Record<string, TimingSpec> = {
     matches: (e, c, uid, owner, db) => moveOk(e, c, db) && e.to === "drop" && (e.by === "retire" || e.by === "hollow") && whose(c.pos[0], e, uid, owner),
   },
   discarded: {
-    forms: ["discarded(self, from=hand, as=g-guardian-cost)", "discarded(self)"], text: "This card is discarded from hand (as= for which cost)",
+    forms: ["discarded(self, from=hand, as=g-guardian-cost)", 'discarded(self, from=hand, as=g-guardian-cost, by=name("$"))', "discarded(self)"],
+    text: "This card is discarded from hand (as= for which cost; by= the card whose cost it pays, e.g. the G guardian being called)",
     matches: (e, c, uid, owner, db) => moveOk(e, c, db) && e.from === "hand" && e.to === "drop" && whose(c.pos[0], e, uid, owner),
   },
   legion: {

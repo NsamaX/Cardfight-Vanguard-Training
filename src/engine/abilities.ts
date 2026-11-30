@@ -92,7 +92,7 @@ function collectTriggers(db: CardDB, s: GameState) {
           // A 1/turn ability already waiting: it can resolve only once, so this event joins that offer
           const waiting = ab.cond?.includes("1/turn") && s.queue.find((q) => q.owner === p && q.uid === inst.uid && q.key === key && !q.carry);
           if (waiting) { (waiting.more ??= []).push(e); continue; }
-          s.queue.push({ owner: p, uid: inst.uid, key, ability: ab, event: e, label: label(db, inst, ab, key), optional: isOptional(ab) });
+          s.queue.push({ owner: p, uid: inst.uid, key, ability: ab, event: e, label: label(db, inst, ab, key), optional: isOptional(ab), moment: s.moment });
         }
       }
     }
@@ -110,7 +110,7 @@ export function releaseDelayed(s: GameState, at: "battle-end" | "turn-end") {
   const now = (s.delayed ?? []).filter((d) => d.at === at);
   if (!now.length) return;
   s.delayed = s.delayed!.filter((d) => d.at !== at);
-  s.queue.push(...now.map((d) => d.entry));
+  s.queue.push(...now.map((d) => ({ ...d.entry, moment: s.moment })));
 }
 
 // A step with at=…: it and the steps after it wait for that moment, keeping what the earlier steps did
@@ -125,6 +125,9 @@ function delay(db: CardDB, s: GameState, r: Resolving, out: Out) {
 }
 
 // ---------- Main loop ----------
+
+// A new moment: abilities triggered from here on didn't trigger together with the ones before
+export const nextMoment = (s: GameState) => { s.moment = (s.moment ?? 0) + 1; };
 
 export function settle(db: CardDB, s: GameState, out: Out, resume: ResumeHandlers) {
   for (let guard = 0; guard < 2000; guard++) {
@@ -147,12 +150,16 @@ export function settle(db: CardDB, s: GameState, out: Out, resume: ResumeHandler
       const skip = mine.find((e) => e.passed && e.optional);
       if (skip) { declineEntry(s, skip, out); continue; }
       if (open.every((e) => e.passed)) { startResolving(db, s, open[0], out); continue; }
+      // A forced ability that didn't trigger together with another waiting one resolves by itself; only abilities that
+      // triggered at the same moment let the player choose which goes first
+      const alone = open.length > 1 && open.find((e) => !e.optional && !open.some((o) => o !== e && o.moment === e.moment));
+      if (alone) { startResolving(db, s, alone, out); continue; }
       if (open.length > 1 && !sameAbility(open)) { s.ordering = p; return; }   // wait for the owner to choose which one / which order
       else if (open[0].optional) return;   // one forced ability left (also after the player ordered the others): it resolves by itself
       startResolving(db, s, open[0], out);
       continue;
     }
-    if (s.resume) { const r = s.resume; s.resume = undefined; resume[r](db, s, out); continue; }
+    if (s.resume) { const r = s.resume; s.resume = undefined; nextMoment(s); resume[r](db, s, out); continue; }
     return;
   }
   throw new Error("ability resolution did not settle");
@@ -245,6 +252,7 @@ function runResolving(db: CardDB, s: GameState, out: Out): boolean {
   }
   while (r.i < r.ops.length) {
     if (delayOf(r.ops[r.i])) { delay(db, s, r, out); break; }
+    nextMoment(s);
     if (!runCode(stepCtx(db, s, r, out), r.ops[r.i])) {
       // A card choice with only one possible answer (every option must be taken) answers itself
       const c = r.choice;

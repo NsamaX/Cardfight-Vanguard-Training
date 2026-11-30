@@ -18,7 +18,7 @@ describe("skill check", () => {
   });
 
   it("reports an ability the engine never sets off", () => {
-    const r = check(card("T/2", { kind: "AUTO", timing: "enter(VC/RC, self)", effect: ["draw(1)"] }));
+    const r = check(card("T/2", { kind: "AUTO", timing: "enter(RC, self, from=soul)", effect: ["draw(1)"] }));
     expect(r.cases[0].findings.map((f) => f.kind)).toContain("not-triggered");
   });
 

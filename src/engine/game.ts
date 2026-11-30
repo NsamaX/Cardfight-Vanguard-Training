@@ -1,6 +1,6 @@
 // G-era phase and battle mechanics + the hook into the ability system (abilities.ts)
 // apply() takes state + an action and returns a new state + events; never modifies the old state, and randomizes only via the seed
-import { actAt, blocked, condOk, declineEntry, emit, releaseDelayed, settle, startResolving, worksFromDrop, type ResumeHandlers } from "./abilities";
+import { actAt, blocked, condOk, declineEntry, emit, nextMoment, releaseDelayed, settle, startResolving, worksFromDrop, type ResumeHandlers } from "./abilities";
 import { collectMoves, drawCard, moveCard, moved, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, unlockAll, type CardMove } from "./zones";
 import { attackTaxes, contEffect, guardMin, guardianDiscardFilter, isUltimate, payRuleCost, refreshContinuous, strideCostOk } from "./cont";
 import { cardMatches } from "./vocab/filters";
@@ -74,6 +74,7 @@ export function apply(db: CardDB, state: GameState, player: PlayerId, action: Ac
   const out: Out = [];
   const { moves } = collectMoves(() => {
     refreshContinuous(db, s);
+    nextMoment(s);
     HANDLERS[action.type](db, s, player, action as never, out);
     settle(db, s, out, RESUME);
     refreshContinuous(db, s);
@@ -89,6 +90,7 @@ export function applyChange(db: CardDB, state: GameState, change: (s: GameState,
   const out: Out = [];
   const { moves } = collectMoves(() => {
     refreshContinuous(db, s);
+    nextMoment(s);
     change(s, out);
     settle(db, s, out, RESUME);
     refreshContinuous(db, s);
@@ -476,7 +478,7 @@ function callGGuardian(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action,
   if (!discard || !cardMatches(db[discard.key], guardianDiscardFilter(db[g.key]), { db })) throw new RuleError("err.gGuardDiscard");
   ev(out, "discard", p, msg("log.discard", { card: name(db, discard) }), discard.uid);
   ev(out, "g-guardian", p, msg("log.gGuardian", { player: playerMsg(p), card: name(db, g), shield: shieldOf(db, g) }), g.uid);
-  moveCard(db, s, discard.uid, "drop", { as: "g-guardian-cost" });
+  moveCard(db, s, discard.uid, "drop", { as: "g-guardian-cost", causeKey: g.key });
   moveCard(db, s, g.uid, "GC");
 }
 

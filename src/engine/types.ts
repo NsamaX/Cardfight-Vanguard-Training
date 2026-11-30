@@ -137,6 +137,7 @@ export interface QueueEntry {
   blocked?: boolean;    // can't be used right now (marked while it waits): not offered while others can go first
   passed?: boolean;     // waiting when its owner pressed next: declined if optional, resolved in order if forced (abilities triggered later are still offered)
   carry?: { done: Record<string, Done[]>; at: "battle-end" | "turn-end" };   // the rest of an ability delayed by at= (see Delayed): what its earlier steps did
+  moment?: number;      // when it triggered (GameState.moment): abilities with the same moment triggered together
 }
 
 // A card an ability step acted on, remembered under a tag (souled, called, returned, charged, stood, milled) so later steps can refer to it
@@ -182,6 +183,7 @@ export interface GameState {
   battle?: Battle;
   events: TriggerEvent[];           // events not yet checked for which AUTO abilities trigger
   queue: QueueEntry[];              // check timing queue
+  moment?: number;                  // counts the moments abilities can trigger at: each action, each step of an ability, each step of the rules
   delayed?: Delayed[];              // ability parts waiting for the end of the battle / turn
   resolving?: Resolving;            // the ability currently resolving
   resume?: string;                  // game step to continue once the queue is empty

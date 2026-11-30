@@ -329,6 +329,8 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .slot.atk { border: 2px solid var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
 .slot.aimed { border: 2px dashed var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
 .slot.guard { border: 2px solid var(--guard); background: color-mix(in srgb, var(--guard) 12%, transparent); }
+.slot.can { border: 2px dashed var(--pick); background: color-mix(in srgb, var(--pick) 10%, transparent); }
+.slot.chosen { border: 2px solid var(--pick); background: color-mix(in srgb, var(--pick) 14%, transparent); }
 .slot.active { border: 2px solid var(--act); background: color-mix(in srgb, var(--act) 12%, transparent); box-shadow: 0 0 10px 1px var(--act); }
 /* A unit in battle with a pending ability (e.g. Negrobone at battle end) shows yellow instead of red; an attacker that can take trigger effects stays red */
 .slot.atk.source, .slot.aimed.source { border: 2px solid var(--hi); background: color-mix(in srgb, var(--hi) 10%, transparent); }
@@ -337,6 +339,9 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .card.active { outline: 3px solid var(--act); outline-offset: 2px; box-shadow: 0 0 12px 2px var(--act); }
 .card.can { outline: 3px dashed var(--pick); outline-offset: 2px; }
 .card.chosen { outline: 3px solid var(--pick); outline-offset: 2px; }
+/* Ordering abilities that triggered together: every card but theirs dims (pending = yellow, resolving = orange) */
+main.focus-sources .card:not(.source):not(.active), main.focus-sources .back { filter: brightness(.4); transition: filter .2s; }
+main.focus-sources .source .card, main.focus-sources .active .card, main.focus-sources .source .back, main.focus-sources .ability-shown .card, main.focus-sources .reveal .card { filter: none; }
 /* Pile frames light up like RC circles (the inset shadow makes the 1px border look 2px without moving the cards) */
 .zone-slot.source, .damage.source::before { border: 1px solid var(--hi); box-shadow: inset 0 0 0 1px var(--hi); background: color-mix(in srgb, var(--hi) 10%, transparent); }
 .zone-slot.active, .damage.active::before { border: 1px solid var(--act); box-shadow: inset 0 0 0 1px var(--act), 0 0 10px 1px var(--act); background: color-mix(in srgb, var(--act) 12%, transparent); }

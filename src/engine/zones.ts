@@ -40,7 +40,7 @@ const PILE: Record<Pile, keyof Pick<GameState["players"]["me"], "hand" | "deck" 
 };
 
 // Move a card to a pile of its owner (not onto a circle, see placeOnRC); top = the top of the deck instead of the bottom
-export function moveCard(db: CardDB, s: GameState, uid: string, to: Pile, opts: { top?: boolean; by?: MoveEvent["by"]; as?: MoveEvent["as"] } = {}): CardInstance {
+export function moveCard(db: CardDB, s: GameState, uid: string, to: Pile, opts: { top?: boolean; by?: MoveEvent["by"]; as?: MoveEvent["as"]; causeKey?: string } = {}): CardInstance {
   const at = locate(s, uid);
   if (!at) throw new Error("card not found");
   const from = zoneOf(at), grants = at.inst.grants ?? [];
@@ -56,7 +56,7 @@ export function moveCard(db: CardDB, s: GameState, uid: string, to: Pile, opts: 
   const inst = reset(at.inst, to !== "deck");
   const list = s.players[at.player][PILE[to]];
   if (to === "deck" && opts.top) list.unshift(inst); else list.push(inst);
-  moved(db, s, { player: at.player, uid, key: inst.key, from, to, by: opts.by, as: opts.as, grants });
+  moved(db, s, { player: at.player, uid, key: inst.key, from, to, by: opts.by, as: opts.as, grants, ...(opts.causeKey ? { cause: at.player, causeKey: opts.causeKey } : {}) });
   return inst;
 }
 

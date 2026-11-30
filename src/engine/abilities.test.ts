@@ -199,7 +199,7 @@ describe("1/turn abilities triggered by several cards at once", () => {
 });
 
 describe("order of simultaneous abilities", () => {
-  it("striding Obadiah over Starlight Nightrose: after King Serpent (called by Nightrose) resolves, Obadiah, the last forced one, starts by itself", () => {
+  it("striding Obadiah over Starlight Nightrose: Obadiah and King Serpent (called by Nightrose) didn't trigger together, so they start by themselves in that order", () => {
     newGame();
     const me = s.players.me;
     me.circles = { vc: inst(K.star) };
@@ -215,12 +215,8 @@ describe("order of simultaneous abilities", () => {
     act("me", { type: "choose", option: "3" });                   // how many to mill
     pick("me", s.players.me.drop.find((c) => c.key === K.serp)!.uid);
     to("me", "front_left");
-    const soul = s.players.me.soul.length;
-    use("me", "King Serpent");
-    pick("me", s.players.me.damage.find((c) => !c.faceUp)!.uid);  // CC1: choose which face-down damage card to turn up
-    expect(s.players.me.soul).toHaveLength(soul + 1);             // SC1 + CC1 done
-    expect(s.queue).toHaveLength(0);
     expect(s.resolving?.label).toContain("Obadiah");
+    expect(s.queue.map((e) => e.label).join()).toContain("King Serpent");   // waits until Obadiah is done
   });
 
   it("Negrolazy calls Mick the Ghostie and Family from the drop: hollow first, then the power effect resolves", () => {
@@ -246,6 +242,27 @@ describe("order of simultaneous abilities", () => {
     expect(powerOf(db, s.players.me, "front_left")).toBe(db[K.gun].power! + 10000);
   });
 
+  it("a forced ability that triggered on its own resolves by itself: Bale called by Negrolazy's AUTO 2 doesn't wait beside Negrolazy's Hollow", () => {
+    newGame();
+    const me = s.players.me;
+    const bale = "G-BT08/090EN";
+    me.circles = { vc: inst(K.mist) };
+    me.hand = [inst(K.lazy)];
+    me.damage = [inst(K.star)];
+    me.soul = [inst(K.bone)];
+    me.drop = [inst(bale)];
+    me.gZone = [inst(K.gunit)];
+    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "main", step: undefined });
+    refreshAwaiting(s);
+    act("me", { type: "call", uid: me.hand[0].uid, to: "front_left" });
+    expect(s.queue.filter((e) => e.owner === "me")).toHaveLength(2);   // Hollow and AUTO 2 triggered together: the player picks
+    use("me", "Negrolazy", "1");
+    pick("me", s.players.me.drop.find((c) => c.key === bale)!.uid);
+    to("me", "back_left");
+    expect(s.queue.map((e) => e.label)).toEqual(["Witch Doctor of Languor, Negrolazy [AUTO 1]"]);   // only the Hollow still waits
+    expect(powerOf(db, s.players.me, "back_left")).toBe(db[bale].power! + 2000);                  // Bale's GB1 +2000 already resolved
+  });
+
   it("Mick retired by Negrobone and called back by the same effect: its \"return to the deck\" leaves the new Mick on the circle", () => {
     newGame();
     const me = s.players.me;
@@ -263,7 +280,7 @@ describe("order of simultaneous abilities", () => {
     use("me", "Negrobone");
     pick("me", mick.uid);                                         // the Mick it just retired, back from the drop
     to("me", "front_left");
-    use("me", "Mick", s.queue.find((e) => e.ability.effect[0] === "return-to-deck(self)")!.key);
+    while (s.awaiting?.kind === "order-queue") use("me", "Mick");   // the return to the deck resolved by itself (it triggered alone)
     expect(s.players.me.circles.front_left?.uid).toBe(mick.uid);
     expect(s.players.me.deck.some((c) => c.uid === mick.uid)).toBe(false);
   });

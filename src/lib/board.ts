@@ -103,6 +103,8 @@ const NEXT_LABEL: Record<string, MsgKey> = {
 export function nextLabel(s: GameState): MsgKey | undefined {
   if (s.awaiting?.kind === "guard" || (s.awaiting?.kind === "order-queue" && s.battle && s.step === "guard")) return NEXT_LABEL["battle:guard"];
   if (s.awaiting?.kind !== "next-phase" && s.awaiting?.kind !== "order-queue") return undefined;
+  // The other player's abilities waiting during this turn: the button only skips them, it doesn't move the turn on
+  if (s.awaiting.player !== s.turnPlayer) return "btn.none";
   if (stepKey(s) === "ride:stride" && s.strodeThisTurn) return "next.toMain";                // already strode, not a skip
   if (stepKey(s) === "ride:ride" && s.rodeThisTurn) return "next.afterRide";                  // an effect took the normal ride (no-normal-ride)
   if (stepKey(s) === "main:" && s.turn === 1) return NEXT_LABEL["battle:attack"];                     // no battle on the first turn

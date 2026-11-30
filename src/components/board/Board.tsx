@@ -219,7 +219,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {view && <div className="panel-foot replay-foot">{view.foot}</div>}
       </LogPanel>
       <CardHover.Provider value={board.setHover}>
-      <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}` : undefined}>
+      <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}${board.focusSources ? " focus-sources" : ""}` : undefined}>
         <GameMenu items={menuItems} label={t("btn.menu")} board={mainRef} home={menuHome} layout={`${viewSet.layout} ${viewSet.boardOnly}`} />
         {hand(other(bottom))}
         {side(other(bottom))}

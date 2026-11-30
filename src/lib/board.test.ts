@@ -51,3 +51,20 @@ describe("ride step bar", () => {
     expect(nextLabel(s)).toBe("next.afterRide");
   });
 });
+
+describe("next button on the other player's abilities", () => {
+  it("our ability waiting during the opponent's turn: the button skips it, it isn't the opponent's next phase", () => {
+    let s: GameState = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: regalia, bot: regalia } });
+    s = apply(db, s, "me", { type: "mulligan", returnUids: [] }).state;
+    s = apply(db, s, "bot", { type: "mulligan", returnUids: [] }).state;
+    const me = s.players.me.circles.vc!;
+    Object.assign(s, { turn: 4, turnPlayer: "bot", phase: "ride", step: "stride", strodeThisTurn: true, resolving: undefined,
+      queue: [{ owner: "me", uid: me.uid, key: "0", ability: { kind: "AUTO", cost: ["CB(1)"], effect: ["draw(1)"] }, label: "Test [AUTO]", optional: true }] });
+    refreshAwaiting(s);
+    expect(s.awaiting?.player).toBe("me");
+    expect(nextLabel(s)).toBe("btn.none");
+    s.queue = [];
+    refreshAwaiting(s);
+    expect(nextLabel(s)).toBe("next.toMain");
+  });
+});

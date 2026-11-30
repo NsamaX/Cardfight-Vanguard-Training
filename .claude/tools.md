@@ -10,7 +10,8 @@ alone (filler cards with no abilities, plus real cards its filters ask for), mee
 real actions (call, ride, stride, attack, guard; a card moved by "some effect" for drop / soul / retire timings), and plays
 every answer to its questions. Cases per ability: it triggers; it triggers on the opponent's turn (timings that don't need our
 turn); it doesn't when one condition fails or one cost can't be paid. After every step it checks: no crash or refused offered
-answer, no card lost or duplicated, every choice can be answered, forced abilities don't wait for a click, the next button
+answer, no card lost or duplicated, every choice can be answered, a forced ability that triggered alone doesn't wait for a
+click (only abilities that triggered together are ordered by the player), the next button
 isn't a phase step on the non-turn player's decision.
 
 - Report: `.temp/skill-check.md`, problems grouped by cause (one fix often clears many abilities), then the abilities it

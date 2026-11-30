@@ -13,13 +13,11 @@ import { join } from "node:path";
 
 // Card texts the engine doesn't run yet. A new entry here means a card needs a new code in the vocabulary.
 const KNOWN_GAPS: string[] = [
-  "Bernard the Ghostie #1 AUTO: unknown argument filter=name(\"Diabolist of Solicitation, Negronora\") in discarded(self, from=hand, as=g-guardian-cost, filter=name(\"Diabolist of Solicitation, Negronora\"))",
   "Captain Nightkid #1 AUTO: unknown argument by=Granblue in ridden-upon(self, by=Granblue)",
   "Captain Nightkid #2 ACT: unknown value look=top-10 in search(deck→drop, n≤1, filter=Granblue, look=top-10)",
   "Clemmie the Ghostie #3 CONT: unknown zone GC for CONT",
   "Diabolist of Corpse, Negrosonger #2 AUTO: unknown value look=top-4 in search(deck→drop, n≤1, look=top-4)",
   "Forbidden Space Banshee #2 ACT: unknown value look=top-10 in search(deck→drop, n≤3, filter=has-hollow, look=top-10)",
-  "Great Skipper, Supreme Solger #2 AUTO: unknown argument VC/RC in enter(VC/RC, self)",
   "Guiding Zombie #1 AUTO: unknown argument by=Granblue in ridden-upon(self, by=Granblue)",
   "Ice Prison Hades Emperor, Cocytus \"Яeverse\" #3 CONT: unknown argument Lord in keyword(Lord)",
   "Lord of the Seven Seas, Nightmist #1 AUTO: unknown argument by=Granblue in ridden-upon(self, by=Granblue)",
@@ -40,7 +38,6 @@ const KNOWN_GAPS: string[] = [
   "Seven Seas Shipmate, Nightalert #1 AUTO: unknown argument filter=name(\"Seven Seas\") in CB(1, filter=name(\"Seven Seas\"))",
   "Skeleton Assault Troops Captain #1 AUTO: unknown argument by=Granblue in ridden-upon(self, by=Granblue)",
   "Stormride Ghost Ship #1 CONT: unknown argument Restraint in keyword(Restraint)",
-  "Witch Doctor of the Abyss, Negromarl #1 AUTO: unknown argument VC/RC in enter(VC/RC, self)",
   "Zeroth Dragon of Zenith Peak, Ultima #2 AUTO: unknown code search-call in search-call(deck, n=4, call=2, to=different, rest=deck-top)",
   "Zeroth Dragon of Zenith Peak, Ultima #2 AUTO: unknown code trigger-all-units in trigger-all-units(own, until=turn-end)",
 ];
