@@ -3,6 +3,7 @@ import type { CardInstance, PlayerId } from "../../engine/types";
 import type { Light } from "../../lib/board";
 import { CardView } from "../CardView";
 import { DEAL_GAP_MS, MOVE_EASE, MOVE_MS, type Spot } from "../../hooks/useCardFlight";
+import { pagePixels, type Box } from "../../hooks/useFitScreen";
 
 const PER_ROW = 10;
 
@@ -20,16 +21,18 @@ export function Hand({ p, hidden, cards, seen, selUid, lightOf, picks, guards, o
   onHover: (uid: string | undefined) => void;     // on hover the detail panel temporarily shows that card
 }) {
   const slots = useRef(new Map<string, HTMLElement>());
-  const lastRects = useRef(new Map<string, DOMRect>());
+  const lastRects = useRef(new Map<string, Box>());
 
   // FLIP: compare positions before/after render; existing cards slide from their old place, new cards fly from where they were on the board
   useLayoutEffect(() => {
-    const deck = document.querySelector(`.stack.${p} .deck .zone-slot`)?.getBoundingClientRect();
+    const page = pagePixels();
+    const deckEl = document.querySelector(`.stack.${p} .deck .zone-slot`);
+    const deck = deckEl && page.rect(deckEl.getBoundingClientRect());
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const rects = new Map<string, DOMRect>();
+    const rects = new Map<string, Box>();
     let dealt = 0;
     for (const [uid, el] of slots.current) {
-      const now = el.getBoundingClientRect();
+      const now = page.rect(el.getBoundingClientRect());
       rects.set(uid, now);
       const spot = seen.get(uid);
       const from = lastRects.current.get(uid) ?? (spot ? { left: spot.x - now.width / 2, top: spot.y - now.height / 2 } : deck);

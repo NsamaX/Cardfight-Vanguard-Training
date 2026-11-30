@@ -1,15 +1,16 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import type { CardMove } from "../engine/zones";
+import { pagePixels, type Box } from "./useFitScreen";
 
 export const MOVE_MS = 400;
 export const MOVE_EASE = "cubic-bezier(.2,.7,.2,1)";
 export const FLIP_MS = 200;
 export const DEAL_GAP_MS = 90;   // several cards entering the hand/returning to the deck at once (game start/mulligan) go one at a time
 
-// Center of a card on screen; turned = placed horizontally (rest/damage)
+// Center of a card on the page (pagePixels); turned = placed horizontally (rest/damage)
 export interface Spot { x: number; y: number; turned: boolean }
 
-const spotOf = (r: DOMRect): Spot => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, turned: r.width > r.height });
+const spotOf = (r: Box): Spot => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, turned: r.width > r.height });
 const flights = new WeakMap<HTMLElement, HTMLElement>();
 
 // A card that moved on the board: hide the real one, and let its ghost fly from the old position to the new one
@@ -30,7 +31,7 @@ function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, dela
   for (const v of ["--sleeve", "--g-sleeve"]) ghost.style.setProperty(v, css.getPropertyValue(v));
   const slot = slides(el, from, to) ? el.closest<HTMLElement>(".slot") : undefined;
   if (slot) {
-    const r = slot.getBoundingClientRect();
+    const r = pagePixels().rect(slot.getBoundingClientRect());
     Object.assign(ghost.style, { position: "absolute", zIndex: "auto", left: `${to.x - w / 2 - r.left}px`, top: `${to.y - h / 2 - r.top}px`, width: `${w}px`, height: `${h}px` });
     slot.prepend(ghost);
   } else {
@@ -84,18 +85,19 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
     seen.clear();
     inHand.clear();
     faceDown.clear();
+    const page = pagePixels();
     const toDeck: { el: HTMLElement; from: Spot; now: Spot; look: HTMLElement }[] = [];
     const flying: { el: HTMLElement; from: Spot; now: Spot; look?: HTMLElement; uid: string }[] = [];
     for (const el of main.querySelectorAll<HTMLElement>("[data-uid]")) {
       const uid = el.dataset.uid!;
       if (seen.has(uid) || el.closest(".veil")) continue;
-      const now = spotOf(el.getBoundingClientRect());
+      const now = spotOf(page.rect(el.getBoundingClientRect()));
       seen.set(uid, now);
       if (el.closest(".hand")) {
         inHand.set(uid, el.cloneNode(true) as HTMLElement);
         // A card that just entered the hand is still sliding (its measured position is still the old place): remeasure when it finishes
         const moving = el.closest(".hand-slot")?.getAnimations?.() ?? [];
-        if (moving.length) Promise.all(moving.map((a) => a.finished)).then(() => { if (seen.get(uid) === now && el.isConnected) seen.set(uid, spotOf(el.getBoundingClientRect())); }, () => {});
+        if (moving.length) Promise.all(moving.map((a) => a.finished)).then(() => { if (seen.get(uid) === now && el.isConnected) seen.set(uid, spotOf(pagePixels().rect(el.getBoundingClientRect()))); }, () => {});
       }
       const down = !!el.querySelector(":scope > .back");
       if (down) faceDown.add(uid);

@@ -3,6 +3,7 @@
 // It sits right of our deck on the battle bar and stays on screen over the deck editor.
 // Dragging it anywhere on the board (the spot remembered) is built but switched off with DRAGGABLE
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { pagePixels } from "../../hooks/useFitScreen";
 import { ICONS } from "./Icons";
 
 export interface MenuItem { icon: keyof typeof ICONS; label: string; onClick: () => void; alert?: boolean }
@@ -63,7 +64,7 @@ export function GameMenu({ items, label, board, home, layout }: { items: MenuIte
   function move(e: React.PointerEvent) {
     const p = press.current;
     if (!p) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    const s = pagePixels().s, dx = (e.clientX - p.x) / s, dy = (e.clientY - p.y) / s;
     if (!p.moved && Math.hypot(dx, dy) < DRAG_PX) return;
     p.moved = true;
     setOpen(false);

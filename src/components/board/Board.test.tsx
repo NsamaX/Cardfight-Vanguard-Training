@@ -18,6 +18,8 @@ const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const BONE = "G-BT06/040EN", GUN = "G-BT06/087EN", TOMMY = "V-SS10/050EN";
 let root: Root, host: HTMLDivElement;
 
+// A desktop-wide window (jsdom's 1024px would get the compact board for narrow windows)
+beforeEach(() => { Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 }); });
 beforeEach(() => { host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
@@ -348,6 +350,41 @@ describe("board", () => {
     expect(app.classList.contains("horizontal")).toBe(true);
     expect(JSON.parse(localStorage.getItem("board-view")!)).toEqual({ boardOnly: true, layout: "horizontal" });
     try { localStorage.removeItem("board-view"); } catch { /* none */ }
+  });
+
+  it("a window narrower than the page (a phone): the compact vertical board alone, shrunk to the window, with no board view in Settings", () => {
+    const h = innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 664 });
+    localStorage.setItem("board-view", JSON.stringify({ boardOnly: false, layout: "horizontal" }));
+    const s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
+    render(s);
+    const app = host.querySelector<HTMLElement>(".app")!;
+    expect(app.classList.contains("vertical") && app.classList.contains("wide")).toBe(true);
+    expect(app.classList.contains("fit")).toBe(true);
+    expect(app.style.transform).toContain(`scale(${Math.min(390 / 822, 664 / 1340)})`);
+    rawClick(host.querySelector(".menu-orb"));
+    rawClick(button("Settings"));
+    expect(host.querySelector(".dialog select option[value=horizontal]")).toBeNull();
+    expect(host.querySelector(".dialog input[type=\"checkbox\"]")).toBeNull();
+    rawClick(host.querySelector(".dialog-head .btn"));
+    // undo/redo and the answer buttons sit in the corner under our bind, not on the battle bar
+    expect(host.querySelector(".fit-actions .fit-history [aria-label=\"Undo\"]")).toBeTruthy();
+    expect(host.querySelector(".mid-history")!.children).toHaveLength(0);
+    // press and hold a hand card: its details open, and letting go doesn't pick the card
+    vi.useFakeTimers();
+    const card = host.querySelector<HTMLElement>(".hand.me .card[data-uid]")!;
+    act(() => { card.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })); vi.advanceTimersByTime(500); });
+    vi.useRealTimers();
+    expect(host.querySelector(".card-peek")!.textContent).toContain(card.getAttribute("title"));
+    act(() => { card.dispatchEvent(new MouseEvent("pointerup", { bubbles: true })); card.click(); });
+    expect(host.querySelector(".hand.me .card.pick")).toBeNull();
+    rawClick(host.querySelector(".card-peek .insp-close"));
+    expect(host.querySelector(".card-peek")).toBeNull();
+    act(() => { card.click(); });   // a plain tap still plays: picks the card for the mulligan
+    expect(host.querySelector(".hand.me .card.pick")).toBeTruthy();
+    try { localStorage.removeItem("board-view"); } catch { /* none */ }
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: h });
   });
 
   it("the menu stays over the deck screen (with Close), and dragging it is switched off", () => {

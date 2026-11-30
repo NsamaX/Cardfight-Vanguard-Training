@@ -29,7 +29,7 @@ export function SettingsDialog({ settings, current, onApply, onClose, view, onVi
   current: { seed: number; firstPlayer: PlayerId };   // this game's values, used as defaults when randomization is turned off
   onApply: (s: GameSettings) => void;
   onClose: () => void;
-  view: ViewSettings;
+  view?: ViewSettings;   // unset: the board view is fixed (phones and tablets)
   onView: (v: ViewSettings) => void;
   viewOnly?: boolean;
 }) {
@@ -64,15 +64,17 @@ export function SettingsDialog({ settings, current, onApply, onClose, view, onVi
               {Object.entries(LOCALES).map(([l, label]) => <option key={l} value={l}>{label}</option>)}
             </select>
           </label>
-          <label className="set-row"><span>{t("settings.layout")}</span>
-            <select value={view.layout} onChange={(e) => onView({ ...view, layout: e.target.value as ViewSettings["layout"] })}>
-              <option value="vertical">{t("settings.vertical")}</option>
-              <option value="horizontal">{t("settings.horizontal")}</option>
-            </select>
-          </label>
-          <label className="set-row" title={t("settings.boardOnlyHint")}><span>{t("settings.boardOnly")}</span>
-            <input type="checkbox" checked={view.boardOnly} onChange={(e) => onView({ ...view, boardOnly: e.target.checked })} />
-          </label>
+          {view && <>
+            <label className="set-row"><span>{t("settings.layout")}</span>
+              <select value={view.layout} onChange={(e) => onView({ ...view, layout: e.target.value as ViewSettings["layout"] })}>
+                <option value="vertical">{t("settings.vertical")}</option>
+                <option value="horizontal">{t("settings.horizontal")}</option>
+              </select>
+            </label>
+            <label className="set-row" title={t("settings.boardOnlyHint")}><span>{t("settings.boardOnly")}</span>
+              <input type="checkbox" checked={view.boardOnly} onChange={(e) => onView({ ...view, boardOnly: e.target.checked })} />
+            </label>
+          </>}
         </section>
         {!viewOnly && <>
           <section className="set-group">

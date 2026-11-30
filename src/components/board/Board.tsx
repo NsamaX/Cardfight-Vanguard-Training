@@ -2,14 +2,16 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { VanguardBot } from "../../bot";
 import { cardByKey as db, cards as registry } from "../../data/cards";
 import { DEFAULT_SLEEVES } from "../../data/sleeves";
-import { generationBreak, other } from "../../engine/rules";
+import { generationBreak, other, powerOf } from "../../engine/rules";
 import type { Deck, GameState, PlayerId } from "../../engine/types";
 import { useBoard, type OnlineSeat } from "../../hooks/useBoard";
 import { MOVE_MS, useCardFlight } from "../../hooks/useCardFlight";
+import { pagePixels, useFitScreen } from "../../hooks/useFitScreen";
+import { useLongPress } from "../../hooks/useLongPress";
 import { offlineLibrary, type LibraryHandle } from "../../hooks/useLibrary";
 import type { MsgKey } from "../../i18n/msg";
 import { useT } from "../../i18n/react";
-import { nextLabel, stepText, undealt, type LogEntry, type Zone } from "../../lib/board";
+import { findCard, nextLabel, stepText, undealt, type LogEntry, type Zone } from "../../lib/board";
 import { moveG } from "../../lib/deckEdit";
 import { publicUrl } from "../../lib/library";
 import { snapshot, type OnlineStart } from "../../lib/online";
@@ -17,7 +19,7 @@ import { DEFAULT_BOT, readView, saveView, type GameSettings, type ViewSettings }
 import type { RecordedAction, Replay, ReplaySource } from "../../replay/types";
 import { DeckPanel } from "../deck/DeckPanel";
 import { CardHover, CardView } from "../CardView";
-import { Inspector } from "../Inspector";
+import { CardPeek, Inspector } from "../Inspector";
 import { OnlineDialog } from "../OnlineDialog";
 import { BattleNum, BattleSide } from "./BattleBar";
 import { CursorTip } from "./CursorTip";
@@ -83,6 +85,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const [showSettings, setShowSettings] = useState(!!openSettings);
   const [viewSet, setViewSet] = useState<ViewSettings>(readView);   // board only / vertical or horizontal, remembered in this browser
   const changeView = (v: ViewSettings) => { setViewSet(v); saveView(v); };
+  const fit = useFitScreen();   // a window narrower than the page (phones, tablets): the compact vertical board alone, shrunk to the window
+  const shown: ViewSettings = fit ? { boardOnly: true, layout: "vertical" } : viewSet;
   const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick, alert });
   const settingsItem = item("settings", "btn.settings", () => setShowSettings(true));
   const menuItems: MenuItem[] = online ? [
@@ -145,6 +149,10 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const { s, actor, mode, selUid, picks } = board;
   const mainRef = useRef<HTMLElement>(null);
   const seen = useCardFlight(mainRef, s, board.moves);
+  // Compact board (touch screens: no hover, no side panels): press and hold a card to see its details
+  const [peek, setPeek] = useState<string>();
+  useLongPress(mainRef, !!fit, setPeek);
+  const peeked = peek ? findCard(s, peek) : undefined;
   // Press Start: the starting vanguard leaves the deck for VC first, then 5 cards are drawn (no timer to cancel, since the board only waits for Start once)
   const dealPending = useRef(!started);
   useEffect(() => {
@@ -202,7 +210,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const menuHome = () => {
     const main = mainRef.current, slot = main?.querySelector(".stack.me .pile-group.deck .zone-slot"), bar = main?.querySelector(".mid");
     if (!main || !slot || !bar) return undefined;
-    const m = main.getBoundingClientRect(), r = slot.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    const page = pagePixels();
+    const [m, r, b] = [main, slot, bar].map((e) => page.rect(e.getBoundingClientRect()));
     const nameW = Math.max(0, ...[...main.querySelectorAll<HTMLElement>(".game-menu .menu-label")].map((l) => l.offsetWidth));
     const pad = parseFloat(getComputedStyle(main).paddingRight) || 0;
     const gutter = m.width - (pad + 34) / 2;
@@ -211,8 +220,25 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   };
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
+  // Undo/redo: left of the battle bar; on the compact board, under the answer buttons
+  const history = started && !deckOpen && !view && <>
+    <button className="btn icon-btn" disabled={!board.undo} onClick={board.undo} title={t("btn.undo")} aria-label={t("btn.undo")}><ArrowIcon /></button>
+    <button className="btn icon-btn" disabled={!board.redo} onClick={board.redo} title={t("btn.redo")} aria-label={t("btn.redo")}><ArrowIcon flip /></button>
+  </>;
+  // Answer and phase buttons: right of the battle bar; on the compact board, in the corner under our bind
+  const actions = (<>
+    {view?.action}
+    {online && winner && !online.abandoned && <button className="btn primary" disabled={online.ready[online.seat]} onClick={online.onReady}>{t("btn.ready")}</button>}
+    {started && !deckOpen && !board.mulligan && question && question.buttons.map((q, i) => {
+      const label = typeof q.label === "string" ? q.label : t(q.label);
+      return <button key={i} className="btn primary" onClick={q.onClick} title={q.title ?? label}>{label}</button>;
+    })}
+    {showNext && (next || board.canNext || !s.battle) && (   /* during a battle, a plain Next that can't be pressed isn't shown */
+      <button className="btn primary" disabled={!board.canNext} onClick={board.next}>{t(next ?? "btn.next")}</button>
+    )}
+  </>);
   return (
-    <div className={`app ${viewSet.boardOnly ? "wide" : ""} ${viewSet.layout}`}>
+    <div className={`app ${shown.boardOnly ? "wide" : ""} ${shown.layout} ${fit ? "fit" : ""}`} style={fit}>
       {/* Left: history, the phase track, and the game's buttons under it */}
       <LogPanel log={board.log} onInspect={board.setInspect}>
         <PhaseTrack s={s} />
@@ -220,7 +246,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
       </LogPanel>
       <CardHover.Provider value={board.setHover}>
       <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}` : undefined}>
-        <GameMenu items={menuItems} label={t("btn.menu")} board={mainRef} home={menuHome} layout={`${viewSet.layout} ${viewSet.boardOnly}`} />
+        <GameMenu items={menuItems} label={t("btn.menu")} board={mainRef} home={menuHome} layout={`${shown.layout} ${shown.boardOnly}`} />
         {hand(other(bottom))}
         {side(other(bottom))}
         {tray(other(bottom))}
@@ -246,12 +272,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
           otherEditing={editing[p === "me" ? "bot" : "me"]} onEditingChange={(on) => setEditing((e) => ({ ...e, [p]: on }))} />)}</CardHover.Provider>}
         <div className="mid">
           {/* Far left: undo/redo | middle: attacker (power + drive check) | question or step text, plus Start/mulligan/swap | defender (power + guard cards) | far right: answer and phase buttons */}
-          <div className="mid-history">
-            {started && !deckOpen && !view && <>
-              <button className="btn icon-btn" disabled={!board.undo} onClick={board.undo} title={t("btn.undo")} aria-label={t("btn.undo")}><ArrowIcon /></button>
-              <button className="btn icon-btn" disabled={!board.redo} onClick={board.redo} title={t("btn.redo")} aria-label={t("btn.redo")}><ArrowIcon flip /></button>
-            </>}
-          </div>
+          <div className="mid-history">{!fit && history}</div>
           <div className="mid-main">
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
             <div className="mid-center">
@@ -269,28 +290,21 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
             </div>
             {deckOpen ? <div /> : <BattleSide p={defender} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} />}
           </div>
-          <div className="mid-actions">
-            {view?.action}
-            {online && winner && !online.abandoned && <button className="btn primary" disabled={online.ready[online.seat]} onClick={online.onReady}>{t("btn.ready")}</button>}
-            {started && !deckOpen && !board.mulligan && question && question.buttons.map((q, i) => {
-              const label = typeof q.label === "string" ? q.label : t(q.label);
-              return <button key={i} className="btn primary" onClick={q.onClick} title={q.title ?? label}>{label}</button>;
-            })}
-            {showNext && (next || board.canNext || !s.battle) && (   /* during a battle, a plain Next that can't be pressed isn't shown */
-              <button className="btn primary" disabled={!board.canNext} onClick={board.next}>{t(next ?? "btn.next")}</button>
-            )}
-          </div>
+          <div className="mid-actions">{!fit && actions}</div>
         </div>
         {side(bottom)}
         {tray(bottom)}
         {stack(bottom)}
         {hand(bottom)}
+        {fit && view && <div className="replay-foot fit-replay">{view.foot}</div>}
+        {fit && <div className="mid-actions fit-actions">{actions}{history && <div className="fit-history">{history}</div>}</div>}
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />
         <ChoiceModal board={board} />
         {showReplays && <ReplayModal signedIn={signedIn} saveOnly={!!online} current={started && board.actions.length ? replay : undefined} onOpen={(src) => { setShowReplays(false); onOpenReplay?.(src); }} onClose={() => setShowReplays(false)} />}
         {showOnline && onOnline && <OnlineDialog library={library} deck={decks.me} onReady={(m) => { setShowOnline(false); onOnline(m); }} onClose={() => setShowOnline(false)} />}
         {showSettings && <SettingsDialog settings={settings} current={{ seed: s.seed, firstPlayer: s.firstPlayer }} onApply={(next) => { setShowSettings(false); onApplySettings(next); }} onClose={() => setShowSettings(false)}
-          view={viewSet} onView={changeView} viewOnly={!!(online || view)} />}
+          view={fit ? undefined : viewSet} onView={changeView} viewOnly={!!(online || view)} />}
+        {peeked && <CardPeek cardKey={peeked.inst.key} power={peeked.circle && powerOf(db, s.players[peeked.player], peeked.circle)} onClose={() => setPeek(undefined)} />}
         {board.error && <div className="toast">{t(board.error)}</div>}
         {(board.trigTip ?? board.choiceTip) && <CursorTip text={t((board.trigTip ?? board.choiceTip)!.text)} kind={(board.trigTip ?? board.choiceTip)!.kind} />}
       </main>

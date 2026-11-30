@@ -45,6 +45,18 @@ export function Inspector({ p, cardKey, power, onClose }: { p: PlayerId; cardKey
   );
 }
 
+// Compact board (phones, tablets): a card's details in a dialog (pressing and holding the card opens it)
+export function CardPeek({ cardKey, power, onClose }: { cardKey: string; power?: number; onClose: () => void }) {
+  return (
+    <div className="veil" onClick={onClose}>
+      <div className="dialog card-peek" onClick={(e) => e.stopPropagation()}>
+        <CardDetail cardKey={cardKey} power={power} />
+        <button className="btn insp-close" onClick={onClose}>×</button>
+      </div>
+    </div>
+  );
+}
+
 function CardDetail({ cardKey, power }: { cardKey: string; power?: number }) {
   const c = db[cardKey];
   const t = useT();

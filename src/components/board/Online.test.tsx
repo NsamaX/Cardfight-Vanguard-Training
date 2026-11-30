@@ -20,6 +20,8 @@ vi.mock("../../replay/play", async (orig) => ({ ...(await orig<typeof import("..
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 let root: Root, host: HTMLDivElement;
 
+// A desktop-wide window (jsdom's 1024px would get the compact board for narrow windows)
+beforeEach(() => { Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 }); });
 beforeEach(() => { host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 

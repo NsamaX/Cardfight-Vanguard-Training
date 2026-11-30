@@ -5,6 +5,7 @@ import type { Card, Deck, PlayerId } from "../../engine/types";
 import type { MsgKey } from "../../i18n/msg";
 import { useT } from "../../i18n/react";
 import { duplicateDeck, newDeck } from "../../lib/deckEdit";
+import { pagePixels } from "../../hooks/useFitScreen";
 import { DeckBuilder } from "./DeckBuilder";
 import { DeckList } from "./DeckList";
 import { DeckView } from "./DeckView";
@@ -44,9 +45,10 @@ export function DeckPanel({ p, current, decks, editable, sleeves, onAddSleeve, o
   // When expanding, the panel covers the whole board, then slides the edge next to the board center (margin) from the old half-board position, so the window size really changes frame by frame
   const edge = p === "me" ? "marginTop" : "marginBottom";
   function halfEdge(el: HTMLElement) {
-    const full = el.getBoundingClientRect();
+    const page = pagePixels();
+    const full = page.rect(el.getBoundingClientRect());
     el.classList.remove("expanded");
-    const half = el.getBoundingClientRect();
+    const half = page.rect(el.getBoundingClientRect());
     el.classList.add("expanded");
     return { [edge]: `${p === "me" ? half.top - full.top : full.bottom - half.bottom}px` };
   }
