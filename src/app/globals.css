@@ -11,7 +11,7 @@ button { font: inherit; color: inherit; }
 .app {
   /* Every card on the board is the same size: as tall as the height allows (two halves of two slot rows with labels, the bar,
      our hand, the opponent's half-size hand), and no wider than seven slots across the board */
-  --card-h: clamp(56px, min(calc((100dvh - 292px) / 5.5), calc((100vw - var(--rail-w) - var(--panel-w) - 2 * var(--board-edge) - 6 * var(--gap)) / 7 - 10px)), 128px);   /* dvh: the height a phone browser's toolbars leave */
+  --card-h: clamp(56px, min(calc((100dvh - 300px) / 6), calc((100vw - var(--rail-w) - var(--panel-w) - 2 * var(--board-edge) - 6 * var(--gap)) / 7 - 10px)), 128px);   /* dvh: the height a phone browser's toolbars leave */
   --card-w: calc(var(--card-h) * .6875);
   --gap: 8px;                            /* gap between card circles */
   --board-edge: 16px;                    /* board padding left and right */
@@ -64,12 +64,14 @@ button { font: inherit; color: inherit; }
 .btn:disabled { opacity: .4; cursor: default; }
 .btn.primary:disabled { opacity: 1; background: var(--line); color: var(--mute); border-color: var(--line); }
 
-/* Board: the opponent's hand, their half (upside down), the battle bar, our half, our hand */
+/* Board: the opponent's hand, their half (upside down), the battle bar, our half, our hand. Mirrored around the bar:
+   both hands' rows are the same height (tall enough for the dock), so the bar sits exactly halfway down */
 main {
-  position: relative; min-height: 0; display: grid; row-gap: 6px; padding: 8px var(--board-edge) 0; overflow: hidden;
+  --hand-h: max(calc(var(--card-h) + 18px), 124px);
+  position: relative; min-height: 0; display: grid; row-gap: 6px; padding: 0 var(--board-edge); overflow: hidden;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
-  grid-template-areas: "bhand" "bside" "mid" "mside" "tip" "mhand";
+  grid-template-rows: var(--hand-h) minmax(0, 1fr) auto minmax(0, 1fr) var(--hand-h);
+  grid-template-areas: "bhand" "bside" "mid" "mside" "mhand";
   isolation: isolate;
 }
 /* Glow on the turn player's side (us: blue / bot: red) from the screen edge, curving up the left and right edges then fading, under all cards */
@@ -218,6 +220,8 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .half.bot { grid-area: bside; align-self: end;
   grid-template-areas: "bind drop back_right back_center back_left damage playedG" ". deck front_right vc front_left gZone playedG"; }
 .cell { min-width: 0; display: flex; flex-direction: column; gap: 4px; container-type: inline-size; }
+/* the opponent's half is a mirror of ours: their labels sit below their slots, toward the battle bar */
+.half.bot .cell { flex-direction: column-reverse; }
 /* Small cards: the damage label drops its count (the pips show it) and tightens so the name and pips fit */
 @container (max-width: 116px) {
   .cell-label { letter-spacing: .04em; gap: 4px; }
@@ -445,18 +449,18 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .ability-text p { margin: 0; font-size: 12px; line-height: 1.5; }
 @keyframes ability-in { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 .reveal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; display: flex; gap: 8px; padding: 10px; border-radius: 10px; background: var(--panel); box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
-/* Our hand in one row along the bottom edge; when space runs out the cards overlap, the last one fully visible.
-   The opponent's hand: smaller card backs fanned at the top */
+/* Our hand in one row along the bottom edge, the opponent's the same along the top (as wide as ours, which shares its row
+   with the dock); when space runs out the cards overlap, the last one fully visible */
 .hand { position: relative; z-index: 3; min-width: 0; }
-.hand.me { padding: 6px 0 10px; min-height: calc(var(--card-h) + 16px); }
-.hand.bot { grid-area: bhand; --s: .5; min-height: calc(var(--card-h) * var(--s)); }
+.hand.me { padding: 6px 0 10px; }
+.hand.bot { grid-area: bhand; padding: 10px calc(var(--dock-w, 216px) + 16px) 6px; }
 .hand-row { position: relative; display: flex; justify-content: center; align-items: flex-end; transition: transform .2s; }
 .hand.bot .hand-row { align-items: flex-start; }
 .hand-slot { flex: 0 1 calc(var(--card-w) + 6px); min-width: 0; }
 .hand-slot:last-child { flex: none; width: var(--card-w); }
-.hand.bot .hand-slot { flex: 0 1 calc(var(--card-w) * var(--s) * .7); }
-.hand.bot .hand-slot:last-child { width: calc(var(--card-w) * var(--s)); }
-.hand.bot .card { width: calc(var(--card-w) * var(--s)); height: calc(var(--card-h) * var(--s)); }
+.app.phone .hand.bot .hand-slot { flex: 0 1 calc(var(--card-w) * var(--s) * .7); }
+.app.phone .hand.bot .hand-slot:last-child { width: calc(var(--card-w) * var(--s)); }
+.app.phone .hand.bot .card { width: calc(var(--card-w) * var(--s)); height: calc(var(--card-h) * var(--s)); }
 .hand.me .card:hover { transform: translateY(-6px); }
 
 /* Right panel: Card | Log tabs, then one card's details or the history */
@@ -599,7 +603,8 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .app.tablet .foot { grid-template-columns: minmax(0, 1fr) var(--dock-w); }
 .app.tablet .foot > .hand { grid-column: 1; }
 .app.tablet .foot > .dock { grid-column: 2; }
-main > .tip-row { grid-area: tip; order: 0; margin: 4px 0 0; }
+/* the tip lays over the bottom of our half, so the two halves stay the same height */
+main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right: var(--board-edge); bottom: calc(var(--hand-h) + 6px); order: 0; margin: 0; }
 
 /* Phones: the board alone. The menu in the top-right corner (a sheet of the rail's items), the opponent's hand top left; each half is
    a row of pile counts (tap one to see the zone) and the 3 x 2 field, the opponent's smaller; the phases as dots in the battle bar;
@@ -612,7 +617,7 @@ main > .tip-row { grid-area: tip; order: 0; margin: 4px 0 0; }
 .app.phone > aside.right { display: none; }
 .app.phone main { row-gap: 4px; padding-top: 6px; grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto auto;
   grid-template-areas: "bhand" "bside" "mid" "mside" "tip" "mhand" "dock"; }
-.app.phone .hand.bot { --s: .45; min-height: 52px; padding-left: 4px; }
+.app.phone .hand.bot { --s: .45; min-height: 52px; padding: 6px 4px 0; }
 .app.phone .hand.bot .hand-row { justify-content: flex-start; }
 /* the menu: one button in the top-right corner, opening a sheet with the rail's items and their names */
 .app.phone .rail { position: fixed; z-index: 20; top: 8px; right: 8px; width: auto; padding: 0; background: none; border: none; gap: 4px; }
@@ -671,7 +676,7 @@ main > .tip-row { grid-area: tip; order: 0; margin: 4px 0 0; }
 .app.phone .dock-slot.primary { flex: 1.5; }
 .app.phone .dock-slot .btn { font-size: 15px; }
 .app.phone .dock-more { bottom: 100%; }
-.app.phone main > .tip-row { margin: 2px 0; }
+.app.phone main > .tip-row { position: static; grid-area: tip; margin: 2px 0; }
 /* a card's abilities and an ability's choices come up as sheets above the bottom bar */
 .app.phone .card-menu { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 76px; width: auto; transform: none; border-radius: 16px 16px 0 0; }
 .app.phone .choice-panel { position: fixed; left: 0; right: 0; bottom: 76px; max-height: 72dvh; margin: 0; border-radius: 16px 16px 0 0; }
