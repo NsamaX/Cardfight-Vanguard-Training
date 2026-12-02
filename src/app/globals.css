@@ -32,17 +32,16 @@ button { font: inherit; color: inherit; }
 .rail .name { display: none; white-space: nowrap; overflow: hidden; }
 .rail.open .name { display: inline; }
 .rail.open .short { display: none; }
-.rail-btn { flex: none; height: 44px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px;
+/* Icons and phase names keep their place when the rail unfolds: always from the left, the padding centering them in the folded rail */
+.rail-btn { flex: none; height: 44px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 15px; overflow: hidden; border: 1px solid transparent; border-radius: 8px;
   background: transparent; color: var(--mute); cursor: pointer; }
 .rail-btn:hover { color: var(--ink); background: var(--soft); }
 .rail-btn.alert { color: var(--bad); border-color: var(--bad); }
-.rail.open .rail-btn { justify-content: flex-start; }
 .rail-toggle { margin-bottom: 6px; }
 .rail .menu-name, .phase-dots, .dock-slot.undo { display: none; }
 .rail .phases { flex: 1; min-height: 0; margin: 0; padding: 8px 0 0; list-style: none; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); overflow: hidden; }
-.rail .ph { flex: none; min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 8px; border-radius: 8px;
+.rail .ph { flex: none; min-height: 40px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 0 15px; white-space: nowrap; overflow: hidden; border-radius: 8px;
   font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .1em; color: color-mix(in srgb, var(--mute) 55%, transparent); }
-.rail.open .ph { align-items: flex-start; padding: 0 14px; }
 .rail .ph.past { color: var(--mute); }
 .rail .ph.on { color: var(--inv); background: var(--ink); }
 .rail .ph.on.me { background: var(--guard); }
@@ -622,8 +621,7 @@ main > .tip-row { grid-area: tip; order: 0; margin: 4px 0 0; }
 .app.phone .rail .menu-name { display: inline; }
 .app.phone .rail.open { width: 240px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
 .app.phone .rail.open .rail-items { display: flex; border-top: none; padding: 0; }
-.app.phone .rail.open .rail-btn { justify-content: flex-start; }
-/* halves: pile counts in a row of six, the field below (ours) or above (theirs) */
+.app.phone /* halves: pile counts in a row of six, the field below (ours) or above (theirs) */
 .app.phone .half { --cell: calc(var(--card-h) + 10px); --card-w: calc(var(--card-h) * .6875); --slot-h: calc(var(--card-h) + 8px);
   grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 6px; row-gap: 2px; justify-content: stretch; width: 100%; max-width: 420px; justify-self: center; }
 .app.phone .half.bot { --card-h: calc(var(--ph) * .72); align-self: end;
