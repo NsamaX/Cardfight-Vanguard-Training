@@ -24,14 +24,13 @@ import { OnlineDialog } from "../OnlineDialog";
 import { BattleNum, BattleSide } from "./BattleBar";
 import { CursorTip } from "./CursorTip";
 import { ChoiceModal, PileModal } from "./CardModals";
-import { DamageZone } from "./DamageZone";
 import { FieldSide } from "./FieldSide";
 import { Hand } from "./Hand";
 import { LogPanel } from "./LogPanel";
 import { Rail, type MenuItem } from "./Rail";
 import { ReplayModal } from "./ReplayModal";
 import { SettingsDialog } from "./SettingsDialog";
-import { GZoneRow, PileSlot } from "./ZoneRow";
+import { DamageSlot, GZoneSlot, PileSlot, PlayedG } from "./ZoneRow";
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -158,9 +157,19 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     [`--sleeve-${pos(p)}`, publicUrl(decks[p].sleeve ?? DEFAULT_SLEEVES[pos(p)].sleeve)], [`--g-sleeve-${pos(p)}`, publicUrl(decks[p].g_sleeve ?? DEFAULT_SLEEVES[pos(p)].g_sleeve)],
   ]).filter(([, u]) => u).map(([k, u]) => [k, `url(${u})`])) as CSSProperties;
 
+  // Board sides: on our side played G, the G zone and damage are on the left, deck, drop and bind on the right; the bot side is upside down
+  const open = (p: PlayerId, zone: Zone) => () => board.setPile({ player: p, zone });
   const side = (p: PlayerId) => (
     <FieldSide
       p={pos(p)} ps={s.players[p]} selUid={selUid}
+      piles={{
+        playedG: <PlayedG ps={s.players[p]} gb={generationBreak(db, s.players[p])} onInspect={board.setInspect} />,
+        gZone: <GZoneSlot ps={s.players[p]} light={board.pileLight(p, "gZone")} onOpen={open(p, "gZone")} />,
+        damage: <DamageSlot ps={s.players[p]} light={board.pileLight(p, "damage")} onOpen={open(p, "damage")} />,
+        deck: <PileSlot ps={s.players[p]} zone="deck" light={board.pileLight(p, "deck")} shuffling={board.shuffling[p]} onOpen={open(p, "deck")} />,
+        drop: <PileSlot ps={s.players[p]} zone="drop" light={board.pileLight(p, "drop")} onOpen={open(p, "drop")} />,
+        bind: <PileSlot ps={s.players[p]} zone="bind" light={board.pileLight(p, "bind")} onOpen={open(p, "bind")} />,
+      }}
       pickedCircle={mode?.kind === "trigger" && p === actor ? mode.powerTo : undefined}
       lightOf={board.lightOf} soulLight={board.pileLight(p, "soul")}
       atkCircles={board.attackPick?.player === p ? board.attackPick.circles : board.battleMarks?.[p].atk ?? []}
@@ -175,22 +184,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
   const hand = (p: PlayerId) => (
     <Hand p={pos(p)} hidden={p === board.hiddenHand} cards={s.players[p].hand} seen={seen} selUid={selUid} lightOf={board.lightOf} picks={picks} guards={p === actor ? board.guardPicks : []} onClick={(h) => board.clickHand(p, h)} onHover={board.setHover} />
-  );
-  // Board sides: on our side the G zone + damage are on the left, deck + drop + bind on the right; the bot side is upside down
-  const open = (p: PlayerId, zone: Zone) => () => board.setPile({ player: p, zone });
-  const tray = (p: PlayerId) => (
-    <div className={`tray ${pos(p)}`}>
-      <span className="badge">GB {generationBreak(db, s.players[p])}</span>
-      <GZoneRow ps={s.players[p]} light={board.pileLight(p, "gZone")} toward={pos(p) === "me" ? "right" : "left"} onOpen={open(p, "gZone")} onInspect={board.setInspect} />
-      <DamageZone p={pos(p)} ps={s.players[p]} light={board.pileLight(p, "damage")} onOpen={open(p, "damage")} />
-    </div>
-  );
-  const stack = (p: PlayerId) => (
-    <div className={`stack ${pos(p)}`}>
-      <PileSlot ps={s.players[p]} zone="deck" light={board.pileLight(p, "deck")} shuffling={board.shuffling[p]} onOpen={open(p, "deck")} />
-      <PileSlot ps={s.players[p]} zone="drop" light={board.pileLight(p, "drop")} onOpen={open(p, "drop")} />
-      <PileSlot ps={s.players[p]} zone="bind" light={board.pileLight(p, "bind")} onOpen={open(p, "bind")} />
-    </div>
   );
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
@@ -221,8 +214,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {(history || view) && <div className={`board-tools ${view ? "replay-foot" : ""}`}>{view ? view.foot : history}</div>}
         {hand(other(bottom))}
         {side(other(bottom))}
-        {tray(other(bottom))}
-        {stack(other(bottom))}
         {started && !deckOpen && board.botTurn && !online && <span className="thinking">{t("ui.botThinking")}</span>}
         {online && !deckOpen && <OnlineStatus online={online} desync={board.desync} waiting={board.botTurn} between={!started || !!winner} />}
         {board.shownAbility && !board.reveal?.cards.length && (
@@ -264,8 +255,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
           <div className="mid-actions">{!fit && actions}</div>
         </div>
         {side(bottom)}
-        {tray(bottom)}
-        {stack(bottom)}
         {hand(bottom)}
         {fit && <div className="mid-actions fit-actions">{actions}</div>}
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />

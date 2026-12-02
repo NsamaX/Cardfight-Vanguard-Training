@@ -9,13 +9,11 @@ html, body { margin: 0; height: 100%; }
 body { background: var(--bg); }
 button { font: inherit; color: inherit; }
 .app {
-  /* Every card on the board is the same size, scaled to the screen height: divide by 7 (not the 6 that would fit) to leave room for 4 rows of G zone without hitting damage */
-  --card-h: clamp(64px, calc((100dvh - 292px) / 7), 128px);   /* dvh: the height a phone browser's toolbars leave */
+  /* Every card on the board is the same size: as tall as the height allows (two halves of two slot rows with labels, the bar,
+     our hand, the opponent's half-size hand), and no wider than seven slots across the board */
+  --card-h: clamp(56px, min(calc((100dvh - 280px) / 5.5), calc((100vw - var(--rail-w) - 320px - 2 * var(--board-edge) - 6 * var(--gap)) / 7 - 10px)), 128px);   /* dvh: the height a phone browser's toolbars leave */
   --card-w: calc(var(--card-h) * .6875);
-  --dmg-step: calc(var(--card-h) * .273);  /* visible part of each covered damage card */
-  --lane: 24px;                          /* gap between the battle bar and the VC / G zone / bind row (holds the SB, GB labels) */
   --gap: 8px;                            /* gap between card circles */
-  --field-w: calc(2 * 170px + 2 * 10px + 3 * (var(--card-h) + 10px) + 2 * var(--gap));   /* widest the field gets */
   --board-edge: 16px;                    /* board padding left and right */
   --rail-w: 64px;
   height: 100dvh; min-width: 1200px; display: grid;
@@ -51,7 +49,9 @@ button { font: inherit; color: inherit; }
 /* Undo / redo (or a replay's controls) in the board's top-left corner */
 .board-tools { position: absolute; z-index: 6; left: 16px; top: 12px; display: flex; gap: 6px; }
 .board-tools .btn { height: 36px; padding: 0 16px; background: var(--panel); }
-.board-tools.replay-foot { flex-direction: column; width: 260px; }
+.board-tools.replay-foot { flex-direction: row; align-items: center; top: 8px; }
+.board-tools.replay-foot .replay-status .pos { height: 30px; min-width: 150px; }
+.board-tools.replay-foot .replay-bar .btn { width: 30px; height: 30px; flex: none; }
 .mono { font-family: "IBM Plex Mono", monospace; }
 .mute { color: var(--mute); }
 
@@ -61,18 +61,12 @@ button { font: inherit; color: inherit; }
 .btn:disabled { opacity: .4; cursor: default; }
 .btn.primary:disabled { opacity: 1; background: var(--line); color: var(--mute); border-color: var(--line); }
 
-/* Board: top half is the bot (upside down), bottom half is us, the battle bar sits exactly at the screen center */
+/* Board: the opponent's hand, their half (upside down), the battle bar, our half, our hand */
 main {
-  position: relative; min-height: 0; display: grid; gap: 4px 8px; padding: 0 var(--board-edge); overflow: hidden;
+  position: relative; min-height: 0; display: grid; row-gap: 6px; padding: 8px var(--board-edge) 0; overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
-  grid-template-columns: calc(var(--card-h) + 4px) minmax(0, var(--field-w)) calc(var(--card-h) + 4px);
-  justify-content: center;
-  grid-template-areas:
-    "bstack bhand btray"
-    "bstack bside btray"
-    "mid    mid   mid"
-    "mtray  mside mstack"
-    "mtray  mhand mstack";
+  grid-template-areas: "bhand" "bside" "mid" "mside" "mhand";
   isolation: isolate;
 }
 /* Glow on the turn player's side (us: blue / bot: red) from the screen edge, curving up the left and right edges then fading, under all cards */
@@ -212,40 +206,33 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .deck-foot .count { text-align: center; }
 .deck-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .deck-actions .delete { margin-right: auto; }
-.side.bot { grid-area: bside; }
-.side.me { grid-area: mside; }
-.hand.bot { grid-area: bhand; }
-.hand.me { grid-area: mhand; }
-.side.me { padding-top: var(--lane); }
-.side.bot { padding-bottom: var(--lane); align-items: end; }
-.side { min-height: 0; display: grid; grid-template-columns: minmax(0, 170px) auto minmax(0, 170px); justify-content: center; align-items: start; gap: 10px; }
-.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.col.r { align-items: flex-end; }
-
-/* Board sides: tray = G zone + damage, stack = bind + deck + drop (the bot side stacks upward from the screen center) */
-.tray, .stack { position: relative; z-index: 1; min-height: 0; display: flex; flex-direction: column; }
-.tray { gap: calc(var(--lane) - 18px); }          /* GB label is 18px tall + this gap = --lane */
-.stack { gap: var(--gap); }
-.tray.me { grid-area: mtray; align-items: flex-start; }
-.tray.bot { grid-area: btray; align-items: flex-end; flex-direction: column-reverse; }
-.stack.me { grid-area: mstack; align-items: flex-end; }
-.stack.bot { grid-area: bstack; align-items: flex-start; flex-direction: column-reverse; }
-/* Count labels (GB, damage, deck, drop, bind) are centered over their slot, like SB over the VC */
-.tray > .badge { align-self: center; }
-.dmg-group { display: flex; flex-direction: column; align-items: center; gap: calc(var(--lane) - 18px); }
-.tray.bot .dmg-group { flex-direction: column-reverse; }
-.tray.me .dmg-group { margin-top: auto; }
-.tray.bot .dmg-group { margin-bottom: auto; }
-/* Damage is only 6px from the screen edge so 4 rows of G zone don't hit it */
-.tray.me, .stack.me { padding-bottom: 6px; }
-.tray.bot, .stack.bot { padding-top: 6px; }
-/* Bind sits at the screen edge like the damage zone, drop halfway between deck and bind */
-.stack.me .drop, .stack.me .bind { margin-top: auto; }
-.stack.bot .drop, .stack.bot .bind { margin-bottom: auto; }
-.zone-row { display: flex; align-items: center; gap: 6px; }
-.zone-row.to-left { flex-direction: row-reverse; }
+/* A half: seven card-sized slots a row, two rows, each slot under a label row. Ours: played G | G zone over damage | the field |
+   deck over drop | bind; the opponent's turned half around */
+.half { --cell: calc(var(--card-h) + 10px); --slot-h: calc(var(--card-h) + 8px); display: grid; justify-content: center; gap: 4px var(--gap);
+  grid-template-columns: repeat(7, var(--cell)); grid-template-rows: auto auto; }
+.half.me { grid-area: mside; align-self: start;
+  grid-template-areas: "playedG gZone front_left vc front_right deck ." "playedG damage back_left back_center back_right drop bind"; }
+.half.bot { grid-area: bside; align-self: end;
+  grid-template-areas: "bind drop back_right back_center back_left damage playedG" ". deck front_right vc front_left gZone playedG"; }
+.cell { min-width: 0; display: flex; flex-direction: column; gap: 4px; container-type: inline-size; }
+/* Small cards: the damage label drops its count (the pips show it) and tightens so the name and pips fit */
+@container (max-width: 116px) {
+  .cell-label { letter-spacing: .04em; gap: 4px; }
+  .damage .cell-label .n { display: none; }
+  .pips { gap: 2px; }
+  .pip { width: 6px; height: 6px; }
+}
+.cell-label { flex: none; height: 20px; display: flex; align-items: center; gap: 6px; padding: 0 2px; font: 600 10px "IBM Plex Mono", monospace; letter-spacing: .12em; color: var(--mute); white-space: nowrap; }
+.cell-label .n { margin-left: auto; color: var(--ink); }
+.cell-label .gb { color: var(--ink); }
+.cell-label.tags { justify-content: center; }
+.pill { height: 20px; padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--ink); font: 600 10px "IBM Plex Mono", monospace; letter-spacing: .12em; cursor: pointer; }
+.pill.source { border-color: var(--hi); background: var(--hi); color: var(--inv); }
+.pill.active { border-color: var(--act); background: var(--act); color: var(--inv); }
+.pill.can, .pill.chosen { border-color: var(--pick); background: var(--pick); color: var(--inv); }
+.pile-group { cursor: pointer; }
 /* Pile slots look like the RC circles: a dashed frame with room around the card; the cards are stacked in the center, the last one on top */
-.zone-slot { position: relative; flex: none; width: calc(var(--card-h) + 4px); height: calc(var(--card-h) + 4px); border: 1px dashed var(--line); border-radius: 8px; cursor: pointer; }
+.zone-slot { position: relative; flex: none; width: var(--cell); height: var(--slot-h); border: 1px dashed var(--line); border-radius: 8px; cursor: pointer; }
 .zone-slot > .back, .zone-slot > .card { position: absolute; left: calc(50% - var(--card-w) / 2); top: calc(50% - var(--card-h) / 2); width: var(--card-w); height: var(--card-h); }
 .zone-slot > .back { border-radius: 4px; }
 /* Shuffle: the top three cards of the deck split sideways and come back together, twice */
@@ -254,38 +241,21 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .zone-slot.shuffling > .back:nth-last-child(3) { animation: shuffle-a .42s ease-in-out .08s 2 reverse; }
 @keyframes shuffle-a { 50% { transform: translateX(-38%) rotate(-6deg); } }
 @keyframes shuffle-b { 50% { transform: translateX(38%) rotate(6deg); } }
-/* Count label above the slot: 18px label + gap = --lane, same as GB above the G zone (on the bot side the label is below) */
-.pile-group { display: flex; flex-direction: column; align-items: center; gap: calc(var(--lane) - 18px); cursor: pointer; }
-.stack.bot .pile-group { flex-direction: column-reverse; }
-/* Face-up G units in the order used: 4 per row from the slot outward, each covering the one before it (a --step strip shows);
-   each row sits in front of the one before it (a --dmg-step strip shows on the slot side), so the newest card is fully visible;
-   the stack grows from the G zone slot toward the screen edge (down to the back RC row; upward on the bot side) */
-.gZone { --step: 28px; align-items: flex-start; }
-.tray.bot .gZone { align-items: flex-end; }
-.g-rows { display: flex; flex-direction: column; }
-.g-rows > .fan { position: relative; }
-.g-rows > .fan + .fan { margin-top: calc(var(--dmg-step) - var(--card-h)); }
-.tray.bot .g-rows { flex-direction: column-reverse; }
-.tray.bot .g-rows > .fan + .fan { margin-top: 0; margin-bottom: calc(var(--dmg-step) - var(--card-h)); }
-.fan { display: flex; }
-.fan > span { position: relative; flex: none; }
-.to-right .fan > span + span { margin-left: calc(var(--step) - var(--card-w)); }
-.to-left .fan { flex-direction: row-reverse; }
-.to-left .fan > span + span { margin-right: calc(var(--step) - var(--card-w)); }
-/* Damage: horizontal cards stacked, each covering the previous, only the last one fully visible */
-/* The RC-like frame is drawn around the slots without taking space, so the tray keeps its height */
-.damage { position: relative; display: flex; flex-direction: column; cursor: pointer; }
-.damage::before { content: ""; position: absolute; inset: -4px -1px; border: 1px dashed var(--line); border-radius: 8px; pointer-events: none; }
-.damage.bot { flex-direction: column-reverse; }
-.dmg-slot { position: relative; width: calc(var(--card-h) + 2px); height: var(--dmg-step); border: 1px dashed var(--line); border-radius: 5px; }
-.dmg-slot:last-child { height: calc(var(--card-w) + 2px); }
-.dmg-card { position: absolute; z-index: 1; left: 0; width: calc(var(--card-h) + 2px); height: calc(var(--card-w) + 2px); display: flex; align-items: center; justify-content: center; }
-.damage.me .dmg-card { top: -1px; }
-.damage.bot .dmg-card { bottom: -1px; }
-.dmg-card .card { transform: rotate(90deg); }
-/* Rows are a lane apart, so a rear-guard's SB label fits between them like the VC's */
-.grid { display: grid; grid-template-columns: repeat(3, calc(var(--card-h) + 10px)); grid-auto-rows: calc(var(--card-h) + 4px); gap: var(--lane) var(--gap); }
-.slot { position: relative; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 8px; cursor: pointer; }
+/* Damage and played G: cards lying sideways, each covering the one before it, the newest fully visible toward the screen edge
+   (downward on our side, upward on the opponent's). Damage fits six in one slot; played G runs the height of both rows */
+.played-g { grid-area: playedG; }
+.played-g .zone-slot { flex: 1; height: auto; cursor: default; }
+.zone-slot.sideways { --step: calc((var(--card-h) - var(--card-w)) / 5); }
+.played-g .zone-slot.sideways { --step: min(calc(var(--card-w) * .45), calc((100% - var(--card-w) - 8px) / max(var(--n) - 1, 1))); }
+.side-card { position: absolute; left: calc(50% - var(--card-h) / 2); width: var(--card-h); height: var(--card-w); display: flex; align-items: center; justify-content: center;
+  top: calc(4px + var(--i) * var(--step)); }
+.half.bot .side-card { top: auto; bottom: calc(4px + var(--i) * var(--step)); }
+.side-card .card { transform: rotate(90deg); }
+.pips { display: flex; gap: 3px; }
+.pip { width: 7px; height: 7px; border-radius: 2px; border: 1px dotted var(--line); }
+.pip.up { background: var(--ink); border: 1px solid var(--ink); }
+.pip.down { border: 1px solid var(--ink); }
+.slot { position: relative; width: var(--cell); height: var(--slot-h); display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 8px; cursor: pointer; }
 .slot.vc { border-style: solid; border-color: var(--mute); }
 /* Colors: red = attack (solid attacker, dashed attacked), blue = guard, green = can be picked (dashed) / picked (solid),
    yellow = ability that can be used, orange = ability resolving (glows). Cards in piles/damage/soul light the whole zone */
@@ -305,19 +275,15 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .card.can { outline: 3px dashed var(--pick); outline-offset: 2px; }
 .card.chosen { outline: 3px solid var(--pick); outline-offset: 2px; }
 /* Pile frames light up like RC circles (the inset shadow makes the 1px border look 2px without moving the cards) */
-.zone-slot.source, .damage.source::before { border: 1px solid var(--hi); box-shadow: inset 0 0 0 1px var(--hi); background: color-mix(in srgb, var(--hi) 10%, transparent); }
-.zone-slot.active, .damage.active::before { border: 1px solid var(--act); box-shadow: inset 0 0 0 1px var(--act), 0 0 10px 1px var(--act); background: color-mix(in srgb, var(--act) 12%, transparent); }
-.zone-slot.can, .damage.can::before { border: 1px dashed var(--pick); box-shadow: inset 0 0 0 1px var(--pick); background: color-mix(in srgb, var(--pick) 10%, transparent); }
-.zone-slot.chosen, .damage.chosen::before { border: 1px solid var(--pick); box-shadow: inset 0 0 0 1px var(--pick); background: color-mix(in srgb, var(--pick) 12%, transparent); }
+.zone-slot.source { border: 1px solid var(--hi); box-shadow: inset 0 0 0 1px var(--hi); background: color-mix(in srgb, var(--hi) 10%, transparent); }
+.zone-slot.active { border: 1px solid var(--act); box-shadow: inset 0 0 0 1px var(--act), 0 0 10px 1px var(--act); background: color-mix(in srgb, var(--act) 12%, transparent); }
+.zone-slot.can { border: 1px dashed var(--pick); box-shadow: inset 0 0 0 1px var(--pick); background: color-mix(in srgb, var(--pick) 10%, transparent); }
+.zone-slot.chosen { border: 1px solid var(--pick); box-shadow: inset 0 0 0 1px var(--pick); background: color-mix(in srgb, var(--pick) 12%, transparent); }
 .badge.source { border-color: var(--hi); background: var(--hi); color: var(--inv); }
 .badge.active { border-color: var(--act); background: var(--act); color: var(--inv); }
 .badge.can, .badge.chosen { border-color: var(--pick); background: var(--pick); color: var(--inv); }
 .slot .lbl { position: absolute; top: 2px; left: 5px; font-family: "IBM Plex Mono", monospace; font-size: 9px; color: var(--mute); }
 .badge { flex: none; height: 18px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); font: 600 11px/16px "IBM Plex Mono", monospace; white-space: nowrap; }
-.soul-count { position: absolute; left: 50%; transform: translateX(-50%); cursor: pointer; }
-/* Same distance from the slot as GB / DECK from theirs (the slot's 1px border is inside the 100%) */
-.side.me .soul-count { bottom: calc(100% + var(--lane) - 18px + 1px); }
-.side.bot .soul-count { top: calc(100% + var(--lane) - 18px + 1px); }
 /* A rear-guard's soul: the top card peeks out from under the unit, like the heart under VC */
 .rc-soul { position: absolute; transform: translate(6px, -6px); opacity: .55; pointer-events: none; }
 .heart { position: absolute; transform: translate(6px, -6px); opacity: .55; pointer-events: none; }
@@ -388,7 +354,7 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .bside > span:last-child { flex: none; }
 .bside.right > span:last-child { flex: 0 1 calc(var(--card-w) + 6px); }
 .bside.right > span:first-child { flex: none; }
-.thinking { position: absolute; top: 8px; left: 16px; z-index: 3; padding: 4px 10px; border-radius: 6px; background: var(--panel); white-space: nowrap; }
+.thinking { position: absolute; top: 12px; right: 16px; z-index: 3; padding: 4px 10px; border-radius: 6px; background: var(--panel); white-space: nowrap; }
 /* The other side's ability on show for a moment, over the middle of the board; clicks go through to the board */
 .ability-shown { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; display: flex; gap: 12px; align-items: flex-start; max-width: min(560px, 80%); padding: 10px; border-radius: 10px; background: var(--panel); box-shadow: 0 6px 24px rgba(0, 0, 0, .45); pointer-events: none; animation: ability-in .18s ease-out; }
 .ability-shown .card { flex: none; }
@@ -398,26 +364,19 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .ability-text p { margin: 0; font-size: 12px; line-height: 1.5; }
 @keyframes ability-in { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 .reveal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; display: flex; gap: 8px; padding: 10px; border-radius: 10px; background: var(--panel); box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
-/* Hand hugs the screen edge, 10 cards per row; when space runs out cards overlap, later rows float overlapping toward the board center */
-.hand { position: relative; z-index: 3; min-width: 0; padding-top: 6px; min-height: calc(var(--card-h) + 6px); }
-.hand.bot { padding: 0 0 6px; }
-.hand-row { position: relative; display: flex; justify-content: center; align-items: flex-end; }
+/* Our hand in one row along the bottom edge; when space runs out the cards overlap, the last one fully visible.
+   The opponent's hand: smaller card backs fanned at the top */
+.hand { position: relative; z-index: 3; min-width: 0; }
+.hand.me { grid-area: mhand; padding: 6px 0 10px; min-height: calc(var(--card-h) + 16px); }
+.hand.bot { grid-area: bhand; --s: .5; min-height: calc(var(--card-h) * var(--s)); }
+.hand-row { position: relative; display: flex; justify-content: center; align-items: flex-end; transition: transform .2s; }
 .hand.bot .hand-row { align-items: flex-start; }
 .hand-slot { flex: 0 1 calc(var(--card-w) + 6px); min-width: 0; }
 .hand-slot:last-child { flex: none; width: var(--card-w); }
-/* Cards 11+: back rows hide under the first row showing --peek of the card height (filling the gap up to the board); hovering a back row slides the rows in front aside to show it fully */
-.hand { --peek: .6; }
-.hand-more { position: absolute; left: 0; right: 0; bottom: calc(var(--card-h) * var(--peek)); display: flex; flex-direction: column-reverse; }
-.hand-more .hand-row + .hand-row { margin-bottom: calc(var(--card-h) * (var(--peek) - 1)); }
-.hand.bot .hand-more { bottom: auto; top: calc(var(--card-h) * var(--peek)); flex-direction: column; }
-.hand.bot .hand-more .hand-row + .hand-row { margin-bottom: 0; margin-top: calc(var(--card-h) * (var(--peek) - 1)); }
-.hand-row { transition: transform .2s; }
-.hand > .hand-row .card:hover { transform: translateY(-6px); }
-.hand.bot > .hand-row .card:hover { transform: translateY(6px); }
-.hand:has(.hand-more .card:hover) > .hand-row,
-.hand-more .hand-row:has(~ .hand-row .card:hover) { transform: translateY(calc(var(--card-h) * (1 - var(--peek)))); }
-.hand.bot:has(.hand-more .card:hover) > .hand-row,
-.hand.bot .hand-more .hand-row:has(~ .hand-row .card:hover) { transform: translateY(calc(var(--card-h) * (var(--peek) - 1))); }
+.hand.bot .hand-slot { flex: 0 1 calc(var(--card-w) * var(--s) * .7); }
+.hand.bot .hand-slot:last-child { width: calc(var(--card-w) * var(--s)); }
+.hand.bot .card { width: calc(var(--card-w) * var(--s)); height: calc(var(--card-h) * var(--s)); }
+.hand.me .card:hover { transform: translateY(-6px); }
 
 /* Right panel: Card | Log tabs, then one card's details or the history */
 aside.right { min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--panel); border-left: 1px solid var(--line); }
@@ -550,41 +509,12 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .app.fit .code-step { flex-wrap: wrap; }   /* a filter / granted ability box goes under its select instead of squeezing it */
 .app.fit .code-step > select { flex: none; }
 
-/* Compact board (a window narrower than the page: phones, tablets; useFitScreen): five card columns at full card size, shrunk to the window.
-   Each half: G zone, played G units and damage | the field and the hand under it | deck, drop and bind */
-.app.fit { min-width: 0; --card-h: 128px; --field-w: calc(3 * (var(--card-h) + 10px) + 2 * var(--gap)); --board-edge: 40px; }
-.app.fit .side { grid-template-columns: auto; }
-.app.fit .side > .col { display: none; }
-/* Played G units in one pile under the G zone slot, like the drop: the last one used on top */
-.app.fit .gZone { flex-direction: column; align-items: center; }
-.app.fit .tray.bot .gZone { flex-direction: column-reverse; }
-.app.fit .g-rows { position: relative; width: calc(var(--card-h) + 4px); height: calc(var(--card-h) + 4px); border: 1px dashed var(--line); border-radius: 8px; }
-.app.fit .g-rows > .fan { display: contents; }
-.app.fit .g-rows .fan > span { position: absolute; left: calc(50% - var(--card-w) / 2); top: calc(50% - var(--card-h) / 2); margin: 0; z-index: auto !important; }   /* later cards on top, across rows */
-/* The fields sit against the battle bar and the hands take the rest of the height, the hand's first row at the screen edge */
-.app.fit main { grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr); }
-.app.fit .hand.me { align-self: end; }
-.app.fit .hand.bot { align-self: start; }
-/* G zone, played G units, deck and drop line up with the field's rows (each label fills the lane above its slot) */
-.app.fit .gZone { gap: var(--lane); }
-.app.fit .stack { gap: 0; }
-.app.fit .stack.me .drop, .app.fit .stack.me .bind { margin-top: 0; }
-.app.fit .stack.bot .drop, .app.fit .stack.bot .bind { margin-bottom: 0; }
-/* Answer and phase buttons in the corner under our bind, the menu taking their place on the battle bar */
-.app.fit .fit-actions { grid-area: mstack; align-self: end; justify-self: center; z-index: 4; padding-bottom: 12px; }
-.app.fit .fit-history { display: flex; gap: 4px; width: calc(var(--card-w) + 2px); margin-top: 8px; }
-.app.fit .fit-history .icon-btn { flex: 1; width: auto; }
-/* The battle bar's question text, readable once shrunk */
-.app.fit .mid { height: 130px; }
+/* Compact board (a window narrower than the page: phones, tablets; useFitScreen): the board at full card size, shrunk to the window */
+.app.fit { min-width: 0; --card-h: 128px; }
+.app.fit .fit-actions { position: absolute; right: 16px; bottom: 16px; z-index: 4; }
 .app.fit .mid-center .prompt { font-size: 24px; -webkit-line-clamp: 3; }
 /* Pressing and holding a card opens its details (useLongPress), not the browser's text selection or link menu */
 .app.fit main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .card-peek { position: relative; width: 420px; max-height: 100%; padding: 0; gap: 0; overflow: hidden; }
 .card-peek .insp { max-height: calc(var(--win-h, 100vh) - 24px); }
 .app.fit .replay-actions { flex-direction: column; }   /* too narrow for three buttons side by side */
-/* Compact board: the replay controls in the top-left corner, over the opponent's bind; the buttons in a 3 x 3 grid */
-.app.fit .fit-replay { grid-area: bstack; align-self: start; z-index: 4; width: calc(var(--card-h) + 4px); gap: 4px; }
-.app.fit .fit-replay .replay-status .pos { height: 24px; padding: 0 6px; font-size: 11px; }
-.app.fit .fit-replay .replay-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.app.fit .fit-replay .replay-bar .btn { height: 28px; }
-.app.fit main { column-gap: 24px; }   /* the piles a little apart from the field */

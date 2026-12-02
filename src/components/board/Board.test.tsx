@@ -53,7 +53,7 @@ function click(el: Element | undefined | null) {
 }
 const button = (text: string) => [...host.querySelectorAll("button")].find((b) => b.textContent?.includes(text) || b.getAttribute("aria-label") === text);
 const modalCard = (name: string) => [...host.querySelectorAll(".modal .card")].find((c) => c.getAttribute("title") === name);
-const slots = (side: 0 | 1) => host.querySelectorAll(".side")[side].querySelectorAll(".slot");   // 0 = bot, 1 = you
+const slots = (side: 0 | 1) => host.querySelectorAll(".half")[side].querySelectorAll(".slot");   // 0 = bot, 1 = you
 const handCard = (side: "me" | "bot", name: string) =>
   [...host.querySelectorAll(`.hand.${side} .card`)].find((c) => c.getAttribute("title") === name);
 // Let the bot play until your turn (fake timers must be enabled before render)
@@ -147,7 +147,7 @@ describe("board", () => {
     expect(host.querySelector(".command")!.textContent).toContain("CRITICAL TRIGGER");
     click(slots(1)[1]);      // Power+5000
     click(slots(1)[1]);      // Critical+1
-    expect(host.querySelectorAll(".side")[0].querySelectorAll(".pip.up")).toHaveLength(2);
+    expect(host.querySelectorAll(".half")[0].querySelectorAll(".pip.up")).toHaveLength(2);
   });
 
   it.skip("clicks through the whole off-turn shot combo on screen", () => {
@@ -199,8 +199,8 @@ describe("board", () => {
     expect(slots(0)[5].querySelector(".card")).toBeNull();        // the bot's front-left rear-guard was shot
     expect(slots(1)[0].textContent).toContain("Hollow");
     expect(slots(1)[1].querySelector(".card")!.getAttribute("title")).toBe(db[TOMMY].name);
-    expect(host.querySelector(".side .damage")).toBeTruthy();
-    expect(host.querySelectorAll(".side")[1].querySelectorAll(".pip.up")).toHaveLength(2);
+    expect(host.querySelector(".half .damage")).toBeTruthy();
+    expect(host.querySelectorAll(".half")[1].querySelectorAll(".pip.up")).toHaveLength(2);
     expect(host.querySelector(".log")!.textContent).toContain("No hit");
     autoDecline = true;
   });
@@ -298,7 +298,7 @@ describe("board", () => {
     s.queue = [{ owner: "me", uid: vc.uid, key: "g-assist", ability: { kind: "AUTO", effect: ["g-assist(2)"] }, label: "G ASSIST", optional: true }];
     refreshAwaiting(s);
     render(s);
-    const deckSlot = () => host.querySelector(".stack.me .pile-group.deck .zone-slot")!;
+    const deckSlot = () => host.querySelector(".half.me .pile-group.deck .zone-slot")!;
     expect(deckSlot().classList.contains("shuffling")).toBe(false);
     rawClick([...slots(1)].find((el) => el.querySelector(".card")?.getAttribute("title") === db[TOMMY].name));
     expect(host.querySelector(".log")!.textContent).toContain("No grade 2 unit");
@@ -308,7 +308,7 @@ describe("board", () => {
     vi.useRealTimers();
   });
 
-  it("a rear-guard with cards in its soul shows SB n next to it, and the label opens that soul", () => {
+  it("a rear-guard with cards in its soul shows SOUL n above it, and the label opens that soul", () => {
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
     Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
     const gun = inst(s, GUN);
@@ -318,10 +318,11 @@ describe("board", () => {
     render(s);
     const slotOf = (name: string, extra: (el: Element) => boolean) => [...slots(1)].find((el) => el.querySelector(":scope > .card")?.getAttribute("title") === name && extra(el))!;
     const gunSlot = slotOf(db[GUN].name, () => true);
-    expect(gunSlot.querySelector(".soul-count")!.textContent).toBe("SB 2");
+    const label = (slot: Element) => slot.closest(".cell")!.querySelector(".soul-count");
+    expect(label(gunSlot)!.textContent).toBe("SOUL 2");
     expect(gunSlot.querySelector(".rc-soul .card")!.getAttribute("title")).toBe(db[TOMMY].name);   // the top card peeks out
-    expect(slotOf(db[BONE].name, () => true).querySelector(".soul-count")).toBeNull();            // no soul, no label
-    rawClick(gunSlot.querySelector(".soul-count"));
+    expect(label(slotOf(db[BONE].name, () => true))).toBeNull();                                  // no soul, no label
+    rawClick(label(gunSlot));
     expect(host.querySelector(".modal")!.textContent).toContain("Rear-guard soul");
     expect([...host.querySelectorAll(".modal .card")].map((c) => c.getAttribute("title"))).toEqual([db[BONE].name, db[TOMMY].name]);
   });
@@ -422,7 +423,7 @@ describe("board", () => {
   it("opening the G zone shows face-down cards as card images, and the right panel shows the ability text", () => {
     const s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
     render(s);
-    click(host.querySelector(".tray.me .gZone .zone-slot"));
+    click(host.querySelector(".half.me .gZone .zone-slot"));
     expect(host.querySelectorAll(".modal .card")).toHaveLength(countCards(deck.g_zone));
     click(host.querySelector(".modal .card"));
     expect(host.querySelector(".insp-pane")!.textContent).toMatch(/STRIDE|G GUARDIAN/);
@@ -457,22 +458,22 @@ describe("board", () => {
     render(s, false);
     expect(slots(1)[1].querySelector(".card")).toBeNull();
     expect(host.querySelectorAll(".hand.me .card")).toHaveLength(0);
-    rawClick(host.querySelector(".stack.me .deck .zone-slot"));
+    rawClick(host.querySelector(".half.me .deck .zone-slot"));
     expect(host.querySelectorAll(".modal .card")).toHaveLength(countCards(deck.main));
     rawClick(host.querySelector(".modal button"));
-    rawClick(host.querySelector(".stack.bot .deck .zone-slot"));
+    rawClick(host.querySelector(".half.bot .deck .zone-slot"));
     expect(host.querySelectorAll(".modal .card")).toHaveLength(countCards(deck.main));
   });
 
   it("a card dialog closes when pressing anywhere outside it, including the side panels the veil doesn't cover", () => {
     render(createGame(db, { seed: 2, firstPlayer: "me", decks: { me: deck, bot: deck } }), false);
     const down = (el: Element | null) => act(() => { el!.dispatchEvent(new Event("pointerdown", { bubbles: true })); });
-    rawClick(host.querySelector(".stack.me .deck .zone-slot"));
+    rawClick(host.querySelector(".half.me .deck .zone-slot"));
     down(host.querySelector(".modal .card"));
     expect(host.querySelector(".modal")).not.toBeNull();
     down(host.querySelector(".veil"));
     expect(host.querySelector(".modal")).toBeNull();
-    rawClick(host.querySelector(".stack.me .deck .zone-slot"));
+    rawClick(host.querySelector(".half.me .deck .zone-slot"));
     down(host.querySelector("aside.right"));
     expect(host.querySelector(".modal")).toBeNull();
   });
@@ -482,7 +483,7 @@ describe("board", () => {
     try {
       const s = createGame(db, { seed: 3, firstPlayer: "me", decks: { me: deck, bot: deck } });
       render(s);
-      const deckCount = () => host.querySelectorAll(".stack.me .deck .back").length;
+      const deckCount = () => host.querySelectorAll(".half.me .deck .back").length;
       const before = deckCount();
       rawClick(host.querySelectorAll(".hand.me .card")[0]);
       rawClick(host.querySelectorAll(".hand.me .card")[1]);
@@ -579,7 +580,7 @@ describe("board", () => {
     expect(button("Confirm")).toBeUndefined();
     expect(host.querySelector(".mid-actions")!.textContent).toBe("Resume");   // the resume-from-this-step button is in the right slot of the middle bar
     expect(host.querySelector(".mid-history button")).toBeNull();
-    rawClick(host.querySelector(".stack.bot .deck .zone-slot"));                       // the deck can be opened while watching a replay
+    rawClick(host.querySelector(".half.bot .deck .zone-slot"));                       // the deck can be opened while watching a replay
     expect(host.querySelectorAll(".modal .card")).toHaveLength(tl.states.at(-1)!.players.bot.deck.length);
     expect(host.querySelector(".replay-foot .pos")!.textContent).toContain("Step 2/2");
   });

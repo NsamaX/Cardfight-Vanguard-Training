@@ -5,9 +5,7 @@ import { CardView } from "../CardView";
 import { DEAL_GAP_MS, MOVE_EASE, MOVE_MS, type Spot } from "../../hooks/useCardFlight";
 import { pagePixels, type Box } from "../../hooks/useFitScreen";
 
-const PER_ROW = 10;
-
-// The hand hugs the screen edge, at most 10 cards per row (cards overlap if space runs out); cards 11+ go to a back row showing 60% (--peek), popping up fully on hover
+// The hand in one row along the screen edge; when space runs out the cards overlap, the last one fully visible
 export function Hand({ p, hidden, cards, seen, selUid, lightOf, picks, guards, onClick, onHover }: {
   p: PlayerId;
   hidden?: boolean;                                // the bot's hand: show card backs
@@ -26,7 +24,7 @@ export function Hand({ p, hidden, cards, seen, selUid, lightOf, picks, guards, o
   // FLIP: compare positions before/after render; existing cards slide from their old place, new cards fly from where they were on the board
   useLayoutEffect(() => {
     const page = pagePixels();
-    const deckEl = document.querySelector(`.stack.${p} .deck .zone-slot`);
+    const deckEl = document.querySelector(`.half.${p} .deck .zone-slot`);
     const deck = deckEl && page.rect(deckEl.getBoundingClientRect());
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rects = new Map<string, Box>();
@@ -47,22 +45,15 @@ export function Hand({ p, hidden, cards, seen, selUid, lightOf, picks, guards, o
   }, [cards, p]);
 
   const slotRef = (uid: string) => (el: HTMLElement | null) => { if (el) slots.current.set(uid, el); else slots.current.delete(uid); };
-  const rows: CardInstance[][] = [];
-  for (let i = 0; i < cards.length; i += PER_ROW) rows.push(cards.slice(i, i + PER_ROW));
-  // The row nearest the screen edge is on top; the next rows hide behind it, showing 60%
-  const row = (list: CardInstance[], i: number) => (
-    <div key={i} className="hand-row" style={{ zIndex: rows.length - i }}>
-      {list.map((h) => (
+  return (
+    <div className={`hand ${p}`}>
+      <div className="hand-row">
+      {cards.map((h) => (
         <span key={h.uid} ref={slotRef(h.uid)} className="hand-slot" onMouseEnter={hidden ? undefined : () => onHover(h.uid)} onMouseLeave={hidden ? undefined : () => onHover(undefined)}>
           <CardView inst={h} plain hidden={hidden} selected={h.uid === selUid} light={hidden ? undefined : lightOf(h.uid)} picked={!hidden && picks.includes(h.uid)} guarding={!hidden && guards.includes(h.uid)} onClick={() => onClick(h)} />
         </span>
       ))}
-    </div>
-  );
-  return (
-    <div className={`hand ${p}`}>
-      {rows.length > 0 && row(rows[0], 0)}
-      {rows.length > 1 && <div className="hand-more">{rows.slice(1).map((r, i) => row(r, i + 1))}</div>}
+      </div>
     </div>
   );
 }

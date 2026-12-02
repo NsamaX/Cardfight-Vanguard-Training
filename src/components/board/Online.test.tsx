@@ -97,7 +97,7 @@ describe("hidden information online", () => {
   it("the opponent's face-down G zone can't be opened; your own can", () => {
     const s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
     act(() => root.render(<Pair s={s} />));
-    const open = (pos: "me" | "bot") => act(() => [...client("me").querySelectorAll<HTMLElement>(".zone-row.gZone .zone-slot")].find((z) => z.closest(`.${pos}`))!.click());
+    const open = (pos: "me" | "bot") => act(() => [...client("me").querySelectorAll<HTMLElement>(".gZone .zone-slot")].find((z) => z.closest(`.${pos}`))!.click());
     const shown = () => host.querySelectorAll(".modal .card").length;
     open("bot");
     expect(host.textContent).toContain("The opponent's G zone is face down");
