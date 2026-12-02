@@ -626,7 +626,7 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 .app.phone .rail .menu-name { display: inline; }
 .app.phone .rail.open { width: 240px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
 .app.phone .rail.open .rail-items { display: flex; border-top: none; padding: 0; }
-.app.phone /* halves: pile counts in a row of six, the field below (ours) or above (theirs) */
+/* halves: pile counts in a row of six, the field below (ours) or above (theirs) */
 .app.phone .half { --cell: calc(var(--card-h) + 10px); --card-w: calc(var(--card-h) * .6875); --slot-h: calc(var(--card-h) + 8px);
   grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 6px; row-gap: 2px; justify-content: stretch; width: 100%; max-width: 420px; justify-self: center; }
 .app.phone .half.bot { --card-h: calc(var(--ph) * .72); align-self: end;
