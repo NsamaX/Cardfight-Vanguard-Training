@@ -341,6 +341,25 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .dock-slot .btn:not(.primary) { background: var(--panel); }
 .dock-more { position: absolute; bottom: 100%; left: 0; right: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; }
 .dock-more .btn { height: 40px; background: var(--panel); overflow: hidden; text-overflow: ellipsis; }
+/* The resolving ability's card choices, over the opponent's half (or ours when the choices are theirs) */
+.choice-panel { z-index: 7; align-self: stretch; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; margin: 4px 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); scrollbar-width: none; }
+.choice-panel.over-bot { grid-area: bside; }
+.choice-panel.over-me { grid-area: mside; }
+.choice-head { display: flex; align-items: center; gap: 10px; }
+.choice-head .kind { padding: 1px 7px; border-radius: 4px; background: var(--act); color: var(--inv); font: 600 11px/18px "IBM Plex Mono", monospace; }
+.choice-head .nm { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choice-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice-steps > span { padding: 3px 9px; border: 1px solid var(--line); border-radius: 5px; font: 11px "IBM Plex Mono", monospace; color: var(--mute); }
+.choice-steps .step-now { border-color: var(--act); color: var(--act); }
+.choice-q { margin: 0; font-size: 15px; line-height: 1.45; }
+.choice-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.choice-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: calc(var(--card-w) * .85 + 8px); }
+.choice-card .card { width: calc(var(--card-w) * .85); height: calc(var(--card-h) * .85); }
+.choice-card .card.can, .choice-card .card.pick { outline-offset: 2px; }
+.choice-nm { width: 100%; font: 11px "IBM Plex Mono", monospace; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choice-card.off .choice-nm { color: var(--mute); opacity: .6; }
+.mid-center .prompt.link { cursor: pointer; border: 1px solid var(--act); }
 /* What a unit is doing, as a word above its circle, in the color of its mark */
 .tag-word { height: 20px; padding: 0 7px; border: 1px solid currentColor; border-radius: 5px; font: 600 10px/18px "IBM Plex Mono", monospace; letter-spacing: .12em; background: var(--bg); }
 .tag-word.active { color: var(--act); }

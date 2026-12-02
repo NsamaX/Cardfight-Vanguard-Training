@@ -1,30 +1,57 @@
 import type { BoardModel } from "../../hooks/useBoard";
 import { useT } from "../../i18n/react";
-import type { Deck, PlayerId } from "../../engine/types";
+import { cardByKey as db } from "../../data/cards";
+import { locate } from "../../engine/state";
+import type { CardInstance, Deck, PlayerId } from "../../engine/types";
 import { findCard } from "../../lib/board";
 import { byGradeThenName } from "../../lib/deckEdit";
 import { Modal, ModalCard } from "../Modal";
 
-// Card choice dialog when an ability asks
-export function ChoiceModal({ board }: { board: BoardModel }) {
-  const { s, choice, choicePicks, toggleChoicePick, act, fieldChoice, choiceMin, setChoiceMin } = board;
+const PUBLIC: string[] = ["drop", "bind", "soul", "damage"];
+const STEPS_SHOWN = 3;
+
+// Cards to choose for the resolving ability, in a panel over one half of the board (side: the opponent's, so our field and hand
+// stay in view): the ability's card and kind, what it has done so far (its log lines since it started), the question, and the cards.
+// When the choices come from a public zone (drop, bind, soul, damage) or our hand, the whole zone is shown and the cards that
+// can't be chosen are dimmed. Pick and confirm with the dock's buttons; Hide folds the panel to look at the board
+// (the question in the battle bar or the resolving card brings it back)
+export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId }) {
+  const { s, choice, choicePicks, toggleChoicePick, fieldChoice, choiceMin, setChoiceMin, log } = board;
   const t = useT();
   if (choice?.kind !== "cards" || fieldChoice || choiceMin || board.botTurn || board.readOnly) return null;
-  const ok = choicePicks.length >= choice.min && choicePicks.length <= choice.max;
+  const res = s.resolving, src = res ? findCard(s, res.uid) : undefined;
+  const start = res ? log.map((e) => e.text.key === "log.abilityStart" && e.cardUid === res.uid).lastIndexOf(true) : -1;
+  const done = start < 0 ? [] : log.slice(start + 1).filter((e) => e.text.key !== "log.shuffle").slice(-STEPS_SHOWN);
+  const at = choice.options.map((u) => locate(s, u));
+  const from = at[0];
+  const whole = from && at.every((a) => a?.player === from.player && a.zone === from.zone)
+    && (PUBLIC.includes(from.zone) || (from.zone === "hand" && from.player === board.actor));
+  const list = whole ? (s.players[from.player][from.zone as "drop"] as CardInstance[]) : choice.options.map((u) => findCard(s, u)!.inst);
   return (
-    <Modal
-      onMinimize={() => setChoiceMin(true)}
-      title={t("modal.pickTitle", { prompt: s.awaiting!.prompt!, range: choice.min === choice.max ? String(choice.min) : `${choice.min}-${choice.max}` })}
-      footer={<>
-        <span className="mute">{t("modal.picked", { n: choicePicks.length })}</span>
-        <button className="btn primary" disabled={!ok} onClick={() => act({ type: "select-target", uids: choicePicks })}>{t("btn.confirm")}</button>
-      </>}
-    >
-      {choice.options.map((u) => {
-        const f = findCard(s, u);
-        return f && <ModalCard key={u} inst={f.inst} picked={choicePicks.includes(u)} onClick={() => toggleChoicePick(u)} />;
-      })}
-    </Modal>
+    <section className={`choice-panel over-${side}`}>
+      <div className="choice-head">
+        {res && <span className="kind">{res.ability.kind}</span>}
+        <span className="nm">{src ? db[src.inst.key].name : ""}</span>
+        <button className="btn" onClick={() => setChoiceMin(true)}>{t("btn.hide")}</button>
+      </div>
+      <div className="choice-steps">
+        {done.map((e, i) => <span key={i} className="step-done">✓ {t(e.text)}</span>)}
+        <span className="step-now">{t(choice.max > 1 ? "choice.nowMany" : "choice.now")}</span>
+      </div>
+      <p className="choice-q">{t(choice.prompt)}</p>
+      <div className="choice-cards">
+        {list.map((c) => {
+          const can = choice.options.includes(c.uid);
+          return (
+            <div key={c.uid} className={`choice-card ${can ? "" : "off"}`}>
+              <ModalCard inst={c} picked={choicePicks.includes(c.uid)} light={can && !choicePicks.includes(c.uid) ? "can" : undefined} dim={!can} onClick={() => (can ? toggleChoicePick(c.uid) : board.setInspect(c.uid))} />
+              <span className="choice-nm">{db[c.key].name}</span>
+            </div>
+          );
+        })}
+      </div>
+      {list.length > choice.options.length && <span className="mute">{t("choice.dimmed")}</span>}
+    </section>
   );
 }
 

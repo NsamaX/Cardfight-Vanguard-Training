@@ -402,6 +402,33 @@ describe("board", () => {
     localStorage.removeItem("seen-tips");
   });
 
+  it("an ability's card choice opens in a panel over the opponent's half: the zone's other cards dimmed, the dock names the pick, Hide and back", () => {
+    const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
+    Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
+    const vc = inst(s, TOMMY), drop = [inst(s, BONE), inst(s, GUN), inst(s, TOMMY)];
+    s.players.me.circles = { vc };
+    s.players.me.drop = drop;
+    const prompt = { key: "choice.toHand" as const, params: { n: 1 } };
+    s.resolving = { owner: "me", uid: vc.uid, key: "0", ability: { kind: "AUTO", effect: [] }, label: "X", optional: false, ops: [], i: 0, asked: true, local: {}, done: {}, usedCircles: [] };
+    s.awaiting = { player: "me", kind: "select-target", prompt, choice: { kind: "cards", prompt, options: [drop[1].uid], min: 0, max: 1 } };
+    render(s);
+    const panel = () => host.querySelector(".choice-panel");
+    expect(panel()!.classList).toContain("over-bot");
+    expect(panel()!.querySelectorAll(".choice-card")).toHaveLength(3);
+    expect(panel()!.querySelectorAll(".choice-card.off")).toHaveLength(2);
+    const primary = () => host.querySelector<HTMLButtonElement>(".dock .primary button")!;
+    expect(primary().disabled).toBe(true);
+    expect(host.querySelector(".dock .dock-slot:not(.primary)")!.textContent).toBe("Choose none");
+    rawClick(panel()!.querySelector(".choice-card:not(.off) .card"));
+    expect(primary().textContent).toBe(`Choose ${db[GUN].name}`);
+    expect(primary().disabled).toBe(false);
+    rawClick(button("Hide"));
+    expect(panel()).toBeNull();
+    expect(primary().textContent).toBe("Show choices");
+    rawClick(host.querySelector(".mid-center .prompt.link"));
+    expect(panel()).toBeTruthy();
+  });
+
   it("the rail's menu offers Close while the deck screen is open", () => {
     const s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
     act(() => root.render(<Board initial={s} started onStart={() => {}} settings={{ seed: s.seed, firstPlayer: s.firstPlayer }} decks={{ me: deck, bot: deck }} deckOpen onDeckOpen={() => {}}

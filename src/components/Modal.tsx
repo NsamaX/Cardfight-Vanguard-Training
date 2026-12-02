@@ -31,7 +31,7 @@ const DRAG_TYPE = "application/x-vanguard-card";
 
 // Cards in the dialog are always face up and upright, image only (so the dialog fits exactly 10 x 5 cards)
 // onDrop: another card can be dragged onto this one (passes the dragged card's uid)
-export function ModalCard({ inst, picked, light, onClick, onDrop }: { inst: CardInstance; picked?: boolean; light?: Light; onClick: () => void; onDrop?: (uid: string) => void }) {
+export function ModalCard({ inst, picked, light, dim, onClick, onDrop }: { inst: CardInstance; picked?: boolean; light?: Light; dim?: boolean; onClick: () => void; onDrop?: (uid: string) => void }) {
   const [dragging, setDragging] = useState(false);
   const drag = onDrop && {
     draggable: true,
@@ -42,7 +42,7 @@ export function ModalCard({ inst, picked, light, onClick, onDrop }: { inst: Card
   };
   return (
     <div className={`mcard${drag ? " sortable" : ""}${dragging ? " dragging" : ""}`} {...drag}>
-      <CardView inst={{ ...inst, faceUp: true, rested: false }} plain picked={picked} light={light} onClick={onClick} />
+      <CardView inst={{ ...inst, faceUp: true, rested: false }} plain picked={picked} light={light} dim={dim} onClick={onClick} />
     </div>
   );
 }

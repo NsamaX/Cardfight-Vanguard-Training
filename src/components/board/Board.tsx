@@ -26,7 +26,7 @@ import { OnlineDialog } from "../OnlineDialog";
 import { BattleNum, BattleSide, GuardReadout } from "./BattleBar";
 import { CursorTip } from "./CursorTip";
 import { CardMenu } from "./CardMenu";
-import { ChoiceModal, PileModal } from "./CardModals";
+import { ChoicePanel, PileModal } from "./CardModals";
 import { FieldSide } from "./FieldSide";
 import { Hand } from "./Hand";
 import { LogPanel } from "./LogPanel";
@@ -257,7 +257,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   // The primary does the step's main thing and says what it does; the secondary is the other answer (decline, cancel, don't guard).
   // While nothing is ours to answer the primary shows Waiting, disabled; an empty secondary keeps its place
   const label = (l: QuestionButton["label"]) => (typeof l === "string" ? l : t(l));
-  const declines = (b: QuestionButton) => typeof b.label !== "string" && ["btn.no", "btn.none", "btn.cancel"].includes(b.label.key);
+  const declines = (b: QuestionButton) => typeof b.label !== "string" && ["btn.no", "btn.none", "btn.cancel", "btn.chooseNone"].includes(b.label.key);
   const guardStep = board.guarding && !board.botTurn && !view && s.awaiting?.kind === "guard";
   const nextBtn = (showNext || (guardStep && ours)) && (next || board.canNext || !s.battle) && (   /* during a battle, a plain Next that can't be pressed isn't shown */
     <button className="btn" disabled={!board.canNext} onClick={board.next}>
@@ -271,7 +271,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   else if (!started && !deckOpen) primary = <button className="btn primary" disabled={online?.ready[online.seat]} onClick={onStart}>{t("btn.start")}</button>;
   else if (started && !deckOpen && board.mulligan) primary = <button className="btn primary" onClick={board.mulligan.confirm}>{t(board.mulligan.picks ? "btn.change" : "btn.confirm")}</button>;
   else if (q?.buttons.length) {
-    const btn = (b: QuestionButton, i: number, cls = "") => <button key={i} className={`btn ${cls}`} onClick={b.onClick} title={b.title ?? label(b.label)}>{label(b.label)}</button>;
+    const btn = (b: QuestionButton, i: number, cls = "") => <button key={i} className={`btn ${cls}`} disabled={b.disabled} onClick={b.onClick} title={b.title ?? label(b.label)}>{label(b.label)}</button>;
     const yes = q.buttons.filter((b) => !declines(b)), no = q.buttons.filter(declines);
     if (yes.length > 1) more = yes.map((b, i) => btn(b, i));   // several choices (abilities, options): a column above the dock
     else if (yes.length) primary = btn(yes[0], 0, "primary");
@@ -324,7 +324,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
             <div className="mid-center">
               {!deckOpen && <BattleNum p={s.turnPlayer} s={s} preview={board.guardPreview} />}
-              {prompt && <PromptText text={prompt} />}
+              {prompt && <PromptText text={prompt} onClick={board.choiceMin ? () => board.setChoiceMin(false) : undefined} />}
               {!deckOpen && <BattleNum p={defender} s={s} preview={board.guardPreview} />}
               {!deckOpen && <GuardReadout s={s} preview={board.guardPreview} />}
               {deckOpen && !online && <div className="steps"><button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button></div>}
@@ -335,7 +335,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {side(bottom)}
         <div className="foot">{hand(bottom)}{dock}</div>
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />
-        <ChoiceModal board={board} />
+        <ChoicePanel board={board} side={pos(other(actor ?? bottom))} />
         {menu && <CardMenu key={menu.uid} menu={menu} board={mainRef} />}
         {showReplays && <ReplayModal signedIn={signedIn} saveOnly={!!online} current={started && board.actions.length ? replay : undefined} onOpen={(src) => { setShowReplays(false); onOpenReplay?.(src); }} onClose={() => setShowReplays(false)} />}
         {showOnline && onOnline && <OnlineDialog library={library} deck={decks.me} onReady={(m) => { setShowOnline(false); onOnline(m); }} onClose={() => setShowOnline(false)} />}
@@ -374,7 +374,8 @@ function OnlineStatus({ online, desync, waiting, between }: { online: OnlineBoar
 
 // Question text in the middle of the bar: wraps into two balanced centered lines when it doesn't fit (CSS);
 // [[kind]] in the text becomes a small swatch of that mark (can, source, active, guard, atk)
-function PromptText({ text }: { text: string }) {
+// onClick: the question can be clicked (hidden choices come back)
+function PromptText({ text, onClick }: { text: string; onClick?: () => void }) {
   const parts = text.split(/\[\[(\w+)\]\]/);
-  return <span className="prompt" title={parts.filter((_, i) => i % 2 === 0).join("")}>{parts.map((x, i) => (i % 2 ? <i key={i} className={`swatch ${x}`} /> : x))}</span>;
+  return <span className={`prompt ${onClick ? "link" : ""}`} onClick={onClick} title={parts.filter((_, i) => i % 2 === 0).join("")}>{parts.map((x, i) => (i % 2 ? <i key={i} className={`swatch ${x}`} /> : x))}</span>;
 }

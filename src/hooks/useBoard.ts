@@ -22,7 +22,7 @@ const TICK_MS = 100;
 const SHUFFLE_MS = 900;     // the deck's shuffle animation
 
 // A button in the middle bar; title = what it does, shown on hover
-export interface QuestionButton { label: Msg | string; title?: string; onClick: () => void }
+export interface QuestionButton { label: Msg | string; title?: string; disabled?: boolean; onClick: () => void }
 
 // The board at one step, with the history and all actions up to that step (used for undo and saving replays)
 interface Snapshot { s: GameState; log: LogEntry[]; actions: RecordedAction[] }
@@ -111,6 +111,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   // (Use opens the ability's first question; Cancel there closes it and the ability keeps waiting)
   function setInspect(uid: string) {
     if (findCard(s, uid)) setInspectUid(uid);
+    if (choiceMin && s.resolving?.uid === uid) setChoiceMin(false);   // the resolving card brings its hidden choices back
     const usable = !botTurn && !readOnly && (offered.some((e) => e.uid === uid) || acts.some((e) => e.uid === uid));
     setMenu(usable ? uid : undefined);
   }
@@ -533,7 +534,17 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
       const ok = choicePicks.length >= fieldChoice.min && choicePicks.length <= fieldChoice.max;
       return { buttons: ok ? [{ label: yes, onClick: () => act({ type: "select-target", uids: choicePicks }) }] : [] };
     }
-    if (choice?.kind === "cards" && choiceMin) return { buttons: [{ label: msg("btn.pickCards"), onClick: () => setChoiceMin(false) }] };
+    if (choice?.kind === "cards" && choiceMin) return { prompt: s.awaiting?.prompt, buttons: [{ label: msg("btn.showChoices"), onClick: () => setChoiceMin(false) }] };
+    // Cards to choose in the choice panel: the primary names the card picked (or how many); choosing none is the other answer
+    if (choice?.kind === "cards" && (!choice.by || choice.by === actor)) {
+      const ok = choicePicks.length >= choice.min && choicePicks.length <= choice.max && choicePicks.length > 0;
+      const one = choicePicks.length === 1 ? findCard(s, choicePicks[0]) : undefined;
+      return { prompt: s.awaiting?.prompt, buttons: [
+        { label: one ? msg("btn.chooseCard", { card: db[one.inst.key].name }) : choicePicks.length ? msg("btn.chooseN", { n: choicePicks.length }) : msg("btn.choose"), disabled: !ok,
+          onClick: () => act({ type: "select-target", uids: choicePicks }) },
+        ...(choice.min === 0 ? [{ label: msg("btn.chooseNone"), onClick: () => act({ type: "select-target", uids: [] }) }] : []),
+      ] };
+    }
     const prompt = s.awaiting?.prompt;
     if (choice?.kind === "circle") return { prompt, buttons: [{ label: msg("btn.none"), onClick: () => act({ type: "select-target", uids: [] }) }] };
     if (choice?.kind === "yesno") return { prompt, buttons: [{ label: yes, onClick: () => act({ type: "choose", option: "yes" }) }, { label: no, onClick: () => act({ type: "choose", option: "no" }) }] };
