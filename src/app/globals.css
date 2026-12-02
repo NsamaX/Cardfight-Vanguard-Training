@@ -5,6 +5,9 @@
   --soft: #232323; --card: #1a1a1a; --inv: #111; --veil: rgba(14, 14, 14, .84); --hi: #f2c14e; --act: #f28c28; --bad: #e5484d; --guard: #4ea8f2; --pick: #4cc38a;
 }
 * { box-sizing: border-box; }
+/* No scrollbars anywhere: lists still scroll with the wheel, touch and keys */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); }
 button { font: inherit; color: inherit; }
@@ -475,7 +478,6 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .insp-close { position: absolute; right: 12px; top: 10px; width: 32px; padding: 0; background: var(--panel); }
 /* History: one block per turn, newest first */
 .log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
-.log::-webkit-scrollbar { display: none; }
 .log[hidden] { display: none; }
 .log .turn { flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .log .turn-head { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: none; background: transparent; cursor: pointer; text-align: left;
