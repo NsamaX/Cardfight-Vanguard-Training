@@ -222,7 +222,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
-  // Undo/redo in the rail under the phases (a replay's controls sit at the left end of the battle bar instead).
+  // Undo/redo in the rail under the phases (a replay's controls sit at the right end of the battle bar instead).
   // Phones: only Undo, at the start of the bottom bar; pressing and holding it redoes
   const holdRedo = useRef<{ timer?: ReturnType<typeof setTimeout>; done?: boolean }>({});
   const undoable = started && !deckOpen && !view && !online;

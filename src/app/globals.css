@@ -54,8 +54,8 @@ button { font: inherit; color: inherit; }
 .rail-btn:disabled { opacity: .35; cursor: default; background: transparent; color: var(--mute); }
 .rail-items { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
 
-/* A replay's controls at the left end of the battle bar: the step and turn over the step and speed buttons */
-.mid-replay { position: absolute; z-index: 3; left: 8px; top: 50%; transform: translateY(-50%); width: 264px; gap: 6px; }
+/* A replay's controls at the right end of the battle bar: the step and turn over the step and speed buttons */
+.mid-replay { position: absolute; z-index: 3; right: 8px; top: 50%; transform: translateY(-50%); width: 264px; gap: 6px; }
 .mid-replay .replay-status .pos { height: 30px; }
 .mid-replay .replay-bar .btn { height: 30px; background: var(--panel); }
 .mono { font-family: "IBM Plex Mono", monospace; }
