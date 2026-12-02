@@ -361,7 +361,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
       else act({ type: "trigger-target", powerTo: c });
       return;
     }
-    if (mine && guarding && unit && canIntercept(c) && mode?.kind !== "gguard") {
+    if (mine && guarding && unit && canIntercept(c) && c !== s.battle?.target && mode?.kind !== "gguard") {   // the attacked unit can't intercept
       const picks = mode?.kind === "guard" ? mode.picks : [], intercept = mode?.kind === "guard" ? mode.intercept : [];
       const next = intercept.includes(c) ? intercept.filter((x) => x !== c) : intercept.concat(c);
       setMode(picks.length || next.length ? { kind: "guard", picks, intercept: next } : null);

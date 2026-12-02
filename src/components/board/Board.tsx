@@ -179,7 +179,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
       const light = board.lightOf(u.uid), moved = board.latest.find((m) => m.uid === u.uid);
       const tag = (key: MsgKey, kind: string) => { out[c] = { text: t(key), kind }; };
       if (light === "active") tag("tag.resolving", "active");
-      else if (guardNow && p === actor && (c === "front_left" || c === "front_right") && canIntercept(db[u.key], u)) tag("tag.intercept", board.interceptPicks.includes(c) ? "guard" : "can");
+      else if (guardNow && p === actor && (c === "front_left" || c === "front_right") && c !== s.battle?.target && canIntercept(db[u.key], u)) tag("tag.intercept", board.interceptPicks.includes(c) ? "guard" : "can");
       else if (light === "source") tag(board.actUids.includes(u.uid) ? "tag.act" : "tag.waiting", "source");
       else if (moved) tag(moved.to === "VC" ? "tag.justRode" : "tag.justCalled", "latest");
     }

@@ -246,6 +246,21 @@ describe("board", () => {
     expect(slots(1)[0].querySelector(".card")!.getAttribute("title")).toBe(db[GUN].name);
   });
 
+  it("a rear-guard being attacked can't intercept: no INTERCEPT word, its frame stays red, and clicking it doesn't pick it", () => {
+    const s = createGame(db, { seed: 11, firstPlayer: "me", decks: { me: deck, bot: deck } });
+    Object.assign(s, { mulliganDone: ["me", "bot"], turn: 4, turnPlayer: "bot", phase: "battle", step: "guard",
+      battle: { attacker: "vc", target: "front_left", drivesLeft: 0, damageLeft: 0 } });
+    s.players.me.circles = { vc: inst(s, TOMMY), front_left: inst(s, GUN) };
+    s.players.bot.circles = { vc: inst(s, TOMMY) };
+    s.awaiting = { player: "me", kind: "guard", prompt: { key: "prompt.guard" } };
+    render(s);
+    expect([...host.querySelectorAll(".half")[1].querySelectorAll(".tag-word")]).toHaveLength(0);
+    expect(slots(1)[0].classList).toContain("aimed");
+    expect(slots(1)[0].classList).not.toContain("can");
+    rawClick(slots(1)[0]);
+    expect(slots(1)[0].classList).not.toContain("guard");
+  });
+
   it("after a call with an optional ability pending (hollow), another card can still be called in the main phase, treating it as declined", () => {
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
     const g3 = Object.keys(deck.main).find((k) => db[k].grade === 3 && db[k].type === "normal")!;
