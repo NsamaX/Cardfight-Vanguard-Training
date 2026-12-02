@@ -1,7 +1,7 @@
 import { cardByKey as db } from "../data/cards";
 import { isOptional } from "../engine/abilities";
 import { isSentinel, printedShield } from "../engine/rules";
-import type { Ability, PlayerId } from "../engine/types";
+import type { Ability } from "../engine/types";
 import { useT } from "../i18n/react";
 import { fmt } from "../lib/format";
 import { blocksFromCodes, parseBlocks } from "../lib/skillBlocks";
@@ -35,12 +35,12 @@ export function SkillBlocks({ text, abilities }: { text: string; abilities: Abil
 
 const plain = (s: string) => s.replace(/\*\*/g, "");
 
-// Half of the right panel: bot on top, us at the bottom; the X button in the top-right closes the card being viewed
-export function Inspector({ p, cardKey, power, onClose }: { p: PlayerId; cardKey?: string; power?: number; onClose: () => void }) {
+// The right panel's Card tab: one card, with a line saying why it is shown (where it is, or what it is doing now)
+export function Inspector({ cardKey, power, context }: { cardKey?: string; power?: number; context?: string }) {
   return (
-    <section className={`insp-pane ${p}`}>
+    <section className="insp-pane">
+      {context && cardKey && <span className="insp-context">{context}</span>}
       {cardKey && <CardDetail cardKey={cardKey} power={power} />}
-      {cardKey && <button className="btn insp-close" onClick={onClose}>×</button>}
     </section>
   );
 }

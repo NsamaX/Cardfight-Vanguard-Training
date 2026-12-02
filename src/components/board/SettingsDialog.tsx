@@ -4,7 +4,7 @@ import type { PlayerId } from "../../engine/types";
 import { useAuth } from "../../hooks/useAuth";
 import { LOCALES, type Locale } from "../../i18n";
 import { useI18n } from "../../i18n/react";
-import { DEFAULT_BOT, type GameSettings, type ViewSettings } from "../../lib/settings";
+import { DEFAULT_BOT, type GameSettings } from "../../lib/settings";
 
 function DiceIcon() {
   return (
@@ -22,15 +22,13 @@ const DiceToggle = ({ on, onToggle, title }: { on: boolean; onToggle: () => void
 
 // Game settings: bot, who goes first and the seed; Apply is enabled only when one of them changed; close with X or by clicking outside
 // Apply: the bot level takes effect at once; who goes first and the seed take effect next game (at once if the game hasn't started)
-// The language and the board view change as soon as they're chosen, no new game needed
-// viewOnly (online match, replay): only the language and the board view
-export function SettingsDialog({ settings, current, onApply, onClose, view, onView, viewOnly }: {
+// The language changes as soon as it's chosen, no new game needed
+// viewOnly (online match, replay): only the language
+export function SettingsDialog({ settings, current, onApply, onClose, viewOnly }: {
   settings: GameSettings;
   current: { seed: number; firstPlayer: PlayerId };   // this game's values, used as defaults when randomization is turned off
   onApply: (s: GameSettings) => void;
   onClose: () => void;
-  view?: ViewSettings;   // unset: the board view is fixed (phones and tablets)
-  onView: (v: ViewSettings) => void;
   viewOnly?: boolean;
 }) {
   const [first, setFirst] = useState(settings.firstPlayer === "random" ? current.firstPlayer : settings.firstPlayer);
@@ -64,17 +62,6 @@ export function SettingsDialog({ settings, current, onApply, onClose, view, onVi
               {Object.entries(LOCALES).map(([l, label]) => <option key={l} value={l}>{label}</option>)}
             </select>
           </label>
-          {view && <>
-            <label className="set-row"><span>{t("settings.layout")}</span>
-              <select value={view.layout} onChange={(e) => onView({ ...view, layout: e.target.value as ViewSettings["layout"] })}>
-                <option value="vertical">{t("settings.vertical")}</option>
-                <option value="horizontal">{t("settings.horizontal")}</option>
-              </select>
-            </label>
-            <label className="set-row" title={t("settings.boardOnlyHint")}><span>{t("settings.boardOnly")}</span>
-              <input type="checkbox" checked={view.boardOnly} onChange={(e) => onView({ ...view, boardOnly: e.target.checked })} />
-            </label>
-          </>}
         </section>
         {!viewOnly && <>
           <section className="set-group">

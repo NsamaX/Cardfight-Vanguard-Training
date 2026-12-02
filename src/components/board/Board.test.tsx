@@ -249,7 +249,7 @@ describe("board", () => {
     rawClick(slots(1)[2]);
     expect(slots(1)[0].querySelector(".card")!.getAttribute("title")).toBe(db[GUN].name);
     expect(slots(1)[2].querySelector(".card")!.getAttribute("title")).toBe(db[BONE].name);
-    expect(host.querySelector(".ph.on")!.textContent).toBe("MAIN");
+    expect(host.querySelector(".ph.on .name")!.textContent).toBe("MAIN");
     expect(slots(1)[0].classList.contains("source")).toBe(false);   // hollow was skipped
   });
 
@@ -326,51 +326,31 @@ describe("board", () => {
     expect([...host.querySelectorAll(".modal .card")].map((c) => c.getAttribute("title"))).toEqual([db[BONE].name, db[TOMMY].name]);
   });
 
-  it("the game's buttons sit in one round menu by the deck: it opens on click, each icon names itself; Settings folds the side panels away and turns the board", () => {
-    try { localStorage.removeItem("board-view"); } catch { /* none */ }
+  it("the game's buttons sit in the rail with the phases, each with an icon and its name; Settings has no board view options", () => {
     const s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
     render(s);
-    expect(host.querySelector(".panel-foot")).toBeNull();
-    const menu = () => host.querySelector(".game-menu")!;
-    expect(host.querySelectorAll(".game-menu")).toHaveLength(1);
-    expect(menu().classList.contains("open")).toBe(false);
-    rawClick(menu().querySelector(".menu-orb"));
-    expect(menu().classList.contains("open")).toBe(true);
-    const items = [...menu().querySelectorAll(".menu-item")];
-    expect(items.map((b) => b.querySelector(".menu-label")!.textContent)).toEqual(["Reset", "Decks", "Replays", "Settings"]);
-    expect(items.every((b) => b.querySelector("svg"))).toBe(true);
+    const rail = host.querySelector(".rail")!;
+    const items = [...rail.querySelectorAll(".rail-items .rail-btn")];
+    expect(items.map((b) => b.getAttribute("aria-label"))).toEqual(["Reset", "Decks", "Replays", "Settings"]);
+    expect(items.every((b) => b.querySelector("svg") && b.querySelector(".name"))).toBe(true);
+    expect([...rail.querySelectorAll(".ph .short")].map((p) => p.textContent)).toEqual(["SET", "ST", "DR", "RI", "SR", "MN", "BT", "EN"]);   // START only while setting up
+    rawClick(rail.querySelector(".rail-toggle"));
+    expect(rail.classList.contains("open")).toBe(true);
     rawClick(button("Settings"));
-    expect(menu().classList.contains("open")).toBe(false);                          // closes after a choice
-    const app = host.querySelector(".app")!;
-    expect(app.classList.contains("vertical")).toBe(true);
-    act(() => { host.querySelector<HTMLInputElement>(".dialog input[type=\"checkbox\"]")!.click(); });
-    expect(app.classList.contains("wide")).toBe(true);
-    const layout = host.querySelector<HTMLSelectElement>(".dialog select option[value=horizontal]")!.parentElement as HTMLSelectElement;
-    act(() => { layout.value = "horizontal"; layout.dispatchEvent(new Event("change", { bubbles: true })); });
-    expect(app.classList.contains("horizontal")).toBe(true);
-    expect(JSON.parse(localStorage.getItem("board-view")!)).toEqual({ boardOnly: true, layout: "horizontal" });
-    try { localStorage.removeItem("board-view"); } catch { /* none */ }
+    expect(rail.classList.contains("open")).toBe(false);                          // folds after a choice
+    expect(host.querySelector(".dialog select option[value=horizontal]")).toBeNull();
+    expect(host.querySelector(".dialog input[type=\"checkbox\"]")).toBeNull();
   });
 
   it("a window narrower than the page (a phone): the compact vertical board alone, shrunk to the window, with no board view in Settings", () => {
     const h = innerHeight;
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 664 });
-    localStorage.setItem("board-view", JSON.stringify({ boardOnly: false, layout: "horizontal" }));
     const s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
     render(s);
     const app = host.querySelector<HTMLElement>(".app")!;
-    expect(app.classList.contains("vertical") && app.classList.contains("wide")).toBe(true);
     expect(app.classList.contains("fit")).toBe(true);
     expect(app.style.transform).toContain(`scale(${Math.min(390 / 822, 664 / 1340)})`);
-    rawClick(host.querySelector(".menu-orb"));
-    rawClick(button("Settings"));
-    expect(host.querySelector(".dialog select option[value=horizontal]")).toBeNull();
-    expect(host.querySelector(".dialog input[type=\"checkbox\"]")).toBeNull();
-    rawClick(host.querySelector(".dialog-head .btn"));
-    // undo/redo and the answer buttons sit in the corner under our bind, not on the battle bar
-    expect(host.querySelector(".fit-actions .fit-history [aria-label=\"Undo\"]")).toBeTruthy();
-    expect(host.querySelector(".mid-history")!.children).toHaveLength(0);
     // press and hold a hand card: its details open, and letting go doesn't pick the card
     vi.useFakeTimers();
     const card = host.querySelector<HTMLElement>(".hand.me .card[data-uid]")!;
@@ -383,31 +363,14 @@ describe("board", () => {
     expect(host.querySelector(".card-peek")).toBeNull();
     act(() => { card.click(); });   // a plain tap still plays: picks the card for the mulligan
     expect(host.querySelector(".hand.me .card.pick")).toBeTruthy();
-    try { localStorage.removeItem("board-view"); } catch { /* none */ }
     Object.defineProperty(window, "innerHeight", { configurable: true, value: h });
   });
 
-  it("the menu stays over the deck screen (with Close), and dragging it is switched off", () => {
-    const size = { clientWidth: 1000, clientHeight: 800 };
-    const saved = Object.fromEntries(Object.keys(size).map((k) => [k, Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)]));
-    for (const [k, v] of Object.entries(size)) Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => v });
-    try { localStorage.removeItem("game-menu-pos"); } catch { /* none */ }
+  it("the rail's menu offers Close while the deck screen is open", () => {
     const s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
     act(() => root.render(<Board initial={s} started onStart={() => {}} settings={{ seed: s.seed, firstPlayer: s.firstPlayer }} decks={{ me: deck, bot: deck }} deckOpen onDeckOpen={() => {}}
       onNewGame={() => {}} onApplySettings={() => {}} onSwapDecks={() => {}} onPickDeck={() => {}} onDeckChanged={() => {}} />));
-    const menu = () => host.querySelector<HTMLElement>(".game-menu")!;
-    expect(menu()).toBeTruthy();
-    expect([...menu().querySelectorAll(".menu-item")].map((b) => b.getAttribute("aria-label"))).toContain("Close");
-    const orb = menu().querySelector(".menu-orb")!;
-    const fire = (type: string, x: number, y: number) => act(() => { orb.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y })); });
-    const start = { x: parseFloat(menu().style.left), y: parseFloat(menu().style.top) };
-    fire("pointerdown", 100, 100);
-    fire("pointermove", 400, 300);
-    fire("pointerup", 400, 300);
-    expect(parseFloat(menu().style.left)).toBe(start.x);
-    expect(parseFloat(menu().style.top)).toBe(start.y);
-    expect(localStorage.getItem("game-menu-pos")).toBeNull();
-    for (const [k, d] of Object.entries(saved)) { if (d) Object.defineProperty(HTMLElement.prototype, k, d); else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[k]; }
+    expect([...host.querySelectorAll(".rail-items .rail-btn")].map((b) => b.getAttribute("aria-label"))).toContain("Close");
   });
 
   it("one ability triggered by two events: each button names the card it is about, with unique keys", () => {
@@ -462,7 +425,7 @@ describe("board", () => {
     click(host.querySelector(".tray.me .gZone .zone-slot"));
     expect(host.querySelectorAll(".modal .card")).toHaveLength(countCards(deck.g_zone));
     click(host.querySelector(".modal .card"));
-    expect(host.querySelector(".insp-pane.me")!.textContent).toMatch(/STRIDE|G GUARDIAN/);
+    expect(host.querySelector(".insp-pane")!.textContent).toMatch(/STRIDE|G GUARDIAN/);
   });
 
   it("press Confirm, the bot mulligans by itself, then pick a grade 1 card and click VC to ride, entering the main phase automatically", async () => {
@@ -473,16 +436,16 @@ describe("board", () => {
       s.players.me.hand.push(inst(s, BONE));
       render(s);
       click(button("Confirm"));
-      expect(host.querySelector(".ph.on")!.textContent).toBe("START");   // still waiting for the bot's mulligan
+      expect(host.querySelector(".ph.on .name")!.textContent).toBe("START");   // still waiting for the bot's mulligan
       await botPlays();
-      expect(host.querySelector(".ph.on")!.textContent).toBe("RIDE");
+      expect(host.querySelector(".ph.on .name")!.textContent).toBe("RIDE");
       expect(host.querySelector(".mid-center .prompt")!.textContent).toBe("Ride");
       expect(host.querySelector(".mid-actions")!.textContent).toBe("Skip");
       click(handCard("me", db[BONE].name));
       expect(handCard("me", db[BONE].name)!.classList.contains("sel")).toBe(true);
       click(slots(1)[1]);
       expect(slots(1)[1].querySelector(":scope > .card")!.getAttribute("title")).toBe(db[BONE].name);
-      expect(host.querySelector(".ph.on")!.textContent).toBe("MAIN");
+      expect(host.querySelector(".ph.on .name")!.textContent).toBe("MAIN");
       expect(button("End")).toBeTruthy();                         // no battle phase on the first turn
     } finally {
       vi.useRealTimers();
@@ -611,7 +574,7 @@ describe("board", () => {
     expect(host.querySelector(".replay-bar .speed")!.textContent).toBe("2x");
     rawClick(host.querySelector('[aria-label="Last step"]'));
     expect(host.textContent).toContain("Step 2/2");
-    expect(host.querySelector(".ph.on")!.textContent).toBe("RIDE");
+    expect(host.querySelector(".ph.on .name")!.textContent).toBe("RIDE");
     expect([...host.querySelectorAll(".hand.bot .card")].some((c) => c.getAttribute("title") !== "Face-down card")).toBe(true);
     expect(button("Confirm")).toBeUndefined();
     expect(host.querySelector(".mid-actions")!.textContent).toBe("Resume");   // the resume-from-this-step button is in the right slot of the middle bar

@@ -65,13 +65,12 @@ describe("online match", () => {
     expect(client("me").textContent).toContain("Guest's move");
     act(() => button("bot", "Confirm")!.click());
 
-    for (const seat of ["me", "bot"] as const) expect(client(seat).querySelector(".ph.on")!.textContent).toBe("RIDE");
+    for (const seat of ["me", "bot"] as const) expect(client(seat).querySelector(".ph.on .name")!.textContent).toBe("RIDE");
     expect(button("me", "Skip")).toBeTruthy();       // the host's turn: only the host has the step button
     expect(button("bot", "Skip")).toBeUndefined();
     expect(client("bot").querySelector(".log")!.textContent).toContain("Host");
     expect(client("bot").querySelector(".log")!.textContent).not.toContain("Bot");
-    expect(client("me").querySelector(".mid-history button")).toBeTruthy();
-    expect([...client("me").querySelectorAll(".mid-history button")].every((b) => (b as HTMLButtonElement).disabled)).toBe(true);   // no undo online
+    expect(client("me").querySelector(".board-tools")).toBeNull();   // no undo online: actions already sent can't be taken back
   });
 });
 
@@ -135,7 +134,7 @@ describe("online room between games", () => {
   const renderBoard = (s: GameState, started: boolean, on: object, onStart = noop) => act(() => root.render(
     <Board initial={s} started={started} onStart={onStart} settings={{ seed: s.seed, firstPlayer: s.firstPlayer }} decks={{ me: deck, bot: deck }} deckOpen={false} onDeckOpen={noop}
       onNewGame={noop} onApplySettings={noop} onSwapDecks={noop} onPickDeck={noop} onDeckChanged={noop} online={online(on)} />));
-  const footer = () => [...host.querySelectorAll(".game-menu .menu-item")].map((b) => b.getAttribute("aria-label"));
+  const footer = () => [...host.querySelectorAll(".rail-items .rail-btn")].map((b) => b.getAttribute("aria-label"));
   const find = (text: string) => [...host.querySelectorAll("button")].find((b) => b.textContent === text) as HTMLButtonElement | undefined;
 
   it("before Start: Start in the middle, Decks next to Leave, and Start stays pressed until the other player presses it too", () => {

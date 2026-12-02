@@ -6,7 +6,7 @@ import { generationBreak, other, powerOf } from "../../engine/rules";
 import type { Deck, GameState, PlayerId } from "../../engine/types";
 import { useBoard, type OnlineSeat } from "../../hooks/useBoard";
 import { MOVE_MS, useCardFlight } from "../../hooks/useCardFlight";
-import { pagePixels, useFitScreen } from "../../hooks/useFitScreen";
+import { useFitScreen } from "../../hooks/useFitScreen";
 import { useLongPress } from "../../hooks/useLongPress";
 import { offlineLibrary, type LibraryHandle } from "../../hooks/useLibrary";
 import type { MsgKey } from "../../i18n/msg";
@@ -15,7 +15,7 @@ import { findCard, nextLabel, stepText, undealt, type LogEntry, type Zone } from
 import { moveG } from "../../lib/deckEdit";
 import { publicUrl } from "../../lib/library";
 import { snapshot, type OnlineStart } from "../../lib/online";
-import { DEFAULT_BOT, readView, saveView, type GameSettings, type ViewSettings } from "../../lib/settings";
+import { DEFAULT_BOT, type GameSettings } from "../../lib/settings";
 import type { RecordedAction, Replay, ReplaySource } from "../../replay/types";
 import { DeckPanel } from "../deck/DeckPanel";
 import { CardHover, CardView } from "../CardView";
@@ -24,23 +24,14 @@ import { OnlineDialog } from "../OnlineDialog";
 import { BattleNum, BattleSide } from "./BattleBar";
 import { CursorTip } from "./CursorTip";
 import { ChoiceModal, PileModal } from "./CardModals";
-import { GameMenu, type MenuItem } from "./GameMenu";
 import { DamageZone } from "./DamageZone";
 import { FieldSide } from "./FieldSide";
 import { Hand } from "./Hand";
 import { LogPanel } from "./LogPanel";
-import { PhaseTrack } from "./PhaseTrack";
+import { Rail, type MenuItem } from "./Rail";
 import { ReplayModal } from "./ReplayModal";
 import { SettingsDialog } from "./SettingsDialog";
 import { GZoneRow, PileSlot } from "./ZoneRow";
-
-function ArrowIcon({ flip }: { flip?: boolean }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
-      <path d="M5.5 3 2.5 6l3 3M2.5 6h7a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -83,10 +74,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const board = useBoard(started ? initial : undealt(initial, false), bot, view && { log: view.log }, online && { seat: online.seat, actions: online.actions, send: online.send, outOfSync: online.outOfSync });
   const t = useT();
   const [showSettings, setShowSettings] = useState(!!openSettings);
-  const [viewSet, setViewSet] = useState<ViewSettings>(readView);   // board only / vertical or horizontal, remembered in this browser
-  const changeView = (v: ViewSettings) => { setViewSet(v); saveView(v); };
-  const fit = useFitScreen();   // a window narrower than the page (phones, tablets): the compact vertical board alone, shrunk to the window
-  const shown: ViewSettings = fit ? { boardOnly: true, layout: "vertical" } : viewSet;
+  const fit = useFitScreen();   // a window narrower than the page (phones, tablets): the board alone, shrunk to the window
+  const [tab, setTab] = useState<"card" | "log">("card");   // the right panel shows a card or the history
   const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick, alert });
   const settingsItem = item("settings", "btn.settings", () => setShowSettings(true));
   const menuItems: MenuItem[] = online ? [
@@ -204,27 +193,14 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     </div>
   );
 
-  // The menu's place by default: right of our deck slot, centered on the battle bar, far enough that the widest icon name
-  // (shown on the menu's left) stops just short of the deck; when the board is too narrow for that, centered in the board's right padding.
-  // Horizontal board: the deck sits near the bar and our field is at the center height, so it goes in the board's right padding at the center height
-  const menuHome = () => {
-    const main = mainRef.current, slot = main?.querySelector(".stack.me .pile-group.deck .zone-slot"), bar = main?.querySelector(".mid");
-    if (!main || !slot || !bar) return undefined;
-    const page = pagePixels();
-    const [m, r, b] = [main, slot, bar].map((e) => page.rect(e.getBoundingClientRect()));
-    const nameW = Math.max(0, ...[...main.querySelectorAll<HTMLElement>(".game-menu .menu-label")].map((l) => l.offsetWidth));
-    const pad = parseFloat(getComputedStyle(main).paddingRight) || 0;
-    const gutter = m.width - (pad + 34) / 2;
-    if (main.closest(".horizontal")) return { x: gutter, y: (m.height - 34) / 2 };
-    return { x: Math.min(r.right - m.left + 12 + 5 + nameW + 10, gutter), y: b.top - m.top + (b.height - 34) / 2 };
-  };
-
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
-  // Undo/redo: left of the battle bar; on the compact board, under the answer buttons
-  const history = started && !deckOpen && !view && <>
-    <button className="btn icon-btn" disabled={!board.undo} onClick={board.undo} title={t("btn.undo")} aria-label={t("btn.undo")}><ArrowIcon /></button>
-    <button className="btn icon-btn" disabled={!board.redo} onClick={board.redo} title={t("btn.redo")} aria-label={t("btn.redo")}><ArrowIcon flip /></button>
+  // Undo/redo in the board's top-left corner (a replay's controls take their place)
+  const history = started && !deckOpen && !view && !online && <>
+    <button className="btn" disabled={!board.undo} onClick={board.undo}>{t("btn.undo")}</button>
+    <button className="btn" disabled={!board.redo} onClick={board.redo}>{t("btn.redo")}</button>
   </>;
+  const shownCard = deckOpen ? undefined : board.inspected();
+  const context = shownCard && `${t(shownCard.player === bottom ? "insp.yours" : "insp.theirs")} · ${t(shownCard.where)}`;
   // Answer and phase buttons: right of the battle bar; on the compact board, in the corner under our bind
   const actions = (<>
     {view?.action}
@@ -238,15 +214,11 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     )}
   </>);
   return (
-    <div className={`app ${shown.boardOnly ? "wide" : ""} ${shown.layout} ${fit ? "fit" : ""}`} style={fit}>
-      {/* Left: history, the phase track, and the game's buttons under it */}
-      <LogPanel log={board.log} onInspect={board.setInspect}>
-        <PhaseTrack s={s} />
-        {view && <div className="panel-foot replay-foot">{view.foot}</div>}
-      </LogPanel>
+    <div className={`app ${fit ? "fit" : ""}`} style={fit}>
+      <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} items={menuItems} />
       <CardHover.Provider value={board.setHover}>
       <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}` : undefined}>
-        <GameMenu items={menuItems} label={t("btn.menu")} board={mainRef} home={menuHome} layout={`${shown.layout} ${shown.boardOnly}`} />
+        {(history || view) && <div className={`board-tools ${view ? "replay-foot" : ""}`}>{view ? view.foot : history}</div>}
         {hand(other(bottom))}
         {side(other(bottom))}
         {tray(other(bottom))}
@@ -272,7 +244,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
           otherEditing={editing[p === "me" ? "bot" : "me"]} onEditingChange={(on) => setEditing((e) => ({ ...e, [p]: on }))} />)}</CardHover.Provider>}
         <div className="mid">
           {/* Far left: undo/redo | middle: attacker (power + drive check) | question or step text, plus Start/mulligan/swap | defender (power + guard cards) | far right: answer and phase buttons */}
-          <div className="mid-history">{!fit && history}</div>
           <div className="mid-main">
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
             <div className="mid-center">
@@ -296,24 +267,25 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {tray(bottom)}
         {stack(bottom)}
         {hand(bottom)}
-        {fit && view && <div className="replay-foot fit-replay">{view.foot}</div>}
-        {fit && <div className="mid-actions fit-actions">{actions}{history && <div className="fit-history">{history}</div>}</div>}
+        {fit && <div className="mid-actions fit-actions">{actions}</div>}
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />
         <ChoiceModal board={board} />
         {showReplays && <ReplayModal signedIn={signedIn} saveOnly={!!online} current={started && board.actions.length ? replay : undefined} onOpen={(src) => { setShowReplays(false); onOpenReplay?.(src); }} onClose={() => setShowReplays(false)} />}
         {showOnline && onOnline && <OnlineDialog library={library} deck={decks.me} onReady={(m) => { setShowOnline(false); onOnline(m); }} onClose={() => setShowOnline(false)} />}
         {showSettings && <SettingsDialog settings={settings} current={{ seed: s.seed, firstPlayer: s.firstPlayer }} onApply={(next) => { setShowSettings(false); onApplySettings(next); }} onClose={() => setShowSettings(false)}
-          view={fit ? undefined : viewSet} onView={changeView} viewOnly={!!(online || view)} />}
+          viewOnly={!!(online || view)} />}
         {peeked && <CardPeek cardKey={peeked.inst.key} power={peeked.circle && powerOf(db, s.players[peeked.player], peeked.circle)} onClose={() => setPeek(undefined)} />}
         {board.error && <div className="toast">{t(board.error)}</div>}
         {(board.trigTip ?? board.choiceTip) && <CursorTip text={t((board.trigTip ?? board.choiceTip)!.text)} kind={(board.trigTip ?? board.choiceTip)!.kind} />}
       </main>
       </CardHover.Provider>
       <aside className="right">
-        {deckOpen ? <Inspector p="me" cardKey={deckCard} onClose={() => setDeckCard(undefined)} /> : [other(bottom), bottom].map((p) => {
-          const c = board.inspectedOf(p);
-          return <Inspector key={p} p={pos(p)} cardKey={c?.inst.key} power={c?.power} onClose={() => board.closeInspect(p)} />;
-        })}
+        <div className="tabs" role="tablist">
+          {(["card", "log"] as const).map((k) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{t(`tab.${k}`)}</button>)}
+        </div>
+        {/* The history stays mounted while the Card tab is open, so the turns opened or closed by hand stay that way */}
+        <LogPanel log={board.log} bottom={bottom} hidden={tab !== "log"} onInspect={(uid) => { board.setInspect(uid); setTab("card"); }} />
+        {tab === "card" && (deckOpen ? <Inspector cardKey={deckCard} /> : <Inspector cardKey={shownCard?.inst.key} power={shownCard?.power} context={context} />)}
       </aside>
     </div>
   );

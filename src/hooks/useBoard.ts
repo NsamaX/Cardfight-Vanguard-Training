@@ -48,7 +48,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   const [future, setFuture] = useState<Snapshot[]>([]);
   const [sel, setSel] = useState<Sel | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
-  const [inspect, setInspectUids] = useState<Partial<Record<PlayerId, string>>>({});   // last inspected card, per owner
+  const [inspect, setInspectUid] = useState<string>();   // the card last clicked, shown in the right panel
   const [hover, setHover] = useState<string>();         // hand card under the mouse (shown in the inspector temporarily)
   const [pile, setPile] = useState<{ player: PlayerId; zone: Zone; circle?: Circle } | null>(null);
   const [choicePicks, setChoicePicks] = useState<string[]>([]);
@@ -112,8 +112,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   // Click a card anywhere: show details; if it has a pending ability, open that ability's first question (Cancel = close, the ability keeps waiting)
   // ACT in the main phase still asks before use, since clicking a board card may be just to look at it
   function setInspect(uid: string) {
-    const f = findCard(s, uid);
-    if (f) setInspectUids((i) => ({ ...i, [f.player]: uid }));
+    if (findCard(s, uid)) setInspectUid(uid);
     const i = queued.findIndex((e) => e.uid === uid && !e.blocked);
     if (i >= 0 && !botTurn && !readOnly) {
       if (offered.filter((e) => e.uid === uid).length > 1) { setQueuePick(uid); return; }
@@ -128,10 +127,9 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     setOpened(!online);
   }
 
-  function inspectedOf(p: PlayerId) {
-    const hovered = hover ? findCard(s, hover) : undefined;
-    const uid = inspect[p];
-    const f = hovered?.player === p ? hovered : uid ? findCard(s, uid) : undefined;
+  // The card the right panel shows: the one under the mouse, else the last one clicked
+  function inspected() {
+    const f = (hover && findCard(s, hover)) || (inspect && findCard(s, inspect));
     if (!f) return undefined;
     return { ...f, power: f.circle ? powerOf(db, s.players[f.player], f.circle) : undefined };
   }
@@ -602,9 +600,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     // Chosen to guard but not yet confirmed (blue): hand cards and the circles of intercepting rear-guards
     guardPicks: mode?.kind === "guard" ? mode.picks : [],
     interceptPicks: mode?.kind === "guard" ? mode.intercept : [],
-    inspectedOf,
+    inspected,
     setHover,
-    closeInspect: (p: PlayerId) => setInspectUids((i) => ({ ...i, [p]: undefined })),
     isTarget: (p: PlayerId, c: Circle) => (mode?.kind !== "trigger" || trigArmed) && isTarget({ s, db, actor, choice, sel, mode }, p, c),
     // Mulligan at game start (once per player): choosing no cards = keep the hand
     mulligan: !botTurn && !readOnly && s.awaiting?.kind === "mulligan" && mode?.kind === "mulligan"

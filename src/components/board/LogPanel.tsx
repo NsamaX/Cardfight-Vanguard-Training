@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useState } from "react";
+import type { PlayerId } from "../../engine/types";
 import type { MsgKey } from "../../i18n/msg";
 import { useT } from "../../i18n/react";
 import { groupByTurn, type LogEntry } from "../../lib/board";
@@ -9,29 +10,36 @@ const HIDDEN = new Set<MsgKey>([
   "log.abilityStart", "log.skip", "log.blocked", "log.shuffle",
 ]);
 
-// History runs old to new (bottom to top, next to the phase bar); the turn name sits below that turn's entries; new entries scroll to the top
-export function LogPanel({ log, onInspect, children }: { log: LogEntry[]; onInspect: (uid: string) => void; children: ReactNode }) {
-  const logRef = useRef<HTMLDivElement>(null);
+// The history in the right panel's Log tab: one block per turn, newest first. The newest turn is open, the older ones show a
+// one-line summary (calls, attacks, damage dealt) and open on a click; the newest line is marked.
+// bottom: the side shown at the bottom of this screen ("you")
+export function LogPanel({ log, bottom, hidden, onInspect }: { log: LogEntry[]; bottom: PlayerId; hidden?: boolean; onInspect: (uid: string) => void }) {
   const t = useT();
-  useEffect(() => { const el = logRef.current; if (el) el.scrollTop = 0; }, [log]);
-
+  const [opened, setOpened] = useState<Record<number, boolean>>({});
+  const turns = groupByTurn(log);
+  const newest = turns.at(-1)?.turn;
   return (
-    <aside className="left">
-      <div className="log" ref={logRef}>
-        <div className="log-body">
-          {groupByTurn(log.filter((e) => !HIDDEN.has(e.text.key))).reverse().map((turn) => (
-            <div key={turn.turn}>
-              {turn.items.map((e, j) => (
-                <div key={j} className="e" onClick={() => e.cardUid && onInspect(e.cardUid)} style={{ cursor: e.cardUid ? "pointer" : undefined }}>
-                  <span className={`dot ${e.player}`} /><span>{t(e.text)}</span>
-                </div>
-              )).reverse()}
-              <div className="tn">{turn.turn === 0 ? t("log.setupTurn") : t("log.turnLabel", { n: turn.turn })}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-      {children}
-    </aside>
+    <div className="log" hidden={hidden}>
+      {turns.slice().reverse().map(({ turn, items }) => {
+        const who = items.find((e) => e.text.key === "log.turnStart")?.player;
+        const shown = items.filter((e) => !HIDDEN.has(e.text.key));
+        const open = opened[turn] ?? turn === newest;
+        const count = (key: MsgKey, p?: PlayerId) => items.filter((e) => e.text.key === key && (!p || e.player === p)).length;
+        const summary = who && t("log.summary", { calls: count("log.call", who), attacks: count("log.attack"), damage: count("log.damage", who === "me" ? "bot" : "me") });
+        return (
+          <section key={turn} className={`turn ${open ? "open" : ""}`}>
+            <button className="turn-head" onClick={() => setOpened({ ...opened, [turn]: !open })} aria-expanded={open}>
+              {who && <span className={`dot ${who === bottom ? "me" : "bot"}`} />}
+              <span>{turn === 0 ? t("log.setupTurn") : t("log.turnLabel", { n: turn })}{who && ` · ${t(who === bottom ? "log.you" : "log.opponent")}`}</span>
+            </button>
+            {open ? shown.map((e, j) => (
+              <div key={j} className={`e ${turn === newest && j === shown.length - 1 ? "now" : ""}`} onClick={() => e.cardUid && onInspect(e.cardUid)} style={{ cursor: e.cardUid ? "pointer" : undefined }}>
+                <span>{t(e.text)}</span>
+              </div>
+            )) : summary && <div className="e sum">{summary}</div>}
+          </section>
+        );
+      })}
+    </div>
   );
 }
