@@ -287,7 +287,28 @@ describe("board", () => {
     expect(rows()[1].textContent).toContain("Hollow");
     rawClick(rows()[1].querySelector(".btn.primary"));
     expect(host.querySelector(".card-menu")).toBeNull();
-    expect(host.querySelector(".prompt")!.textContent).toContain("[AUTO 1]: Put Mick the Ghostie and Family into hollow?");   // that ability's own question, not the granted one's
+    expect(host.querySelector(".log")!.textContent).toContain(`${db[MICK].name} is now hollow`);   // that ability ran (Use was the answer), not the granted one
+  });
+
+  it("Use in a card's menu starts the ability at its cost, without asking again; Cancel puts it back to waiting", () => {
+    const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
+    Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
+    const tommy = inst(s, TOMMY), g3 = Object.keys(deck.main).find((k) => db[k].grade === 3 && db[k].type === "normal")!;
+    s.players.me.circles = { vc: inst(s, g3), back_left: tommy };
+    s.players.me.hand = [inst(s, g3), inst(s, g3), inst(s, BONE)];   // two cards can pay the cost: the player picks one (one alone is picked by itself)
+    s.queue = [{ owner: "me", uid: tommy.uid, key: "0", ability: db[TOMMY].abilities[0], label: `${db[TOMMY].name} [AUTO]`, optional: true }];
+    refreshAwaiting(s);
+    render(s);
+    rawClick([...slots(1)].find((el) => el.querySelector(".card")?.getAttribute("title") === db[TOMMY].name));
+    rawClick(host.querySelector(".card-menu-row .btn.primary"));
+    expect(host.querySelector(".mid-center .prompt")!.textContent).not.toContain("Use ");     // no second "Use …? Cost: …" question
+    expect(button("Yes")).toBeUndefined();
+    expect(host.querySelectorAll(".choice-panel .choice-card:not(.off)")).toHaveLength(2);   // the cost: reveal a grade 3 card from hand
+    expect(host.querySelector(".dock .dock-slot:not(.primary)")!.textContent).toBe("Cancel");
+    rawClick(button("Cancel"));
+    expect(host.querySelector(".choice-panel")).toBeNull();
+    rawClick([...slots(1)].find((el) => el.querySelector(".card")?.getAttribute("title") === db[TOMMY].name));
+    expect(host.querySelector(".card-menu-row .wait")).toBeTruthy();                         // still waiting
   });
 
   it("a trigger unit on the field shows its trigger mark in the corner, like in the deck editor", () => {

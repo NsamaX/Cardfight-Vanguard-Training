@@ -116,8 +116,9 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     setMenu(usable ? uid : undefined);
   }
 
+  // Use from the card's menu: the player already read the cost there, so the ability starts by paying it (its first question is the cost's)
   function openQueued(i: number) {
-    act({ type: "order-queue", index: i, ask: true });
+    act({ type: "order-queue", index: i });
     setOpened(!online);
   }
 
@@ -497,7 +498,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     const q = baseQuestion();
     if (!opened || !s.resolving || !choice) return q;
     const cancel = { label: msg("btn.cancel"), onClick: cancelOpened };
-    const keep = (q?.buttons ?? []).filter((b) => typeof b.label === "string" || (b.label.key !== "btn.no" && b.label.key !== "btn.none"));
+    const keep = (q?.buttons ?? []).filter((b) => typeof b.label === "string" || !["btn.no", "btn.none", "btn.chooseNone"].includes(b.label.key));
     return { prompt: q?.prompt ?? s.awaiting?.prompt, buttons: [...keep, cancel] };
   }
 
