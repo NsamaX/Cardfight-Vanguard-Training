@@ -45,7 +45,7 @@ export function GZoneSlot({ ps, light, tag, onOpen }: { ps: PlayerState; light: 
   );
 }
 
-// Face-up G units in the order used, lying sideways in a row like damage (two slots wide), the newest nearest the field and
+// Face-up G units in the order used, upright in a row like damage (two slots wide), the newest nearest the field and
 // fully visible. gb: Generation Break when an effect makes it differ from the number of face-up G units
 export function PlayedG({ ps, gb, onInspect }: { ps: PlayerState; gb: number; onInspect: (uid: string) => void }) {
   const t = useT();
@@ -60,7 +60,7 @@ export function PlayedG({ ps, gb, onInspect }: { ps: PlayerState; gb: number; on
   );
 }
 
-// Damage: the cards lying sideways in a row (two slots wide), the newest nearest the field; the label shows one pip per damage (filled = face up,
+// Damage: the cards upright in a row (two slots wide), the newest nearest the field; the label shows one pip per damage (filled = face up,
 // can pay Counter Blast; outlined = face down) up to six
 export function DamageSlot({ ps, light, onOpen }: { ps: PlayerState; light: Light; onOpen: () => void }) {
   const t = useT();

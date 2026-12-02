@@ -254,13 +254,12 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
    (downward on our side, upward on the opponent's). Damage fits six in one slot; played G runs the height of both rows */
 .played-g { grid-area: playedG; }
 .played-g .zone-slot { cursor: default; }
-/* sideways cards in a row, from the screen edge toward the field: side by side while they fit, then overlapping, the newest
+/* upright cards in a row, from the screen edge toward the field: side by side while they fit, then overlapping, the newest
    (nearest the field) fully visible */
-.zone-slot.sideways { width: auto; --step: min(calc(var(--card-h) + 4px), calc((100% - var(--card-h) - 8px) / max(var(--n) - 1, 1))); }
-.side-card { position: absolute; top: calc(50% - var(--card-w) / 2); width: var(--card-h); height: var(--card-w); display: flex; align-items: center; justify-content: center;
+.zone-slot.sideways { width: auto; --step: min(calc(var(--card-w) + 4px), calc((100% - var(--card-w) - 8px) / max(var(--n) - 1, 1))); }
+.side-card { position: absolute; top: calc(50% - var(--card-h) / 2); width: var(--card-w); height: var(--card-h); display: flex; align-items: center; justify-content: center;
   left: calc(4px + var(--i) * var(--step)); }
 .half.bot .side-card { left: auto; right: calc(4px + var(--i) * var(--step)); }
-.side-card .card { transform: rotate(90deg); }
 .pips { display: flex; gap: 3px; }
 .pip { width: 7px; height: 7px; border-radius: 2px; border: 1px dotted var(--line); }
 .pip.up { background: var(--ink); border: 1px solid var(--ink); }
