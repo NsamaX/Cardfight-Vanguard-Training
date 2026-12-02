@@ -36,7 +36,7 @@ export function Rail({ s, turn, history = [], items }: { s: GameState; turn?: "m
   );
   return (
     <nav ref={box} className={`rail ${open ? "open" : ""}`}>
-      <button className="rail-btn rail-toggle" onClick={() => setOpen(!open)} title={toggle} aria-label={toggle} aria-expanded={open}>{ICONS.sidebar}<span className="menu-name">{t("btn.menu")}</span></button>
+      <button className="rail-btn rail-toggle" onClick={() => setOpen(!open)} title={toggle} aria-label={toggle} aria-expanded={open}><span className="ico-wide">{ICONS.sidebar}</span><span className="ico-phone">{ICONS.menu}</span></button>
       <ol className="phases">
         {PHASES.map((ph, i) => (i > 0 || i === current) && (
           <li key={ph.label} className={`ph ${i === current ? `on ${turn}` : i < current ? "past" : ""}`} title={t(ph.label)}>
@@ -51,14 +51,14 @@ export function Rail({ s, turn, history = [], items }: { s: GameState; turn?: "m
   );
 }
 
-// Phones: the phases as a row of dots in the battle bar, the current one a chip with its name (blue on our turn, red on the opponent's)
+// Phones: the phases as a row of dots at the top of the screen, the current one a chip with its name (blue on our turn, red on the opponent's)
 export function PhaseDots({ s, turn }: { s: GameState; turn?: "me" | "bot" }) {
   const t = useT();
   const current = turn ? phaseIndex(s) : -1;
   return (
     <div className="phase-dots">
       {PHASES.map((ph, i) => (i > 0 || i === current) && (i === current
-        ? <span key={ph.label} className={`on ${turn}`}>{t(ph.label)}{s.step === "guard" ? ` · ${t("phase.guard")}` : ""}</span>
+        ? <span key={ph.label} className={`on ${turn}`}>{t(ph.label)}</span>
         : <i key={ph.label} className={i < current ? "past" : ""} title={t(ph.label)} />))}
     </div>
   );

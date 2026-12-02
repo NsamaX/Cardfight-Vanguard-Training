@@ -425,7 +425,7 @@ describe("board", () => {
     Object.defineProperty(window, "innerHeight", { configurable: true, value: h });
   });
 
-  it("a phone: the board alone, the phases as dots in the battle bar, Undo with the answer buttons along the bottom, the menu behind one button", () => {
+  it("a phone: the board alone, the phases as dots at the top, no undo, the menu behind one round button", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
     Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
@@ -433,10 +433,9 @@ describe("board", () => {
     refreshAwaiting(s);
     render(s);
     expect(host.querySelector(".app")!.classList.contains("phone")).toBe(true);
-    expect(host.querySelector(".mid .phase-dots .on")!.textContent).toBe("MAIN");
-    expect(host.querySelector(".board-tools")).toBeNull();
-    expect(host.querySelector(".dock .undo button")!.textContent).toBe("Undo");
-    expect(host.querySelector(".rail-toggle .menu-name")!.textContent).toBe("Menu");
+    expect(host.querySelector("main > .phase-dots .on")!.textContent).toBe("MAIN");
+    expect(button("Undo")).toBeUndefined();                       // no undo on phones
+    expect(host.querySelector(".rail-toggle .ico-phone svg")).toBeTruthy();
     expect(host.querySelector('.rail [aria-label="Log"]')).toBeTruthy();
   });
 

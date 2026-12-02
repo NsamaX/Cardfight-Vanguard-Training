@@ -42,7 +42,8 @@ button { font: inherit; color: inherit; }
 .rail-btn:hover { color: var(--ink); background: var(--soft); }
 .rail-btn.alert { color: var(--bad); border-color: var(--bad); }
 .rail-toggle { margin-bottom: 6px; }
-.rail .menu-name, .phase-dots, .dock-slot.undo { display: none; }
+.rail-toggle > span { display: contents; }
+.rail .ico-phone, .phase-dots { display: none; }
 .rail .phases { flex: none; min-height: 0; margin: 0; padding: 8px 0 0; list-style: none; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); overflow: hidden; }
 .rail .ph { flex: none; min-height: 40px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 0 14px; white-space: nowrap; overflow: hidden; border-radius: 8px;
   font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .1em; color: color-mix(in srgb, var(--mute) 55%, transparent); }
@@ -612,7 +613,7 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
    a row of pile counts (tap one to see the zone) and the 3 x 2 field, the opponent's smaller; the phases as dots in the battle bar;
    our hand scrolls sideways; Undo and the two answer buttons along the bottom edge, in thumb reach */
 .app.phone {
-  --ph: clamp(56px, min(calc((100dvh - 545px) / 4.26), calc((100vw - 24px - 16px) / 3 - 10px)), 104px);
+  --ph: clamp(56px, min(calc((100dvh - 470px) / 4.26), calc((100vw - 24px - 16px) / 3 - 10px)), 104px);
   --card-h: var(--ph); --card-w: calc(var(--card-h) * .6875); --panel-w: 0px; --rail-w: 0px; --board-edge: 10px;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -624,8 +625,10 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 /* the menu: one button in the top-right corner, opening a sheet with the rail's items and their names */
 .app.phone .rail { position: fixed; z-index: 20; top: 8px; right: 8px; width: auto; padding: 0; background: none; border: none; gap: 4px; }
 .app.phone .rail .phases, .app.phone .rail-items { display: none; }
-.app.phone .rail-toggle { margin: 0; height: 44px; padding: 0 16px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
-.app.phone .rail .menu-name { display: inline; }
+/* the menu: a round icon button floating in the top-right corner */
+.app.phone .rail-toggle { margin: 0; width: 44px; height: 44px; padding: 0; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); }
+.app.phone .rail .ico-wide { display: none; }
+.app.phone .rail .ico-phone { display: contents; }
 .app.phone .rail.open { width: 240px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
 .app.phone .rail.open .rail-items { display: flex; border-top: none; padding: 0; }
 /* halves: pile counts in a row of six, the field below (ours) or above (theirs) */
@@ -656,25 +659,25 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 .app.phone .pile-group:has(.zone-slot.source) { border: 1.5px solid var(--hi); }
 .app.phone .pile-group:has(.zone-slot.active) { border: 1.5px solid var(--act); box-shadow: 0 0 8px var(--act); }
 /* battle bar: the phase dots, the numbers, the question */
-.app.phone .mid { --card-h: 44px; --card-w: calc(44px * .6875); height: 112px; grid-template-rows: auto minmax(0, 1fr); padding: 6px 4px; gap: 4px; }
+.app.phone .mid { --card-h: 44px; --card-w: calc(44px * .6875); height: 84px; grid-template-rows: auto minmax(0, 1fr); padding: 6px 4px; gap: 4px; }
 .phase-dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
 .phase-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .phase-dots i.past { background: var(--mute); }
 .phase-dots .on { padding: 2px 10px; border-radius: 10px; background: var(--ink); color: var(--inv); font: 600 10px/16px "IBM Plex Mono", monospace; letter-spacing: .12em; }
 .phase-dots .on.me { background: var(--guard); }
 .phase-dots .on.bot { background: var(--bad); color: #fff; }
-.app.phone .phase-dots { display: flex; }
+/* the phases at the top of the screen, between the opponent's hand and the menu */
+.app.phone .phase-dots { display: flex; position: absolute; z-index: 5; top: 18px; left: 50%; transform: translateX(-50%); }
 .app.phone .mid-center .prompt { font-size: 13px; }
 .app.phone .num .big { font-size: 17px; }
 /* our hand scrolls sideways, cards side by side; the dock becomes the bottom bar: Undo | secondary | primary */
 .app.phone .foot { display: contents; }
 .app.phone .foot > .hand { grid-area: mhand; padding: 2px 0 4px; min-height: 0; }
-.app.phone .hand.me { --card-h: calc(var(--ph) * .82); --card-w: calc(var(--card-h) * .6875); }
+.app.phone .hand.me { --card-h: 92px; --card-w: calc(var(--card-h) * .6875); }
 .app.phone .hand.me .hand-row { justify-content: flex-start; gap: 6px; overflow-x: auto; padding: 6px 4px 2px; scrollbar-width: none; }
 .app.phone .hand.me .hand-slot { flex: none; width: var(--card-w); }
 .app.phone .foot > .dock { grid-area: dock; flex-direction: row; gap: 8px; padding: 4px 0 max(10px, env(safe-area-inset-bottom)); }
 .app.phone .dock-slot { height: 52px; flex: 1; }
-.app.phone .dock-slot.undo { display: flex; flex: none; width: 76px; }
 .app.phone .dock-slot.primary { flex: 1.5; }
 .app.phone .dock-slot .btn { font-size: 15px; }
 .app.phone .dock-more { bottom: 100%; }
@@ -684,7 +687,7 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 .app.phone .choice-panel { position: fixed; left: 0; right: 0; bottom: 76px; max-height: 72dvh; margin: 0; border-radius: 16px 16px 0 0; }
 /* phones: the replay's buttons take the phase dots' row; the step counter is left out for room */
 .app.phone .mid-replay { position: static; transform: none; width: auto; }
-.app.phone .mid-replay .replay-status, .app.phone .mid.replaying .phase-dots { display: none; }
+.app.phone .mid-replay .replay-status { display: none; }
 .app.phone .modal { width: calc(5 * var(--card-w) + 4 * 6px + 32px); }
 .app.phone .veil { --card-w: min(88px, (100vw - 24px - 32px - 4 * 6px) / 5); --card-h: calc(var(--card-w) / .6875); }
 .app.phone .modal .mb { grid-template-columns: repeat(5, minmax(0, 1fr)); }

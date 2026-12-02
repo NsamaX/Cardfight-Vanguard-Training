@@ -222,19 +222,12 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
-  // Undo/redo in the rail under the phases (a replay's controls sit at the right end of the battle bar instead).
-  // Phones: only Undo, at the start of the bottom bar; pressing and holding it redoes
-  const holdRedo = useRef<{ timer?: ReturnType<typeof setTimeout>; done?: boolean }>({});
+  // Undo/redo in the rail under the phases (a replay's controls sit at the right end of the battle bar instead); phones have none
   const undoable = started && !deckOpen && !view && !online;
   const railHistory: MenuItem[] = undoable && screen !== "phone" ? [
     { icon: "undo", label: t("btn.undo"), onClick: () => board.undo?.(), disabled: !board.undo },
     { icon: "redo", label: t("btn.redo"), onClick: () => board.redo?.(), disabled: !board.redo },
   ] : [];
-  const history = undoable && screen === "phone" && (
-    <button className="btn" disabled={!board.undo && !board.redo}
-        onPointerDown={() => { holdRedo.current = { timer: setTimeout(() => { holdRedo.current.done = true; board.redo?.(); }, 500) }; }}
-        onPointerUp={() => clearTimeout(holdRedo.current.timer)} onPointerLeave={() => clearTimeout(holdRedo.current.timer)}
-        onClick={() => { if (!holdRedo.current.done) board.undo?.(); holdRedo.current = {}; }} title={t("ui.undoHoldRedo")}>{t("btn.undo")}</button>);
   const shownCard = deckOpen ? undefined : board.inspected();
   const menu = board.cardMenu();
   // The right panel shows the card that matters now: one under the mouse, else the ability resolving, else the attacker while
@@ -298,7 +291,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const dock = !deckOpen && (
     <div className="dock">
       {more && <div className="dock-more">{more}</div>}
-      {screen === "phone" && <div className="dock-slot undo">{history}</div>}
       <div className="dock-slot">{secondary}</div>
       <div className="dock-slot primary">{primary}</div>
     </div>
@@ -332,7 +324,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         <div className={`mid ${view ? "replaying" : ""}`}>
           {view && <div className="mid-replay replay-foot">{view.foot}</div>}
           {/* Far left: undo/redo | middle: attacker (power + drive check) | question or step text, plus Start/mulligan/swap | defender (power + guard cards) | far right: answer and phase buttons */}
-          {screen === "phone" && <PhaseDots s={s} turn={started ? pos(s.turnPlayer) : undefined} />}
           <div className="mid-main">
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
             <div className="mid-center">
@@ -345,7 +336,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
           </div>
         </div>
         {side(bottom)}
-        {tip && !deckOpen && narrow && <TipRow tip={tip} />}
+        {screen === "phone" && <PhaseDots s={s} turn={started ? pos(s.turnPlayer) : undefined} />}
+        {tip && !deckOpen && screen === "tablet" && <TipRow tip={tip} />}
         <div className="foot">{hand(bottom)}{dock}</div>
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />
         <ChoicePanel board={board} side={pos(other(actor ?? bottom))} />
