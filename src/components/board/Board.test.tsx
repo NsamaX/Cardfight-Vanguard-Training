@@ -371,6 +371,7 @@ describe("board", () => {
     expect(items.every((b) => b.querySelector("svg") && b.querySelector(".name"))).toBe(true);
     expect([...rail.querySelectorAll(".ph .short")].map((p) => p.textContent)).toEqual(["SET", "ST", "DR", "RI", "SR", "MN", "BT", "EN"]);   // START only while setting up
     rawClick(rail.querySelector(".rail-toggle"));
+    expect([...rail.querySelectorAll(".rail-history .rail-btn")].map((b) => b.getAttribute("aria-label"))).toEqual(["Undo", "Redo"]);   // under the phases
     expect(rail.classList.contains("open")).toBe(true);
     rawClick(button("Settings"));
     expect(rail.classList.contains("open")).toBe(false);                          // folds after a choice

@@ -220,18 +220,19 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
-  // Undo/redo in the board's top-left corner (a replay's controls take their place)
+  // Undo/redo in the rail under the phases (a replay's controls sit in the board's top-left corner instead).
   // Phones: only Undo, at the start of the bottom bar; pressing and holding it redoes
   const holdRedo = useRef<{ timer?: ReturnType<typeof setTimeout>; done?: boolean }>({});
-  const history = started && !deckOpen && !view && !online && (screen === "phone"
-    ? <button className="btn" disabled={!board.undo && !board.redo}
+  const undoable = started && !deckOpen && !view && !online;
+  const railHistory: MenuItem[] = undoable && screen !== "phone" ? [
+    { icon: "undo", label: t("btn.undo"), onClick: () => board.undo?.(), disabled: !board.undo },
+    { icon: "redo", label: t("btn.redo"), onClick: () => board.redo?.(), disabled: !board.redo },
+  ] : [];
+  const history = undoable && screen === "phone" && (
+    <button className="btn" disabled={!board.undo && !board.redo}
         onPointerDown={() => { holdRedo.current = { timer: setTimeout(() => { holdRedo.current.done = true; board.redo?.(); }, 500) }; }}
         onPointerUp={() => clearTimeout(holdRedo.current.timer)} onPointerLeave={() => clearTimeout(holdRedo.current.timer)}
-        onClick={() => { if (!holdRedo.current.done) board.undo?.(); holdRedo.current = {}; }} title={t("ui.undoHoldRedo")}>{t("btn.undo")}</button>
-    : <>
-      <button className="btn" disabled={!board.undo} onClick={board.undo}>{t("btn.undo")}</button>
-      <button className="btn" disabled={!board.redo} onClick={board.redo}>{t("btn.redo")}</button>
-    </>);
+        onClick={() => { if (!holdRedo.current.done) board.undo?.(); holdRedo.current = {}; }} title={t("ui.undoHoldRedo")}>{t("btn.undo")}</button>);
   const shownCard = deckOpen ? undefined : board.inspected();
   const menu = board.cardMenu();
   // The right panel shows the card that matters now: one under the mouse, else the ability resolving, else the attacker while
@@ -302,10 +303,10 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
   return (
     <div className={`app ${screen}`}>
-      <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} items={menuItems} />
+      <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} history={railHistory} items={menuItems} />
       <CardHover.Provider value={board.setHover}>
       <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}` : undefined}>
-        {((history && screen !== "phone") || view) && <div className={`board-tools ${view ? "replay-foot" : ""}`}>{view ? view.foot : history}</div>}
+        {view && <div className="board-tools replay-foot">{view.foot}</div>}
         {hand(other(bottom))}
         {side(other(bottom))}
         {started && !deckOpen && board.botTurn && !online && <span className="thinking">{t("ui.botThinking")}</span>}
