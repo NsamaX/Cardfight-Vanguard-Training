@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { VanguardBot } from "../../bot";
 import { cardByKey as db, cards as registry } from "../../data/cards";
 import { DEFAULT_SLEEVES } from "../../data/sleeves";
-import { generationBreak, other, powerOf } from "../../engine/rules";
-import type { Deck, GameState, PlayerId } from "../../engine/types";
+import { canIntercept, generationBreak, other, powerOf } from "../../engine/rules";
+import { gGuardianBlocked } from "../../engine/game";
+import type { Circle, Deck, GameState, PlayerId } from "../../engine/types";
 import { useBoard, type OnlineSeat, type QuestionButton } from "../../hooks/useBoard";
 import { MOVE_MS, useCardFlight } from "../../hooks/useCardFlight";
 import { useFitScreen } from "../../hooks/useFitScreen";
@@ -11,8 +12,9 @@ import { useLongPress } from "../../hooks/useLongPress";
 import { offlineLibrary, type LibraryHandle } from "../../hooks/useLibrary";
 import type { MsgKey } from "../../i18n/msg";
 import { useT } from "../../i18n/react";
-import { findCard, nextLabel, stepText, undealt, type LogEntry, type Zone } from "../../lib/board";
+import { battleSummary, findCard, nextLabel, PHASES, phaseIndex, stepText, undealt, type LogEntry, type Zone } from "../../lib/board";
 import { moveG } from "../../lib/deckEdit";
+import { fmt } from "../../lib/format";
 import { publicUrl } from "../../lib/library";
 import { snapshot, type OnlineStart } from "../../lib/online";
 import { DEFAULT_BOT, type GameSettings } from "../../lib/settings";
@@ -31,6 +33,7 @@ import { LogPanel } from "./LogPanel";
 import { Rail, type MenuItem } from "./Rail";
 import { ReplayModal } from "./ReplayModal";
 import { SettingsDialog } from "./SettingsDialog";
+import { ColorsDialog, TipRow, useTip } from "./Tips";
 import { DamageSlot, GZoneSlot, PileSlot, PlayedG } from "./ZoneRow";
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -77,23 +80,25 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const fit = useFitScreen();   // a window narrower than the page (phones, tablets): the board alone, shrunk to the window
   const [tab, setTab] = useState<"card" | "log">("card");   // the right panel shows a card or the history
   const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick, alert });
+  const [showColors, setShowColors] = useState(false);
   const settingsItem = item("settings", "btn.settings", () => setShowSettings(true));
+  const colorsItem = item("colors", "btn.colors", () => setShowColors(true));
   const menuItems: MenuItem[] = online ? [
     ...(!started ? [item(deckOpen ? "close" : "decks", deckOpen ? "btn.close" : "btn.decks", () => onDeckOpen(!deckOpen))] : []),
     ...(board.desync || (online.problem && online.problem !== "online.otherOutOfSync") ? [item("reload", "btn.reload", () => location.reload(), true)] : []),
     ...(started && online.actions.length ? [item("replays", "btn.replays", () => setShowReplays(true))] : []),
     item("leave", "btn.leave", () => { if (online.abandoned || winner || confirm(t("online.leaveConfirm"))) online.onLeave(); }),
-    settingsItem,
+    settingsItem, colorsItem,
   ] : view ? [
     ...(onOpenReplay ? [item("replays", "btn.replays", () => setShowReplays(true))] : []),
     item("close", "replay.close", view.onClose),
-    settingsItem,
+    settingsItem, colorsItem,
   ] : [
     item("reset", "btn.reset", onNewGame),
     item(deckOpen ? "close" : "decks", deckOpen ? "btn.close" : "btn.decks", () => onDeckOpen(!deckOpen)),
     item("replays", "btn.replays", () => setShowReplays(true)),
     ...(onOnline ? [item("online", "btn.online", () => setShowOnline(true))] : []),
-    settingsItem,
+    settingsItem, colorsItem,
   ];
   const [showOnline, setShowOnline] = useState(false);
   // Our side is always at the bottom: the CSS classes "me"/"bot" name the bottom/top position, so online the guest's sides swap places
@@ -138,6 +143,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const { s, actor, mode, selUid, picks } = board;
   const mainRef = useRef<HTMLElement>(null);
   const seen = useCardFlight(mainRef, s, board.moves);
+  const tip = useTip(mainRef);
   // Compact board (touch screens: no hover, no side panels): press and hold a card to see its details
   const [peek, setPeek] = useState<string>();
   useLongPress(mainRef, !!fit, setPeek);
@@ -159,6 +165,27 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     [`--sleeve-${pos(p)}`, publicUrl(decks[p].sleeve ?? DEFAULT_SLEEVES[pos(p)].sleeve)], [`--g-sleeve-${pos(p)}`, publicUrl(decks[p].g_sleeve ?? DEFAULT_SLEEVES[pos(p)].g_sleeve)],
   ]).filter(([, u]) => u).map(([k, u]) => [k, `url(${u})`])) as CSSProperties;
 
+  // What each unit is doing now, as a word above its circle (the color says it too; the word helps where colors are hard to tell apart)
+  const guardNow = board.guarding && !board.botTurn && !view && s.awaiting?.kind === "guard" && mode?.kind !== "gguard";
+  const tagsOf = (p: PlayerId) => {
+    const out: Partial<Record<Circle, { text: string; kind: string }>> = {};
+    const b = s.battle;
+    for (const [c, u] of Object.entries(s.players[p].circles) as [Circle, GameState["players"]["me"]["circles"]["vc"]][]) {
+      if (!u) continue;
+      const light = board.lightOf(u.uid), moved = board.latest.find((m) => m.uid === u.uid);
+      const tag = (key: MsgKey, kind: string) => { out[c] = { text: t(key), kind }; };
+      if (light === "active") tag("tag.resolving", "active");
+      else if (b && p === s.turnPlayer && b.attacker === c) tag("tag.attacking", "atk");
+      else if (b && p === s.turnPlayer && b.booster === c) tag("tag.boosting", "atk");
+      else if (b && p !== s.turnPlayer && b.target === c) tag("tag.target", "atk");
+      else if (guardNow && p === actor && (c === "front_left" || c === "front_right") && canIntercept(db[u.key], u)) tag("tag.intercept", board.interceptPicks.includes(c) ? "guard" : "can");
+      else if (light === "source") tag(board.actUids.includes(u.uid) ? "tag.act" : "tag.waiting", "source");
+      else if (moved) tag(moved.to === "VC" ? "tag.justRode" : "tag.justCalled", "latest");
+    }
+    return out;
+  };
+  // The G zone during our guard step, when a G guardian can be called: green, with G GUARDIAN in its label
+  const gGuard = (p: PlayerId) => guardNow && p === actor && s.players[p].gZone.some((g) => !g.faceUp && db[g.key].type === "g-guardian") && !gGuardianBlocked(db, s, p);
   // Board sides: on our side played G, the G zone and damage are on the left, deck, drop and bind on the right; the bot side is upside down
   const open = (p: PlayerId, zone: Zone) => () => board.setPile({ player: p, zone });
   const side = (p: PlayerId) => (
@@ -166,7 +193,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
       p={pos(p)} ps={s.players[p]} selUid={selUid}
       piles={{
         playedG: <PlayedG ps={s.players[p]} gb={generationBreak(db, s.players[p])} onInspect={board.setInspect} />,
-        gZone: <GZoneSlot ps={s.players[p]} light={board.pileLight(p, "gZone")} onOpen={open(p, "gZone")} />,
+        gZone: <GZoneSlot ps={s.players[p]} light={board.pileLight(p, "gZone") ?? (gGuard(p) ? "can" : undefined)} tag={gGuard(p) ? t("tag.gGuardian") : undefined} onOpen={open(p, "gZone")} />,
         damage: <DamageSlot ps={s.players[p]} light={board.pileLight(p, "damage")} onOpen={open(p, "damage")} />,
         deck: <PileSlot ps={s.players[p]} zone="deck" light={board.pileLight(p, "deck")} shuffling={board.shuffling[p]} onOpen={open(p, "deck")} />,
         drop: <PileSlot ps={s.players[p]} zone="drop" light={board.pileLight(p, "drop")} onOpen={open(p, "drop")} />,
@@ -177,6 +204,9 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
       atkCircles={board.attackPick?.player === p ? board.attackPick.circles : board.battleMarks?.[p].atk ?? []}
       aimedCircles={board.battleMarks?.[p].aimed ?? []}
       guardCircles={p === actor ? board.interceptPicks : []}
+      canCircles={(Object.entries(tagsOf(p)) as [Circle, { kind: string }][]).filter(([, g]) => g.kind === "can").map(([c]) => c)}
+      latestCircles={board.latest.flatMap((m) => { const f = findCard(s, m.uid); return f?.player === p && f.circle ? [f.circle] : []; })}
+      tags={tagsOf(p)}
       bonus={board.attackPick?.player === p ? board.attackPick.bonus : board.trigBonus?.player === p ? board.trigBonus.bonus : {}}
       isTarget={(c) => board.isTarget(p, c)}
       onCircle={(c) => board.clickCircle(p, c)}
@@ -196,7 +226,33 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   </>;
   const shownCard = deckOpen ? undefined : board.inspected();
   const menu = board.cardMenu();
-  const context = shownCard && `${t(shownCard.player === bottom ? "insp.yours" : "insp.theirs")} · ${t(shownCard.where)}`;
+  // The right panel shows the card that matters now: one under the mouse, else the ability resolving, else the attacker while
+  // its target's side guards, else the card last clicked; a line above it says why
+  const resolving = s.resolving && board.choice ? findCard(s, s.resolving.uid) : undefined;
+  const atkCard = s.battle && s.step === "guard" ? findCard(s, s.players[s.turnPlayer].circles[s.battle.attacker]?.uid ?? "") : undefined;
+  const panelCard = board.hovered() ?? (resolving && { ...resolving, power: undefined }) ?? (atkCard && { ...atkCard, power: atkPowerOf() }) ?? shownCard;
+  function atkPowerOf() { return battleSummary(db, s)?.attack; }
+  const context = panelCard && (
+    resolving && panelCard.inst.uid === resolving.inst.uid ? t("insp.resolving")
+    : atkCard && panelCard.inst.uid === atkCard.inst.uid ? t(s.turnPlayer === bottom ? "insp.attacking" : "insp.attackingYou", { power: fmt(atkPowerOf() ?? 0) })
+    : panelCard.inst.uid === selUid && panelCard.player === bottom ? t("insp.selected", { where: t(panelCard.where) })
+    : `${t(panelCard.player === bottom ? "insp.yours" : "insp.theirs")} · ${t(panelCard.where)}`);
+  // The question under the battle numbers: what to do now, naming the color it refers to with a swatch ([[kind]] in the text).
+  // While it is the other side's move, which phase they are in
+  const selCard = board.selUid && sel_hand() ? db[findCard(s, board.selUid)!.inst.key].name : undefined;
+  function sel_hand() { const f = board.selUid ? findCard(s, board.selUid) : undefined; return f && !f.circle && f.player === actor; }
+  const target = s.battle && s.players[defender].circles[s.battle.target];
+  const prompt = !started || deckOpen ? undefined
+    : question?.prompt && !board.mulligan ? `${resolving ? "[[active]] " : ""}${t(question.prompt)}`
+    : !ours ? (board.botTurn && !s.winner ? t("ui.oppPhase", { phase: t(PHASES[phaseIndex(s)]?.label ?? "phase.main") }) : undefined)
+    : selCard && s.phase === "main" ? t("ui.placeCard", { card: selCard })
+    : selCard && s.phase === "ride" ? t("ui.rideCard", { card: selCard })
+    : guardNow && target && atkCard ? t(s.battle!.target === "vc" ? "ui.guardVc" : "ui.guardRc", { card: db[atkCard.inst.key].name, power: fmt(atkPowerOf() ?? 0) })
+    : board.attackPick ? t("ui.pickTarget")
+    : board.ordering && s.awaiting?.prompt ? `[[source]] ${t(s.awaiting.prompt)}`
+    : step ? t(step)
+    : s.awaiting?.prompt ? t(s.awaiting.prompt) : undefined;
+
   // The dock right of our hand: a secondary and a primary button in fixed places, so the buttons never move between steps.
   // The primary does the step's main thing and says what it does; the secondary is the other answer (decline, cancel, don't guard).
   // While nothing is ours to answer the primary shows Waiting, disabled; an empty secondary keeps its place
@@ -268,8 +324,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
             <div className="mid-center">
               {!deckOpen && <BattleNum p={s.turnPlayer} s={s} preview={board.guardPreview} />}
-              {started && !deckOpen && !board.mulligan && question?.prompt && <PromptText text={t(question.prompt)} />}
-              {step && <PromptText text={t(step)} />}
+              {prompt && <PromptText text={prompt} />}
               {!deckOpen && <BattleNum p={defender} s={s} preview={board.guardPreview} />}
               {!deckOpen && <GuardReadout s={s} preview={board.guardPreview} />}
               {deckOpen && !online && <div className="steps"><button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button></div>}
@@ -286,6 +341,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {showOnline && onOnline && <OnlineDialog library={library} deck={decks.me} onReady={(m) => { setShowOnline(false); onOnline(m); }} onClose={() => setShowOnline(false)} />}
         {showSettings && <SettingsDialog settings={settings} current={{ seed: s.seed, firstPlayer: s.firstPlayer }} onApply={(next) => { setShowSettings(false); onApplySettings(next); }} onClose={() => setShowSettings(false)}
           viewOnly={!!(online || view)} />}
+        {showColors && <ColorsDialog onClose={() => setShowColors(false)} />}
         {peeked && <CardPeek cardKey={peeked.inst.key} power={peeked.circle && powerOf(db, s.players[peeked.player], peeked.circle)} onClose={() => setPeek(undefined)} />}
         {board.error && <div className="toast">{t(board.error)}</div>}
         {(board.trigTip ?? board.choiceTip) && <CursorTip text={t((board.trigTip ?? board.choiceTip)!.text)} kind={(board.trigTip ?? board.choiceTip)!.kind} />}
@@ -297,7 +353,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         </div>
         {/* The history stays mounted while the Card tab is open, so the turns opened or closed by hand stay that way */}
         <LogPanel log={board.log} bottom={bottom} hidden={tab !== "log"} onInspect={(uid) => { board.setInspect(uid); setTab("card"); }} />
-        {tab === "card" && (deckOpen ? <Inspector cardKey={deckCard} /> : <Inspector cardKey={shownCard?.inst.key} power={shownCard?.power} context={context} />)}
+        {tip && !deckOpen && <TipRow tip={tip} />}
+        {tab === "card" && (deckOpen ? <Inspector cardKey={deckCard} /> : <Inspector cardKey={panelCard?.inst.key} power={panelCard?.power} context={context} resolving={!!resolving && panelCard?.inst.uid === resolving.inst.uid} />)}
       </aside>
     </div>
   );
@@ -315,7 +372,9 @@ function OnlineStatus({ online, desync, waiting, between }: { online: OnlineBoar
   return text ? <span className="thinking">{text}</span> : null;
 }
 
-// Question text in the middle of the bar: wraps into two balanced centered lines when it doesn't fit (CSS)
+// Question text in the middle of the bar: wraps into two balanced centered lines when it doesn't fit (CSS);
+// [[kind]] in the text becomes a small swatch of that mark (can, source, active, guard, atk)
 function PromptText({ text }: { text: string }) {
-  return <span className="prompt" title={text}>{text}</span>;
+  const parts = text.split(/\[\[(\w+)\]\]/);
+  return <span className="prompt" title={parts.filter((_, i) => i % 2 === 0).join("")}>{parts.map((x, i) => (i % 2 ? <i key={i} className={`swatch ${x}`} /> : x))}</span>;
 }

@@ -326,7 +326,7 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 /* Battle bar: the battle numbers with each side's cards beside them, the guard readout and the question, centered */
 .mid { position: relative; z-index: 2; grid-area: mid; min-height: 84px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 6px 0;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.readout { grid-column: 1 / -1; font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .12em; }
+.readout { grid-column: 1 / -1; grid-row: 2; font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .12em; }
 .readout.safe { color: var(--guard); }
 .readout.hit { color: var(--bad); }
 
@@ -341,6 +341,37 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .dock-slot .btn:not(.primary) { background: var(--panel); }
 .dock-more { position: absolute; bottom: 100%; left: 0; right: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; }
 .dock-more .btn { height: 40px; background: var(--panel); overflow: hidden; text-overflow: ellipsis; }
+/* What a unit is doing, as a word above its circle, in the color of its mark */
+.tag-word { height: 20px; padding: 0 7px; border: 1px solid currentColor; border-radius: 5px; font: 600 10px/18px "IBM Plex Mono", monospace; letter-spacing: .12em; background: var(--bg); }
+.tag-word.active { color: var(--act); }
+.tag-word.atk { color: var(--bad); }
+.tag-word.can { color: var(--pick); }
+.tag-word.guard { color: var(--guard); }
+.tag-word.source { color: var(--hi); }
+.tag-word.latest { color: var(--ink); }
+.slot.latest { border: 2px solid var(--ink); }
+/* A small sample of a mark, inside the question and the tips */
+.swatch { display: inline-block; flex: none; width: 18px; height: 12px; margin: 0 4px; border-radius: 3px; vertical-align: -1px; border: 1.5px solid var(--ink); }
+.swatch.can { border-style: dashed; border-color: var(--pick); }
+.swatch.chosen { border-color: var(--pick); }
+.swatch.source { border-color: var(--hi); }
+.swatch.active { border-color: var(--act); box-shadow: 0 0 6px var(--act); }
+.swatch.atk { border-color: var(--bad); }
+.swatch.aimed { border-style: dashed; border-color: var(--bad); }
+.swatch.guard { border-color: var(--guard); }
+.swatch.turn { border: none; background: linear-gradient(var(--bad), var(--bg) 50%, var(--guard)); }
+.swatch.big { width: 36px; height: 36px; margin: 0; border-radius: 7px; border-width: 2px; }
+/* First-time tip, at the bottom of the right panel */
+.tip-row { order: 9; flex: none; margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); line-height: 1.45; }
+.tip-row span { flex: 1; }
+.tip-row .btn { flex: none; background: var(--soft); border-color: transparent; }
+.dialog.legend { width: 460px; gap: 0; }
+.dialog.legend .dialog-head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.legend-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.legend-row:last-child { border-bottom: none; }
+.legend-row > div { display: flex; flex-direction: column; gap: 2px; }
+.legend-row .pips { width: 36px; flex-wrap: wrap; }
+.insp-pane.resolving .insp-context { color: var(--act); }
 /* A clicked card's abilities, beside it toward the battle bar: one row per ability, Use (and Skip) on the right */
 .card-menu { position: absolute; z-index: 9; width: min(440px, 90%); display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--panel); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); animation: menu-in .14s ease-out; }
@@ -365,7 +396,7 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
    wrapping into two balanced centered lines when it doesn't fit; each side's cards sit outside */
 .mid-main { min-width: 0; height: 100%; display: flex; justify-content: center; gap: 14px; }
 .mid-center { flex: 0 1 auto; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 2px; align-content: center; justify-items: center; }
-.mid-center > .prompt, .mid-center > .steps { grid-column: 1 / -1; }
+.mid-center > .prompt, .mid-center > .steps { grid-column: 1 / -1; grid-row: 3; }
 .mid-center > .num { grid-row: 1; }
 .mid-center .steps { display: flex; gap: 6px; margin-top: 4px; }
 .mid-center .steps:empty { display: none; }
@@ -446,13 +477,13 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .stats .v { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .abil p { margin: 3px 0; line-height: 1.55; overflow-wrap: anywhere; }
 .abil p.eff { padding-left: 10px; border-left: 2px solid var(--line); }
-.abil .skill { margin: 6px 0; padding: 6px 8px 8px; border: 1px solid var(--line); border-left: 3px solid var(--act); border-radius: 4px; background: var(--card); }
+.abil .skill { margin: 6px 0; padding: 6px 8px 8px; border: 1px solid var(--line); border-left: 3px solid var(--mute); border-radius: 4px; background: var(--card); }
 .abil .skill.forced { border-left-color: var(--ink); }
 .abil .skill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 4px; font: 600 10px "IBM Plex Mono", monospace; }
 .abil .skill-head .kind { padding: 1px 6px; background: var(--ink); color: var(--inv); border-radius: 3px; }
 .abil .skill-head .sub, .abil .skill-head .zone { padding: 0 5px; border: 1px solid var(--line); border-radius: 3px; line-height: 14px; }
 .abil .skill.forced .sub { color: var(--mute); }
-.abil .skill:not(.forced) .sub { color: var(--act); border-color: var(--act); }
+
 .abil p.field { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px; }
 .abil p.field .k { padding-top: 3px; font: 9px "IBM Plex Mono", monospace; letter-spacing: .1em; color: var(--mute); text-transform: uppercase; }
 .abil p.eff { white-space: pre-line; }

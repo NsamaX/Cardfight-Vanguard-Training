@@ -224,6 +224,11 @@ describe("board", () => {
     expect(primary().disabled).toBe(true);
     expect(host.querySelector(".dock .dock-slot:not(.primary)")!.textContent).toBe("Don't guard");
     expect(host.querySelector(".readout")!.textContent).toBe("HIT · NEED MORE THAN 0");
+    // each unit's part in the battle as a word above its circle; the front-row rear-guard can intercept
+    const tags = (side: 0 | 1) => [...host.querySelectorAll(".half")[side].querySelectorAll(".tag-word")].map((x) => x.textContent);
+    expect(tags(0)).toEqual(["ATTACKING"]);
+    expect(tags(1).sort()).toEqual(["INTERCEPT", "TARGET"]);
+    expect(slots(1)[0].classList).toContain("can");
     expect(handCard("me", db[BONE].name)!.querySelector(".shield-tag")!.textContent).toBe(fmt(shieldOf(db, me.hand[0])));
     rawClick(handCard("me", db[BONE].name));
     expect(host.querySelector(".readout")!.textContent).toMatch(/^NO HIT/);
@@ -343,7 +348,7 @@ describe("board", () => {
     render(s);
     const rail = host.querySelector(".rail")!;
     const items = [...rail.querySelectorAll(".rail-items .rail-btn")];
-    expect(items.map((b) => b.getAttribute("aria-label"))).toEqual(["Reset", "Decks", "Replays", "Settings"]);
+    expect(items.map((b) => b.getAttribute("aria-label"))).toEqual(["Reset", "Decks", "Replays", "Settings", "Colors"]);
     expect(items.every((b) => b.querySelector("svg") && b.querySelector(".name"))).toBe(true);
     expect([...rail.querySelectorAll(".ph .short")].map((p) => p.textContent)).toEqual(["SET", "ST", "DR", "RI", "SR", "MN", "BT", "EN"]);   // START only while setting up
     rawClick(rail.querySelector(".rail-toggle"));
@@ -376,6 +381,25 @@ describe("board", () => {
     act(() => { card.click(); });   // a plain tap still plays: picks the card for the mulligan
     expect(host.querySelector(".hand.me .card.pick")).toBeTruthy();
     Object.defineProperty(window, "innerHeight", { configurable: true, value: h });
+  });
+
+  it("the first time a mark appears, a tip at the bottom of the right panel explains its color until Got it; Colors lists them all", () => {
+    localStorage.removeItem("seen-tips");
+    const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
+    Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
+    s.players.me.circles = { vc: inst(s, TOMMY) };
+    s.players.me.hand = [inst(s, BONE)];
+    refreshAwaiting(s);
+    render(s);
+    expect(host.querySelector(".tip-row")).toBeNull();
+    rawClick(handCard("me", db[BONE].name));                       // the circles it can be called to turn green
+    expect(host.querySelector("aside.right .tip-row")!.textContent).toContain("Green marks what you can pick now");
+    rawClick(button("Got it"));
+    expect(host.querySelector(".tip-row")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("seen-tips")!)).toEqual(["can"]);
+    rawClick(host.querySelector('.rail [aria-label="Colors"]'));
+    expect(host.querySelectorAll(".dialog.legend .legend-row")).toHaveLength(10);
+    localStorage.removeItem("seen-tips");
   });
 
   it("the rail's menu offers Close while the deck screen is open", () => {
@@ -457,10 +481,15 @@ describe("board", () => {
       expect(host.querySelector(".dock .primary")!.textContent).toBe("Skip");
       click(handCard("me", db[BONE].name));
       expect(handCard("me", db[BONE].name)!.classList.contains("sel")).toBe(true);
+      // the question names the card and the green swatch of the circles to tap; the dock offers Cancel to put the card back
+      const prompt = host.querySelector(".mid-center .prompt")!;
+      expect(prompt.textContent).toBe(`Ride ${db[BONE].name}: tap your  vanguard circle`);
+      expect(prompt.querySelector(".swatch.can")).toBeTruthy();
+      expect(host.querySelector(".dock .dock-slot:not(.primary)")!.textContent).toBe("Cancel");
       click(slots(1)[1]);
       expect(slots(1)[1].querySelector(":scope > .card")!.getAttribute("title")).toBe(db[BONE].name);
       expect(host.querySelector(".ph.on .name")!.textContent).toBe("MAIN");
-      expect(button("End")).toBeTruthy();                         // no battle phase on the first turn
+      expect(button("End turn")).toBeTruthy();                    // no battle phase on the first turn
     } finally {
       vi.useRealTimers();
     }

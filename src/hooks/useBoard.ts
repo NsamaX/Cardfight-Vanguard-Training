@@ -52,6 +52,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   const [pile, setPile] = useState<{ player: PlayerId; zone: Zone; circle?: Circle } | null>(null);
   const [choicePicks, setChoicePicks] = useState<string[]>([]);
   const [error, setError] = useState<Msg>();
+  const [latest, setLatest] = useState<CardMove[]>([]);   // the other side's latest units placed on VC/RC (outlined until we act)
   const [menu, setMenu] = useState<string>();           // a card with an ACT or a waiting ability was clicked: its abilities in a menu beside it
   const [opened, setOpened] = useState(false);
   const [flight, setFlight] = useState<{ s: GameState; moves: CardMove[] }>();   // the cards the last action moved, in order (animated one step after another)          // a pending ability was just opened by clicking: Cancel on its first question goes back
@@ -119,9 +120,11 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     setOpened(!online);
   }
 
-  // The card the right panel shows: the one under the mouse, else the last one clicked
-  function inspected() {
-    const f = (hover && findCard(s, hover)) || (inspect && findCard(s, inspect));
+  // The card the right panel shows: the one under the mouse (hovered), the last one clicked (inspected); with its Power on a circle
+  const hovered = () => withPower(hover);
+  const inspected = () => withPower(inspect);
+  function withPower(uid?: string) {
+    const f = uid ? findCard(s, uid) : undefined;
     if (!f) return undefined;
     return { ...f, power: f.circle ? powerOf(db, s.players[f.player], f.circle) : undefined };
   }
@@ -198,6 +201,10 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
       setTimeout(() => setShuffling({}), SHUFFLE_MS);
     }
     bot?.observe?.(entries);
+    // The other side's move: remember the units it placed on the field; our own move clears them
+    const placed = moves.filter((m) => m.to === "VC" || m.to === "RC");
+    if (!remote || done.every((r) => r.player !== remote)) setLatest([]);
+    else if (placed.length) setLatest(placed);
     setPast((h) => h.concat({ s, log, actions }));
     setFuture([]);
     setLog(log.concat(entries));
@@ -592,14 +599,16 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     // Chosen to guard but not yet confirmed (blue): hand cards and the circles of intercepting rear-guards
     guardPicks: mode?.kind === "guard" ? mode.picks : [],
     interceptPicks: mode?.kind === "guard" ? mode.intercept : [],
-    inspected,
+    inspected, hovered,
     setHover,
     isTarget: (p: PlayerId, c: Circle) => (mode?.kind !== "trigger" || trigArmed) && isTarget({ s, db, actor, choice, sel, mode }, p, c),
     // Mulligan at game start (once per player): choosing no cards = keep the hand
     mulligan: !botTurn && !readOnly && s.awaiting?.kind === "mulligan" && mode?.kind === "mulligan"
       ? { picks: mode.picks.length, confirm: () => act({ type: "mulligan", returnUids: mode.picks }) }
       : undefined,
-    deselect: sel ? () => setSel(null) : undefined,   // a hand card or unit is picked: put it back
+    deselect: sel ? () => setSel(null) : undefined,
+    actUids: acts.map((a) => a.uid),
+    latest: readOnly ? [] : latest.filter((m) => locate(s, m.uid)?.zone === "circle"),   // a hand card or unit is picked: put it back
     undo: past.length && !readOnly && !staged && !online ? () => travel(true) : undefined,
     redo: future.length && !readOnly && !staged && !online ? () => travel(false) : undefined,
     act, unguard, clickHand, clickCircle, clickPileCard, toggleChoicePick, question, next, cardMenu,

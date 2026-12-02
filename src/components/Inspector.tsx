@@ -35,10 +35,11 @@ export function SkillBlocks({ text, abilities }: { text: string; abilities: Abil
 
 const plain = (s: string) => s.replace(/\*\*/g, "");
 
-// The right panel's Card tab: one card, with a line saying why it is shown (where it is, or what it is doing now)
-export function Inspector({ cardKey, power, context }: { cardKey?: string; power?: number; context?: string }) {
+// The right panel's Card tab: one card, with a line saying why it is shown (where it is, or what it is doing now);
+// resolving: its ability is resolving now (the line in orange)
+export function Inspector({ cardKey, power, context, resolving }: { cardKey?: string; power?: number; context?: string; resolving?: boolean }) {
   return (
-    <section className="insp-pane">
+    <section className={`insp-pane ${resolving ? "resolving" : ""}`}>
       {context && cardKey && <span className="insp-context">{context}</span>}
       {cardKey && <CardDetail cardKey={cardKey} power={power} />}
     </section>

@@ -17,6 +17,9 @@ interface Props {
   atkCircles: Circle[];                   // attacker/booster selected or attacking (red border)
   aimedCircles: Circle[];                 // unit being attacked (red dashed border)
   guardCircles: Circle[];                 // rear-guards chosen to intercept (blue border)
+  canCircles: Circle[];                   // rear-guards that can intercept now (green dashed)
+  latestCircles: Circle[];                // the opponent's latest move (white border)
+  tags: Partial<Record<Circle, { text: string; kind: string }>>;   // a word above the circle saying what the unit is doing
   bonus: Partial<Record<Circle, number>>; // Power from the selected boost (shown in advance)
   isTarget: (c: Circle) => boolean;
   onCircle: (c: Circle) => void;
@@ -27,7 +30,7 @@ interface Props {
 // One player's half of the board: seven columns of card-sized slots in two rows, each slot with a label row above it.
 // Ours: played G | G zone over damage | the field | deck over drop | bind; the opponent's is the same turned half around
 // (CSS grid areas per side), so their back row is on top and their piles mirror ours
-export function FieldSide({ p, ps, piles, selUid, pickedCircle, lightOf, soulLight, atkCircles, aimedCircles, guardCircles, bonus, isTarget, onCircle, onPile, onCard }: Props) {
+export function FieldSide({ p, ps, piles, selUid, pickedCircle, lightOf, soulLight, atkCircles, aimedCircles, guardCircles, canCircles, latestCircles, tags, bonus, isTarget, onCircle, onPile, onCard }: Props) {
   // Soul cards with a pending ability (e.g. the starter after being ridden upon) stick out from under VC so they can be seen and clicked
   const soulCard = ps.soul.find((c) => lightOf(c.uid));
   const t = useT();
@@ -40,11 +43,12 @@ export function FieldSide({ p, ps, piles, selUid, pickedCircle, lightOf, soulLig
         return (
           <div key={c} className="cell" style={{ gridArea: c }}>
             <div className="cell-label tags">
+              {tags[c] && <span className={`tag-word ${tags[c]!.kind}`}>{tags[c]!.text}</span>}
               {(c === "vc" || soul > 0) && (
                 <button className={`pill soul-count ${c === "vc" ? soulLight ?? "" : ""}`} onClick={() => onPile(c === "vc" ? "soul" : "rcSoul", c === "vc" ? undefined : c)}>{t("badge.soul")} {soul}</button>
               )}
             </div>
-            <div className={`slot ${c === "vc" ? "vc" : ""} ${isTarget(c) ? "target" : ""} ${(unit && lightOf(unit.uid)) ?? ""} ${atkCircles.includes(c) ? "atk" : ""} ${aimedCircles.includes(c) ? "aimed" : ""} ${guardCircles.includes(c) ? "guard" : ""}`} onClick={() => onCircle(c)}>
+            <div className={`slot ${c === "vc" ? "vc" : ""} ${isTarget(c) ? "target" : ""} ${(unit && lightOf(unit.uid)) ?? ""} ${atkCircles.includes(c) ? "atk" : ""} ${aimedCircles.includes(c) ? "aimed" : ""} ${guardCircles.includes(c) ? "guard" : canCircles.includes(c) ? "can" : ""} ${latestCircles.includes(c) ? "latest" : ""}`} onClick={() => onCircle(c)}>
               <span className="lbl">{c === "vc" ? "VC" : "RC"}</span>
               {c === "vc" && ps.heart && (lightOf(ps.heart.uid)
                 // A heart with a pending ability (e.g. Nightrose "when a G unit strides") sticks out to be clicked separately from the G unit

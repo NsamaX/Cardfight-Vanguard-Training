@@ -35,10 +35,11 @@ export function PileSlot({ ps, zone, light, shuffling, onOpen }: { ps: PlayerSta
 }
 
 // G zone: the face-down G units (backs); the face-up ones sit in their own slot (PlayedG)
-export function GZoneSlot({ ps, light, onOpen }: { ps: PlayerState; light: Light; onOpen: () => void }) {
+// tag: a word in the label saying what can be done with it now (G GUARDIAN while one can be called)
+export function GZoneSlot({ ps, light, tag, onOpen }: { ps: PlayerState; light: Light; tag?: string; onOpen: () => void }) {
   const down = ps.gZone.filter((c) => !c.faceUp);
   return (
-    <PileCell zone="gZone" name="badge.gZone" count={down.length} light={light} onOpen={onOpen}>
+    <PileCell zone="gZone" name="badge.gZone" count={down.length} marks={tag && <span className="tag-word can">{tag}</span>} light={light} onOpen={onOpen}>
       {down.map((c) => <span key={c.uid} className="back g" data-uid={c.uid} />)}
     </PileCell>
   );
