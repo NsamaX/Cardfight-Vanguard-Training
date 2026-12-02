@@ -118,6 +118,9 @@ export const en = {
   "battle.defense": "Defense",
   "battle.noHitBy": "NO HIT · {defense} + {shield} SHIELD",
   "battle.hitBy": "HIT · NEED MORE THAN {gap}",
+  "menu.abilities": ({ n }) => (n === "1" ? "1 ABILITY" : `${n} ABILITIES`),
+  "menu.waiting": "WAITING",
+  "menu.use": "Use",
   "btn.guard": "Guard",
   "btn.guardWith": ({ n }) => (n === "1" ? "Guard with 1 card" : `Guard with ${n} cards`),
   "next.guardDone": "Done guarding",
@@ -300,7 +303,6 @@ export const en = {
   "deck.err.notGInGZone": "{card} is not a G unit and can't go in the G zone",
 
   "q.use": "Use {label}?",
-  "q.whichAbility": "This card has several abilities waiting. Which one?",
   "q.useCost": "Use {label}? Cost: {cost}",
   "q.stride": "{g} · discarded grade total {n}/3",
   "q.pickGUnit": "Pick a G unit from the G zone",

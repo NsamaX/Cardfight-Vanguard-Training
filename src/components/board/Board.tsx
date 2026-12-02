@@ -23,6 +23,7 @@ import { CardPeek, Inspector } from "../Inspector";
 import { OnlineDialog } from "../OnlineDialog";
 import { BattleNum, BattleSide, GuardReadout } from "./BattleBar";
 import { CursorTip } from "./CursorTip";
+import { CardMenu } from "./CardMenu";
 import { ChoiceModal, PileModal } from "./CardModals";
 import { FieldSide } from "./FieldSide";
 import { Hand } from "./Hand";
@@ -194,6 +195,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     <button className="btn" disabled={!board.redo} onClick={board.redo}>{t("btn.redo")}</button>
   </>;
   const shownCard = deckOpen ? undefined : board.inspected();
+  const menu = board.cardMenu();
   const context = shownCard && `${t(shownCard.player === bottom ? "insp.yours" : "insp.theirs")} · ${t(shownCard.where)}`;
   // The dock right of our hand: a secondary and a primary button in fixed places, so the buttons never move between steps.
   // The primary does the step's main thing and says what it does; the secondary is the other answer (decline, cancel, don't guard).
@@ -279,6 +281,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         <div className="foot">{hand(bottom)}{dock}</div>
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />
         <ChoiceModal board={board} />
+        {menu && <CardMenu key={menu.uid} menu={menu} board={mainRef} />}
         {showReplays && <ReplayModal signedIn={signedIn} saveOnly={!!online} current={started && board.actions.length ? replay : undefined} onOpen={(src) => { setShowReplays(false); onOpenReplay?.(src); }} onClose={() => setShowReplays(false)} />}
         {showOnline && onOnline && <OnlineDialog library={library} deck={decks.me} onReady={(m) => { setShowOnline(false); onOnline(m); }} onClose={() => setShowOnline(false)} />}
         {showSettings && <SettingsDialog settings={settings} current={{ seed: s.seed, firstPlayer: s.firstPlayer }} onApply={(next) => { setShowSettings(false); onApplySettings(next); }} onClose={() => setShowSettings(false)}

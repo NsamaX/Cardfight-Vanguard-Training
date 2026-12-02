@@ -263,7 +263,7 @@ describe("board", () => {
     expect(slots(1)[0].classList.contains("source")).toBe(false);   // hollow was skipped
   });
 
-  it("a card with two abilities waiting: clicking it asks which one, naming them by number or as granted", () => {
+  it("a card with two abilities waiting: clicking it opens its menu, one row per ability with what it does", () => {
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
     const MICK = "G-BT06/094EN", name = db[MICK].name;
     Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
@@ -278,12 +278,12 @@ describe("board", () => {
     render(s);
     const mickSlot = [...slots(1)].find((el) => el.querySelector(".card")?.getAttribute("title") === name)!;
     rawClick(mickSlot);
-    expect(host.textContent).toContain("This card has several abilities waiting");
-    expect(button("[AUTO, granted]")).toBeTruthy();
-    expect(button("[AUTO 1]")!.title).toBe("Hollow");                    // hover: what the ability does
-    expect(button("[AUTO, granted]")!.title).toContain("return-to-deck(self)");
-    rawClick(button("[AUTO 1]"));
-    expect(host.textContent).not.toContain("This card has several abilities waiting");
+    const rows = () => [...host.querySelectorAll(".card-menu-row")];
+    expect(host.querySelector(".card-menu-head")!.textContent).toContain("2 ABILITIES");
+    expect(rows()[0].textContent).toContain("return-to-deck(self)");      // granted: no card text, so its code
+    expect(rows()[1].textContent).toContain("Hollow");
+    rawClick(rows()[1].querySelector(".btn.primary"));
+    expect(host.querySelector(".card-menu")).toBeNull();
     expect(host.querySelector(".prompt")!.textContent).toContain("[AUTO 1]: Put Mick the Ghostie and Family into hollow?");   // that ability's own question, not the granted one's
   });
 
@@ -311,6 +311,7 @@ describe("board", () => {
     const deckSlot = () => host.querySelector(".half.me .pile-group.deck .zone-slot")!;
     expect(deckSlot().classList.contains("shuffling")).toBe(false);
     rawClick([...slots(1)].find((el) => el.querySelector(".card")?.getAttribute("title") === db[TOMMY].name));
+    rawClick(host.querySelector(".card-menu-row .btn.primary"));
     expect(host.querySelector(".log")!.textContent).toContain("No grade 2 unit");
     expect(deckSlot().classList.contains("shuffling")).toBe(true);
     act(() => { vi.advanceTimersByTime(1000); });
@@ -384,7 +385,7 @@ describe("board", () => {
     expect([...host.querySelectorAll(".rail-items .rail-btn")].map((b) => b.getAttribute("aria-label"))).toContain("Close");
   });
 
-  it("one ability triggered by two events: each button names the card it is about, with unique keys", () => {
+  it("one ability triggered by two events: each menu row names the card it is about, with unique keys", () => {
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
     const MICK = "G-BT06/094EN", name = db[MICK].name;
     Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
@@ -399,8 +400,10 @@ describe("board", () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     render(s);
     rawClick([...slots(1)].find((el) => el.querySelector(".card")?.getAttribute("title") === name)!);
-    expect(button(`[AUTO 2] · ${db[BONE].name}`)).toBeTruthy();
-    expect(button(`[AUTO 2] · ${db[GUN].name}`)).toBeTruthy();
+    const rows = [...host.querySelectorAll(".card-menu-row p")].map((p) => p.textContent);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatch(new RegExp(`^${db[BONE].name}: `));
+    expect(rows[1]).toMatch(new RegExp(`^${db[GUN].name}: `));
     expect(errors.mock.calls.some((c) => String(c[0]).includes("same key"))).toBe(false);
     errors.mockRestore();
   });

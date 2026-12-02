@@ -115,6 +115,9 @@ export const ja: Dict = {
   "battle.defense": "ガード",
   "battle.noHitBy": "ノーヒット · {defense} + シールド{shield}",
   "battle.hitBy": "ヒット · あと{gap}より多く必要",
+  "menu.abilities": "能力 {n}",
+  "menu.waiting": "待機中",
+  "menu.use": "使う",
   "btn.guard": "ガード",
   "btn.guardWith": "{n}枚でガード",
   "next.guardDone": "ガード終了",
@@ -297,7 +300,6 @@ export const ja: Dict = {
   "deck.err.notGInGZone": "{card}はGユニットではないためGゾーンに入れられません",
 
   "q.use": "{label}を使いますか？",
-  "q.whichAbility": "このカードには待機中の能力が複数あります。どれを使いますか？",
   "q.useCost": "{label}を使いますか？ コスト: {cost}",
   "q.stride": "{g}・捨てたグレード合計 {n}/3",
   "q.pickGUnit": "GゾーンからGユニットを選ぶ",

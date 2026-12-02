@@ -44,7 +44,7 @@ export function parseBlocks(text: string, abilities: Ability[]): SkillBlock[] {
 
 // What an ability does, as one line of plain text for a tooltip: the card text's block for it, or its code (granted abilities have no text)
 export function abilitySummary(text: string, abilities: Ability[], ab: Ability): string {
-  const b = parseBlocks(text, abilities).find((x) => x.ability === ab) ?? blocksFromCodes([ab])[0];
+  const b = blockOf(text, abilities, ab);
   const plain = (s: string) => s.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   return [b.timing && `Timing: ${plain(b.timing)}`, b.cost && `Cost: ${plain(b.cost)}`, plain(b.effect)].filter(Boolean).join(" | ");
 }
@@ -53,3 +53,7 @@ export function abilitySummary(text: string, abilities: Ability[], ab: Ability):
 export const blocksFromCodes = (abilities: Ability[]): SkillBlock[] => abilities.map((a) => ({
   kind: a.kind, zone: a.zone, timing: a.timing, cond: a.cond?.join(", "), cost: a.cost?.join(", "), effect: a.effect.join(", "), ability: a,
 }));
+
+// The block for one ability: its card text, or its code when the card text has none for it (granted abilities)
+export const blockOf = (text: string, abilities: Ability[], ab: Ability): SkillBlock =>
+  parseBlocks(text, abilities).find((x) => x.ability === ab) ?? blocksFromCodes([ab])[0];

@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Bot } from "../bot/types";
 import { cardByKey as db } from "../data/cards";
 import { ANSWERS, apply, gGuardianBlocked, usableActs } from "../engine/game";
-import { abilityTag, locate, playerMsg } from "../engine/state";
+import { locate, playerMsg } from "../engine/state";
 import { msg, type Msg } from "../i18n/msg";
-import { abilitySummary } from "../lib/skillBlocks";
 import { fmt } from "../lib/format";
 import { BEHIND, FRONT, RuleError, SAME_COLUMN, isSentinel, other, powerOf, shieldOf } from "../engine/rules";
 import { guardianDiscardFilter, strideCostGrade, strideCostOk } from "../engine/cont";
@@ -53,8 +52,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   const [pile, setPile] = useState<{ player: PlayerId; zone: Zone; circle?: Circle } | null>(null);
   const [choicePicks, setChoicePicks] = useState<string[]>([]);
   const [error, setError] = useState<Msg>();
-  const [focus, setFocus] = useState<string>();         // card clicked to use its ACT
-  const [queuePick, setQueuePick] = useState<string>();  // a card with several pending abilities was clicked: ask which one
+  const [menu, setMenu] = useState<string>();           // a card with an ACT or a waiting ability was clicked: its abilities in a menu beside it
   const [opened, setOpened] = useState(false);
   const [flight, setFlight] = useState<{ s: GameState; moves: CardMove[] }>();   // the cards the last action moved, in order (animated one step after another)          // a pending ability was just opened by clicking: Cancel on its first question goes back
   const [trigArmed, setTrigArmed] = useState(false);    // the trigger card was clicked; the cursor shows what it will give
@@ -87,8 +85,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   // Every pending ability is optional: the player may do something else (call, move, use ACT), treated as declining
   const skippable = queued.length > 0 && queued.every((e) => e.optional);
   const acts = usableActs(db, s);                                                       // ACT usable in the main phase
-  const focusedAct = acts.find((a) => a.uid === focus);
-  const active = focusedAct ? [focus!] : choice && s.resolving ? [s.resolving.uid] : [];
+  const active = choice && s.resolving ? [s.resolving.uid] : [];
   const sources = [...offered, ...acts].map((e) => e.uid).filter((u) => !active.includes(u));
   const waitingPiles = sourcePiles(s, sources), activePiles = sourcePiles(s, active);
   // Piles a card choice picks from (deck, drop...): green for both players, so the opponent sees where a card is being chosen even without the dialog
@@ -109,17 +106,12 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     if (trig && mode?.kind !== "trigger") setMode({ kind: "trigger" });
   }, [s, mode, trig]);
 
-  // Click a card anywhere: show details; if it has a pending ability, open that ability's first question (Cancel = close, the ability keeps waiting)
-  // ACT in the main phase still asks before use, since clicking a board card may be just to look at it
+  // Click a card anywhere: show its details; a card with a waiting ability or an ACT to use opens its menu of abilities
+  // (Use opens the ability's first question; Cancel there closes it and the ability keeps waiting)
   function setInspect(uid: string) {
     if (findCard(s, uid)) setInspectUid(uid);
-    const i = queued.findIndex((e) => e.uid === uid && !e.blocked);
-    if (i >= 0 && !botTurn && !readOnly) {
-      if (offered.filter((e) => e.uid === uid).length > 1) { setQueuePick(uid); return; }
-      openQueued(i);
-      return;
-    }
-    setFocus(acts.some((e) => e.uid === uid) ? uid : undefined);
+    const usable = !botTurn && !readOnly && (offered.some((e) => e.uid === uid) || acts.some((e) => e.uid === uid));
+    setMenu(usable ? uid : undefined);
   }
 
   function openQueued(i: number) {
@@ -299,8 +291,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   }
 
   function clearUi() {
-    setFocus(undefined);
-    setQueuePick(undefined);
+    setMenu(undefined);
     setOpened(false);
     setSel(null);
     setMode(null);
@@ -397,13 +388,13 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     setInspect(inst.uid);
     if (healing && mode?.kind === "trigger" && mode.powerTo && zone === "damage" && p === actor) { act({ type: "trigger-target", powerTo: mode.powerTo, healUid: inst.uid }); setPile(null); return; }
     if (offered.some((e) => e.uid === inst.uid)) { setPile(null); return; }
-    // A drop zone card's ACT (e.g. Granblue calling itself back): focus it to ask whether to use it
-    if (zone === "drop" && p === actor && acts.some((e) => e.uid === inst.uid)) { setFocus(inst.uid); setPile(null); return; }
+    // A drop zone card's ACT (e.g. Granblue calling itself back): the dialog closes on its menu
+    if (zone === "drop" && p === actor && acts.some((e) => e.uid === inst.uid)) { setPile(null); return; }
     if (zone !== "gZone" || p !== actor || inst.faceUp) return;
     const type = db[inst.key].type;
     if (s.phase === "ride" && s.step === "stride" && type === "g-unit") { setMode({ kind: "stride", gUid: inst.uid, picks: mode?.kind === "stride" ? mode.picks : [] }); setPile(null); }
-    // A G zone card's ACT (e.g. Sebreeze): focus it to ask whether to use it
-    if (acts.some((e) => e.uid === inst.uid)) { setFocus(inst.uid); setPile(null); }
+    // A G zone card's ACT (e.g. Sebreeze): the dialog closes on its menu
+    if (acts.some((e) => e.uid === inst.uid)) setPile(null);
     if (guarding && type === "g-guardian") {
       const why = gGuardianBlocked(db, s, p);
       if (why) { setError(why); return; }
@@ -469,6 +460,30 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     clearUi();
   }
 
+  // The menu of the clicked card: one row per ability it can use now. A waiting ability: Use opens it (Skip when it is the only
+  // one waiting and may be declined); an ACT: Use plays it. The same ability triggered by several events names the card each is about
+  function cardMenu() {
+    const uid = menu;
+    const f = uid ? findCard(s, uid) : undefined;
+    if (!uid || !f || botTurn || readOnly) return undefined;
+    const card = db[f.inst.key];
+    const abilityAt = (index: number) => [...card.abilities, ...(f.inst.grants ?? [])][index];
+    const close = (go: () => void) => () => { setMenu(undefined); go(); };
+    const waiting = queued.map((e, i) => ({ e, i })).filter(({ e }) => e.uid === uid && !e.blocked);
+    const about = (e: QueueEntry) => {
+      const u = e.event && "uid" in e.event ? e.event.uid : undefined;
+      const on = u && u !== e.uid ? findCard(s, u) : undefined;
+      return waiting.filter((w) => w.e.key === e.key).length > 1 && on ? db[on.inst.key].name : undefined;
+    };
+    const rows = [
+      ...waiting.map(({ e, i }) => ({ key: `q${i}`, ability: e.ability, about: about(e), waiting: true,
+        use: close(() => openQueued(i)), skip: offered.length === 1 && skippable ? close(next) : undefined })),
+      ...acts.filter((a) => a.uid === uid).map((a) => ({ key: `a${a.index}`, ability: abilityAt(a.index), about: undefined, waiting: false,
+        use: close(() => act({ type: "activate", cardUid: uid, abilityIndex: a.index })), skip: undefined })),
+    ];
+    return rows.length ? { uid, card, rows, close: () => setMenu(undefined) } : undefined;
+  }
+
   // First question of an ability just opened by clicking: the decline/skip button becomes Cancel
   function question(): { prompt?: Msg; buttons: QuestionButton[] } | undefined {
     const q = baseQuestion();
@@ -480,29 +495,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
 
   // Question in the middle bar: an ability chosen by clicking (yes/no), or a question while an ability resolves (yes/no, choose effect, choose circle)
   function baseQuestion(): { prompt?: Msg; buttons: QuestionButton[] } | undefined {
-    const useQ = (label: string, cost: string[]) => cost.length ? msg("q.useCost", { label: abilityTag(label), cost: cost.join(", ") }) : msg("q.use", { label: abilityTag(label) });
     const yes = msg("btn.yes"), no = msg("btn.no");
     if (botTurn || readOnly) return undefined;
-    if (queuePick && ordering) {
-      const here = queued.map((e, i) => ({ e, i })).filter(({ e }) => e.uid === queuePick && !e.blocked);
-      // The same ability triggered by several events (e.g. each unit placed from the drop): name the card each one is about
-      const about = (e: QueueEntry) => {
-        const u = e.event && "uid" in e.event ? e.event.uid : undefined;
-        const f = u && u !== e.uid ? findCard(s, u) : undefined;
-        return here.filter((h) => h.e.key === e.key).length > 1 && f ? ` · ${db[f.inst.key].name}` : "";
-      };
-      const card = findCard(s, queuePick)?.inst;
-      return { prompt: msg("q.whichAbility"), buttons: [
-        ...here.map(({ e, i }) => ({ label: abilityTag(e.label) + about(e), title: card && abilitySummary(db[card.key].text, db[card.key].abilities, /^\d+$/.test(e.key) ? db[card.key].abilities[Number(e.key)] : e.ability), onClick: () => openQueued(i) })),
-        { label: msg("btn.cancel"), onClick: () => setQueuePick(undefined) },
-      ] };
-    }
-    if (focusedAct) {
-      return { prompt: useQ(focusedAct.label, focusedAct.cost), buttons: [
-        { label: yes, onClick: () => act({ type: "activate", cardUid: focusedAct.uid, abilityIndex: focusedAct.index }) },
-        { label: no, onClick: () => setFocus(undefined) },
-      ] };
-    }
     // Stride step: stride = click the G zone, pick a G unit, then pick hand cards to discard (total grade 3+)
     if (striding && mode?.kind === "stride") {
       const gs = mode.picks.reduce((n, u) => n + strideCostGrade(db, s, actor!, findCard(s, u)!.inst), 0);
@@ -608,7 +602,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     deselect: sel ? () => setSel(null) : undefined,   // a hand card or unit is picked: put it back
     undo: past.length && !readOnly && !staged && !online ? () => travel(true) : undefined,
     redo: future.length && !readOnly && !staged && !online ? () => travel(false) : undefined,
-    act, unguard, clickHand, clickCircle, clickPileCard, toggleChoicePick, question, next,
+    act, unguard, clickHand, clickCircle, clickPileCard, toggleChoicePick, question, next, cardMenu,
     canNext: !botTurn && !readOnly && (s.awaiting?.kind === "next-phase" || s.awaiting?.kind === "guard" || ordering),
     botTurn, hiddenHand: remote, reveal, desync, shuffling,
     shownAbility: shownAbility ?? (remote && !readOnly && !staged ? abilityResolving(db, s, remote) : undefined),
