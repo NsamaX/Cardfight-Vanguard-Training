@@ -23,7 +23,7 @@ import { DeckPanel } from "../deck/DeckPanel";
 import { CardHover, CardView } from "../CardView";
 import { CardPeek, Inspector } from "../Inspector";
 import { OnlineDialog } from "../OnlineDialog";
-import { BattleNum, BattleSide, GuardReadout } from "./BattleBar";
+import { BattleNum, BattleSide } from "./BattleBar";
 import { CursorTip } from "./CursorTip";
 import { CardMenu } from "./CardMenu";
 import { ChoicePanel, PileModal } from "./CardModals";
@@ -340,7 +340,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
               {!deckOpen && <BattleNum p={s.turnPlayer} s={s} preview={board.guardPreview} />}
               {prompt && <PromptText text={prompt} onClick={board.choiceMin ? () => board.setChoiceMin(false) : undefined} />}
               {!deckOpen && <BattleNum p={defender} s={s} preview={board.guardPreview} />}
-              {!deckOpen && <GuardReadout s={s} preview={board.guardPreview} />}
               {deckOpen && !online && <div className="steps"><button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button></div>}
             </div>
             {deckOpen ? <div /> : <BattleSide p={defender} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} />}

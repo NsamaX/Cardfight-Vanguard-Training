@@ -112,8 +112,6 @@ export const ja: Dict = {
   "next.noMoreGuard": "ガードしない",
   "battle.attack": "アタック",
   "battle.defense": "ガード",
-  "battle.noHitBy": "ノーヒット · {defense} + シールド{shield}",
-  "battle.hitBy": "ヒット · あと{gap}より多く必要",
   "menu.abilities": "能力 {n}",
   "menu.waiting": "待機中",
   "menu.use": "使う",

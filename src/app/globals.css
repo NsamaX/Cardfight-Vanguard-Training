@@ -327,13 +327,10 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .card .pw .cri { padding: 0 3px; border-radius: 2px; background: var(--hi); color: var(--inv); }
 
 
-/* Battle bar: the battle numbers with each side's cards beside them, the guard readout and the question, centered.
+/* Battle bar: the battle numbers with each side's cards beside them and the question, centered.
    Its height is fixed: check cards and guardians, as big as on the board, overflow it up and down instead of growing it */
 .mid { position: relative; z-index: 2; grid-area: mid; height: 96px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; padding: 6px 0;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.readout { grid-column: 1 / -1; grid-row: 2; font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .12em; }
-.readout.safe { color: var(--guard); }
-.readout.hit { color: var(--bad); }
 
 /* Our hand with the dock on its right: a secondary button over the primary, always in the same place (an empty one keeps its frame) */
 .foot { --dock-w: 216px; grid-area: mhand; display: grid; grid-template-columns: var(--dock-w) minmax(0, 1fr) var(--dock-w); column-gap: 16px; align-items: end; min-width: 0; }
@@ -420,7 +417,7 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
    wrapping into two balanced centered lines when it doesn't fit; each side's cards sit outside */
 .mid-main { min-width: 0; height: 100%; display: flex; justify-content: center; gap: 14px; }
 .mid-center { flex: 0 1 auto; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 2px; align-content: center; justify-items: center; }
-.mid-center > .prompt, .mid-center > .steps { grid-column: 1 / -1; grid-row: 3; }
+.mid-center > .prompt, .mid-center > .steps { grid-column: 1 / -1; grid-row: 2; }
 .mid-center > .num { grid-row: 1; }
 .mid-center .steps { display: flex; gap: 6px; margin-top: 4px; }
 .mid-center .steps:empty { display: none; }

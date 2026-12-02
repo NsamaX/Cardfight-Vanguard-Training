@@ -49,17 +49,3 @@ export function BattleSide({ p, s, lightOf, onInspect, onCheck, onGuardian, driv
   return <div className={cls}>{cards}</div>;
 }
 
-// Under the numbers during the guard step: whether the attack hits as things stand, and by how much.
-// The attack hits when its Power is equal to or greater than the defense, so the shortfall is "more than" the gap
-export function GuardReadout({ s, preview }: { s: GameState; preview?: { shield: number; sentinel: boolean } }) {
-  const b = battleSummary(db, s);
-  const t = useT();
-  if (!b || s.step !== "guard") return null;
-  const shield = b.shield + (preview?.shield ?? 0), total = b.total + (preview?.shield ?? 0);
-  const safe = s.battle?.noHit || preview?.sentinel || total > b.attack;
-  return (
-    <span className={`readout ${safe ? "safe" : "hit"}`}>
-      {safe ? t("battle.noHitBy", { defense: fmt(b.defense), shield: fmt(shield) }) : t("battle.hitBy", { gap: fmt(b.attack - total) })}
-    </span>
-  );
-}

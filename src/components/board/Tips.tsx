@@ -7,7 +7,7 @@ import { useT } from "../../i18n/react";
 const TIPS: { kind: string; on: string; text: MsgKey }[] = [
   { kind: "active", on: ".slot.active, .card.active, .zone-slot.active", text: "hint.active" },
   { kind: "source", on: ".slot.source, .card.source, .zone-slot.source, .pill.source", text: "hint.source" },
-  { kind: "guard", on: ".readout", text: "hint.guard" },
+  { kind: "guard", on: ".card .shield-tag, .card.guard, .slot.guard", text: "hint.guard" },
   { kind: "can", on: ".slot.target, .slot.can, .card.can, .zone-slot.can", text: "hint.can" },
   { kind: "atk", on: ".slot.atk", text: "hint.atk" },
   { kind: "latest", on: ".slot.latest", text: "hint.latest" },

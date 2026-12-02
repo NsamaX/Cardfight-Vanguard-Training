@@ -115,8 +115,6 @@ export const en = {
   "next.noMoreGuard": "Don't guard",
   "battle.attack": "Attack",
   "battle.defense": "Defense",
-  "battle.noHitBy": "NO HIT · {defense} + {shield} SHIELD",
-  "battle.hitBy": "HIT · NEED MORE THAN {gap}",
   "menu.abilities": ({ n }) => (n === "1" ? "1 ABILITY" : `${n} ABILITIES`),
   "menu.waiting": "WAITING",
   "menu.use": "Use",

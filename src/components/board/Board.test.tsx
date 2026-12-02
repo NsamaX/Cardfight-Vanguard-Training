@@ -218,12 +218,11 @@ describe("board", () => {
     s.awaiting = { player: "me", kind: "guard", prompt: { key: "prompt.guard" } };
     render(s);
 
-    // nothing picked: Guard is disabled, Don't guard is the other answer, and the readout says the attack hits (equal Power hits)
+    // nothing picked: Guard is disabled and Don't guard is the other answer
     const primary = () => host.querySelector<HTMLButtonElement>(".dock .primary button")!;
     expect(primary().textContent).toBe("Guard");
     expect(primary().disabled).toBe(true);
     expect(host.querySelector(".dock .dock-slot:not(.primary)")!.textContent).toBe("Don't guard");
-    expect(host.querySelector(".readout")!.textContent).toBe("HIT · NEED MORE THAN 0");
     // each unit's part in the battle as a word above its circle; the front-row rear-guard can intercept
     const tags = (side: 0 | 1) => [...host.querySelectorAll(".half")[side].querySelectorAll(".tag-word")].map((x) => x.textContent);
     expect(tags(0)).toEqual(["ATTACKING"]);
@@ -231,7 +230,6 @@ describe("board", () => {
     expect(slots(1)[0].classList).toContain("can");
     expect(handCard("me", db[BONE].name)!.querySelector(".shield-tag")!.textContent).toBe(fmt(shieldOf(db, me.hand[0])));
     rawClick(handCard("me", db[BONE].name));
-    expect(host.querySelector(".readout")!.textContent).toMatch(/^NO HIT/);
     rawClick(button("Guard with 1 card"));
     rawClick(slots(1)[0]);                                         // intercept from front left
     expect(slots(1)[0].classList).toContain("guard");
