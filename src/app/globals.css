@@ -54,12 +54,10 @@ button { font: inherit; color: inherit; }
 .rail-btn:disabled { opacity: .35; cursor: default; background: transparent; color: var(--mute); }
 .rail-items { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
 
-/* Undo / redo (or a replay's controls) in the board's top-left corner */
-.board-tools { position: absolute; z-index: 6; left: 16px; top: 12px; display: flex; gap: 6px; }
-.board-tools .btn { height: 36px; padding: 0 16px; background: var(--panel); }
-.board-tools.replay-foot { flex-direction: row; align-items: center; top: 8px; }
-.board-tools.replay-foot .replay-status .pos { height: 30px; min-width: 150px; }
-.board-tools.replay-foot .replay-bar .btn { width: 30px; height: 30px; flex: none; }
+/* A replay's controls at the left end of the battle bar: the step and turn over the step and speed buttons */
+.mid-replay { position: absolute; z-index: 3; left: 8px; top: 50%; transform: translateY(-50%); width: 264px; gap: 6px; }
+.mid-replay .replay-status .pos { height: 30px; }
+.mid-replay .replay-bar .btn { height: 30px; background: var(--panel); }
 .mono { font-family: "IBM Plex Mono", monospace; }
 .mute { color: var(--mute); }
 
@@ -684,7 +682,9 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 /* a card's abilities and an ability's choices come up as sheets above the bottom bar */
 .app.phone .card-menu { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 76px; width: auto; transform: none; border-radius: 16px 16px 0 0; }
 .app.phone .choice-panel { position: fixed; left: 0; right: 0; bottom: 76px; max-height: 72dvh; margin: 0; border-radius: 16px 16px 0 0; }
-.app.phone .board-tools.replay-foot { top: 4px; left: 4px; right: 110px; flex-wrap: wrap; }
+/* phones: the replay's buttons take the phase dots' row; the step counter is left out for room */
+.app.phone .mid-replay { position: static; transform: none; width: auto; }
+.app.phone .mid-replay .replay-status, .app.phone .mid.replaying .phase-dots { display: none; }
 .app.phone .modal { width: calc(5 * var(--card-w) + 4 * 6px + 32px); }
 .app.phone .veil { --card-w: min(88px, (100vw - 24px - 32px - 4 * 6px) / 5); --card-h: calc(var(--card-w) / .6875); }
 .app.phone .modal .mb { grid-template-columns: repeat(5, minmax(0, 1fr)); }

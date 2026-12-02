@@ -220,7 +220,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
-  // Undo/redo in the rail under the phases (a replay's controls sit in the board's top-left corner instead).
+  // Undo/redo in the rail under the phases (a replay's controls sit at the left end of the battle bar instead).
   // Phones: only Undo, at the start of the bottom bar; pressing and holding it redoes
   const holdRedo = useRef<{ timer?: ReturnType<typeof setTimeout>; done?: boolean }>({});
   const undoable = started && !deckOpen && !view && !online;
@@ -306,7 +306,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
       <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} history={railHistory} items={menuItems} />
       <CardHover.Provider value={board.setHover}>
       <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}` : undefined}>
-        {view && <div className="board-tools replay-foot">{view.foot}</div>}
         {hand(other(bottom))}
         {side(other(bottom))}
         {started && !deckOpen && board.botTurn && !online && <span className="thinking">{t("ui.botThinking")}</span>}
@@ -328,7 +327,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         )}
         {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)}
           otherEditing={editing[p === "me" ? "bot" : "me"]} onEditingChange={(on) => setEditing((e) => ({ ...e, [p]: on }))} />)}</CardHover.Provider>}
-        <div className="mid">
+        <div className={`mid ${view ? "replaying" : ""}`}>
+          {view && <div className="mid-replay replay-foot">{view.foot}</div>}
           {/* Far left: undo/redo | middle: attacker (power + drive check) | question or step text, plus Start/mulligan/swap | defender (power + guard cards) | far right: answer and phase buttons */}
           {screen === "phone" && <PhaseDots s={s} turn={started ? pos(s.turnPlayer) : undefined} />}
           <div className="mid-main">
