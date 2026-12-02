@@ -7,7 +7,7 @@ import { gGuardianBlocked } from "../../engine/game";
 import type { Circle, Deck, GameState, PlayerId } from "../../engine/types";
 import { useBoard, type OnlineSeat, type QuestionButton } from "../../hooks/useBoard";
 import { MOVE_MS, useCardFlight } from "../../hooks/useCardFlight";
-import { useFitScreen } from "../../hooks/useFitScreen";
+import { useScreen } from "../../hooks/useFitScreen";
 import { useLongPress } from "../../hooks/useLongPress";
 import { offlineLibrary, type LibraryHandle } from "../../hooks/useLibrary";
 import type { MsgKey } from "../../i18n/msg";
@@ -77,28 +77,31 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const board = useBoard(started ? initial : undealt(initial, false), bot, view && { log: view.log }, online && { seat: online.seat, actions: online.actions, send: online.send, outOfSync: online.outOfSync });
   const t = useT();
   const [showSettings, setShowSettings] = useState(!!openSettings);
-  const fit = useFitScreen();   // a window narrower than the page (phones, tablets): the board alone, shrunk to the window
+  const screen = useScreen();   // laptops and tablets held sideways get the right panel; narrower screens show cards and the history in sheets
+  const narrow = screen !== "wide";
+  const [showLog, setShowLog] = useState(false);
   const [tab, setTab] = useState<"card" | "log">("card");   // the right panel shows a card or the history
   const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick, alert });
   const [showColors, setShowColors] = useState(false);
   const settingsItem = item("settings", "btn.settings", () => setShowSettings(true));
   const colorsItem = item("colors", "btn.colors", () => setShowColors(true));
+  const logItem = narrow ? [item("log", "tab.log", () => setShowLog(true))] : [];
   const menuItems: MenuItem[] = online ? [
     ...(!started ? [item(deckOpen ? "close" : "decks", deckOpen ? "btn.close" : "btn.decks", () => onDeckOpen(!deckOpen))] : []),
     ...(board.desync || (online.problem && online.problem !== "online.otherOutOfSync") ? [item("reload", "btn.reload", () => location.reload(), true)] : []),
     ...(started && online.actions.length ? [item("replays", "btn.replays", () => setShowReplays(true))] : []),
     item("leave", "btn.leave", () => { if (online.abandoned || winner || confirm(t("online.leaveConfirm"))) online.onLeave(); }),
-    settingsItem, colorsItem,
+    ...logItem, settingsItem, colorsItem,
   ] : view ? [
     ...(onOpenReplay ? [item("replays", "btn.replays", () => setShowReplays(true))] : []),
     item("close", "replay.close", view.onClose),
-    settingsItem, colorsItem,
+    ...logItem, settingsItem, colorsItem,
   ] : [
     item("reset", "btn.reset", onNewGame),
     item(deckOpen ? "close" : "decks", deckOpen ? "btn.close" : "btn.decks", () => onDeckOpen(!deckOpen)),
     item("replays", "btn.replays", () => setShowReplays(true)),
     ...(onOnline ? [item("online", "btn.online", () => setShowOnline(true))] : []),
-    settingsItem, colorsItem,
+    ...logItem, settingsItem, colorsItem,
   ];
   const [showOnline, setShowOnline] = useState(false);
   // Our side is always at the bottom: the CSS classes "me"/"bot" name the bottom/top position, so online the guest's sides swap places
@@ -146,7 +149,9 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const tip = useTip(mainRef);
   // Compact board (touch screens: no hover, no side panels): press and hold a card to see its details
   const [peek, setPeek] = useState<string>();
-  useLongPress(mainRef, !!fit, setPeek);
+  // Touch screens (no hover) and screens without the right panel: press and hold a card to see its details
+  const touch = narrow || (typeof matchMedia === "function" && matchMedia("(hover: none)").matches);
+  useLongPress(mainRef, touch, setPeek);
   const peeked = peek ? findCard(s, peek) : undefined;
   // Press Start: the starting vanguard leaves the deck for VC first, then 5 cards are drawn (no timer to cancel, since the board only waits for Start once)
   const dealPending = useRef(!started);
@@ -292,7 +297,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     </div>
   );
   return (
-    <div className={`app ${fit ? "fit" : ""}`} style={fit}>
+    <div className={`app ${screen}`}>
       <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} items={menuItems} />
       <CardHover.Provider value={board.setHover}>
       <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}` : undefined}>
@@ -333,6 +338,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
           </div>
         </div>
         {side(bottom)}
+        {tip && !deckOpen && narrow && <TipRow tip={tip} />}
         <div className="foot">{hand(bottom)}{dock}</div>
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />
         <ChoicePanel board={board} side={pos(other(actor ?? bottom))} />
@@ -342,6 +348,14 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {showSettings && <SettingsDialog settings={settings} current={{ seed: s.seed, firstPlayer: s.firstPlayer }} onApply={(next) => { setShowSettings(false); onApplySettings(next); }} onClose={() => setShowSettings(false)}
           viewOnly={!!(online || view)} />}
         {showColors && <ColorsDialog onClose={() => setShowColors(false)} />}
+        {showLog && (
+          <div className="veil sheet" onClick={() => setShowLog(false)}>
+            <div className="dialog sheet-box log-sheet" onClick={(e) => e.stopPropagation()}>
+              <div className="dialog-head"><span>{t("tab.log")}</span><button className="btn" onClick={() => setShowLog(false)}>{t("btn.close")}</button></div>
+              <LogPanel log={board.log} bottom={bottom} onInspect={(uid) => { setShowLog(false); setPeek(uid); }} />
+            </div>
+          </div>
+        )}
         {peeked && <CardPeek cardKey={peeked.inst.key} power={peeked.circle && powerOf(db, s.players[peeked.player], peeked.circle)} onClose={() => setPeek(undefined)} />}
         {board.error && <div className="toast">{t(board.error)}</div>}
         {(board.trigTip ?? board.choiceTip) && <CursorTip text={t((board.trigTip ?? board.choiceTip)!.text)} kind={(board.trigTip ?? board.choiceTip)!.kind} />}
@@ -353,7 +367,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         </div>
         {/* The history stays mounted while the Card tab is open, so the turns opened or closed by hand stay that way */}
         <LogPanel log={board.log} bottom={bottom} hidden={tab !== "log"} onInspect={(uid) => { board.setInspect(uid); setTab("card"); }} />
-        {tip && !deckOpen && <TipRow tip={tip} />}
+        {tip && !deckOpen && !narrow && <TipRow tip={tip} />}
         {tab === "card" && (deckOpen ? <Inspector cardKey={deckCard} /> : <Inspector cardKey={panelCard?.inst.key} power={panelCard?.power} context={context} resolving={!!resolving && panelCard?.inst.uid === resolving.inst.uid} />)}
       </aside>
     </div>

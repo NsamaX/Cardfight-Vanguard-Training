@@ -1,29 +1,25 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 
-const PAGE_W = 1200;                  // .app's min-width
-const FIT_W = 822, FIT_H = 1340;     // the compact board at 128px cards: 5 card columns; each half: G zone, played G and damage beside the field and a 2-row hand
+// The board's layout for the window's width: "wide" (laptops, tablets held sideways: rail, board, right panel),
+// "tablet" (tablets held upright: rail and board, card details and the history in sheets), "phone" (the board alone,
+// piles as counts, the buttons along the bottom edge)
+export type Screen = "wide" | "tablet" | "phone";
+const TABLET_W = 1024, PHONE_W = 600;
+const screenOf = (w: number): Screen => (w >= TABLET_W ? "wide" : w >= PHONE_W ? "tablet" : "phone");
 
-// Windows narrower than the page (phones, tablets): the compact board (.app.fit) at its full card size, shrunk until it fits
-// both ways, filling the window. Returns .app's style, or undefined when the window is wide enough
-export function useFitScreen(): CSSProperties | undefined {
-  const [win, setWin] = useState<{ w: number; h: number }>();
+export function useScreen(): Screen {
+  const [screen, setScreen] = useState<Screen>(() => (typeof innerWidth === "number" ? screenOf(innerWidth) : "wide"));
   useEffect(() => {
-    const measure = () => setWin({ w: innerWidth, h: innerHeight });
+    const measure = () => setScreen(screenOf(innerWidth));
     measure();
     addEventListener("resize", measure);
     return () => removeEventListener("resize", measure);
   }, []);
-  if (!win || win.w >= PAGE_W) return undefined;
-  const s = Math.min(win.w / FIT_W, win.h / FIT_H);
-  return {
-    width: win.w / s, height: win.h / s, transformOrigin: "0 0", transform: `scale(${s})`,
-    // for dialogs, which cover the whole window at full size (.app.fit .veil)
-    "--fit-grow": 1 / s, "--win-w": `${win.w}px`, "--win-h": `${win.h}px`,
-  } as CSSProperties;
+  return screen;
 }
 
-// Screen pixels (getBoundingClientRect, mouse events) → the page's own pixels, which differ while the page is shrunk to fit.
-// Inside the shrunk page, position: fixed is relative to the page too
+// Screen pixels (getBoundingClientRect, mouse events) → the page's own pixels, which differ while the page is scaled.
+// Inside a scaled page, position: fixed is relative to the page too
 export function pagePixels() {
   const app = document.querySelector<HTMLElement>(".app");
   const r = app?.getBoundingClientRect();

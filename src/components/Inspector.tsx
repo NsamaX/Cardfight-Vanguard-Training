@@ -49,8 +49,8 @@ export function Inspector({ cardKey, power, context, resolving }: { cardKey?: st
 // Compact board (phones, tablets): a card's details in a dialog (pressing and holding the card opens it)
 export function CardPeek({ cardKey, power, onClose }: { cardKey: string; power?: number; onClose: () => void }) {
   return (
-    <div className="veil" onClick={onClose}>
-      <div className="dialog card-peek" onClick={(e) => e.stopPropagation()}>
+    <div className="veil sheet" onClick={onClose}>
+      <div className="dialog card-peek sheet-box" onClick={(e) => e.stopPropagation()}>
         <CardDetail cardKey={cardKey} power={power} />
         <button className="btn insp-close" onClick={onClose}>×</button>
       </div>

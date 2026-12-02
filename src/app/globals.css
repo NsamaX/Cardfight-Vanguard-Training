@@ -11,16 +11,19 @@ button { font: inherit; color: inherit; }
 .app {
   /* Every card on the board is the same size: as tall as the height allows (two halves of two slot rows with labels, the bar,
      our hand, the opponent's half-size hand), and no wider than seven slots across the board */
-  --card-h: clamp(56px, min(calc((100dvh - 280px) / 5.5), calc((100vw - var(--rail-w) - 320px - 2 * var(--board-edge) - 6 * var(--gap)) / 7 - 10px)), 128px);   /* dvh: the height a phone browser's toolbars leave */
+  --card-h: clamp(56px, min(calc((100dvh - 280px) / 5.5), calc((100vw - var(--rail-w) - var(--panel-w) - 2 * var(--board-edge) - 6 * var(--gap)) / 7 - 10px)), 128px);   /* dvh: the height a phone browser's toolbars leave */
   --card-w: calc(var(--card-h) * .6875);
   --gap: 8px;                            /* gap between card circles */
   --board-edge: 16px;                    /* board padding left and right */
   --rail-w: 64px;
-  height: 100dvh; min-width: 1200px; display: grid;
+  --panel-w: 320px;
+  height: 100dvh; display: grid;
   /* the rail, the board, the right panel */
-  grid-template-columns: var(--rail-w) minmax(0, 1fr) 320px; background: var(--bg); color: var(--ink);
+  grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--panel-w); background: var(--bg); color: var(--ink);
   font-family: "IBM Plex Sans Thai", sans-serif; font-size: 13px; overflow: hidden;
 }
+
+@media (max-width: 1279px) { .app { --panel-w: 300px; } }
 
 /* Rail: the phases and the menu along the left edge; unfolded it lays over the board with the names */
 .rail { position: relative; z-index: 12; width: var(--rail-w); min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 8px;
@@ -65,8 +68,8 @@ button { font: inherit; color: inherit; }
 main {
   position: relative; min-height: 0; display: grid; row-gap: 6px; padding: 8px var(--board-edge) 0; overflow: hidden;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
-  grid-template-areas: "bhand" "bside" "mid" "mside" "mhand";
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "bhand" "bside" "mid" "mside" "tip" "mhand";
   isolation: isolate;
 }
 /* Glow on the turn player's side (us: blue / bot: red) from the screen edge, curving up the left and right edges then fading, under all cards */
@@ -84,7 +87,7 @@ main.turn-bot::before, main.turn-me::after { opacity: 1; }
 /* Deck pick/build screen, replaces the chosen side's half of the board */
 .deck-panel { z-index: 5; grid-column: 1 / -1; min-height: 0; display: flex; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
 .deck-panel.bot { grid-row: 1 / 3; }
-.deck-panel.me { grid-row: 4 / 6; }
+.deck-panel.me { grid-row: 4 / -1; }
 .deck-panel.expanded { grid-row: 1 / -1; z-index: 6; }
 .deck-list { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-auto-rows: 110px; gap: 12px; align-content: start; }
 .deck-tile { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 12px; text-align: left; color: var(--ink); }
@@ -571,30 +574,31 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .room-code { align-self: center; font: 600 34px/1 "IBM Plex Mono", monospace; letter-spacing: .25em; user-select: all; }
 .dialog-form { display: flex; flex-direction: column; gap: 14px; }
 
-/* The page shrunk to a small window (phones, tablets; useFitScreen): dialogs undo the shrink and cover the whole window at full size */
-.app.fit { overflow: visible; }   /* the shrunk page is the dialogs' containing block: hidden would clip them to the board */
-.app.fit .veil {
-  position: fixed; left: 0; top: 0; right: auto; bottom: auto; width: var(--win-w); height: var(--win-h); padding: 12px;
-  transform: scale(var(--fit-grow)); transform-origin: 0 0;
-  --card-w: min(88px, (var(--win-w) - 24px - 32px - 4 * 6px) / 5); --card-h: calc(var(--card-w) / .6875);   /* card dialogs: 5 cards a row */
-}
-.app.fit .modal { width: calc(5 * var(--card-w) + 4 * 6px + 32px); }
-.app.fit .modal .mb { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* Screens without the right panel (tablets held upright, phones): dialogs cover the whole window; card details and the history
+   come up from the bottom as sheets */
+.app:not(.wide) .veil { position: fixed; padding: 12px; }
+.veil.sheet { align-items: flex-end; padding: 0; }
+.sheet-box { width: 100%; max-width: 640px; max-height: 82dvh; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; animation: sheet-in .2s ease-out; }
+@keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.log-sheet .log { min-height: 0; }
 /* Card editor: one column, the skill blocks under the card text, scrolling together */
-.app.fit .card-ed { grid-template-columns: minmax(0, 1fr); }
-.app.fit .card-ed-body { display: block; min-width: 0; min-height: 0; margin: 0; padding: 0; border: none; overflow-y: auto; scrollbar-width: none; }
-.app.fit .card-ed-info { overflow: visible; border-right: none; border-bottom: 1px solid var(--line); }
-.app.fit .card-ed-skills { overflow: visible; }
-.app.fit .skill-ed-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }   /* the row's name above its codes, which get the full width */
-.app.fit .skill-ed-row .k { line-height: 18px; }
-.app.fit .code-step { flex-wrap: wrap; }   /* a filter / granted ability box goes under its select instead of squeezing it */
-.app.fit .code-step > select { flex: none; }
-
-/* Compact board (a window narrower than the page: phones, tablets; useFitScreen): the board at full card size, shrunk to the window */
-.app.fit { min-width: 0; --card-h: 128px; }
-.app.fit .mid-center .prompt { font-size: 24px; -webkit-line-clamp: 3; }
+.app:not(.wide) .card-ed { grid-template-columns: minmax(0, 1fr); }
+.app:not(.wide) .card-ed-body { display: block; min-width: 0; min-height: 0; margin: 0; padding: 0; border: none; overflow-y: auto; scrollbar-width: none; }
+.app:not(.wide) .card-ed-info { overflow: visible; border-right: none; border-bottom: 1px solid var(--line); }
+.app:not(.wide) .card-ed-skills { overflow: visible; }
+.app:not(.wide) .skill-ed-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }   /* the row's name above its codes, which get the full width */
+.app:not(.wide) .skill-ed-row .k { line-height: 18px; }
+.app:not(.wide) .code-step { flex-wrap: wrap; }   /* a filter / granted ability box goes under its select instead of squeezing it */
+.app:not(.wide) .code-step > select { flex: none; }
 /* Pressing and holding a card opens its details (useLongPress), not the browser's text selection or link menu */
-.app.fit main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.app:not(.wide) main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .card-peek { position: relative; width: 420px; max-height: 100%; padding: 0; gap: 0; overflow: hidden; }
-.card-peek .insp { max-height: calc(var(--win-h, 100vh) - 24px); }
-.app.fit .replay-actions { flex-direction: column; }   /* too narrow for three buttons side by side */
+.card-peek .insp { max-height: calc(82dvh - 24px); padding: 16px; }
+
+/* Tablets held upright: the rail and the board; the tip sits over our hand, the hand runs from the left edge to the dock */
+.app.tablet { --panel-w: 0px; grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+.app.tablet > aside.right { display: none; }
+.app.tablet .foot { grid-template-columns: minmax(0, 1fr) var(--dock-w); }
+.app.tablet .foot > .hand { grid-column: 1; }
+.app.tablet .foot > .dock { grid-column: 2; }
+main > .tip-row { grid-area: tip; order: 0; margin: 4px 0 0; }

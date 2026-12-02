@@ -359,15 +359,19 @@ describe("board", () => {
     expect(host.querySelector(".dialog input[type=\"checkbox\"]")).toBeNull();
   });
 
-  it("a window narrower than the page (a phone): the compact vertical board alone, shrunk to the window, with no board view in Settings", () => {
+  it("a tablet held upright: no right panel, Log in the rail opens the history in a sheet, and pressing and holding a card shows its details", () => {
     const h = innerHeight;
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
-    Object.defineProperty(window, "innerHeight", { configurable: true, value: 664 });
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 820 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 1180 });
     const s = createGame(db, { seed: 5, firstPlayer: "me", decks: { me: deck, bot: deck } });
     render(s);
     const app = host.querySelector<HTMLElement>(".app")!;
-    expect(app.classList.contains("fit")).toBe(true);
-    expect(app.style.transform).toContain(`scale(${Math.min(390 / 822, 664 / 1340)})`);
+    expect(app.classList.contains("tablet")).toBe(true);
+    expect(app.style.transform).toBe("");                          // laid out for the screen, not a shrunk page
+    rawClick(host.querySelector('.rail [aria-label="Log"]'));
+    expect(host.querySelector(".log-sheet .log")).toBeTruthy();
+    rawClick(host.querySelector(".log-sheet .dialog-head .btn"));
+    expect(host.querySelector(".log-sheet")).toBeNull();
     // press and hold a hand card: its details open, and letting go doesn't pick the card
     vi.useFakeTimers();
     const card = host.querySelector<HTMLElement>(".hand.me .card[data-uid]")!;
