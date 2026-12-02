@@ -81,7 +81,9 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const narrow = screen !== "wide";
   const [showLog, setShowLog] = useState(false);
   const [tab, setTab] = useState<"card" | "log">("card");   // the right panel shows a card or the history
-  const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick, alert });
+  // A menu item opens its dialog in place of any other: one dialog at a time, the latest one chosen
+  const closeDialogs = () => { setShowSettings(false); setShowLog(false); setShowColors(false); setShowOnline(false); setShowReplays(false); };
+  const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick: () => { closeDialogs(); onClick(); }, alert });
   const [showColors, setShowColors] = useState(false);
   const settingsItem = item("settings", "btn.settings", () => setShowSettings(true));
   const colorsItem = item("colors", "btn.colors", () => setShowColors(true));

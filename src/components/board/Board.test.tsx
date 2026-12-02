@@ -390,6 +390,9 @@ describe("board", () => {
     expect(rail.classList.contains("open")).toBe(true);
     rawClick(button("Settings"));
     expect(rail.classList.contains("open")).toBe(false);                          // folds after a choice
+    rawClick(rail.querySelector('[aria-label="Colors"]'));                         // another dialog replaces it
+    expect(host.querySelectorAll(".veil")).toHaveLength(1);
+    expect(host.querySelector(".dialog.legend")).toBeTruthy();
     expect(host.querySelector(".dialog select option[value=horizontal]")).toBeNull();
     expect(host.querySelector(".dialog input[type=\"checkbox\"]")).toBeNull();
   });
