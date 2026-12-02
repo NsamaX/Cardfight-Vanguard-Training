@@ -23,13 +23,14 @@ interface Props {
   noGrade?: boolean;       // hide the grade in the top-left corner (played G units next to the G zone)
   powerUp?: boolean;       // Power above base (boost/effect/trigger) shown in red
   critUp?: number;         // added Critical, shown as +x in yellow
+  shield?: string;         // in hand while guarding: the card's shield (or "no hit" for a sentinel) in blue
   onClick?: () => void;
 }
 
 // Hovering a face-up card temporarily shows it in the detail panel (only on boards that pass a handler)
 export const CardHover = createContext<((uid: string | undefined) => void) | undefined>(undefined);
 
-export function CardView({ inst, power, small, selected, picked, guarding, hidden, noRotate, mark, plain, light, dim, noName, noGrade, powerUp, critUp, onClick }: Props) {
+export function CardView({ inst, power, small, selected, picked, guarding, hidden, noRotate, mark, plain, light, dim, noName, noGrade, powerUp, critUp, shield, onClick }: Props) {
   const card = db[inst.key];
   const hover = useContext(CardHover);
   const t = useT();
@@ -45,6 +46,7 @@ export function CardView({ inst, power, small, selected, picked, guarding, hidde
       {card.trigger ? <span className="mark">{t(`mark.${card.trigger}`)}</span>
         : mark && card.type.startsWith("g-") ? <span className="mark">G</span>
         : isSentinel(card) && <span className="mark">{t("mark.sentinel")}</span>}
+      {shield && <span className="shield-tag">{shield}</span>}
       {!plain && (
         <span className="strip">
           {!noName && <span className="nm">{card.name}</span>}

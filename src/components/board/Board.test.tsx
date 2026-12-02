@@ -7,6 +7,8 @@ import { cardByKey as db } from "../../data/cards";
 import { countCards, presetDecks } from "../../data/decks";
 import { apply, createGame, refreshAwaiting } from "../../engine/game";
 import type { CardInstance, GameState } from "../../engine/types";
+import { shieldOf } from "../../engine/rules";
+import { fmt } from "../../lib/format";
 import { replayTimeline } from "../../replay/play";
 import { loadReplays } from "../../replay/store";
 import { ReplayViewer } from "../ReplayViewer";
@@ -216,11 +218,19 @@ describe("board", () => {
     s.awaiting = { player: "me", kind: "guard", prompt: { key: "prompt.guard" } };
     render(s);
 
+    // nothing picked: Guard is disabled, Don't guard is the other answer, and the readout says the attack hits (equal Power hits)
+    const primary = () => host.querySelector<HTMLButtonElement>(".dock .primary button")!;
+    expect(primary().textContent).toBe("Guard");
+    expect(primary().disabled).toBe(true);
+    expect(host.querySelector(".dock .dock-slot:not(.primary)")!.textContent).toBe("Don't guard");
+    expect(host.querySelector(".readout")!.textContent).toBe("HIT · NEED MORE THAN 0");
+    expect(handCard("me", db[BONE].name)!.querySelector(".shield-tag")!.textContent).toBe(fmt(shieldOf(db, me.hand[0])));
     rawClick(handCard("me", db[BONE].name));
-    rawClick(button("Yes"));
+    expect(host.querySelector(".readout")!.textContent).toMatch(/^NO HIT/);
+    rawClick(button("Guard with 1 card"));
     rawClick(slots(1)[0]);                                         // intercept from front left
     expect(slots(1)[0].classList).toContain("guard");
-    rawClick(button("Yes"));
+    rawClick(button("Guard with 1 card"));
     const gc = () => [...host.querySelectorAll(".bside.me .card")];
     expect(gc()).toHaveLength(2);
     expect(handCard("me", db[BONE].name)).toBeUndefined();
@@ -441,7 +451,7 @@ describe("board", () => {
       await botPlays();
       expect(host.querySelector(".ph.on .name")!.textContent).toBe("RIDE");
       expect(host.querySelector(".mid-center .prompt")!.textContent).toBe("Ride");
-      expect(host.querySelector(".mid-actions")!.textContent).toBe("Skip");
+      expect(host.querySelector(".dock .primary")!.textContent).toBe("Skip");
       click(handCard("me", db[BONE].name));
       expect(handCard("me", db[BONE].name)!.classList.contains("sel")).toBe(true);
       click(slots(1)[1]);
@@ -578,8 +588,8 @@ describe("board", () => {
     expect(host.querySelector(".ph.on .name")!.textContent).toBe("RIDE");
     expect([...host.querySelectorAll(".hand.bot .card")].some((c) => c.getAttribute("title") !== "Face-down card")).toBe(true);
     expect(button("Confirm")).toBeUndefined();
-    expect(host.querySelector(".mid-actions")!.textContent).toBe("Resume");   // the resume-from-this-step button is in the right slot of the middle bar
-    expect(host.querySelector(".mid-history button")).toBeNull();
+    expect(host.querySelector(".dock .primary")!.textContent).toBe("Resume");   // the resume-from-this-step button is the dock's primary
+    expect(button("Undo")).toBeUndefined();
     rawClick(host.querySelector(".half.bot .deck .zone-slot"));                       // the deck can be opened while watching a replay
     expect(host.querySelectorAll(".modal .card")).toHaveLength(tl.states.at(-1)!.players.bot.deck.length);
     expect(host.querySelector(".replay-foot .pos")!.textContent).toContain("Step 2/2");

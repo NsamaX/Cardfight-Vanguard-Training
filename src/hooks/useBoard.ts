@@ -523,12 +523,10 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
         { label: yes, onClick: () => act({ type: "call-g-guardian", gUid: mode.gUid, discardUid: mode.discardUid! }) }, cancel,
       ] };
     }
+    // Guard: the cards picked so far (tap one again to put it back); the other answer, not guarding, is the phase button
     if (guarding && mode?.kind === "guard") {
       const { picks: uids, intercept } = mode;
-      return { buttons: [
-        { label: yes, onClick: () => act({ type: "guard", uids, intercept }) },
-        { label: no, onClick: () => setMode(null) },
-      ] };
+      return { buttons: [{ label: msg("btn.guardWith", { n: uids.length + intercept.length }), onClick: () => act({ type: "guard", uids, intercept }) }] };
     }
     if (fieldChoice) {
       const ok = choicePicks.length >= fieldChoice.min && choicePicks.length <= fieldChoice.max;
@@ -607,6 +605,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     mulligan: !botTurn && !readOnly && s.awaiting?.kind === "mulligan" && mode?.kind === "mulligan"
       ? { picks: mode.picks.length, confirm: () => act({ type: "mulligan", returnUids: mode.picks }) }
       : undefined,
+    deselect: sel ? () => setSel(null) : undefined,   // a hand card or unit is picked: put it back
     undo: past.length && !readOnly && !staged && !online ? () => travel(true) : undefined,
     redo: future.length && !readOnly && !staged && !online ? () => travel(false) : undefined,
     act, unguard, clickHand, clickCircle, clickPileCard, toggleChoicePick, question, next,

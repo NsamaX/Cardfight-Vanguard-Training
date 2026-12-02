@@ -151,18 +151,18 @@ describe("online room between games", () => {
     expect(host.textContent).toContain("Host is ready");
   });
 
-  it("after the game: Ready on the right of the middle bar, gone once the other player has left", () => {
+  it("after the game: Ready is the dock's primary, gone once the other player has left", () => {
     const s = createGame(db, { seed: 1, firstPlayer: "me", decks: { me: deck, bot: deck } });
     s.winner = "me";
     s.awaiting = undefined;
     let ready = 0;
     renderBoard(s, true, { onReady: () => ready++ });
     expect(footer()).toEqual(["Leave", "Settings"]);
-    act(() => host.querySelector<HTMLButtonElement>(".mid-actions button")!.click());
+    act(() => host.querySelector<HTMLButtonElement>(".dock .primary button")!.click());
     expect(ready).toBe(1);
-    expect(host.querySelector(".mid-actions")!.textContent).toBe("Ready");
+    expect(host.querySelector(".dock .primary")!.textContent).toBe("Ready");
     renderBoard(s, true, { abandoned: true });
-    expect(host.querySelector(".mid-actions button")).toBeNull();
+    expect(host.querySelector(".dock .primary button")).toBeNull();
     expect(host.textContent).toContain("Host left the match");
   });
 });

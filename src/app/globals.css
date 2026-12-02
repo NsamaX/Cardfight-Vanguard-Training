@@ -323,14 +323,27 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .card .pw .cri { padding: 0 3px; border-radius: 2px; background: var(--hi); color: var(--inv); }
 
 
-/* Battle bar + next button */
-/* The far-left/far-right columns are as wide as the side columns (G zone/damage, deck), so they line up exactly */
-.mid { position: relative; z-index: 2; grid-area: mid; height: 90px; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: calc(var(--card-h) + 4px) minmax(0, 1fr) calc(var(--card-h) + 4px); align-items: center; column-gap: 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-/* Left/right buttons are one card wide, centered in their column like the cards in the pile slots */
-.mid-history { display: flex; gap: 4px; width: calc(var(--card-w) + 2px); justify-self: center; }
-.mid-history .icon-btn { flex: 1; width: auto; }
-.mid-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.mid-actions .btn { width: calc(var(--card-w) + 2px); min-width: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Battle bar: the battle numbers with each side's cards beside them, the guard readout and the question, centered */
+.mid { position: relative; z-index: 2; grid-area: mid; min-height: 84px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 6px 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.readout { grid-column: 1 / -1; font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .12em; }
+.readout.safe { color: var(--guard); }
+.readout.hit { color: var(--bad); }
+
+/* Our hand with the dock on its right: a secondary button over the primary, always in the same place (an empty one keeps its frame) */
+.foot { --dock-w: 216px; grid-area: mhand; display: grid; grid-template-columns: var(--dock-w) minmax(0, 1fr) var(--dock-w); column-gap: 16px; align-items: end; min-width: 0; }
+.foot > .hand { grid-column: 2; }
+.dock { grid-column: 3; position: relative; z-index: 4; display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+.dock-slot { height: 44px; display: flex; }
+.dock-slot.primary { height: 48px; }
+.dock-slot:empty { border: 1px dashed var(--line); border-radius: 8px; }
+.dock-slot .btn { flex: 1; height: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; border-radius: 8px; font-size: 14px; }
+.dock-slot .btn:not(.primary) { background: var(--panel); }
+.dock-more { position: absolute; bottom: 100%; left: 0; right: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; }
+.dock-more .btn { height: 40px; background: var(--panel); overflow: hidden; text-overflow: ellipsis; }
+/* While guarding, each hand card shows its shield in blue (a sentinel: no hit) */
+.card .shield-tag { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: 3px; background: var(--card); color: var(--guard); font: 600 10.5px/16px "IBM Plex Mono", monospace; }
+
 /* Bar center: attack and guard numbers side by side on the top row, hugging the center line; the question/skill text below spans the bar,
    wrapping into two balanced centered lines when it doesn't fit; each side's cards sit outside */
 .mid-main { min-width: 0; height: 100%; display: flex; justify-content: center; gap: 14px; }
@@ -367,7 +380,7 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 /* Our hand in one row along the bottom edge; when space runs out the cards overlap, the last one fully visible.
    The opponent's hand: smaller card backs fanned at the top */
 .hand { position: relative; z-index: 3; min-width: 0; }
-.hand.me { grid-area: mhand; padding: 6px 0 10px; min-height: calc(var(--card-h) + 16px); }
+.hand.me { padding: 6px 0 10px; min-height: calc(var(--card-h) + 16px); }
 .hand.bot { grid-area: bhand; --s: .5; min-height: calc(var(--card-h) * var(--s)); }
 .hand-row { position: relative; display: flex; justify-content: center; align-items: flex-end; transition: transform .2s; }
 .hand.bot .hand-row { align-items: flex-start; }
@@ -389,6 +402,7 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 /* History: one block per turn, newest first */
 .log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
 .log::-webkit-scrollbar { display: none; }
+.log[hidden] { display: none; }
 .log .turn { flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .log .turn-head { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: none; background: transparent; cursor: pointer; text-align: left;
   font: 600 10.5px "IBM Plex Mono", monospace; letter-spacing: .12em; }
@@ -511,7 +525,6 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 
 /* Compact board (a window narrower than the page: phones, tablets; useFitScreen): the board at full card size, shrunk to the window */
 .app.fit { min-width: 0; --card-h: 128px; }
-.app.fit .fit-actions { position: absolute; right: 16px; bottom: 16px; z-index: 4; }
 .app.fit .mid-center .prompt { font-size: 24px; -webkit-line-clamp: 3; }
 /* Pressing and holding a card opens its details (useLongPress), not the browser's text selection or link menu */
 .app.fit main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

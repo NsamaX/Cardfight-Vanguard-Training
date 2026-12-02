@@ -4,7 +4,7 @@ import { cardByKey as db, cards as registry } from "../../data/cards";
 import { DEFAULT_SLEEVES } from "../../data/sleeves";
 import { generationBreak, other, powerOf } from "../../engine/rules";
 import type { Deck, GameState, PlayerId } from "../../engine/types";
-import { useBoard, type OnlineSeat } from "../../hooks/useBoard";
+import { useBoard, type OnlineSeat, type QuestionButton } from "../../hooks/useBoard";
 import { MOVE_MS, useCardFlight } from "../../hooks/useCardFlight";
 import { useFitScreen } from "../../hooks/useFitScreen";
 import { useLongPress } from "../../hooks/useLongPress";
@@ -21,7 +21,7 @@ import { DeckPanel } from "../deck/DeckPanel";
 import { CardHover, CardView } from "../CardView";
 import { CardPeek, Inspector } from "../Inspector";
 import { OnlineDialog } from "../OnlineDialog";
-import { BattleNum, BattleSide } from "./BattleBar";
+import { BattleNum, BattleSide, GuardReadout } from "./BattleBar";
 import { CursorTip } from "./CursorTip";
 import { ChoiceModal, PileModal } from "./CardModals";
 import { FieldSide } from "./FieldSide";
@@ -151,7 +151,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   }, [started]);
   const next = nextLabel(s, db);
   const question = board.question();
-  const showNext = started && !deckOpen && !board.mulligan && !question && !board.botTurn && !view && !(online && s.winner);
+  const ours = started && !deckOpen && !board.mulligan && !board.botTurn && !view && !(online && s.winner);
+  const showNext = ours && !question;
   const step = showNext ? stepText(s) : undefined;
   const sleeveVars = Object.fromEntries((["me", "bot"] as const).flatMap((p) => [
     [`--sleeve-${pos(p)}`, publicUrl(decks[p].sleeve ?? DEFAULT_SLEEVES[pos(p)].sleeve)], [`--g-sleeve-${pos(p)}`, publicUrl(decks[p].g_sleeve ?? DEFAULT_SLEEVES[pos(p)].g_sleeve)],
@@ -183,7 +184,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     />
   );
   const hand = (p: PlayerId) => (
-    <Hand p={pos(p)} hidden={p === board.hiddenHand} cards={s.players[p].hand} seen={seen} selUid={selUid} lightOf={board.lightOf} picks={picks} guards={p === actor ? board.guardPicks : []} onClick={(h) => board.clickHand(p, h)} onHover={board.setHover} />
+    <Hand p={pos(p)} hidden={p === board.hiddenHand} cards={s.players[p].hand} seen={seen} selUid={selUid} lightOf={board.lightOf} picks={picks} guards={p === actor ? board.guardPicks : []} guardStep={p === actor && board.guarding && !board.botTurn && !view && s.awaiting?.kind === "guard" && board.mode?.kind !== "gguard"} onClick={(h) => board.clickHand(p, h)} onHover={board.setHover} />
   );
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
@@ -194,18 +195,44 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   </>;
   const shownCard = deckOpen ? undefined : board.inspected();
   const context = shownCard && `${t(shownCard.player === bottom ? "insp.yours" : "insp.theirs")} · ${t(shownCard.where)}`;
-  // Answer and phase buttons: right of the battle bar; on the compact board, in the corner under our bind
-  const actions = (<>
-    {view?.action}
-    {online && winner && !online.abandoned && <button className="btn primary" disabled={online.ready[online.seat]} onClick={online.onReady}>{t("btn.ready")}</button>}
-    {started && !deckOpen && !board.mulligan && question && question.buttons.map((q, i) => {
-      const label = typeof q.label === "string" ? q.label : t(q.label);
-      return <button key={i} className="btn primary" onClick={q.onClick} title={q.title ?? label}>{label}</button>;
-    })}
-    {showNext && (next || board.canNext || !s.battle) && (   /* during a battle, a plain Next that can't be pressed isn't shown */
-      <button className="btn primary" disabled={!board.canNext} onClick={board.next}>{t(next ?? "btn.next")}</button>
-    )}
-  </>);
+  // The dock right of our hand: a secondary and a primary button in fixed places, so the buttons never move between steps.
+  // The primary does the step's main thing and says what it does; the secondary is the other answer (decline, cancel, don't guard).
+  // While nothing is ours to answer the primary shows Waiting, disabled; an empty secondary keeps its place
+  const label = (l: QuestionButton["label"]) => (typeof l === "string" ? l : t(l));
+  const declines = (b: QuestionButton) => typeof b.label !== "string" && ["btn.no", "btn.none", "btn.cancel"].includes(b.label.key);
+  const guardStep = board.guarding && !board.botTurn && !view && s.awaiting?.kind === "guard";
+  const nextBtn = (showNext || (guardStep && ours)) && (next || board.canNext || !s.battle) && (   /* during a battle, a plain Next that can't be pressed isn't shown */
+    <button className="btn" disabled={!board.canNext} onClick={board.next}>
+      {t(guardStep && s.players[s.awaiting!.player].guardian.length ? "next.guardDone" : next ?? "btn.next")}
+    </button>
+  );
+  let primary: ReactNode, secondary: ReactNode, more: ReactNode;
+  const q = started && !deckOpen && !board.mulligan ? question : undefined;
+  if (view) primary = view.action;
+  else if (online && winner && !online.abandoned) primary = <button className="btn primary" disabled={online.ready[online.seat]} onClick={online.onReady}>{t("btn.ready")}</button>;
+  else if (!started && !deckOpen) primary = <button className="btn primary" disabled={online?.ready[online.seat]} onClick={onStart}>{t("btn.start")}</button>;
+  else if (started && !deckOpen && board.mulligan) primary = <button className="btn primary" onClick={board.mulligan.confirm}>{t(board.mulligan.picks ? "btn.change" : "btn.confirm")}</button>;
+  else if (q?.buttons.length) {
+    const btn = (b: QuestionButton, i: number, cls = "") => <button key={i} className={`btn ${cls}`} onClick={b.onClick} title={b.title ?? label(b.label)}>{label(b.label)}</button>;
+    const yes = q.buttons.filter((b) => !declines(b)), no = q.buttons.filter(declines);
+    if (yes.length > 1) more = yes.map((b, i) => btn(b, i));   // several choices (abilities, options): a column above the dock
+    else if (yes.length) primary = btn(yes[0], 0, "primary");
+    if (no.length) secondary = btn(no[0], 0);
+    if (guardStep && !no.length) secondary = nextBtn;
+  } else if (guardStep) {
+    primary = <button className="btn primary" disabled>{t("btn.guard")}</button>;
+    secondary = nextBtn;
+  } else if (nextBtn) {
+    primary = <button className="btn primary" disabled={!board.canNext} onClick={board.next}>{t(next ?? "btn.next")}</button>;
+    if (board.deselect) secondary = <button className="btn" onClick={board.deselect}>{t("btn.cancel")}</button>;
+  } else if (started && !deckOpen && !winner) primary = <button className="btn primary" disabled>{t("ui.waiting")}</button>;
+  const dock = !deckOpen && (
+    <div className="dock">
+      {more && <div className="dock-more">{more}</div>}
+      <div className="dock-slot">{secondary}</div>
+      <div className="dock-slot primary">{primary}</div>
+    </div>
+  );
   return (
     <div className={`app ${fit ? "fit" : ""}`} style={fit}>
       <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} items={menuItems} />
@@ -241,22 +268,15 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
               {!deckOpen && <BattleNum p={s.turnPlayer} s={s} preview={board.guardPreview} />}
               {started && !deckOpen && !board.mulligan && question?.prompt && <PromptText text={t(question.prompt)} />}
               {step && <PromptText text={t(step)} />}
-              <div className="steps">
-                {deckOpen && !online && <button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button>}
-                {!started && !deckOpen && <button className="btn primary" disabled={online?.ready[online.seat]} onClick={onStart}>{t("btn.start")}</button>}
-                {started && !deckOpen && board.mulligan && (
-                  <button className="btn primary" onClick={board.mulligan.confirm}>{t(board.mulligan.picks ? "btn.change" : "btn.confirm")}</button>
-                )}
-              </div>
               {!deckOpen && <BattleNum p={defender} s={s} preview={board.guardPreview} />}
+              {!deckOpen && <GuardReadout s={s} preview={board.guardPreview} />}
+              {deckOpen && !online && <div className="steps"><button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button></div>}
             </div>
             {deckOpen ? <div /> : <BattleSide p={defender} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} />}
           </div>
-          <div className="mid-actions">{!fit && actions}</div>
         </div>
         {side(bottom)}
-        {hand(bottom)}
-        {fit && <div className="mid-actions fit-actions">{actions}</div>}
+        <div className="foot">{hand(bottom)}{dock}</div>
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />
         <ChoiceModal board={board} />
         {showReplays && <ReplayModal signedIn={signedIn} saveOnly={!!online} current={started && board.actions.length ? replay : undefined} onOpen={(src) => { setShowReplays(false); onOpenReplay?.(src); }} onClose={() => setShowReplays(false)} />}

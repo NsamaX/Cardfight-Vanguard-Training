@@ -1,12 +1,16 @@
 import { useLayoutEffect, useRef } from "react";
 import type { CardInstance, PlayerId } from "../../engine/types";
 import type { Light } from "../../lib/board";
+import { cardByKey as db } from "../../data/cards";
+import { isSentinel, shieldOf } from "../../engine/rules";
+import { useT } from "../../i18n/react";
+import { fmt } from "../../lib/format";
 import { CardView } from "../CardView";
 import { DEAL_GAP_MS, MOVE_EASE, MOVE_MS, type Spot } from "../../hooks/useCardFlight";
 import { pagePixels, type Box } from "../../hooks/useFitScreen";
 
 // The hand in one row along the screen edge; when space runs out the cards overlap, the last one fully visible
-export function Hand({ p, hidden, cards, seen, selUid, lightOf, picks, guards, onClick, onHover }: {
+export function Hand({ p, hidden, cards, seen, selUid, lightOf, picks, guards, guardStep, onClick, onHover }: {
   p: PlayerId;
   hidden?: boolean;                                // the bot's hand: show card backs
   cards: CardInstance[];
@@ -15,6 +19,7 @@ export function Hand({ p, hidden, cards, seen, selUid, lightOf, picks, guards, o
   lightOf: (uid: string) => Light;
   picks: string[];
   guards: string[];
+  guardStep?: boolean;                             // our guard step: every card can be picked (green) and shows its shield
   onClick: (inst: CardInstance) => void;
   onHover: (uid: string | undefined) => void;     // on hover the detail panel temporarily shows that card
 }) {
@@ -44,13 +49,16 @@ export function Hand({ p, hidden, cards, seen, selUid, lightOf, picks, guards, o
     lastRects.current = rects;
   }, [cards, p]);
 
+  const t = useT();
   const slotRef = (uid: string) => (el: HTMLElement | null) => { if (el) slots.current.set(uid, el); else slots.current.delete(uid); };
   return (
     <div className={`hand ${p}`}>
       <div className="hand-row">
       {cards.map((h) => (
         <span key={h.uid} ref={slotRef(h.uid)} className="hand-slot" onMouseEnter={hidden ? undefined : () => onHover(h.uid)} onMouseLeave={hidden ? undefined : () => onHover(undefined)}>
-          <CardView inst={h} plain hidden={hidden} selected={h.uid === selUid} light={hidden ? undefined : lightOf(h.uid)} picked={!hidden && picks.includes(h.uid)} guarding={!hidden && guards.includes(h.uid)} onClick={() => onClick(h)} />
+          <CardView inst={h} plain hidden={hidden} selected={h.uid === selUid} light={hidden ? undefined : lightOf(h.uid) ?? (guardStep && !guards.includes(h.uid) ? "can" : undefined)}
+            picked={!hidden && picks.includes(h.uid)} guarding={!hidden && guards.includes(h.uid)}
+            shield={guardStep && !hidden ? (isSentinel(db[h.key]) ? t("card.noHit") : fmt(shieldOf(db, h))) : undefined} onClick={() => onClick(h)} />
         </span>
       ))}
       </div>
