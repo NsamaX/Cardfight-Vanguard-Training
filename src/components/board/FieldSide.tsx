@@ -28,7 +28,7 @@ interface Props {
 }
 
 // One player's half of the board: seven columns of card-sized slots in two rows, each slot with a label row above it.
-// Ours: played G | G zone over damage | the field | deck over drop | bind; the opponent's is the same turned half around
+// Ours: played G over damage (two slots wide each) | the field | deck and G zone over drop and bind; the opponent's is the same turned half around
 // (CSS grid areas per side), so their back row is on top and their piles mirror ours
 export function FieldSide({ p, ps, piles, selUid, pickedCircle, lightOf, soulLight, atkCircles, aimedCircles, guardCircles, canCircles, latestCircles, tags, bonus, isTarget, onCircle, onPile, onCard }: Props) {
   // Soul cards with a pending ability (e.g. the starter after being ridden upon) stick out from under VC so they can be seen and clicked

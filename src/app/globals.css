@@ -213,14 +213,14 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .deck-foot .count { text-align: center; }
 .deck-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .deck-actions .delete { margin-right: auto; }
-/* A half: seven card-sized slots a row, two rows, each slot under a label row. Ours: played G | G zone over damage | the field |
-   deck over drop | bind; the opponent's turned half around */
+/* A half: seven card-sized slots a row, two rows, each slot under a label row. Ours: played G over damage (two slots wide each) |
+   the field | deck and G zone over drop and bind; the opponent's turned half around */
 .half { --cell: calc(var(--card-h) + 10px); --slot-h: calc(var(--card-h) + 8px); display: grid; justify-content: center; gap: 4px var(--gap);
   grid-template-columns: repeat(7, var(--cell)); grid-template-rows: auto auto; }
 .half.me { grid-area: mside; align-self: start;
-  grid-template-areas: "playedG gZone front_left vc front_right deck ." "playedG damage back_left back_center back_right drop bind"; }
+  grid-template-areas: "playedG playedG front_left vc front_right deck gZone" "damage damage back_left back_center back_right drop bind"; }
 .half.bot { grid-area: bside; align-self: end;
-  grid-template-areas: "bind drop back_right back_center back_left damage playedG" ". deck front_right vc front_left gZone playedG"; }
+  grid-template-areas: "bind drop back_right back_center back_left damage damage" "gZone deck front_right vc front_left playedG playedG"; }
 .cell { min-width: 0; display: flex; flex-direction: column; gap: 4px; container-type: inline-size; }
 /* the opponent's half is a mirror of ours: their labels sit below their slots, toward the battle bar */
 .half.bot .cell { flex-direction: column-reverse; }
@@ -253,12 +253,13 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 /* Damage and played G: cards lying sideways, each covering the one before it, the newest fully visible toward the screen edge
    (downward on our side, upward on the opponent's). Damage fits six in one slot; played G runs the height of both rows */
 .played-g { grid-area: playedG; }
-.played-g .zone-slot { flex: 1; height: auto; cursor: default; }
-.zone-slot.sideways { --step: calc((var(--card-h) - var(--card-w)) / 5); }
-.played-g .zone-slot.sideways { --step: min(calc(var(--card-w) * .45), calc((100% - var(--card-w) - 8px) / max(var(--n) - 1, 1))); }
-.side-card { position: absolute; left: calc(50% - var(--card-h) / 2); width: var(--card-h); height: var(--card-w); display: flex; align-items: center; justify-content: center;
-  top: calc(4px + var(--i) * var(--step)); }
-.half.bot .side-card { top: auto; bottom: calc(4px + var(--i) * var(--step)); }
+.played-g .zone-slot { cursor: default; }
+/* sideways cards in a row, from the screen edge toward the field: side by side while they fit, then overlapping, the newest
+   (nearest the field) fully visible */
+.zone-slot.sideways { width: auto; --step: min(calc(var(--card-h) + 4px), calc((100% - var(--card-h) - 8px) / max(var(--n) - 1, 1))); }
+.side-card { position: absolute; top: calc(50% - var(--card-w) / 2); width: var(--card-h); height: var(--card-w); display: flex; align-items: center; justify-content: center;
+  left: calc(4px + var(--i) * var(--step)); }
+.half.bot .side-card { left: auto; right: calc(4px + var(--i) * var(--step)); }
 .side-card .card { transform: rotate(90deg); }
 .pips { display: flex; gap: 3px; }
 .pip { width: 7px; height: 7px; border-radius: 2px; border: 1px dotted var(--line); }

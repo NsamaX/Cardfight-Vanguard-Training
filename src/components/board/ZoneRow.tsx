@@ -7,14 +7,14 @@ import { CardView } from "../CardView";
 
 // A pile on the board: a card-sized slot with a label row above it (the zone's name on the left, extra marks and the count on the right).
 // zone: the grid area (FieldSide places it) and a class for the card flights; click anywhere on it to see the whole zone
-function PileCell({ zone, name, count, marks, light, slotClass = "", onOpen, children }: {
-  zone: string; name: MsgKey; count: number; marks?: ReactNode; light: Light; slotClass?: string; onOpen: () => void; children: ReactNode;
+function PileCell({ zone, name, count, marks, light, slotClass = "", slotStyle, onOpen, children }: {
+  zone: string; name: MsgKey; count: number; marks?: ReactNode; light: Light; slotClass?: string; slotStyle?: React.CSSProperties; onOpen: () => void; children: ReactNode;
 }) {
   const t = useT();
   return (
     <div className={`cell pile-group ${zone}`} style={{ gridArea: zone }} onClick={onOpen}>
       <div className="cell-label"><span>{t(name)}</span>{marks}<span className="n">{count}</span></div>
-      <div className={`zone-slot ${slotClass} ${light ?? ""}`}>{children}</div>
+      <div className={`zone-slot ${slotClass} ${light ?? ""}`} style={slotStyle}>{children}</div>
     </div>
   );
 }
@@ -45,9 +45,8 @@ export function GZoneSlot({ ps, light, tag, onOpen }: { ps: PlayerState; light: 
   );
 }
 
-// Face-up G units in the order used, lying sideways like damage, each covering the one before it; the newest fully visible
-// at the end nearest the screen edge. The slot runs the height of both rows. gb: Generation Break when an effect makes it
-// differ from the number of face-up G units
+// Face-up G units in the order used, lying sideways in a row like damage (two slots wide), the newest nearest the field and
+// fully visible. gb: Generation Break when an effect makes it differ from the number of face-up G units
 export function PlayedG({ ps, gb, onInspect }: { ps: PlayerState; gb: number; onInspect: (uid: string) => void }) {
   const t = useT();
   const up = ps.gZone.filter((c) => c.faceUp);
@@ -61,7 +60,7 @@ export function PlayedG({ ps, gb, onInspect }: { ps: PlayerState; gb: number; on
   );
 }
 
-// Damage: the cards lying sideways, each covering the one before it; the label shows one pip per damage (filled = face up,
+// Damage: the cards lying sideways in a row (two slots wide), the newest nearest the field; the label shows one pip per damage (filled = face up,
 // can pay Counter Blast; outlined = face down) up to six
 export function DamageSlot({ ps, light, onOpen }: { ps: PlayerState; light: Light; onOpen: () => void }) {
   const t = useT();
@@ -71,7 +70,7 @@ export function DamageSlot({ ps, light, onOpen }: { ps: PlayerState; light: Ligh
     </span>
   );
   return (
-    <PileCell zone="damage" name="badge.damage" count={ps.damage.length} marks={pips} light={light} slotClass="sideways damage" onOpen={onOpen}>
+    <PileCell zone="damage" name="badge.damage" count={ps.damage.length} marks={pips} light={light} slotClass="sideways damage" slotStyle={{ "--n": ps.damage.length } as React.CSSProperties} onOpen={onOpen}>
       {ps.damage.map((d, i) => <span key={d.uid} className="side-card" style={{ "--i": i } as React.CSSProperties}><CardView inst={d} noRotate plain /></span>)}
     </PileCell>
   );
