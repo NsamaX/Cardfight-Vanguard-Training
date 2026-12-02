@@ -462,9 +462,6 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .hand.bot .hand-row { align-items: flex-start; }
 .hand-slot { flex: 0 1 calc(var(--card-w) + 6px); min-width: 0; }
 .hand-slot:last-child { flex: none; width: var(--card-w); }
-.app.phone .hand.bot .hand-slot { flex: 0 1 calc(var(--card-w) * var(--s) * .7); }
-.app.phone .hand.bot .hand-slot:last-child { width: calc(var(--card-w) * var(--s)); }
-.app.phone .hand.bot .card { width: calc(var(--card-w) * var(--s)); height: calc(var(--card-h) * var(--s)); }
 .hand.me .card:hover { transform: translateY(-6px); }
 
 /* Right panel: Card | Log tabs, then one card's details or the history */
@@ -613,17 +610,17 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
    a row of pile counts (tap one to see the zone) and the 3 x 2 field, the opponent's smaller; the phases as dots in the battle bar;
    our hand scrolls sideways; Undo and the two answer buttons along the bottom edge, in thumb reach */
 .app.phone {
-  --ph: clamp(56px, min(calc((100dvh - 470px) / 4.26), calc((100vw - 24px - 16px) / 3 - 10px)), 104px);
+  --ph: clamp(56px, min(calc((100dvh - 556px) / 4.26), calc((100vw - 24px - 16px) / 3 - 10px)), 104px);
   --card-h: var(--ph); --card-w: calc(var(--card-h) * .6875); --panel-w: 0px; --rail-w: 0px; --board-edge: 10px;
   grid-template-columns: minmax(0, 1fr);
 }
 .app.phone > aside.right { display: none; }
 .app.phone main { row-gap: 4px; padding-top: 6px; grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto auto;
   grid-template-areas: "bhand" "bside" "mid" "mside" "tip" "mhand" "dock"; }
-.app.phone .hand.bot { --s: .45; min-height: 52px; padding: 6px 4px 0; }
-.app.phone .hand.bot .hand-row { justify-content: flex-start; }
+/* the opponent's hand as big as ours, under the top row (phases and menu) */
+.app.phone .hand.bot { --card-h: 92px; --card-w: calc(var(--card-h) * .6875); padding: 52px 4px 0; }
 /* the menu: one button in the top-right corner, opening a sheet with the rail's items and their names */
-.app.phone .rail { position: fixed; z-index: 20; top: 8px; right: 8px; width: auto; padding: 0; background: none; border: none; gap: 4px; }
+.app.phone .rail { position: fixed; z-index: 20; top: 4px; right: 8px; width: auto; padding: 0; background: none; border: none; gap: 4px; }
 .app.phone .rail .phases, .app.phone .rail-items { display: none; }
 /* the menu: a round icon button floating in the top-right corner */
 .app.phone .rail-toggle { margin: 0; width: 44px; height: 44px; padding: 0; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); }
@@ -666,8 +663,8 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 .phase-dots .on { padding: 2px 10px; border-radius: 10px; background: var(--ink); color: var(--inv); font: 600 10px/16px "IBM Plex Mono", monospace; letter-spacing: .12em; }
 .phase-dots .on.me { background: var(--guard); }
 .phase-dots .on.bot { background: var(--bad); color: #fff; }
-/* the phases at the top of the screen, between the opponent's hand and the menu */
-.app.phone .phase-dots { display: flex; position: absolute; z-index: 5; top: 18px; left: 50%; transform: translateX(-50%); }
+/* the phases at the top of the screen, centered, the menu beside them */
+.app.phone .phase-dots { display: flex; position: absolute; z-index: 5; top: 16px; left: 50%; transform: translateX(-50%); }
 .app.phone .mid-center .prompt { font-size: 13px; }
 .app.phone .num .big { font-size: 17px; }
 /* our hand scrolls sideways, cards side by side; the dock becomes the bottom bar: Undo | secondary | primary */
