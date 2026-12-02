@@ -387,6 +387,21 @@ describe("board", () => {
     Object.defineProperty(window, "innerHeight", { configurable: true, value: h });
   });
 
+  it("a phone: the board alone, the phases as dots in the battle bar, Undo with the answer buttons along the bottom, the menu behind one button", () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
+    Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
+    s.players.me.circles = { vc: inst(s, TOMMY) };
+    refreshAwaiting(s);
+    render(s);
+    expect(host.querySelector(".app")!.classList.contains("phone")).toBe(true);
+    expect(host.querySelector(".mid .phase-dots .on")!.textContent).toBe("MAIN");
+    expect(host.querySelector(".board-tools")).toBeNull();
+    expect(host.querySelector(".dock .undo button")!.textContent).toBe("Undo");
+    expect(host.querySelector(".rail-toggle .menu-name")!.textContent).toBe("Menu");
+    expect(host.querySelector('.rail [aria-label="Log"]')).toBeTruthy();
+  });
+
   it("the first time a mark appears, a tip at the bottom of the right panel explains its color until Got it; Colors lists them all", () => {
     localStorage.removeItem("seen-tips");
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });

@@ -175,6 +175,7 @@ export const ja: Dict = {
   "choice.now": "カードを選ぶ",
   "choice.nowMany": "カードを選ぶ",
   "choice.dimmed": "暗いカードは選べません。",
+  "ui.undoHoldRedo": "元に戻す（長押し: やり直し）",
   "btn.guard": "ガード",
   "btn.guardWith": "{n}枚でガード",
   "next.guardDone": "ガード終了",

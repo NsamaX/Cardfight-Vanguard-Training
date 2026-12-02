@@ -178,6 +178,7 @@ export const en = {
   "choice.now": "Choose a card",
   "choice.nowMany": "Choose cards",
   "choice.dimmed": "Dimmed cards can't be chosen.",
+  "ui.undoHoldRedo": "Undo (press and hold: redo)",
   "btn.guard": "Guard",
   "btn.guardWith": ({ n }) => (n === "1" ? "Guard with 1 card" : `Guard with ${n} cards`),
   "next.guardDone": "Done guarding",
