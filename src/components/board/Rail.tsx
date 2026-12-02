@@ -12,9 +12,8 @@ const SHORT: Partial<Record<MsgKey, MsgKey>> = {
   "phase.stride": "phaseShort.stride", "phase.main": "phaseShort.main", "phase.battle": "phaseShort.battle", "phase.end": "phaseShort.end",
 };
 
-// Left edge of the screen: the turn's phases top to bottom (the current one a chip, blue on our turn, red on the opponent's;
-// the guard step shown inside Battle), the game's menu at the bottom. Folded it shows short names and icons; the toggle at the top
-// unfolds it over the board with full names. START shows only while the game is being set up.
+// Left edge of the screen: the turn's phases top to bottom (the current one a chip, blue on our turn, red on the opponent's),
+// the game's menu at the bottom. Folded it shows short names and icons; the toggle at the top unfolds it over the board with full names. START shows only while the game is being set up.
 // turn: whose turn it is, seen from this screen (bottom = "me"); unset before the game starts
 export function Rail({ s, turn, items }: { s: GameState; turn?: "me" | "bot"; items: MenuItem[] }) {
   const t = useT();
@@ -37,7 +36,6 @@ export function Rail({ s, turn, items }: { s: GameState; turn?: "me" | "bot"; it
           <li key={ph.label} className={`ph ${i === current ? `on ${turn}` : i < current ? "past" : ""}`} title={t(ph.label)}>
             <span className="short">{t(SHORT[ph.label]!)}</span>
             <span className="name">{t(ph.label)}</span>
-            {i === current && s.step === "guard" && <span className="sub">{t("phase.guard")}</span>}
           </li>
         ))}
       </ol>

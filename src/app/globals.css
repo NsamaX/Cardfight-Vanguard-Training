@@ -47,7 +47,6 @@ button { font: inherit; color: inherit; }
 .rail .ph.on { color: var(--inv); background: var(--ink); }
 .rail .ph.on.me { background: var(--guard); }
 .rail .ph.on.bot { background: var(--bad); color: #fff; }
-.rail .ph .sub { font-size: 8.5px; letter-spacing: .08em; }
 .rail-items { flex: none; display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
 
 /* Undo / redo (or a replay's controls) in the board's top-left corner */
