@@ -11,7 +11,7 @@ button { font: inherit; color: inherit; }
 .app {
   /* Every card on the board is the same size: as tall as the height allows (two halves of two slot rows with labels, the bar,
      our hand, the opponent's half-size hand), and no wider than seven slots across the board */
-  --card-h: clamp(56px, min(calc((100dvh - 280px) / 5.5), calc((100vw - var(--rail-w) - var(--panel-w) - 2 * var(--board-edge) - 6 * var(--gap)) / 7 - 10px)), 128px);   /* dvh: the height a phone browser's toolbars leave */
+  --card-h: clamp(56px, min(calc((100dvh - 292px) / 5.5), calc((100vw - var(--rail-w) - var(--panel-w) - 2 * var(--board-edge) - 6 * var(--gap)) / 7 - 10px)), 128px);   /* dvh: the height a phone browser's toolbars leave */
   --card-w: calc(var(--card-h) * .6875);
   --gap: 8px;                            /* gap between card circles */
   --board-edge: 16px;                    /* board padding left and right */
@@ -327,8 +327,9 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .card .pw .cri { padding: 0 3px; border-radius: 2px; background: var(--hi); color: var(--inv); }
 
 
-/* Battle bar: the battle numbers with each side's cards beside them, the guard readout and the question, centered */
-.mid { position: relative; z-index: 2; grid-area: mid; min-height: 84px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 6px 0;
+/* Battle bar: the battle numbers with each side's cards beside them, the guard readout and the question, centered.
+   Its height is fixed: check cards and guardians, as big as on the board, overflow it up and down instead of growing it */
+.mid { position: relative; z-index: 2; grid-area: mid; height: 96px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; padding: 6px 0;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .readout { grid-column: 1 / -1; grid-row: 2; font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .12em; }
 .readout.safe { color: var(--guard); }
@@ -653,7 +654,7 @@ main > .tip-row { grid-area: tip; order: 0; margin: 4px 0 0; }
 .app.phone .pile-group:has(.zone-slot.source) { border: 1.5px solid var(--hi); }
 .app.phone .pile-group:has(.zone-slot.active) { border: 1.5px solid var(--act); box-shadow: 0 0 8px var(--act); }
 /* battle bar: the phase dots, the numbers, the question */
-.app.phone .mid { --card-h: 44px; --card-w: calc(44px * .6875); min-height: 0; padding: 6px 4px; gap: 4px; }
+.app.phone .mid { --card-h: 44px; --card-w: calc(44px * .6875); height: 112px; grid-template-rows: auto minmax(0, 1fr); padding: 6px 4px; gap: 4px; }
 .phase-dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
 .phase-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .phase-dots i.past { background: var(--mute); }
