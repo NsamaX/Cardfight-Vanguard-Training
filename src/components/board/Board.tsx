@@ -174,15 +174,11 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const guardNow = board.guarding && !board.botTurn && !view && s.awaiting?.kind === "guard" && mode?.kind !== "gguard";
   const tagsOf = (p: PlayerId) => {
     const out: Partial<Record<Circle, { text: string; kind: string }>> = {};
-    const b = s.battle;
     for (const [c, u] of Object.entries(s.players[p].circles) as [Circle, GameState["players"]["me"]["circles"]["vc"]][]) {
       if (!u) continue;
       const light = board.lightOf(u.uid), moved = board.latest.find((m) => m.uid === u.uid);
       const tag = (key: MsgKey, kind: string) => { out[c] = { text: t(key), kind }; };
       if (light === "active") tag("tag.resolving", "active");
-      else if (b && p === s.turnPlayer && b.attacker === c) tag("tag.attacking", "atk");
-      else if (b && p === s.turnPlayer && b.booster === c) tag("tag.boosting", "atk");
-      else if (b && p !== s.turnPlayer && b.target === c) tag("tag.target", "atk");
       else if (guardNow && p === actor && (c === "front_left" || c === "front_right") && canIntercept(db[u.key], u)) tag("tag.intercept", board.interceptPicks.includes(c) ? "guard" : "can");
       else if (light === "source") tag(board.actUids.includes(u.uid) ? "tag.act" : "tag.waiting", "source");
       else if (moved) tag(moved.to === "VC" ? "tag.justRode" : "tag.justCalled", "latest");

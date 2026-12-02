@@ -223,10 +223,10 @@ describe("board", () => {
     expect(primary().textContent).toBe("Guard");
     expect(primary().disabled).toBe(true);
     expect(host.querySelector(".dock .dock-slot:not(.primary)")!.textContent).toBe("Don't guard");
-    // each unit's part in the battle as a word above its circle; the front-row rear-guard can intercept
+    // the front-row rear-guard that can intercept says so above its circle
     const tags = (side: 0 | 1) => [...host.querySelectorAll(".half")[side].querySelectorAll(".tag-word")].map((x) => x.textContent);
-    expect(tags(0)).toEqual(["ATTACKING"]);
-    expect(tags(1).sort()).toEqual(["INTERCEPT", "TARGET"]);
+    expect(tags(0)).toEqual([]);                                   // the attack's red marks need no words
+    expect(tags(1)).toEqual(["INTERCEPT"]);
     expect(slots(1)[0].classList).toContain("can");
     expect(handCard("me", db[BONE].name)!.querySelector(".shield-tag")!.textContent).toBe(fmt(shieldOf(db, me.hand[0])));
     rawClick(handCard("me", db[BONE].name));
