@@ -115,6 +115,7 @@ Read only what the task needs. Large files: grep or read one section, not the wh
 | [.claude/tools.md](.claude/tools.md) | Testing cards, playing online, finding combos |
 | [.claude/content.md](.claude/content.md) | Adding or editing card, deck or sleeve files |
 | [.claude/architecture.md](.claude/architecture.md) | Online play or the bot |
+| [.claude/audit.md](.claude/audit.md) | Bringing a clan's cards to "every card plays as printed": steps, regression gate, done criteria |
 | `/add-card` skill | Adding a card or sleeve from an image |
 | [.temp/memory/project-roadmap.md](.temp/memory/project-roadmap.md) | Picking the next task |
 | [.temp/memory/board-redesign.md](.temp/memory/board-redesign.md), [target-devices.md](.temp/memory/target-devices.md) | Any UI or layout change |

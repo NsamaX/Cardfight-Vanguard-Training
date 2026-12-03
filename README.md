@@ -13,7 +13,9 @@ A web app for practicing Cardfight!! Vanguard (G era). Play a full game against 
 - **Bot Opponent**: Counts the triggers left in the deck, reads lethal across the turn, and guards by expected cost.
 - **Online Play**: Share a 6-digit room code with a friend; play again in the same room, and pick up where you left off after a reload.
 - **Replays**: Step through any game, change the speed, and continue playing from any step.
-- **Decks and Sleeves**: Build decks with the deck-building caps checked as you go, and pick sleeves for the main deck and the G zone.
+- **Decks, Cards and Sleeves**: Build decks with the deck-building caps checked as you go, edit cards (stats, text and ability code) in the card editor, and pick sleeves for the main deck and the G zone. Signed-in players get their own copy of the default cards and decks.
+- **Cards**: Granblue (169 cards) and Genesis, plus a few cards of other clans.
+- **Any Screen**: The board is laid out for laptops, tablets (upright or sideways) and phones.
 - **Languages**: English and Japanese.
 
 ## Installation
@@ -54,13 +56,13 @@ A web app for practicing Cardfight!! Vanguard (G era). Play a full game against 
 | Ride | Hand card → VC |
 | Stride | In the stride step: G zone → a G unit → hand cards to discard (total grade 3+) → **Stride** |
 | Call / move | Hand card → RC (main phase) / rear-guard → the other circle in its column |
-| Use an ability | Yellow-bordered card → **Yes** / **No** |
+| Use an ability | Yellow-bordered card → its menu → **Use**; an ability that triggered: **Yes** / **No** |
 | Attack | Your front-row unit (+ the grade 0–1 behind it to boost) → an opponent's front-row unit |
-| Guard | Hand cards → **Yes**. Intercept: a front-row grade 2. G guardian: G zone → G guardian → a Heal in hand → **Yes** |
-| Trigger | The trigger card on the battle bar → unit for Power+5000 → (Critical/Stand) unit for the second effect |
-| Undo / redo | Arrows on the left of the middle bar |
+| Guard | Hand cards → **Guard with n cards**, then **Done guarding**. Intercept: a front-row grade 2. G guardian: G zone → G guardian → a Heal in hand → **Yes** |
+| Trigger | The trigger card on the battle bar → unit for the Power → (Critical/Stand) unit for the second effect |
+| Undo / redo | **Undo** / **Redo** in the rail on the left, under the phases |
 
-The buttons at the bottom right open **Decks**, **Replays**, **Online** and **Settings** (language, bot level, first player, seed), and **Reset** starts a new game with the same decks.
+The rail on the left edge shows the phases, Undo / Redo and the menu: **Reset** (a new game with the same decks), **Decks**, **Replays**, **Online**, **Log**, **Settings** (language, bot, who goes first, seed) and **Colors** (what each mark color means). On phones the menu is the round button at the top right.
 
 ## Credits
 
