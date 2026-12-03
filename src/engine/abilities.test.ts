@@ -336,3 +336,26 @@ describe("a card that changes zone is a new card", () => {
     delete db[PLAIN];
   });
 });
+
+describe("Forerunner", () => {
+  // Our ride step on turn 3 with this grade 0 on VC; the rider is Negrobone (Granblue, grade 1)
+  function rideOver(starter: string) {
+    newGame();
+    const vc = inst(starter);
+    s.players.me.circles = { vc };
+    const rider = inst(K.bone);
+    s.players.me.hand.push(rider);
+    Object.assign(s, { turn: 3, turnPlayer: "me", phase: "ride", step: "ride" });
+    refreshAwaiting(s);
+    act("me", { type: "ride", uid: rider.uid });
+    return s.queue.some((e) => e.uid === vc.uid);
+  }
+
+  it("triggers when a unit of the same clan rides it", () => {
+    expect(rideOver("G-BT08/093EN")).toBe(true);   // Rookie Pirate, Gina (Granblue)
+  });
+
+  it("doesn't trigger when a unit of another clan rides it", () => {
+    expect(rideOver("G-BT14/071TH")).toBe(false);   // Regalia of Dawn, Daylight Angel (Genesis)
+  });
+});

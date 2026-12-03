@@ -115,7 +115,7 @@ export interface MoveEvent {
 export type TriggerEvent =
   | MoveEvent
   | { kind: "stride"; player: PlayerId; uid: string; key: string }
-  | { kind: "ridden-upon"; player: PlayerId; uid: string; riderKey: string }   // riderKey: the card that rode
+  | { kind: "ridden-upon"; player: PlayerId; uid: string; key: string; riderKey: string }   // key: the vanguard ridden upon; riderKey: the card that rode
   | { kind: "legion"; player: PlayerId; uid: string }   // uid = the vanguard that Legioned
   | { kind: "attack"; player: PlayerId; uid: string; circle: Circle; target: Circle }
   | { kind: "boost"; player: PlayerId; uid: string; key: string; boostedUid: string; boostedKey: string; boostedCircle: Circle }   // uid = the booster

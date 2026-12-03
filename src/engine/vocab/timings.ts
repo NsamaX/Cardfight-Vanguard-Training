@@ -71,8 +71,10 @@ export const TIMINGS: Record<string, TimingSpec> = {
   },
   "turn-end": { forms: ["turn-end"], text: "The end of the turn", matches: (e) => e.kind === "turn-end" },
   "ridden-upon": {
-    forms: ["ridden-upon(self)", "ridden-upon(self, by={filter})"], text: "This vanguard is ridden upon (by= the card that rides it)",
-    matches: (e, c, uid, _o, db) => e.kind === "ridden-upon" && e.uid === uid && (!c.named.by || cardMatches(db[e.riderKey], c.named.by, { db })),
+    forms: ["ridden-upon(self)", "ridden-upon(self, by={filter})", "ridden-upon(self, by=same-clan)"],
+    text: "This vanguard is ridden upon (by= the card that rides it; same-clan: a card of this card's clan, as Forerunner needs)",
+    matches: (e, c, uid, _o, db) => e.kind === "ridden-upon" && e.uid === uid && (!c.named.by
+      || (c.named.by === "same-clan" ? db[e.riderKey].clan === db[e.key].clan : cardMatches(db[e.riderKey], c.named.by, { db }))),
   },
   attack: {
     forms: ["attack(self)", "attack(self, target=VC)", "attack(own-VC)"], text: "This unit (or our vanguard) attacks",

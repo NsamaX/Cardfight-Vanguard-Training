@@ -11,7 +11,7 @@ race: "Vampire"
 clan: "Granblue"
 abilities:
   - kind: "AUTO"
-    timing: "ridden-upon(self)"
+    timing: "ridden-upon(self, by=same-clan)"
     effect: ["call(self→RC)"]
   - kind: "AUTO"
     zone: "drop"
