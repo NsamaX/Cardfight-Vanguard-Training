@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameState } from "../../engine/types";
 import type { MsgKey } from "../../i18n/msg";
 import { useT } from "../../i18n/react";
@@ -15,7 +15,8 @@ const SHORT: Partial<Record<MsgKey, MsgKey>> = {
 // Left edge of the screen: the turn's phases top to bottom (the current one a chip, blue on our turn, red on the opponent's),
 // Undo / Redo right under the phases, the game's menu at the bottom. Folded it shows short names and icons; the toggle at the top unfolds it over the board with full names. START shows only while the game is being set up.
 // turn: whose turn it is, seen from this screen (bottom = "me"); unset before the game starts
-export function Rail({ s, turn, history = [], items }: { s: GameState; turn?: "me" | "bot"; history?: MenuItem[]; items: MenuItem[] }) {
+// extra: shown above the items while unfolded (phones: a replay's controls)
+export function Rail({ s, turn, history = [], items, extra }: { s: GameState; turn?: "me" | "bot"; history?: MenuItem[]; items: MenuItem[]; extra?: ReactNode }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLElement>(null);
@@ -46,7 +47,7 @@ export function Rail({ s, turn, history = [], items }: { s: GameState; turn?: "m
         ))}
       </ol>
       {history.length > 0 && <div className="rail-history">{history.map(button)}</div>}
-      <div className="rail-items" role="menu">{items.map(button)}</div>
+      <div className="rail-items" role="menu">{open && extra}{items.map(button)}</div>
     </nav>
   );
 }

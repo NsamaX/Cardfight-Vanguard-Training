@@ -16,6 +16,7 @@ export function DeckView({ deck, current, onBack, onEdit, onUse, removeLabel, on
   onRemove: () => void;
 }) {
   const errors = validateDeck(deck);
+  const shown = errors.filter((e) => e.key !== "deck.err.mainSize");   // a wrong main deck size shows as its count in red
   const t = useT();
   const show = useContext(CardHover);
   // The main deck is sorted by grade, the G zone keeps its dragged order
@@ -30,8 +31,8 @@ export function DeckView({ deck, current, onBack, onEdit, onUse, removeLabel, on
     <div className="deck-view">
       <div className="collection-bar">
         <span className="deck-view-name">{deck.name}</span>
-        <span className="mono">{countCards(deck.main)}/{MAIN_SIZE} · G {countCards(deck.g_zone)}/{G_ZONE_SIZE}</span>
-        {errors[0] && <span className="err">{t(errors[0])}</span>}
+        <span className="mono"><span className={countCards(deck.main) !== MAIN_SIZE ? "err" : undefined}>{countCards(deck.main)}/{MAIN_SIZE}</span> · G {countCards(deck.g_zone)}/{G_ZONE_SIZE}</span>
+        {shown[0] && <span className="err">{t(shown[0])}</span>}
         <div className="deck-actions">
           <button className="btn" onClick={onBack}>{t("deck.back")}</button>
           {removeLabel && <button className="btn" onClick={onRemove}>{removeLabel}</button>}

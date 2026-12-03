@@ -128,7 +128,7 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
     .filter((c) => filter === "All" || (filter === "G" ? c.type.startsWith("g-") : !c.type.startsWith("g-") && c.grade === Number(filter)))
     .filter((c) => !query || c.name.includes(query))
     .sort((a, b) => byGradeThenName(a.key, b.key));
-  const errors = validateDeck(deck);
+  const errors = validateDeck(deck).filter((e) => e.key !== "deck.err.mainSize");
   const triggers = Object.entries(deck.main).reduce((n, [k, v]) => n + (db[k].type === "trigger" ? v : 0), 0);
 
   // The main deck is sorted by grade, the G zone keeps the order dragged on the board
@@ -225,7 +225,8 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
         </div>
       </div>
       <div className="deck-foot">
-        <span className="mono count">{t("deck.builderCount", { main: countCards(deck.main), mainMax: MAIN_SIZE, trig: triggers, g: countCards(deck.g_zone), gMax: G_ZONE_SIZE })}</span>
+        {/* a main deck short of or over 50 shows as its count in red */}
+        <span className="mono count"><span className={countCards(deck.main) !== MAIN_SIZE ? "err" : undefined}>{t("deck.builderMain", { main: countCards(deck.main), mainMax: MAIN_SIZE })}</span>{t("deck.builderRest", { trig: triggers, g: countCards(deck.g_zone), gMax: G_ZONE_SIZE })}</span>
         {errors[0] && <span className="err">{t(errors[0])}</span>}
         <div className="deck-actions">
           {onDelete && <button className="btn delete" onClick={() => setConfirmDelete(true)}>{t("deck.delete")}</button>}

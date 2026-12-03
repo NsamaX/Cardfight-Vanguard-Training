@@ -19,7 +19,7 @@ interface Props {
   guardCircles: Circle[];                 // rear-guards chosen to intercept (blue border)
   canCircles: Circle[];                   // rear-guards that can intercept now (green dashed)
   latestCircles: Circle[];                // the opponent's latest move (white border)
-  tags: Partial<Record<Circle, { text: string; kind: string }>>;   // a word above the circle saying what the unit is doing
+  tags: Partial<Record<Circle, { text: string; kind: string; uid: string; brief?: boolean }>>;   // a word above the circle saying what the unit is doing
   bonus: Partial<Record<Circle, number>>; // Power from the selected boost (shown in advance)
   isTarget: (c: Circle) => boolean;
   onCircle: (c: Circle) => void;
@@ -43,7 +43,7 @@ export function FieldSide({ p, ps, piles, selUid, pickedCircle, lightOf, soulLig
         return (
           <div key={c} className="cell" style={{ gridArea: c }}>
             <div className="cell-label tags">
-              {tags[c] && <span className={`tag-word ${tags[c]!.kind}`}>{tags[c]!.text}</span>}
+              {tags[c] && <span key={tags[c]!.uid + tags[c]!.text} className={`tag-word ${tags[c]!.kind} ${tags[c]!.brief ? "brief" : ""}`}>{tags[c]!.text}</span>}
               {(c === "vc" || soul > 0) && (
                 <button className={`pill soul-count ${c === "vc" ? soulLight ?? "" : ""}`} onClick={() => onPile(c === "vc" ? "soul" : "rcSoul", c === "vc" ? undefined : c)}>{t("badge.soul")} {soul}</button>
               )}

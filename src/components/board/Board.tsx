@@ -173,18 +173,19 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     [`--sleeve-${pos(p)}`, publicUrl(decks[p].sleeve ?? DEFAULT_SLEEVES[pos(p)].sleeve)], [`--g-sleeve-${pos(p)}`, publicUrl(decks[p].g_sleeve ?? DEFAULT_SLEEVES[pos(p)].g_sleeve)],
   ]).filter(([, u]) => u).map(([k, u]) => [k, `url(${u})`])) as CSSProperties;
 
-  // What each unit is doing now, as a word above its circle (the color says it too; the word helps where colors are hard to tell apart)
+  // What each unit is doing now, as a word above its circle (the color says it too; the word helps where colors are hard to tell apart).
+  // brief: news (just rode / called, has an ACT) fades after a moment; what still waits on the player stays
   const guardNow = board.guarding && !board.botTurn && !view && s.awaiting?.kind === "guard" && mode?.kind !== "gguard";
   const tagsOf = (p: PlayerId) => {
-    const out: Partial<Record<Circle, { text: string; kind: string }>> = {};
+    const out: Partial<Record<Circle, { text: string; kind: string; uid: string; brief?: boolean }>> = {};
     for (const [c, u] of Object.entries(s.players[p].circles) as [Circle, GameState["players"]["me"]["circles"]["vc"]][]) {
       if (!u) continue;
       const light = board.lightOf(u.uid), moved = board.latest.find((m) => m.uid === u.uid);
-      const tag = (key: MsgKey, kind: string) => { out[c] = { text: t(key), kind }; };
+      const tag = (key: MsgKey, kind: string, brief = false) => { out[c] = { text: t(key), kind, uid: u.uid, brief }; };
       if (light === "active") tag("tag.resolving", "active");
       else if (guardNow && p === actor && (c === "front_left" || c === "front_right") && c !== s.battle?.target && canIntercept(db[u.key], u)) tag("tag.intercept", board.interceptPicks.includes(c) ? "guard" : "can");
-      else if (light === "source") tag(board.actUids.includes(u.uid) ? "tag.act" : "tag.waiting", "source");
-      else if (moved) tag(moved.to === "VC" ? "tag.justRode" : "tag.justCalled", "latest");
+      else if (light === "source") { if (board.actUids.includes(u.uid)) tag("tag.act", "source", true); else tag("tag.waiting", "source"); }
+      else if (moved) tag(moved.to === "VC" ? "tag.justRode" : "tag.justCalled", "latest", true);
     }
     return out;
   };
@@ -223,7 +224,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
-  // Undo/redo in the rail under the phases (a replay's controls sit at the right end of the battle bar instead); phones have none
+  // Undo/redo in the rail under the phases (a replay's controls sit at the right end of the battle bar instead, on phones in the menu); phones have none
   const undoable = started && !deckOpen && !view && !online;
   const railHistory: MenuItem[] = undoable && screen !== "phone" ? [
     { icon: "undo", label: t("btn.undo"), onClick: () => board.undo?.(), disabled: !board.undo },
@@ -270,7 +271,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
       {t(guardStep && s.players[s.awaiting!.player].guardian.length ? "next.guardDone" : next ?? "btn.next")}
     </button>
   );
-  let primary: ReactNode, secondary: ReactNode, more: ReactNode;
+  let primary: ReactNode, secondary: ReactNode, more: ReactNode, row: ReactNode[] | undefined;
   const q = started && !deckOpen && !board.mulligan ? question : undefined;
   if (view) primary = view.action;
   else if (online && winner && !online.abandoned) primary = <button className="btn primary" disabled={online.ready[online.seat]} onClick={online.onReady}>{t("btn.ready")}</button>;
@@ -279,9 +280,13 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   else if (q?.buttons.length) {
     const btn = (b: QuestionButton, i: number, cls = "") => <button key={i} className={`btn ${cls}`} disabled={b.disabled} onClick={b.onClick} title={b.title ?? label(b.label)}>{label(b.label)}</button>;
     const yes = q.buttons.filter((b) => !declines(b)), no = q.buttons.filter(declines);
-    if (yes.length > 1) more = yes.map((b, i) => btn(b, i));   // several choices (abilities, options): a column above the dock
+    // Two answers and nothing to decline take the dock's two buttons (CC or SC; +1 or put them into the drop).
+    // Phones: more choices, up to four answers in all, share the bottom bar side by side, the decline first
+    if (yes.length === 2 && !no.length && !guardStep) { secondary = btn(yes[0], 0); primary = btn(yes[1], 1); }
+    else if (yes.length > 1 && yes.length + no.length <= 4 && !guardStep && screen === "phone") row = [...no.slice(0, 1), ...yes].map((b, i) => btn(b, i));
+    else if (yes.length > 1) more = yes.map((b, i) => btn(b, i));   // several choices (abilities, options): a column above the dock
     else if (yes.length) primary = btn(yes[0], 0, "primary");
-    if (no.length) secondary = btn(no[0], 0);
+    if (no.length && !row) secondary = btn(no[0], 0);
     if (guardStep && !no.length) secondary = nextBtn;
   } else if (guardStep) {
     primary = <button className="btn primary" disabled>{t("btn.guard")}</button>;
@@ -293,13 +298,15 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const dock = !deckOpen && (
     <div className="dock">
       {more && <div className="dock-more">{more}</div>}
-      <div className="dock-slot">{secondary}</div>
-      <div className="dock-slot primary">{primary}</div>
+      {row ? row.map((b, i) => <div key={i} className="dock-slot">{b}</div>) : <>
+        <div className="dock-slot">{secondary}</div>
+        <div className="dock-slot primary">{primary}</div>
+      </>}
     </div>
   );
   return (
     <div className={`app ${screen}`}>
-      <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} history={railHistory} items={menuItems} />
+      <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} history={railHistory} items={menuItems} extra={view && screen === "phone" && <div className="replay-foot">{view.foot}</div>} />
       <CardHover.Provider value={board.setHover}>
       <main ref={mainRef} style={sleeveVars} className={[started && `turn-${pos(s.turnPlayer)}`, deckOpen && "decks"].filter(Boolean).join(" ") || undefined}>
         {hand(other(bottom))}
@@ -334,7 +341,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} away={screen === "phone" && !online && p !== deckSide} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)}
           otherEditing={editing[p === "me" ? "bot" : "me"]} onEditingChange={(on) => setEditing((e) => ({ ...e, [p]: on }))} />)}</CardHover.Provider>}
         <div className={`mid ${view ? "replaying" : ""}`}>
-          {view && <div className="mid-replay replay-foot">{view.foot}</div>}
+          {view && screen !== "phone" && <div className="mid-replay replay-foot">{view.foot}</div>}
           {/* Far left: undo/redo | middle: attacker (power + drive check) | question or step text, plus Start/mulligan/swap | defender (power + guard cards) | far right: answer and phase buttons */}
           <div className="mid-main">
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
@@ -362,7 +369,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {showLog && (
           <div className="veil sheet" onClick={() => setShowLog(false)}>
             <div className="dialog sheet-box log-sheet" onClick={(e) => e.stopPropagation()}>
-              <div className="dialog-head"><span>{t("tab.log")}</span><button className="btn" onClick={() => setShowLog(false)}>{t("btn.close")}</button></div>
+              <div className="dialog-head"><span>{t("tab.log")}</span><button className="btn" onClick={() => setShowLog(false)} aria-label={t("btn.close")}>×</button></div>
               <LogPanel log={board.log} bottom={bottom} onInspect={(uid) => { setShowLog(false); setPeek(uid); }} />
             </div>
           </div>

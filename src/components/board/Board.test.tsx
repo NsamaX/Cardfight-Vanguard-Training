@@ -476,7 +476,7 @@ describe("board", () => {
     expect(primary().disabled).toBe(true);
     expect(host.querySelector(".dock .dock-slot:not(.primary)")!.textContent).toBe("Choose none");
     rawClick(panel()!.querySelector(".choice-card:not(.off) .card"));
-    expect(primary().textContent).toBe(`Choose ${db[GUN].name}`);
+    expect(primary().textContent).toBe("Choose");
     expect(primary().disabled).toBe(false);
     rawClick(button("Hide"));
     expect(panel()).toBeNull();

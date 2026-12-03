@@ -59,6 +59,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   const [trigArmed, setTrigArmed] = useState(false);    // the trigger card was clicked; the cursor shows what it will give
   const [staged, setStaged] = useState(false);          // showing cards returning to the deck before the redraw, or revealed cards: undo/redo disabled
   const [reveal, setReveal] = useState<{ player: PlayerId; cards: CardInstance[]; drive: CardInstance[] }>();   // cards shown in the middle of the board / drive check cards on the battle bar
+  const [millN, setMillN] = useState(0);                // "up to n" cards from the deck to the drop: how many pressed so far
   const [choiceMin, setChoiceMin] = useState(false);    // card choice dialog minimized to look at the board
 
   const [desync, setDesync] = useState(false);
@@ -305,6 +306,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     setSel(null);
     setMode(null);
     setChoicePicks([]);
+    setMillN(0);
     setTrigArmed(false);
     setChoiceMin(false);
     setHover(undefined);
@@ -493,10 +495,11 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     return rows.length ? { uid, card, rows, close: () => setMenu(undefined) } : undefined;
   }
 
-  // First question of an ability just opened by clicking: the decline/skip button becomes Cancel
+  // First question of an ability just opened by clicking: the decline/skip button becomes Cancel.
+  // Picking one of the ability's effects needs no Cancel: opening the ability already said to use it (two buttons at most)
   function question(): { prompt?: Msg; buttons: QuestionButton[] } | undefined {
     const q = baseQuestion();
-    if (!opened || !s.resolving || !choice) return q;
+    if (!opened || !s.resolving || !choice || choice.kind === "option") return q;
     const cancel = { label: msg("btn.cancel"), onClick: cancelOpened };
     const keep = (q?.buttons ?? []).filter((b) => typeof b.label === "string" || !["btn.no", "btn.none", "btn.chooseNone"].includes(b.label.key));
     return { prompt: q?.prompt ?? s.awaiting?.prompt, buttons: [...keep, cancel] };
@@ -536,12 +539,11 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
       return { buttons: ok ? [{ label: yes, onClick: () => act({ type: "select-target", uids: choicePicks }) }] : [] };
     }
     if (choice?.kind === "cards" && choiceMin) return { prompt: s.awaiting?.prompt, buttons: [{ label: msg("btn.showChoices"), onClick: () => setChoiceMin(false) }] };
-    // Cards to choose in the choice panel: the primary names the card picked (or how many); choosing none is the other answer
+    // Cards to choose in the choice panel: the primary chooses the cards picked; choosing none is the other answer
     if (choice?.kind === "cards" && (!choice.by || choice.by === actor)) {
       const ok = choicePicks.length >= choice.min && choicePicks.length <= choice.max && choicePicks.length > 0;
-      const one = choicePicks.length === 1 ? findCard(s, choicePicks[0]) : undefined;
       return { prompt: s.awaiting?.prompt, buttons: [
-        { label: one ? msg("btn.chooseCard", { card: db[one.inst.key].name }) : choicePicks.length ? msg("btn.chooseN", { n: choicePicks.length }) : msg("btn.choose"), disabled: !ok,
+        { label: msg("btn.choose"), disabled: !ok,
           onClick: () => act({ type: "select-target", uids: choicePicks }) },
         ...(choice.min === 0 ? [{ label: msg("btn.chooseNone"), onClick: () => act({ type: "select-target", uids: [] }) }] : []),
       ] };
@@ -549,6 +551,14 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     const prompt = s.awaiting?.prompt;
     if (choice?.kind === "circle") return { prompt, buttons: [{ label: msg("btn.none"), onClick: () => act({ type: "select-target", uids: [] }) }] };
     if (choice?.kind === "yesno") return { prompt, buttons: [{ label: yes, onClick: () => act({ type: "choose", option: "yes" }) }, { label: no, onClick: () => act({ type: "choose", option: "no" }) }] };
+    // Up to n cards into the drop: one button adds a card each press (up to n), the other puts that many
+    if (choice?.kind === "option" && choice.prompt.key === "choice.millUpTo") {
+      const most = Math.max(...choice.options.map(Number));
+      return { prompt, buttons: [
+        { label: msg("btn.millMore", { n: millN, most }), disabled: millN >= most, onClick: () => setMillN(millN + 1) },
+        { label: msg("btn.millN", { n: millN }), onClick: () => act({ type: "choose", option: String(millN) }) },
+      ] };
+    }
     if (choice?.kind === "option") return { prompt, buttons: choice.options.map((o) => ({ label: o, onClick: () => act({ type: "choose", option: o }) })) };
   }
 

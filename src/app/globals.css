@@ -339,7 +339,7 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .foot { --dock-w: 216px; grid-area: mhand; display: grid; grid-template-columns: var(--dock-w) minmax(0, 1fr) var(--dock-w); column-gap: 16px; align-items: end; min-width: 0; }
 .foot > .hand { grid-column: 2; }
 .dock { grid-column: 3; position: relative; z-index: 4; display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
-.dock-slot { height: 44px; display: flex; }
+.dock-slot { min-width: 0; height: 44px; display: flex; }
 .dock-slot.primary { height: 48px; }
 .dock-slot:empty { border: 1px dashed var(--line); border-radius: 8px; }
 .dock-slot .btn { flex: 1; height: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; border-radius: 8px; font-size: 14px; }
@@ -373,6 +373,8 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .tag-word.guard { color: var(--guard); }
 .tag-word.source { color: var(--hi); }
 .tag-word.latest { color: var(--ink); }
+.tag-word.brief { animation: tag-brief 1.8s forwards; }
+@keyframes tag-brief { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 .slot.latest { border: 2px solid var(--ink); }
 /* A small sample of a mark, inside the question and the tips */
 .swatch { display: inline-block; flex: none; width: 18px; height: 12px; margin: 0 4px; border-radius: 3px; vertical-align: -1px; border: 1.5px solid var(--ink); }
@@ -623,8 +625,17 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 .app.phone .rail-toggle { margin: 0; width: 44px; height: 44px; padding: 0; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); }
 .app.phone .rail .ico-wide { display: none; }
 .app.phone .rail .ico-phone { display: contents; }
-.app.phone .rail.open { width: 240px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
-.app.phone .rail.open .rail-items { display: flex; border-top: none; padding: 0; }
+/* unfolded: the items drop down under the button, against the right edge; the button stays where it is */
+.app.phone .rail.open { width: auto; box-shadow: none; }
+.app.phone .rail.open .rail-items { position: absolute; top: calc(100% + 6px); right: 0; width: 240px; max-height: calc(100dvh - 64px); overflow-y: auto; display: flex; margin: 0; padding: 8px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
+/* a replay's controls at the top of the menu, four to a row */
+.app.phone .rail-items .replay-foot { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.app.phone .rail-items .replay-bar { flex-wrap: wrap; }
+.app.phone .rail-items .replay-bar > * { flex: 1 0 calc(25% - 4px); height: 40px; }
+/* the steps on the first row, play beside the speed on the second */
+.app.phone .rail-items .replay-bar > :nth-child(3) { order: 1; }
+.app.phone .rail-items .replay-bar > :nth-child(n + 6) { order: 2; }
 /* the bot's "thinking" label would cover the phases and the opponent's piles; the battle bar already says whose move it is */
 .app.phone .bot-thinking { display: none; }
 /* Decks: one side at a time over the whole board, picked in a bar along the top (clear of the menu button) with Swap beside it */
@@ -690,7 +701,7 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 .app.phone .pile-group:has(.zone-slot.source) { border: 1.5px solid var(--hi); }
 .app.phone .pile-group:has(.zone-slot.active) { border: 1.5px solid var(--act); box-shadow: 0 0 8px var(--act); }
 /* battle bar: the phase dots, the numbers, the question */
-.app.phone .mid { --card-h: var(--ph); --card-w: calc(var(--ph) * .6875); height: 92px; grid-template-rows: auto minmax(0, 1fr); padding: 6px 4px; gap: 4px; }
+.app.phone .mid { --card-h: var(--ph); --card-w: calc(var(--ph) * .6875); height: 92px; padding: 6px 4px; }
 .phase-dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
 .phase-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .phase-dots i.past { background: var(--mute); }
@@ -721,9 +732,10 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 /* a card's abilities and an ability's choices come up as sheets above the bottom bar */
 .app.phone .card-menu { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 76px; width: auto; transform: none; border-radius: 16px 16px 0 0; }
 .app.phone .choice-panel { position: fixed; left: 0; right: 0; bottom: 76px; max-height: 72dvh; margin: 0; border-radius: 16px 16px 0 0; }
-/* phones: the replay's buttons take the phase dots' row; the step counter is left out for room */
-.app.phone .mid-replay { position: static; transform: none; width: auto; }
-.app.phone .mid-replay .replay-status { display: none; }
+/* cards an ability reveals: over the battle bar, where its question is */
+.app.phone .reveal { grid-area: mid; }
+/* the G zone's dashed green frame already says a G guardian can be called */
+.app.phone .pile-group .tag-word { display: none; }
 .app.phone .modal { width: calc(5 * var(--card-w) + 4 * 6px + 32px); }
 .app.phone .veil { --card-w: min(88px, (100vw - 24px - 32px - 4 * 6px) / 5); --card-h: calc(var(--card-w) / .6875); }
 .app.phone .modal .mb { grid-template-columns: repeat(5, minmax(0, 1fr)); }

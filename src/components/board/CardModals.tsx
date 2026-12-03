@@ -57,6 +57,7 @@ export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId
 
 // Dialog for viewing cards in a zone (click a G zone card to stride/call a G guardian), ordered from the top card
 // The deck can be viewed while watching a replay, and both decks before Start (sorted by grade like the deck screen, not revealing the draw order)
+// Damage: the face-down (Counter Blasted) cards are dimmed
 // The G zone shows only face-down cards (played ones are already shown face up next to the G zone), in deck order; drag a card onto another to reorder (onMoveG saves it to the deck)
 // opponent: the other player's side online, whose face-down G zone this player may not look at
 export function PileModal({ board, started, decks, onMoveG, opponent }: { board: BoardModel; started: boolean; decks: Record<PlayerId, Deck>; onMoveG?: (p: PlayerId, from: string, to: string) => void; opponent?: PlayerId }) {
@@ -79,7 +80,7 @@ export function PileModal({ board, started, decks, onMoveG, opponent }: { board:
     <Modal title={t("modal.pile", { zone: { key: `pile.${pile.zone}` }, n: list.length })} onClose={close}>
       {pile.zone === "deck" && !board.readOnly && !preview ? <span className="mute">{t("modal.deckHidden")}</span>
         : pile.zone === "gZone" && pile.player === opponent ? <span className="mute">{t("modal.gZoneHidden")}</span> : list.map((c) => (
-        <ModalCard key={c.uid} inst={c} light={board.lightOf(c.uid)} onClick={() => clickPileCard(pile.player, pile.zone, c)} onDrop={drop?.(c.key)} />
+        <ModalCard key={c.uid} inst={c} light={board.lightOf(c.uid)} dim={pile.zone === "damage" && !c.faceUp} onClick={() => clickPileCard(pile.player, pile.zone, c)} onDrop={drop?.(c.key)} />
       ))}
     </Modal>
   );
