@@ -85,6 +85,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const closeDialogs = () => { setShowSettings(false); setShowLog(false); setShowColors(false); setShowOnline(false); setShowReplays(false); };
   const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick: () => { closeDialogs(); onClick(); }, alert });
   const [showColors, setShowColors] = useState(false);
+  const [deckSide, setDeckSide] = useState<PlayerId>("me");   // phones: the side whose deck panel is shown
   const settingsItem = item("settings", "btn.settings", () => setShowSettings(true));
   const colorsItem = item("colors", "btn.colors", () => setShowColors(true));
   const logItem = narrow ? [item("log", "tab.log", () => setShowLog(true))] : [];
@@ -247,6 +248,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   function sel_hand() { const f = board.selUid ? findCard(s, board.selUid) : undefined; return f && !f.circle && f.player === actor; }
   const target = s.battle && s.players[defender].circles[s.battle.target];
   const prompt = !started || deckOpen ? undefined
+    : board.mulligan ? t("prompt.mulligan")
     : question?.prompt && !board.mulligan ? `${resolving ? "[[active]] " : ""}${t(question.prompt)}`
     : !ours ? (board.botTurn && !s.winner ? t("ui.oppPhase", { phase: t(PHASES[phaseIndex(s)]?.label ?? "phase.main") }) : undefined)
     : selCard && s.phase === "main" ? t("ui.placeCard", { card: selCard })
@@ -299,10 +301,10 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     <div className={`app ${screen}`}>
       <Rail s={s} turn={started ? pos(s.turnPlayer) : undefined} history={railHistory} items={menuItems} />
       <CardHover.Provider value={board.setHover}>
-      <main ref={mainRef} style={sleeveVars} className={started ? `turn-${pos(s.turnPlayer)}` : undefined}>
+      <main ref={mainRef} style={sleeveVars} className={[started && `turn-${pos(s.turnPlayer)}`, deckOpen && "decks"].filter(Boolean).join(" ") || undefined}>
         {hand(other(bottom))}
         {side(other(bottom))}
-        {started && !deckOpen && board.botTurn && !online && <span className="thinking">{t("ui.botThinking")}</span>}
+        {started && !deckOpen && board.botTurn && !online && <span className="thinking bot-thinking">{t("ui.botThinking")}</span>}
         {online && !deckOpen && <OnlineStatus online={online} desync={board.desync} waiting={board.botTurn} between={!started || !!winner} />}
         {board.shownAbility && !board.reveal?.cards.length && (
           <div className={`ability-shown ${pos(other(bottom))}`} key={board.shownAbility.inst.uid + board.shownAbility.tag}>
@@ -319,7 +321,17 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
             {board.reveal.cards.map((c) => <CardView key={c.uid} inst={c} plain noRotate />)}
           </div>
         )}
-        {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)}
+        {deckOpen && screen === "phone" && !online && (
+          <div className="deck-switch">
+            {(["bot", "me"] as const).map((p) => (
+              <button key={p} className={`btn ${deckSide === p ? "on" : ""}`} onClick={() => setDeckSide(p)}>
+                <b>{t(p === "me" ? "deck.sideMe" : "deck.sideBot")}</b><span>{decks[p].name}</span>
+              </button>
+            ))}
+            <button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button>
+          </div>
+        )}
+        {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} away={screen === "phone" && !online && p !== deckSide} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)}
           otherEditing={editing[p === "me" ? "bot" : "me"]} onEditingChange={(on) => setEditing((e) => ({ ...e, [p]: on }))} />)}</CardHover.Provider>}
         <div className={`mid ${view ? "replaying" : ""}`}>
           {view && <div className="mid-replay replay-foot">{view.foot}</div>}

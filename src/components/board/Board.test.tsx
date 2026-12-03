@@ -117,7 +117,7 @@ describe("board", () => {
     click(handCard("me", db[GUN].name));
     expect(host.querySelector(".battle")!.textContent).toContain("No hit");
     click(button("End guard"));
-    expect(host.querySelector(".pip.up")).toBeNull();               // no damage taken
+    expect(host.querySelector(".half.me .damage .n")!.textContent).toBe("0");   // no damage taken
     expect(pill()).toContain("Waiting for bot");
     expect(host.querySelector(".log")!.textContent).toContain("No hit");
   });
@@ -149,7 +149,7 @@ describe("board", () => {
     expect(host.querySelector(".command")!.textContent).toContain("CRITICAL TRIGGER");
     click(slots(1)[1]);      // Power+5000
     click(slots(1)[1]);      // Critical+1
-    expect(host.querySelectorAll(".half")[0].querySelectorAll(".pip.up")).toHaveLength(2);
+    expect(host.querySelectorAll(".half")[0].querySelectorAll(".damage .side-card")).toHaveLength(2);
   });
 
   it.skip("clicks through the whole off-turn shot combo on screen", () => {
@@ -202,7 +202,7 @@ describe("board", () => {
     expect(slots(1)[0].textContent).toContain("Hollow");
     expect(slots(1)[1].querySelector(".card")!.getAttribute("title")).toBe(db[TOMMY].name);
     expect(host.querySelector(".half .damage")).toBeTruthy();
-    expect(host.querySelectorAll(".half")[1].querySelectorAll(".pip.up")).toHaveLength(2);
+    expect(host.querySelectorAll(".half")[1].querySelectorAll(".damage .side-card")).toHaveLength(2);
     expect(host.querySelector(".log")!.textContent).toContain("No hit");
     autoDecline = true;
   });
@@ -454,7 +454,7 @@ describe("board", () => {
     expect(host.querySelector(".tip-row")).toBeNull();
     expect(JSON.parse(localStorage.getItem("seen-tips")!)).toEqual(["can"]);
     rawClick(host.querySelector('.rail [aria-label="Colors"]'));
-    expect(host.querySelectorAll(".dialog.legend .legend-row")).toHaveLength(10);
+    expect(host.querySelectorAll(".dialog.legend .legend-row")).toHaveLength(9);
     localStorage.removeItem("seen-tips");
   });
 

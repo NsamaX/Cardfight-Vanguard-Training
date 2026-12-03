@@ -23,6 +23,14 @@ const SLEEVE_W = 440, SLEEVE_H = 640;
 // Creating, editing and deleting cards is switched off for now: + Create is off and the editor only shows the card
 const CARD_EDITING = false;
 
+function ListIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M5 4h9M5 8h9M5 12h9M2 4h.01M2 8h.01M2 12h.01" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function ExpandIcon({ collapse }: { collapse: boolean }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -51,6 +59,7 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
   const [deck, setDeck] = useState<Deck>(() => ({ ...initial, cover: initial.cover ?? coverCard(initial) ?? "" }));   // older decks: pin the automatic cover so adding a card doesn't replace it
   const [baseline] = useState(() => snapshot(deck));
   const [tab, setTab] = useState<"cards" | "sleeves">("cards");
+  const [listOpen, setListOpen] = useState(false);   // phones: the deck list slides over the cards and stays open while adding
   const [uploading, setUploading] = useState(false);
   const [emptied, setEmptied] = useState<SleeveSlot[]>([]);
   const [filter, setFilter] = useState<Filter>("All");
@@ -186,7 +195,11 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
           })}
         </div>}
       </div>
-      <div className="deck-side">
+      <button className={`btn list-btn ${listOpen ? "on" : ""}`} aria-pressed={listOpen} onClick={() => setListOpen(!listOpen)}
+        title={t(listOpen ? "deck.hideList" : "deck.showList")} aria-label={t(listOpen ? "deck.hideList" : "deck.showList")}>
+        <ListIcon /><span className="mono">{countCards(deck.main)}/{MAIN_SIZE}</span>
+      </button>
+      <div className={`deck-side ${listOpen ? "open" : ""}`}>
         <div className="deck-head">
           <input className="deck-title" value={deck.name} onChange={(e) => setDeck({ ...deck, name: e.target.value })} />
           <button className={`btn icon-btn expand-btn ${expanded ? "on" : ""}`} aria-pressed={expanded} disabled={!canExpand && !expanded} onClick={onToggleExpand}
@@ -210,14 +223,14 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
           {Object.keys(deck.g_zone).length > 0 && <div className="deck-sep">{t("deck.gZone")}</div>}
           {rows(deck.g_zone)}
         </div>
-        <div className="deck-foot">
-          <span className="mono count">{t("deck.builderCount", { main: countCards(deck.main), mainMax: MAIN_SIZE, trig: triggers, g: countCards(deck.g_zone), gMax: G_ZONE_SIZE })}</span>
-          {errors[0] && <span className="err">{t(errors[0])}</span>}
-          <div className="deck-actions">
-            {onDelete && <button className="btn delete" onClick={() => setConfirmDelete(true)}>{t("deck.delete")}</button>}
-            <button className="btn" onClick={onCancel}>{t("deck.cancel")}</button>
-            <button className="btn primary" disabled={countCards(deck.main) !== MAIN_SIZE || snapshot(deck) === baseline} onClick={() => onDone(deck)}>{t("deck.done")}</button>
-          </div>
+      </div>
+      <div className="deck-foot">
+        <span className="mono count">{t("deck.builderCount", { main: countCards(deck.main), mainMax: MAIN_SIZE, trig: triggers, g: countCards(deck.g_zone), gMax: G_ZONE_SIZE })}</span>
+        {errors[0] && <span className="err">{t(errors[0])}</span>}
+        <div className="deck-actions">
+          {onDelete && <button className="btn delete" onClick={() => setConfirmDelete(true)}>{t("deck.delete")}</button>}
+          <button className="btn" onClick={onCancel}>{t("deck.cancel")}</button>
+          <button className="btn primary" disabled={countCards(deck.main) !== MAIN_SIZE || snapshot(deck) === baseline} onClick={() => onDone(deck)}>{t("deck.done")}</button>
         </div>
       </div>
       {confirmDelete && onDelete && <DeleteDeckDialog name={initial.name} onDelete={onDelete} onClose={() => setConfirmDelete(false)} />}

@@ -60,17 +60,10 @@ export function PlayedG({ ps, gb, onInspect }: { ps: PlayerState; gb: number; on
   );
 }
 
-// Damage: the cards upright in a row (two slots wide), the newest nearest the field; the label shows one pip per damage (filled = face up,
-// can pay Counter Blast; outlined = face down) up to six
+// Damage: the cards upright in a row (two slots wide), the newest nearest the field
 export function DamageSlot({ ps, light, onOpen }: { ps: PlayerState; light: Light; onOpen: () => void }) {
-  const t = useT();
-  const pips = (
-    <span className="pips" aria-label={t("badge.cbReady", { n: ps.damage.filter((d) => d.faceUp).length })}>
-      {Array.from({ length: 6 }, (_, i) => <i key={i} className={`pip ${ps.damage[i] ? (ps.damage[i].faceUp ? "up" : "down") : ""}`} />)}
-    </span>
-  );
   return (
-    <PileCell zone="damage" name="badge.damage" count={ps.damage.length} marks={pips} light={light} slotClass="sideways damage" slotStyle={{ "--n": ps.damage.length } as React.CSSProperties} onOpen={onOpen}>
+    <PileCell zone="damage" name="badge.damage" count={ps.damage.length} light={light} slotClass="sideways damage" slotStyle={{ "--n": ps.damage.length } as React.CSSProperties} onOpen={onOpen}>
       {ps.damage.map((d, i) => <span key={d.uid} className="side-card" style={{ "--i": i } as React.CSSProperties}><CardView inst={d} noRotate plain /></span>)}
     </PileCell>
   );

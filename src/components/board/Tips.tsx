@@ -55,7 +55,6 @@ const LEGEND: { kind: string; name: MsgKey; text: MsgKey }[] = [
   { kind: "guard", name: "legend.guard", text: "legend.guardText" },
   { kind: "latest", name: "legend.latest", text: "legend.latestText" },
   { kind: "turn", name: "legend.turn", text: "legend.turnText" },
-  { kind: "pips", name: "legend.damage", text: "legend.damageText" },
 ];
 
 export function ColorsDialog({ onClose }: { onClose: () => void }) {
@@ -66,7 +65,7 @@ export function ColorsDialog({ onClose }: { onClose: () => void }) {
         <div className="dialog-head"><span>{t("legend.title")}</span><button className="btn" onClick={onClose}>×</button></div>
         {LEGEND.map((l) => (
           <div key={l.kind} className="legend-row">
-            {l.kind === "pips" ? <span className="pips"><i className="pip up" /><i className="pip up" /><i className="pip down" /><i className="pip" /></span> : <i className={`swatch big ${l.kind}`} />}
+            <i className={`swatch big ${l.kind}`} />
             <div><b>{t(l.name)}</b><span className="mute">{t(l.text)}</span></div>
           </div>
         ))}

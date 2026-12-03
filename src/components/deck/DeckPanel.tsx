@@ -12,8 +12,9 @@ import { DeckView } from "./DeckView";
 
 // Replaces each side's half of the board when Decks is open: deck list, deck view, or the deck create/edit screen
 // Guests (editable = false) can only view and use decks
-export function DeckPanel({ p, current, decks, editable, sleeves, onAddSleeve, onDeleteSleeve, onSaveDeck, onSaveCard, onDeleteCard, onDeleteDeck, onPick, otherEditing, onEditingChange }: {
+export function DeckPanel({ p, away, current, decks, editable, sleeves, onAddSleeve, onDeleteSleeve, onSaveDeck, onSaveCard, onDeleteCard, onDeleteDeck, onPick, otherEditing, onEditingChange }: {
   p: PlayerId;
+  away?: boolean;                    // phones show one side at a time: the other side's panel stays mounted (keeps its screen) but hidden
   current: Deck;
   decks: Deck[];                     // shared by both sides
   editable: boolean;
@@ -86,7 +87,7 @@ export function DeckPanel({ p, current, decks, editable, sleeves, onAddSleeve, o
   }
 
   return (
-    <section ref={ref} className={`deck-panel ${p} ${editing && expanded ? "expanded" : ""}`}>
+    <section ref={ref} className={`deck-panel ${p} ${editing && expanded ? "expanded" : ""} ${away ? "away" : ""}`}>
       {editing
         ? <DeckBuilder p={p} initial={editing} onDone={save} onCancel={() => setEditing(null)}
             onDelete={decks.length > 1 && decks.some((d) => d.id === editing.id) ? () => { onDeleteDeck(editing.id); setEditing(null); setViewing(null); } : undefined} onSaveCard={onSaveCard} onDeleteCard={onDeleteCard} decks={decks} sleeves={sleeves} onAddSleeve={onAddSleeve} onDeleteSleeve={onDeleteSleeve}
