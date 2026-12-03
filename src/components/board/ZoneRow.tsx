@@ -5,15 +5,15 @@ import { useT } from "../../i18n/react";
 import type { Light } from "../../lib/board";
 import { CardView } from "../CardView";
 
-// A pile on the board: a card-sized slot with a label row above it (the zone's name on the left, extra marks and the count on the right).
+// A pile on the board: a card-sized slot with a label row above it (the zone's name on the left, the count on the right).
 // zone: the grid area (FieldSide places it) and a class for the card flights; click anywhere on it to see the whole zone
-function PileCell({ zone, name, count, marks, light, slotClass = "", slotStyle, onOpen, children }: {
-  zone: string; name: MsgKey; count: number; marks?: ReactNode; light: Light; slotClass?: string; slotStyle?: React.CSSProperties; onOpen: () => void; children: ReactNode;
+function PileCell({ zone, name, count, light, slotClass = "", slotStyle, onOpen, children }: {
+  zone: string; name: MsgKey; count: number; light: Light; slotClass?: string; slotStyle?: React.CSSProperties; onOpen: () => void; children: ReactNode;
 }) {
   const t = useT();
   return (
     <div className={`cell pile-group ${zone}`} style={{ gridArea: zone }} onClick={onOpen}>
-      <div className="cell-label"><span>{t(name)}</span>{marks}<span className="n">{count}</span></div>
+      <div className="cell-label"><span>{t(name)}</span><span className="n">{count}</span></div>
       <div className={`zone-slot ${slotClass} ${light ?? ""}`} style={slotStyle}>{children}</div>
     </div>
   );
@@ -35,11 +35,10 @@ export function PileSlot({ ps, zone, light, shuffling, onOpen }: { ps: PlayerSta
 }
 
 // G zone: the face-down G units (backs); the face-up ones sit in their own slot (PlayedG)
-// tag: a word in the label saying what can be done with it now (G GUARDIAN while one can be called)
-export function GZoneSlot({ ps, light, tag, onOpen }: { ps: PlayerState; light: Light; tag?: string; onOpen: () => void }) {
+export function GZoneSlot({ ps, light, onOpen }: { ps: PlayerState; light: Light; onOpen: () => void }) {
   const down = ps.gZone.filter((c) => !c.faceUp);
   return (
-    <PileCell zone="gZone" name="badge.gZone" count={down.length} marks={tag && <span className="tag-word can">{tag}</span>} light={light} onOpen={onOpen}>
+    <PileCell zone="gZone" name="badge.gZone" count={down.length} light={light} onOpen={onOpen}>
       {down.map((c) => <span key={c.uid} className="back g" data-uid={c.uid} />)}
     </PileCell>
   );

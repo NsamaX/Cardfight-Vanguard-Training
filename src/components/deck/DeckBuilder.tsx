@@ -31,15 +31,6 @@ function ListIcon() {
   );
 }
 
-function ExpandIcon({ collapse }: { collapse: boolean }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <path d={collapse ? "M10 2v4h4M6 14v-4H2M10 6l4-4M6 10l-4 4" : "M10 2h4v4M6 14H2v-4M14 2l-4 4M2 14l4-4"}
-        fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 // Key order ignored: removing a card's last copy and adding it back is no change
 const snapshot = (d: Deck) => JSON.stringify(d, (_, v) =>
   v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v);
@@ -48,18 +39,17 @@ const snapshot = (d: Deck) => JSON.stringify(d, (_, v) =>
 // (click to remove, ★ sets the starting vanguard). The first grade 0 added is the starting vanguard, the first card added is the cover.
 // Sleeves: click a Main/G slot to empty it, then click a sleeve in the list to fill the empty slot (Main first).
 // A slot still empty on Done saves as unset = this side's default sleeve.
-export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onSaveCard, onDeleteCard, sleeves, onAddSleeve, onDeleteSleeve, expanded, canExpand, onToggleExpand }: {
+export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onSaveCard, onDeleteCard, sleeves, onAddSleeve, onDeleteSleeve }: {
   p: PlayerId;
   initial: Deck; decks: Deck[]; onDone: (d: Deck) => void; onCancel: () => void;
   onSaveCard: (c: Card) => Promise<MsgKey | null>; onDeleteCard: (key: string) => Promise<MsgKey | null>;
   onDelete?: () => void;   // unset = no Delete button (a new deck not saved yet, or the last deck)
   sleeves: Sleeve[]; onAddSleeve: (name: string, image: string) => Promise<void>; onDeleteSleeve: (path: string) => Promise<void>;
-  expanded: boolean; canExpand: boolean; onToggleExpand: () => void;
 }) {
   const [deck, setDeck] = useState<Deck>(() => ({ ...initial, cover: initial.cover ?? coverCard(initial) ?? "" }));   // older decks: pin the automatic cover so adding a card doesn't replace it
   const [baseline] = useState(() => snapshot(deck));
   const [tab, setTab] = useState<"cards" | "sleeves">("cards");
-  const [listOpen, setListOpen] = useState(false);   // phones: the deck list slides over the cards and stays open while adding
+  const [listOpen, setListOpen] = useState(false);   // phones and tablets: the deck list slides over the cards and stays open while adding
   const [uploading, setUploading] = useState(false);
   const [emptied, setEmptied] = useState<SleeveSlot[]>([]);
   const [filter, setFilter] = useState<Filter>("All");
@@ -202,8 +192,6 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
       <div className={`deck-side ${listOpen ? "open" : ""}`}>
         <div className="deck-head">
           <input className="deck-title" value={deck.name} onChange={(e) => setDeck({ ...deck, name: e.target.value })} />
-          <button className={`btn icon-btn expand-btn ${expanded ? "on" : ""}`} aria-pressed={expanded} disabled={!canExpand && !expanded} onClick={onToggleExpand}
-            title={t(expanded ? "deck.collapse" : "deck.expand")} aria-label={t(expanded ? "deck.collapse" : "deck.expand")}><ExpandIcon collapse={expanded} /></button>
         </div>
         <div className="deck-rows">
           <div className="deck-slots">

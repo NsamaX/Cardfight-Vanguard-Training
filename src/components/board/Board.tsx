@@ -85,7 +85,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const closeDialogs = () => { setShowSettings(false); setShowLog(false); setShowColors(false); setShowOnline(false); setShowReplays(false); };
   const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick: () => { closeDialogs(); onClick(); }, alert });
   const [showColors, setShowColors] = useState(false);
-  const [deckSide, setDeckSide] = useState<PlayerId>("me");   // phones: the side whose deck panel is shown
+  const [deckSide, setDeckSide] = useState<PlayerId>("me");   // Decks: the side whose deck panel is shown
   const settingsItem = item("settings", "btn.settings", () => setShowSettings(true));
   const colorsItem = item("colors", "btn.colors", () => setShowColors(true));
   const logItem = narrow ? [item("log", "tab.log", () => setShowLog(true))] : [];
@@ -129,7 +129,6 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
       : { actions: [...(base?.actions ?? []), ...board.actions], bot: settings.bot }),
     winner: board.s.winner, turn: board.s.turn,
   });
-  const [editing, setEditing] = useState<Record<PlayerId, boolean>>({ bot: false, me: false });
   const signedIn = !!library.userId;
   function saveDeck(d: Deck) {
     library.saveDeck(d);
@@ -189,7 +188,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     }
     return out;
   };
-  // The G zone during our guard step, when a G guardian can be called: green, with G GUARDIAN in its label
+  // The G zone during our guard step, when a G guardian can be called: green
   const gGuard = (p: PlayerId) => guardNow && p === actor && s.players[p].gZone.some((g) => !g.faceUp && db[g.key].type === "g-guardian") && !gGuardianBlocked(db, s, p);
   // Board sides: on our side played G, the G zone and damage are on the left, deck, drop and bind on the right; the bot side is upside down
   const open = (p: PlayerId, zone: Zone) => () => board.setPile({ player: p, zone });
@@ -198,7 +197,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
       p={pos(p)} ps={s.players[p]} selUid={selUid}
       piles={{
         playedG: <PlayedG ps={s.players[p]} gb={generationBreak(db, s.players[p])} onInspect={board.setInspect} />,
-        gZone: <GZoneSlot ps={s.players[p]} light={board.pileLight(p, "gZone") ?? (gGuard(p) ? "can" : undefined)} tag={gGuard(p) ? t("tag.gGuardian") : undefined} onOpen={open(p, "gZone")} />,
+        gZone: <GZoneSlot ps={s.players[p]} light={board.pileLight(p, "gZone") ?? (gGuard(p) ? "can" : undefined)} onOpen={open(p, "gZone")} />,
         damage: <DamageSlot ps={s.players[p]} light={board.pileLight(p, "damage")} onOpen={open(p, "damage")} />,
         deck: <PileSlot ps={s.players[p]} zone="deck" light={board.pileLight(p, "deck")} shuffling={board.shuffling[p]} onOpen={open(p, "deck")} />,
         drop: <PileSlot ps={s.players[p]} zone="drop" light={board.pileLight(p, "drop")} onOpen={open(p, "drop")} />,
@@ -224,7 +223,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
 
   const defender: PlayerId = s.turnPlayer === "me" ? "bot" : "me";
-  // Undo/redo in the rail under the phases (a replay's controls sit at the right end of the battle bar instead, on phones in the menu); phones have none
+  // Undo/redo in the rail under the phases (a replay's controls sit in the top-right corner instead, on phones in the menu); phones have none
   const undoable = started && !deckOpen && !view && !online;
   const railHistory: MenuItem[] = undoable && screen !== "phone" ? [
     { icon: "undo", label: t("btn.undo"), onClick: () => board.undo?.(), disabled: !board.undo },
@@ -328,7 +327,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
             {board.reveal.cards.map((c) => <CardView key={c.uid} inst={c} plain noRotate />)}
           </div>
         )}
-        {deckOpen && screen === "phone" && !online && (
+        {deckOpen && !online && (
           <div className="deck-switch">
             {(["bot", "me"] as const).map((p) => (
               <button key={p} className={`btn ${deckSide === p ? "on" : ""}`} onClick={() => setDeckSide(p)}>
@@ -338,10 +337,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
             <button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button>
           </div>
         )}
-        {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} away={screen === "phone" && !online && p !== deckSide} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)}
-          otherEditing={editing[p === "me" ? "bot" : "me"]} onEditingChange={(on) => setEditing((e) => ({ ...e, [p]: on }))} />)}</CardHover.Provider>}
-        <div className={`mid ${view ? "replaying" : ""}`}>
-          {view && screen !== "phone" && <div className="mid-replay replay-foot">{view.foot}</div>}
+        {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} away={!online && p !== deckSide} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)} />)}</CardHover.Provider>}
+        <div className="mid">
           {/* Far left: undo/redo | middle: attacker (power + drive check) | question or step text, plus Start/mulligan/swap | defender (power + guard cards) | far right: answer and phase buttons */}
           <div className="mid-main">
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
@@ -355,8 +352,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
           </div>
         </div>
         {side(bottom)}
+        {view && screen !== "phone" && <div className="top-replay replay-foot">{view.foot}</div>}
         {screen === "phone" && <PhaseDots s={s} turn={started ? pos(s.turnPlayer) : undefined} />}
-        {tip && !deckOpen && screen === "tablet" && <TipRow tip={tip} />}
         <div className="foot">{hand(bottom)}{dock}</div>
         <PileModal board={board} started={started} decks={decks} onMoveG={online ? undefined : onDeckUpdated && reorderG} opponent={online && other(online.seat)} />
         <ChoicePanel board={board} side={pos(other(actor ?? bottom))} />

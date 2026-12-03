@@ -55,10 +55,6 @@ button { font: inherit; color: inherit; }
 .rail-btn:disabled { opacity: .35; cursor: default; background: transparent; color: var(--mute); }
 .rail-items { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
 
-/* A replay's controls at the right end of the battle bar: the step and turn over the step and speed buttons */
-.mid-replay { position: absolute; z-index: 3; right: 8px; top: 50%; transform: translateY(-50%); width: 264px; gap: 6px; }
-.mid-replay .replay-status .pos { height: 30px; }
-.mid-replay .replay-bar .btn { height: 30px; background: var(--panel); }
 .mono { font-family: "IBM Plex Mono", monospace; }
 .mute { color: var(--mute); }
 
@@ -90,11 +86,8 @@ main::before { top: 0; --aura: #e5484d; --edge: to bottom; }
 main::after { bottom: 0; --aura: #3b9eff; --edge: to top; }
 main.turn-bot::before, main.turn-me::after { opacity: 1; }
 
-/* Deck pick/build screen, replaces the chosen side's half of the board */
-.deck-panel { z-index: 5; grid-column: 1 / -1; min-height: 0; display: flex; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
-.deck-panel.bot { grid-row: 1 / 3; }
-.deck-panel.me { grid-row: 4 / -1; }
-.deck-panel.expanded { grid-row: 1 / -1; z-index: 6; }
+/* Deck pick/build screen: one side at a time over the whole board, picked in a bar along the top with Swap beside it */
+.deck-panel { z-index: 5; min-height: 0; display: flex; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
 .deck-list { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-auto-rows: 110px; gap: 12px; align-content: start; }
 .deck-tile { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 12px; text-align: left; color: var(--ink); }
 .deck-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; opacity: .45; }
@@ -107,6 +100,17 @@ main.turn-bot::before, main.turn-me::after { opacity: 1; }
 .deck-count { font: 11px "IBM Plex Mono", monospace; color: var(--ink); text-shadow: 0 1px 3px #000; }
 .deck-btns { position: absolute !important; top: 8px; right: 8px; display: flex; gap: 6px; }
 .deck-btns .btn { height: 26px; background: var(--panel); }
+main.decks { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "dswitch" "dpanel"; padding-bottom: 10px; }
+main.decks > :not(.deck-switch):not(.deck-panel):not(.veil) { display: none; }
+main.decks > .deck-panel { grid-area: dpanel; border-radius: 8px; }
+main.decks > .deck-panel.away { display: none; }
+.deck-switch { grid-area: dswitch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; padding-top: 4px; }
+.deck-switch .btn { height: 44px; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; line-height: 1.2; }
+.deck-switch .btn:last-child { align-items: center; }
+.deck-switch .btn b { font-size: 11px; letter-spacing: .04em; color: var(--mute); }
+.deck-switch .btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.deck-switch .btn.on { border-color: var(--ink); background: var(--soft); }
+.deck-switch .btn.on b { color: var(--ink); }
 
 .deck-view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .deck-view .collection-bar { gap: 12px; font-size: 11px; }
@@ -122,7 +126,6 @@ main.turn-bot::before, main.turn-me::after { opacity: 1; }
 .collection-bar { flex: none; display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .chip { height: 28px; min-width: 36px; padding: 0 10px; }
 .chip.on { background: var(--ink); color: var(--inv); border-color: var(--ink); }
-.expand-btn { width: 32px; height: 32px; }
 .clan-filter { margin-left: auto; height: 28px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
 .clan-filter + .search { margin-left: 0; }
 .search { margin-left: auto; width: 180px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
@@ -567,6 +570,11 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .replay-bar .speed { min-width: 32px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-variant-numeric: tabular-nums; }
 .replay-bar { display: flex; gap: 4px; }
 .replay-bar .btn { flex: 1; min-width: 0; padding: 0; }
+/* A replay's controls in the top-right corner, beside the opponent's hand: the step and turn, then the buttons four to a row like a phone's */
+.top-replay { position: absolute; z-index: 3; top: 8px; right: var(--board-edge); width: 176px; gap: 4px; }
+.top-replay .replay-status .pos { height: 28px; }
+.top-replay .replay-bar > * { flex: 1 0 calc(25% - 4px); height: 28px; }
+.top-replay .replay-bar .btn { background: var(--panel); }
 
 /* Online lobby */
 .dialog .bad { color: var(--bad); font-size: 13px; }
@@ -595,14 +603,21 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .card-peek { position: relative; width: 420px; max-height: 100%; padding: 0; gap: 0; overflow: hidden; }
 .card-peek .insp { max-height: calc(82dvh - 24px); padding: 16px; }
 
-/* Tablets held upright: the rail and the board; the tip sits over our hand, the hand runs from the left edge to the dock */
+/* Tablets held upright: the rail and the board; the hand runs from the left edge to the dock */
 .app.tablet { --panel-w: 0px; grid-template-columns: var(--rail-w) minmax(0, 1fr); }
 .app.tablet > aside.right { display: none; }
 .app.tablet .foot { grid-template-columns: minmax(0, 1fr) var(--dock-w); }
 .app.tablet .foot > .hand { grid-column: 1; }
 .app.tablet .foot > .dock { grid-column: 2; }
-/* the tip lays over the bottom of our half, so the two halves stay the same height */
-main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right: var(--board-edge); bottom: calc(var(--hand-h) + 6px); order: 0; margin: 0; }
+/* card details and the history in the middle of the board, the rail left uncovered; the history nearly as tall as the screen */
+.app.tablet .veil.sheet { left: var(--rail-w); align-items: center; padding: 48px 24px; }
+.app.tablet .sheet-box { max-height: 100%; border-radius: 16px; }
+.app.tablet .log-sheet { height: 100%; }
+.app.tablet .card-peek { max-height: min(720px, 100%); }
+.app.tablet .card-peek .insp { max-height: none; }
+/* the card editor: smaller, in the middle of the board, the rail left uncovered */
+.app.tablet .card-ed-veil { left: var(--rail-w); padding: 48px 24px; }
+.app.tablet .card-ed { width: min(560px, 100%); height: min(800px, 100%); }
 
 /* Phones: the board alone. The menu in the top-right corner (a sheet of the rail's items), the opponent's hand peeking in along the top,
    the phases under it; each half is a row of pile counts (tap one to see the zone) and the 3 x 2 field, its cards as big as our hand's;
@@ -631,25 +646,15 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
   border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
 /* a replay's controls at the top of the menu, four to a row */
 .app.phone .rail-items .replay-foot { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
-.app.phone .rail-items .replay-bar { flex-wrap: wrap; }
+.app.phone .rail-items .replay-bar, .top-replay .replay-bar { flex-wrap: wrap; }
 .app.phone .rail-items .replay-bar > * { flex: 1 0 calc(25% - 4px); height: 40px; }
 /* the steps on the first row, play beside the speed on the second */
-.app.phone .rail-items .replay-bar > :nth-child(3) { order: 1; }
-.app.phone .rail-items .replay-bar > :nth-child(n + 6) { order: 2; }
+.app.phone .rail-items .replay-bar > :nth-child(3), .top-replay .replay-bar > :nth-child(3) { order: 1; }
+.app.phone .rail-items .replay-bar > :nth-child(n + 6), .top-replay .replay-bar > :nth-child(n + 6) { order: 2; }
 /* the bot's "thinking" label would cover the phases and the opponent's piles; the battle bar already says whose move it is */
 .app.phone .bot-thinking { display: none; }
-/* Decks: one side at a time over the whole board, picked in a bar along the top (clear of the menu button) with Swap beside it */
-.app.phone main.decks { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "dswitch" "dpanel"; padding-bottom: 10px; }
-.app.phone main.decks > :not(.deck-switch):not(.deck-panel):not(.veil) { display: none; }
-.app.phone main.decks > .deck-panel { grid-area: dpanel; border-radius: 8px; }
-.app.phone main.decks > .deck-panel.away { display: none; }
-.deck-switch { grid-area: dswitch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; padding: 4px 56px 0 0; }
-.deck-switch .btn { height: 44px; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; line-height: 1.2; }
-.deck-switch .btn:last-child { align-items: center; }
-.deck-switch .btn b { font-size: 11px; letter-spacing: .04em; color: var(--mute); }
-.deck-switch .btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
-.deck-switch .btn.on { border-color: var(--ink); background: var(--soft); }
-.deck-switch .btn.on b { color: var(--ink); }
+/* Decks: the bar clear of the menu button */
+.app.phone .deck-switch { padding-right: 56px; }
 /* four cards to a row, as wide as the panel allows: 2 x 10px board edge, 2 x 1px border, 2 x 12px padding, 3 x 12px gaps */
 .app.phone .deck-panel { --card-w: calc((100vw - 82px) / 4); --card-h: calc(var(--card-w) / .6875); }
 /* the deck's name and counts on one row, its buttons sharing the row below */
@@ -658,18 +663,18 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 .app.phone .deck-view .deck-actions .btn { flex: 1; height: 36px; }
 /* Deck editor: the cards across the whole width; the list button opens the deck list over their right side, and it stays open while
    cards are added; the counts and Cancel / Done stay along the bottom */
-.app.phone .deck-builder { position: relative; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; }
-.app.phone .deck-builder > .collection-pane { display: contents; }
-.app.phone .deck-builder .collection-bar { grid-row: 1; grid-column: 1; overflow-x: auto; scrollbar-width: none; }
-.app.phone .deck-builder .collection-bar > * { flex: none; }
-.app.phone .deck-builder .collection { grid-row: 2; grid-column: 1 / -1; }
-.app.phone .list-btn { grid-row: 1; grid-column: 2; align-self: center; display: flex; align-items: center; gap: 6px; height: 34px; margin: 0 10px 0 4px; }
-.app.phone .list-btn.on { background: var(--ink); color: var(--inv); border-color: var(--ink); }
-.app.phone .deck-builder > .deck-side { grid-row: 2; grid-column: 1 / -1; justify-self: end; z-index: 2; width: calc(100% - var(--card-w) - 24px);   /* the first column of cards stays uncovered, to keep adding from */ border: 1px solid var(--line); border-right: none;
+.app:not(.wide) .deck-builder { position: relative; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; }
+.app:not(.wide) .deck-builder > .collection-pane { display: contents; }
+.app:not(.wide) .deck-builder .collection-bar { grid-row: 1; grid-column: 1; overflow-x: auto; scrollbar-width: none; }
+.app:not(.wide) .deck-builder .collection-bar > * { flex: none; }
+.app:not(.wide) .deck-builder .collection { grid-row: 2; grid-column: 1 / -1; }
+.app:not(.wide) .list-btn { grid-row: 1; grid-column: 2; align-self: center; display: flex; align-items: center; gap: 6px; height: 34px; margin: 0 10px 0 4px; }
+.app:not(.wide) .list-btn.on { background: var(--ink); color: var(--inv); border-color: var(--ink); }
+.app:not(.wide) .deck-builder > .deck-side { grid-row: 2; grid-column: 1 / -1; justify-self: end; z-index: 2; width: calc(100% - var(--card-w) - 24px);   /* the first column of cards stays uncovered, to keep adding from */ border: 1px solid var(--line); border-right: none;
   border-radius: 10px 0 0 10px; box-shadow: -12px 0 32px rgba(0, 0, 0, .55); transform: translateX(100%); visibility: hidden; transition: transform .2s cubic-bezier(.2, 0, 0, 1), visibility .2s; }
-.app.phone .deck-builder > .deck-side.open { transform: none; visibility: visible; }
-.app.phone .deck-builder > .deck-foot { grid-row: 3; grid-column: 1 / -1; border-left: none; }
-.app.phone .expand-btn { display: none; }
+.app:not(.wide) .deck-builder > .deck-side.open { transform: none; visibility: visible; }
+.app.tablet .deck-builder > .deck-side { width: min(420px, calc(100% - var(--card-w) - 24px)); }   /* tablets: the list as wide as a phone's, more card columns stay uncovered */
+.app:not(.wide) .deck-builder > .deck-foot { grid-row: 3; grid-column: 1 / -1; border-left: none; }
 /* a dialog or sheet is open: the menu button would cover its × */
 .app.phone:has(.veil > .dialog, .veil.sheet, .card-ed-veil, .top-veil) .rail { display: none; }
 /* halves: pile counts in a row of six, the field below (ours) or above (theirs) */
@@ -728,14 +733,16 @@ main > .tip-row { position: absolute; z-index: 6; left: var(--board-edge); right
 .app.phone .dock-slot { height: 52px; flex: 1; }
 .app.phone .dock-slot .btn { font-size: 15px; }
 .app.phone .dock-more { bottom: 100%; }
-.app.phone main > .tip-row { position: static; grid-area: tip; margin: 2px 0; }
+/* card details and the history come up from the bottom, as tall as the screen under the menu button */
+.app.phone .sheet-box { max-height: calc(100dvh - 72px); }
+.app.phone .log-sheet { height: calc(100dvh - 72px); }
+.app.phone .card-peek .insp { max-height: calc(100dvh - 96px); }
 /* a card's abilities and an ability's choices come up as sheets above the bottom bar */
 .app.phone .card-menu { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 76px; width: auto; transform: none; border-radius: 16px 16px 0 0; }
 .app.phone .choice-panel { position: fixed; left: 0; right: 0; bottom: 76px; max-height: 72dvh; margin: 0; border-radius: 16px 16px 0 0; }
 /* cards an ability reveals: over the battle bar, where its question is */
 .app.phone .reveal { grid-area: mid; }
 /* the G zone's dashed green frame already says a G guardian can be called */
-.app.phone .pile-group .tag-word { display: none; }
 .app.phone .modal { width: calc(5 * var(--card-w) + 4 * 6px + 32px); }
 .app.phone .veil { --card-w: min(88px, (100vw - 24px - 32px - 4 * 6px) / 5); --card-h: calc(var(--card-w) / .6875); }
 .app.phone .modal .mb { grid-template-columns: repeat(5, minmax(0, 1fr)); }
