@@ -37,7 +37,7 @@ signed-in players (Google) get their own copy of it in Supabase. What the app do
 | `scripts/`              | Command-line tools (see Scripts) |
 | `tools/`                | `clean_images.py`: card and sleeve images from raw scans |
 | `documents/`            | Development reference: rules, timing, ability codes (see Documentation), and the README screenshot |
-| `.temp/`                | Git-ignored: raw scans, `TODO.md`, playtest notes, sandbox scenarios and state |
+| `.temp/`                | Git-ignored: raw scans, `memory/` (project notes), playtest notes, sandbox scenarios and state |
 
 ### Design
 
@@ -61,60 +61,19 @@ To support a new card text: find the closest code in vocabulary.md; if none fits
 `forms` and `text`, then `npm run vocab-doc`. An unknown condition never holds and an unknown code is skipped;
 `npm run check-cards` and the tests report them.
 
-### Online Play
-
-`join_match` rolls the seed and first player in the database and stores both decks with their card data in the `matches`
-row (a guest card whose key the host uses with different data is renamed `<key>~2`). Each client runs the engine locally.
-Actions go into `match_actions` with a `seq`; the other client gets them through Realtime (poll every 4 s as a fallback).
-Host = engine `me`, guest = `bot`; the board shows the local side at the bottom. Rooms pair only on the same commit
-(`NEXT_PUBLIC_BUILD_ID` from `next.config.ts`), so the dev server must be restarted after a commit. Rematches:
-`ready_rematch` → `set_match_deck` → `start_match`.
-
-### Bot
-
-Plays the `bot` side; knows both decklists but not the deck order. Levels: Normal (rules only, `policy.ts`), Hard (rules +
-plays options forward to the end of the turn with hidden information randomized), Nightmare (Hard + sees your hand),
-Beta (= Nightmare; the only level players can pick for now). It doesn't ultimate stride or use G zone ACTs yet.
+Online play (`join_match`, lockstep, rematches) and the bot's levels: [.claude/architecture.md](.claude/architecture.md).
+Card and deck files (folders, card code, fields): [.claude/content.md](.claude/content.md).
 
 ---
 
-## Content Files
+## Scripts
 
-| Folder                           | Contents |
-| -------------------------------- | -------- |
-| `content/cards/<clan>/g/`        | G units and G guardians |
-| `content/cards/<clan>/normal/`   | Normal units, including non-trigger grade 0 |
-| `content/cards/<clan>/trigger/`  | Trigger units |
-| `content/decks/`                 | Default decks (the file name is the deck id) |
-| `content/nations.yaml`           | Clans of each nation (ultimate stride needs the nations to match) |
-| `content/images/<clan>/`         | Card images, 544×793 PNG, named by card code with `/` → `_`; not in git (uploaded by `sync-defaults`, backed up outside the repo) |
-| `content/sleeves/`               | Sleeve images, 440×640 |
-
-`<clan>` is the card's `clan` in lowercase with spaces → `-`. **Card code** = the first part of the first `ids` entry
-(`"G-TD08/004EN"` → `G-TD08/004EN`, `"BT02/014EN RR"` → `BT02/014EN`). **Card fields:** `ids`, `name`, `format`, `type`, `trigger`, `grade`, `power`,
-`shield`, `critical`, `skill`, `trigger_power`, `race`, `clan`, `abilities` (codes the engine runs: `kind`, `zone`,
-`timing`, `cond`, `cost`, `effect`, optional `follows`), `text` (the real card text in Markdown, grouped by kind), `notes`.
-**Deck fields:** `name`, `format`, `starter` (counted in `main`), `main` (50), `g_zone` (max 16), `sleeve`, `g_sleeve`, `cover`.
-Add a card or sleeve from an image with the `/add-card` skill.
-
----
-
-## Getting Started
-
-```bash
-npm install
-cp .env.example .env   # Supabase URL and keys; CLAUDE_EMAIL / CLAUDE_PASSWORD for npm run seat
-npm run dev            # http://localhost:3000
-```
-
-`dev`, `build`, `test`, `typecheck` and the scripts first run `npm run content` (YAML in `content/` → `src/data/content.json`).
-Restart the dev server after editing content files.
-
-### Scripts
+Setup is in [README.md](README.md). `dev`, `build`, `test`, `typecheck` and the scripts first run `npm run content`
+(YAML in `content/` → `src/data/content.json`). Restart the dev server after editing content files.
 
 | Command                       | When to use |
 | ----------------------------- | ----------- |
-| `npm run dev`                 | Development server |
+| `npm run dev`                 | Development server (http://localhost:3000) |
 | `npm run build`               | Production build |
 | `npm test`                    | All tests once (`scripts/test.mjs` fixes the drive-letter case on Windows) |
 | `npm run typecheck`           | `tsc --noEmit` over `src/` (scripts are not included) |
@@ -125,27 +84,40 @@ Restart the dev server after editing content files.
 | `npm run combos -- <deck>`    | Strongest turns of a deck, by playing them with the engine |
 | `npm run chains`              | Combo chains from the ability codes |
 | `npm run check-cards`         | Ability codes in `content/cards/` the engine doesn't run |
-| `npm run check-skills`        | Every card's AUTO/ACT abilities played on a board built for each (report in `.temp/skill-check.md`) |
+| `npm run check-skills`        | Bugs: every card's AUTO/ACT abilities played on a board built for each (report in `.temp/skill-check.md`) |
 | `npm run vocab-doc`           | Regenerate sections 1–8 of `documents/vocabulary.md` |
 
 ---
 
 ## Conventions
 
+- **Language:** everything written into files (code, comments, tests, SQL, YAML text, docs, skills) is English; chat and
+  AskUserQuestion dialogs are Thai.
 - **UI text:** add the key to `src/i18n/en.ts` and `ja.ts` (typecheck fails if they differ). Engine and lib use
   `msg("key", {...})` / `throw new RuleError("key", {...})`; components use `const t = useT()`.
 - **A rule bug** gets a test in `src/engine/*.test.ts` with the fix. **A card bug** isn't tested card by card: fix it, then
   `npm run check-skills`; a bug that check can't see becomes a new check in `src/cardcheck/` (it then covers every card).
-- **Commits** go on `main`; the message says what changed for the player.
+- **Changing a card's stats or abilities on request:** first read its image in `content/images/<clan>/` and say so if it
+  disagrees with the request.
+- **Commits** only when asked, on `main`, never a new branch; the message says what changed for the player.
 
 ---
 
 ## Documentation
 
+Read only what the task needs. Large files: grep or read one section, not the whole file.
+
 | Document | Read when |
 | -------- | --------- |
 | [documents/rules-g.md](documents/rules-g.md) | Changing game rules or writing card ability code |
 | [documents/timing-g.md](documents/timing-g.md) | Working out when an ability resolves during a turn |
-| [documents/vocabulary.md](documents/vocabulary.md) | Writing or reading the ability codes in card files |
-| [.claude/tools.md](.claude/tools.md) | Testing cards, playing online, finding combos, adding cards |
-| `.temp/TODO.md` | Picking the next task |
+| [documents/vocabulary.md](documents/vocabulary.md) | Writing or reading ability codes. 39 KB: never read it whole; grep for the code, or read one section (1 Timing, 2 Conditions, 3 Counters, 4 Costs, 5 Effects, 6 Targets, 7 Filters, 8 Parameters, 9 Combo chains) |
+| [.claude/tools.md](.claude/tools.md) | Testing cards, playing online, finding combos |
+| [.claude/content.md](.claude/content.md) | Adding or editing card, deck or sleeve files |
+| [.claude/architecture.md](.claude/architecture.md) | Online play or the bot |
+| `/add-card` skill | Adding a card or sleeve from an image |
+| [.temp/memory/project-roadmap.md](.temp/memory/project-roadmap.md) | Picking the next task |
+| [.temp/memory/board-redesign.md](.temp/memory/board-redesign.md), [target-devices.md](.temp/memory/target-devices.md) | Any UI or layout change |
+| [.temp/memory/sandbox-testing.md](.temp/memory/sandbox-testing.md) | Why check-skills comes before the sandbox |
+
+`.temp/memory/` (git-ignored) holds project notes from past sessions; add a new note there and a row here.
