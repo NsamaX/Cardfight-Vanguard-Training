@@ -83,27 +83,35 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const [tab, setTab] = useState<"card" | "log">("card");   // the right panel shows a card or the history
   // A menu item opens its dialog in place of any other: one dialog at a time, the latest one chosen
   const closeDialogs = () => { setShowSettings(false); setShowLog(false); setShowColors(false); setShowOnline(false); setShowReplays(false); };
-  const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false): MenuItem => ({ icon, label: t(label), onClick: () => { closeDialogs(); onClick(); }, alert });
+  const item = (icon: MenuItem["icon"], label: MsgKey, onClick: () => void, alert = false, disabled = false): MenuItem => ({ icon, label: t(label), onClick: () => { closeDialogs(); onClick(); }, alert, disabled });
   const [showColors, setShowColors] = useState(false);
   const [deckSide, setDeckSide] = useState<PlayerId>("me");   // Decks: the side whose deck panel is shown
   const settingsItem = item("settings", "btn.settings", () => setShowSettings(true));
   const colorsItem = item("colors", "btn.colors", () => setShowColors(true));
   const logItem = narrow ? [item("log", "tab.log", () => setShowLog(true))] : [];
-  const menuItems: MenuItem[] = online ? [
-    ...(!started ? [item(deckOpen ? "close" : "decks", deckOpen ? "btn.close" : "btn.decks", () => onDeckOpen(!deckOpen))] : []),
-    ...(board.desync || (online.problem && online.problem !== "online.otherOutOfSync") ? [item("reload", "btn.reload", () => location.reload(), true)] : []),
-    ...(started && online.actions.length ? [item("replays", "btn.replays", () => setShowReplays(true))] : []),
-    item("leave", "btn.leave", () => { if (online.abandoned || winner || confirm(t("online.leaveConfirm"))) online.onLeave(); }),
-    ...logItem, settingsItem, colorsItem,
-  ] : view ? [
-    ...(onOpenReplay ? [item("replays", "btn.replays", () => setShowReplays(true))] : []),
-    item("close", "replay.close", view.onClose),
-    ...logItem, settingsItem, colorsItem,
-  ] : [
-    item("reset", "btn.reset", onNewGame),
-    item(deckOpen ? "close" : "decks", deckOpen ? "btn.close" : "btn.decks", () => onDeckOpen(!deckOpen)),
-    item("replays", "btn.replays", () => setShowReplays(true)),
-    ...(onOnline ? [item("online", "btn.online", () => setShowOnline(true))] : []),
+  // The menu has the same slots in the same order in every mode, so each item is always where it was: one that doesn't apply
+  // here is greyed out, not removed. 1 end this game (Reset / Close / Leave), 2 Decks, 3 Replays, 4 online (Online / Reload),
+  // then Log (screens without the right panel), Settings, Colors
+  const decksItem = (off: boolean) => item(deckOpen ? "close" : "decks", deckOpen ? "btn.close" : "btn.decks", () => onDeckOpen(!deckOpen), false, off);
+  const replaysItem = (off: boolean) => item("replays", "btn.replays", () => setShowReplays(true), false, off);
+  const reloadNeeded = !!online && (board.desync || (!!online.problem && online.problem !== "online.otherOutOfSync"));
+  const menuItems: MenuItem[] = [
+    ...(online ? [
+      item("leave", "btn.leave", () => { if (online.abandoned || winner || confirm(t("online.leaveConfirm"))) online.onLeave(); }),
+      decksItem(started),
+      replaysItem(!started || !online.actions.length),
+      item("reload", "btn.reload", () => location.reload(), reloadNeeded, !reloadNeeded),
+    ] : view ? [
+      item("close", "replay.close", view.onClose),
+      decksItem(true),
+      replaysItem(!onOpenReplay),
+      item("online", "btn.online", () => {}, false, true),
+    ] : [
+      item("reset", "btn.reset", onNewGame),
+      decksItem(false),
+      replaysItem(false),
+      item("online", "btn.online", () => setShowOnline(true), false, !onOnline),
+    ]),
     ...logItem, settingsItem, colorsItem,
   ];
   const [showOnline, setShowOnline] = useState(false);
@@ -148,11 +156,11 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const { s, actor, mode, selUid, picks } = board;
   const mainRef = useRef<HTMLElement>(null);
   const seen = useCardFlight(mainRef, s, board.moves);
-  const tip = useTip(mainRef);
   // Compact board (touch screens: no hover, no side panels): press and hold a card to see its details
   const [peek, setPeek] = useState<string>();
   // Touch screens (no hover) and screens without the right panel: press and hold a card to see its details
   const touch = narrow || (typeof matchMedia === "function" && matchMedia("(hover: none)").matches);
+  const tip = useTip(mainRef, touch);
   useLongPress(mainRef, touch, setPeek);
   const peeked = peek ? findCard(s, peek) : undefined;
   // Press Start: the starting vanguard leaves the deck for VC first, then 5 cards are drawn (no timer to cancel, since the board only waits for Start once)
@@ -339,6 +347,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         )}
         {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} away={!online && p !== deckSide} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)} />)}</CardHover.Provider>}
         <div className="mid">
+          {/* Screens without the right panel: a tip covers the battle bar until Got it */}
+          {tip && !deckOpen && narrow && <TipRow tip={tip} />}
           {/* Far left: undo/redo | middle: attacker (power + drive check) | question or step text, plus Start/mulligan/swap | defender (power + guard cards) | far right: answer and phase buttons */}
           <div className="mid-main">
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}

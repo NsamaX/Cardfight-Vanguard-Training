@@ -3,8 +3,10 @@ import type { MsgKey } from "../../i18n/msg";
 import { useT } from "../../i18n/react";
 
 // The first time a mark appears on the board, a one-line tip explains its color (one tip at a time, the most important first);
-// "Got it" dismisses it for good in this browser. The Colors item in the rail shows them all at any time
-const TIPS: { kind: string; on: string; text: MsgKey }[] = [
+// "Got it" dismisses it for good in this browser. The Colors item in the rail shows them all at any time.
+// touch: only on touch screens, where pressing and holding a card shows its details (no color, so no swatch)
+const TIPS: { kind: string; on: string; text: MsgKey; touch?: boolean }[] = [
+  { kind: "peek", on: ".hand.me .card", text: "hint.peek", touch: true },
   { kind: "active", on: ".slot.active, .card.active, .zone-slot.active", text: "hint.active" },
   { kind: "source", on: ".slot.source, .card.source, .zone-slot.source, .pill.source", text: "hint.source" },
   { kind: "guard", on: ".card .shield-tag, .card.guard, .slot.guard", text: "hint.guard" },
@@ -16,13 +18,13 @@ const STORE = "seen-tips";
 const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(STORE) ?? "[]"); } catch { return []; } };
 
 // root: the board, looked at again after every render
-export function useTip(root: RefObject<HTMLElement | null>) {
+export function useTip(root: RefObject<HTMLElement | null>, touch: boolean) {
   const [seen, setSeen] = useState(readSeen);
   const [tip, setTip] = useState<(typeof TIPS)[number]>();
   useLayoutEffect(() => {
     const main = root.current;
     if (!main) return;
-    setTip(TIPS.find((x) => !seen.includes(x.kind) && main.querySelector(x.on)));
+    setTip(TIPS.find((x) => (!x.touch || touch) && !seen.includes(x.kind) && main.querySelector(x.on)));
   });
   const dismiss = () => {
     if (!tip) return;
@@ -37,7 +39,7 @@ export function TipRow({ tip }: { tip: NonNullable<ReturnType<typeof useTip>> })
   const t = useT();
   return (
     <div className="tip-row" role="status">
-      <i className={`swatch ${tip.kind}`} />
+      {!tip.touch && <i className={`swatch ${tip.kind}`} />}
       <span>{t(tip.text)}</span>
       <button className="btn" onClick={tip.dismiss}>{t("hint.gotIt")}</button>
     </div>

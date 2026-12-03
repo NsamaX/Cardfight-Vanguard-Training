@@ -382,7 +382,8 @@ describe("board", () => {
     render(s);
     const rail = host.querySelector(".rail")!;
     const items = [...rail.querySelectorAll(".rail-items .rail-btn")];
-    expect(items.map((b) => b.getAttribute("aria-label"))).toEqual(["Reset", "Decks", "Replays", "Settings", "Colors"]);
+    expect(items.map((b) => b.getAttribute("aria-label"))).toEqual(["Reset", "Decks", "Replays", "Online", "Settings", "Colors"]);
+    expect(items[3].hasAttribute("disabled")).toBe(true);   // no sign-in here: Online keeps its place, greyed out
     expect(items.every((b) => b.querySelector("svg") && b.querySelector(".name"))).toBe(true);
     expect([...rail.querySelectorAll(".ph .short")].map((p) => p.textContent)).toEqual(["SET", "ST", "DR", "RI", "SR", "MN", "BT", "EN"]);   // START only while setting up
     rawClick(rail.querySelector(".rail-toggle"));
@@ -406,6 +407,7 @@ describe("board", () => {
     const app = host.querySelector<HTMLElement>(".app")!;
     expect(app.classList.contains("tablet")).toBe(true);
     expect(app.style.transform).toBe("");                          // laid out for the screen, not a shrunk page
+    expect(host.querySelector(".mid > .tip-row")!.textContent).toContain("Press and hold a card");
     rawClick(host.querySelector('.rail [aria-label="Log"]'));
     expect(host.querySelector(".log-sheet .log")).toBeTruthy();
     rawClick(host.querySelector(".log-sheet .dialog-head .btn"));

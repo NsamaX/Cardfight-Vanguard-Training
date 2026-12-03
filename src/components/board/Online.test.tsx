@@ -134,14 +134,14 @@ describe("online room between games", () => {
   const renderBoard = (s: GameState, started: boolean, on: object, onStart = noop) => act(() => root.render(
     <Board initial={s} started={started} onStart={onStart} settings={{ seed: s.seed, firstPlayer: s.firstPlayer }} decks={{ me: deck, bot: deck }} deckOpen={false} onDeckOpen={noop}
       onNewGame={noop} onApplySettings={noop} onSwapDecks={noop} onPickDeck={noop} onDeckChanged={noop} online={online(on)} />));
-  const footer = () => [...host.querySelectorAll(".rail-items .rail-btn")].map((b) => b.getAttribute("aria-label"));
+  const footer = () => [...host.querySelectorAll(".rail-items .rail-btn")].map((b) => b.getAttribute("aria-label") + ((b as HTMLButtonElement).disabled ? " (off)" : ""));
   const find = (text: string) => [...host.querySelectorAll("button")].find((b) => b.textContent === text) as HTMLButtonElement | undefined;
 
-  it("before Start: Start in the middle, Decks next to Leave, and Start stays pressed until the other player presses it too", () => {
+  it("before Start: Start in the middle, the menu in the same slots as offline, and Start stays pressed until the other player presses it too", () => {
     const s = createGame(db, { seed: 1, firstPlayer: "me", decks: { me: deck, bot: deck } });
     let pressed = 0;
     renderBoard(s, false, {}, () => pressed++);
-    expect(footer()).toEqual(["Decks", "Leave", "Settings", "Colors"]);
+    expect(footer()).toEqual(["Leave", "Decks", "Replays (off)", "Reload (off)", "Settings", "Colors"]);
     act(() => find("Start")!.click());
     expect(pressed).toBe(1);
     renderBoard(s, false, { ready: { me: false, bot: true } });
@@ -157,7 +157,7 @@ describe("online room between games", () => {
     s.awaiting = undefined;
     let ready = 0;
     renderBoard(s, true, { onReady: () => ready++ });
-    expect(footer()).toEqual(["Leave", "Settings", "Colors"]);
+    expect(footer()).toEqual(["Leave", "Decks (off)", "Replays (off)", "Reload (off)", "Settings", "Colors"]);
     act(() => host.querySelector<HTMLButtonElement>(".dock .primary button")!.click());
     expect(ready).toBe(1);
     expect(host.querySelector(".dock .primary")!.textContent).toBe("Ready");

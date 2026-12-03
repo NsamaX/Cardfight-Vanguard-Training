@@ -135,6 +135,7 @@ export const en = {
   "ui.oppPhase": "Opponent's {phase} phase. Waiting for their move",
   "btn.colors": "Colors",
   "hint.gotIt": "Got it",
+  "hint.peek": "Press and hold a card to see its details.",
   "hint.can": "Green marks what you can pick now: tap one.",
   "hint.source": "Yellow means an ability you can use: tap the card to see it.",
   "hint.active": "Orange marks the ability resolving right now.",
@@ -361,6 +362,7 @@ export const en = {
   "ui.pickHealDiscard": "Pick a card with a Heal icon to discard",
   "ui.pickAttackerFirst": "Pick a front-row attacker first",
   "ui.botThinking": "Bot is thinking…",
+  "ui.rotate": "Turn your phone upright to play.",
 
   "prompt.mulligan": "Pick cards to redraw (once only)",
   "prompt.ability": "{label}: {prompt}",

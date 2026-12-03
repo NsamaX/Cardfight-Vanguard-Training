@@ -132,6 +132,7 @@ export const ja: Dict = {
   "ui.oppPhase": "相手の{phase}フェイズ。相手の行動を待っています",
   "btn.colors": "色の意味",
   "hint.gotIt": "OK",
+  "hint.peek": "カードを長押しすると詳細が表示されます。",
   "hint.can": "緑は今選べるもの。タップして選んでください。",
   "hint.source": "黄色は使える能力。カードをタップすると確認できます。",
   "hint.active": "オレンジは今解決中の能力です。",
@@ -358,6 +359,7 @@ export const ja: Dict = {
   "ui.pickHealDiscard": "捨てるヒールアイコンのカードを選んでください",
   "ui.pickAttackerFirst": "先にアタックする前列のユニットを選んでください",
   "ui.botThinking": "ボットが考え中…",
+  "ui.rotate": "スマートフォンを縦向きにしてプレイしてください。",
 
   "prompt.mulligan": "引き直すカードを選ぶ（1回のみ）",
   "prompt.ability": "{label}: {prompt}",
