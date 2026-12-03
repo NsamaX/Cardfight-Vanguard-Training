@@ -339,6 +339,7 @@ describe("a card that changes zone is a new card", () => {
 
 describe("call", () => {
   const TEST = "TEST/NEW-CARD", PLAIN = "TEST/PLAIN";
+  const power = (u: CardInstance) => u.mods.filter((m) => m.stat === "power").reduce((n, m) => n + m.value, 0);
 
   it("up to the number of rear-guards counts them once, before the first call", () => {
     newGame();
@@ -357,6 +358,33 @@ describe("call", () => {
     to("me", "back_center");
     expect(s.awaiting?.choice).toBeUndefined();
     expect(s.players.me.drop.map((c) => c.uid)).toEqual([drop[2].uid]);
+    delete db[TEST];
+    delete db[PLAIN];
+  });
+
+  it("a card called over by the same call is in the drop zone again and may be called again, and gets the effect once", () => {
+    newGame();
+    db[TEST] = { ...db[K.gun], key: TEST, abilities: [{ kind: "ACT", zone: "VC", effect: ["call(drop→RC, n≤3)", "power(+5000, called, until=turn-end)"] }] };
+    db[PLAIN] = { ...db[K.gun], key: PLAIN, abilities: [] };
+    const me = s.players.me;
+    me.circles = { vc: inst(TEST) };
+    const [a, b] = [inst(PLAIN), inst(PLAIN)];
+    me.drop = [a, b];
+    s.phase = "main";
+    refreshAwaiting(s);
+    act("me", { type: "activate", cardUid: me.circles.vc!.uid, abilityIndex: 0 });
+    pick("me", a.uid);
+    to("me", "front_left");
+    pick("me", b.uid);
+    to("me", "front_left");                                   // over a: a goes back to the drop zone
+    const c = s.awaiting?.choice;
+    expect(c?.kind === "cards" && c.options).toContain(a.uid);
+    pick("me", a.uid);
+    to("me", "back_center");
+    expect(s.players.me.circles.front_left?.uid).toBe(b.uid);
+    expect(s.players.me.circles.back_center?.uid).toBe(a.uid);
+    expect(power(s.players.me.circles.front_left!)).toBe(5000);
+    expect(power(s.players.me.circles.back_center!)).toBe(5000);
     delete db[TEST];
     delete db[PLAIN];
   });

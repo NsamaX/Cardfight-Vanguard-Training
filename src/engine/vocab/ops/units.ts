@@ -85,11 +85,11 @@ function runCall(ctx: Ctx): boolean {
     Object.assign(r.local, n);
   }
   const min = Number(r.local.min), max = Number(r.local.max);
-  const called = (r.done.called ?? []).map((d) => d.uid);
-  // Set rules in the filter (grade-sum≤4, different-names): offer only cards that keep the cards called so far valid
+  // Set rules in the filter (grade-sum≤4, different-names): offer only cards that keep the cards called so far valid.
+  // A card this call put on the field and that went back (called over) is a new card: it may be called again
   const so = () => (r.done.called ?? []).map((d) => ctx.db[d.key]);
   const pool = () => matching(ctx, [...(src.includes("hand") ? ps.hand : []), ...(src.includes("drop") ? ps.drop : [])])
-    .filter((i) => !isG(ctx.db[i.key]) && !called.includes(i.uid) && setOk([...so(), ctx.db[i.key]], ctx.c.named.filter ?? ""));
+    .filter((i) => !isG(ctx.db[i.key]) && setOk([...so(), ctx.db[i.key]], ctx.c.named.filter ?? ""));
 
   if (dst === "GC") {
     if (!r.answer?.uids) {
@@ -116,7 +116,7 @@ function runCall(ctx: Ctx): boolean {
         if (!picked) return true;
         r.local.card = picked;
       } else {
-        const opts = pool().filter((i) => !(r.done.called ?? []).some((d) => d.uid === i.uid));
+        const opts = pool();
         if (!opts.length) return true;
         return askCards(ctx, msg("choice.callPick", { i: count + 1, max }), opts, count < min ? 1 : 0, 1);
       }
