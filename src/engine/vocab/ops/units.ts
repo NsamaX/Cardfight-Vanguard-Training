@@ -1,12 +1,12 @@
 // Units on the board: call, ride from the drop zone, retire, stand, swap, hollow, can't be hit
 import { msg } from "../../../i18n/msg";
-import { FRONT, RC, SAME_COLUMN, isG, other } from "../../rules";
+import { FRONT, RC, RuleError, SAME_COLUMN, isG, other } from "../../rules";
 import { circleOf, ev, locate } from "../../state";
 import type { Ability, CardInstance, Circle, PlayerState, Zone } from "../../types";
 import { shuffle } from "../../rng";
 import { lockUnit, moveCard, placeMate, placeOnRC, retireUnit, returnGUnit, rideOnto, takeForCircle } from "../../zones";
 import { amount, range } from "../counters";
-import { setOk } from "../filters";
+import { findSet, setOk } from "../filters";
 import { ask, askCards, checkChosen, matching, record, say, sourceAt, thatCards } from "../ctx";
 import { isChoice, pickUnits } from "../selectors";
 import { parseCode, quoted, type Code } from "../../code";
@@ -92,11 +92,17 @@ function runCall(ctx: Ctx): boolean {
     .filter((i) => !isG(ctx.db[i.key]) && setOk([...so(), ctx.db[i.key]], ctx.c.named.filter ?? ""));
 
   if (dst === "GC") {
+    // n=2 with "you may call them": all of them or none; as many as the drop zone allows when it can't give n (n≤: any number)
+    const opts = pool();
+    const flt = ctx.c.named.filter ?? "";
+    let size = max;
+    while (size > 0 && !findSet(opts.map((i) => ctx.db[i.key]), flt, size)) size--;
     if (!r.answer?.uids) {
-      const opts = pool();
       if (!opts.length) return true;
-      return askCards(ctx, msg("choice.callToGC", { n: max }), opts, 0, max);
+      return askCards(ctx, msg("choice.callToGC", { n: size }), opts, 0, size);
     }
+    const n = r.answer.uids.length;
+    if (min === max && n > 0 && n !== size) throw new RuleError("err.callAllOrNone", { n: size });
     checkChosen(ctx, r.answer.uids);
     for (const u of r.answer.uids) {
       ev(ctx.out, "call", ctx.owner, msg("log.callGC", { card: ctx.db[locate(ctx.s, u)!.inst.key].name }), u);

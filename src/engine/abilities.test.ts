@@ -339,6 +339,34 @@ describe("a card that changes zone is a new card", () => {
 
 describe("call", () => {
   const TEST = "TEST/NEW-CARD", PLAIN = "TEST/PLAIN";
+
+  // Negronora-like: "choose two cards of different grades from your drop zone, and you may call them to (GC)"
+  function gcCall(dropKeys: string[]) {
+    newGame();
+    db[TEST] = { ...db[K.gun], key: TEST, abilities: [{ kind: "ACT", zone: "VC", effect: ["call(drop→GC, n=2, filter=different-grades)"] }] };
+    const me = s.players.me;
+    me.circles = { vc: inst(TEST) };
+    me.drop = dropKeys.map((k) => inst(k));
+    s.phase = "main";
+    refreshAwaiting(s);
+    act("me", { type: "activate", cardUid: me.circles.vc!.uid, abilityIndex: 0 });
+    return me.drop;
+  }
+
+  it("n=2 to the guardian circle: both or none, not one", () => {
+    const drop = gcCall([K.bone, K.gun, K.bone]);
+    expect(() => pick("me", drop[0].uid)).toThrow("err.callAllOrNone");
+    pick("me", drop[0].uid, drop[1].uid);
+    expect(s.players.me.guardian.map((c) => c.uid)).toEqual([drop[0].uid, drop[1].uid]);
+    delete db[TEST];
+  });
+
+  it("n=2 to the guardian circle with only one grade in the drop zone: one card may be called", () => {
+    const drop = gcCall([K.bone, K.bone]);
+    pick("me", drop[0].uid);
+    expect(s.players.me.guardian.map((c) => c.uid)).toEqual([drop[0].uid]);
+    delete db[TEST];
+  });
   const power = (u: CardInstance) => u.mods.filter((m) => m.stat === "power").reduce((n, m) => n + m.value, 0);
 
   it("up to the number of rear-guards counts them once, before the first call", () => {
