@@ -73,7 +73,7 @@ Notes from past games: `.temp/playtest-notes.md`.
 | ------- | ------------- |
 | `npm run combos -- <deck> [--goal pressure,attacks,farm] [--replay <file> --turn <n>]` | A deck's strongest turns, searched with the real engine on generated boards (opponent can't be hit, no trigger luck). Writes `.temp/combos-<deck id>/index.md` and a replay per combo |
 | `npm run chains [-- --turn own\|opp --start <name> --vc <name> --gb <n> --depth <n>]` | Which effect causes which event and which card waits for it, with running CB/SB totals |
-| `npm run check-cards` | Ability codes in card files the engine doesn't run yet |
+| `npm run check-cards` | Ability codes in card files the engine doesn't run yet; then cards whose text and codes give different Power / Shield / Critical / drive / CB / SB / CC / SC / GB / LB / draw numbers (`src/cardcheck/numbers.ts`, compared per card; a test keeps every bundled card at zero) |
 | `npm run vocab-doc` | Rewrites the generated part of `documents/vocabulary.md` (a test fails when it's stale) |
 | `ARENA=1 A=hard B=normal N=20 npm test -- src/bot/arena` | Bot vs bot strength (`MS=100` thinks faster) |
 

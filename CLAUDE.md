@@ -83,7 +83,7 @@ Setup is in [README.md](README.md). `dev`, `build`, `test`, `typecheck` and the 
 | `npm run seat`                | Claude as the second player of an online match |
 | `npm run combos -- <deck>`    | Strongest turns of a deck, by playing them with the engine |
 | `npm run chains`              | Combo chains from the ability codes |
-| `npm run check-cards`         | Ability codes in `content/cards/` the engine doesn't run |
+| `npm run check-cards`         | Ability codes in `content/cards/` the engine doesn't run, and cards whose text and codes give different numbers (Power, CB, GB, draw, ...) |
 | `npm run check-skills`        | Bugs: every card's AUTO/ACT abilities played on a board built for each, and its CONT abilities applied (report in `.temp/skill-check.md`) |
 | `npm run vocab-doc`           | Regenerate sections 1–8 of `documents/vocabulary.md` |
 
