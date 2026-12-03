@@ -29,5 +29,3 @@ text: |
 
   - **Zone:** VC | **Condition:** LB4 | **Timing:** At the end of the battle that this unit attacked a vanguard | **Cost:** CB1 (a card with "Seven Seas" in its card name), choose two cards with "Seven Seas" in their card names from your hand, and discard them
     - **Effect:** You may pay the cost. If you do, put this unit into your G zone face up, choose up to one grade 3 card with "Seven Seas" in its card name from your drop zone, and ride it on (VC) as [Rest].
-notes: |
-  Engine gap: CB() ignores filter=, so any face-up damage card pays the cost.

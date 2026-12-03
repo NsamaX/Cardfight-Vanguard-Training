@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { cardByKey as db } from "../data/cards";
 import { presetDecks } from "../data/decks";
-import { guardianDiscardFilter, refreshContinuous, strideCostGrade, strideGradeNeeded } from "./cont";
+import { attackBan, guardianDiscardFilter, refreshContinuous, strideCostGrade, strideGradeNeeded } from "./cont";
 import { apply, createGame, refreshAwaiting } from "./game";
-import { powerOf } from "./rules";
+import { powerOf, shieldOf } from "./rules";
 import type { Card, CardInstance, GameState } from "./types";
 
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
+const CLEMMIE = "G-CHB03/047EN", BALE = "G-BT08/090EN", STORMRIDE = "BT06/062EN", NIGHTMIST = "G-RC01/011EN";
 const WHALE = "PR/0373EN", INANNA = "G-BT14/019TH", ANGELICA = "G-BT14/020TH", HEMERA = "EB12/006TH", FLAP = "G-BT14/039TH";
 
 let s: GameState;
@@ -42,6 +43,38 @@ describe("CONT abilities", () => {
     refreshContinuous(db, s);
     expect(powerOf(db, me, "front_left")).toBe(9000);
     delete db[revelation];
+  });
+});
+
+describe("CONT on the guardian circle and attack keywords", () => {
+  it("Clemmie the Ghostie on GC: Shield+5000 with ten Ghostie cards in the drop zone", () => {
+    newGame();
+    const me = s.players.me, clemmie = inst(CLEMMIE);
+    me.guardian = [clemmie];
+    me.drop = Array.from({ length: 9 }, () => inst(BALE));
+    refreshContinuous(db, s);
+    expect(shieldOf(db, clemmie)).toBe(5000);
+    me.drop.push(inst(BALE));
+    refreshContinuous(db, s);
+    expect(shieldOf(db, clemmie)).toBe(10000);
+  });
+
+  it("Restraint: the unit can't attack until it loses Restraint this turn", () => {
+    newGame();
+    const ship = inst(STORMRIDE);
+    s.players.me.circles.front_left = ship;
+    expect(attackBan(db, s, "me", "front_left")).toBe("err.restraint");
+    ship.usedThisTurn.push("lost:Restraint");
+    expect(attackBan(db, s, "me", "front_left")).toBeUndefined();
+  });
+
+  it("Lord: the unit can't attack while we have a unit of another clan", () => {
+    newGame();
+    const me = s.players.me;
+    me.circles = { vc: inst(NIGHTMIST), front_left: inst(BALE) };
+    expect(attackBan(db, s, "me", "vc")).toBeUndefined();
+    me.circles.back_left = inst(HEMERA);
+    expect(attackBan(db, s, "me", "vc")).toBe("err.lord");
   });
 });
 

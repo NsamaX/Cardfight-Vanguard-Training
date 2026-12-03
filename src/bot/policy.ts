@@ -2,7 +2,7 @@
 // Every function returns an Action intended to be legal; if it isn't, the caller uses fallbacks() instead
 import { gGuardianBlocked, usableActs } from "../engine/game";
 import { actAt } from "../engine/abilities";
-import { attackTaxes, guardMin, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
+import { attackBan, attackTaxes, guardMin, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { parseCode } from "../engine/code";
 import { findSet, setOk } from "../engine/vocab/filters";
 import {
@@ -239,7 +239,7 @@ export function attackOptions(db: CardDB, s: GameState, p: PlayerId): Extract<Ac
   const out: Extract<Action, { type: "attack" }>[] = [];
   for (const a of FRONT) {
     const u = ps.circles[a];
-    if (!u || u.rested) continue;
+    if (!u || u.rested || attackBan(db, s, p, a)) continue;
     const b = BEHIND[a]!;
     const bu = ps.circles[b];
     const booster = bu && !bu.rested && canBoost(db[bu.key]) ? b : undefined;

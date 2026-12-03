@@ -27,5 +27,3 @@ text: |
 
   - **Zone:** RC | **Cost:** CB1, put this unit into your soul
     - **Effect:** Look at up to ten cards from the top of your deck, search for up to one <<Granblue>> from among them, put it into your drop zone, and shuffle your deck.
-notes: |
-  Engine gaps: ridden-upon(self) ignores by=, so it triggers whichever clan rides; search(…, look=top-10) ignores look= other than top-5, so the whole deck is searched.

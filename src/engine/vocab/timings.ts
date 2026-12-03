@@ -70,7 +70,10 @@ export const TIMINGS: Record<string, TimingSpec> = {
     matches: (e, c, uid, owner, db) => moveOk(e, c, db) && e.to === "soul" && e.from !== "soul" && whose(c.pos[0], e, uid, owner),
   },
   "turn-end": { forms: ["turn-end"], text: "The end of the turn", matches: (e) => e.kind === "turn-end" },
-  "ridden-upon": { forms: ["ridden-upon(self)"], text: "This vanguard is ridden upon", matches: (e, _c, uid) => e.kind === "ridden-upon" && e.uid === uid },
+  "ridden-upon": {
+    forms: ["ridden-upon(self)", "ridden-upon(self, by={filter})"], text: "This vanguard is ridden upon (by= the card that rides it)",
+    matches: (e, c, uid, _o, db) => e.kind === "ridden-upon" && e.uid === uid && (!c.named.by || cardMatches(db[e.riderKey], c.named.by, { db })),
+  },
   attack: {
     forms: ["attack(self)", "attack(self, target=VC)", "attack(own-VC)"], text: "This unit (or our vanguard) attacks",
     matches: (e, c, uid, owner) => e.kind === "attack" && (c.pos[0] === "own-VC" ? e.player === owner && e.circle === "vc" : e.uid === uid && side(c.named.target, e)),

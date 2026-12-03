@@ -27,7 +27,7 @@ signed-in players (Google) get their own copy of it in Supabase. What the app do
 | `src/hooks/`            | Screen state: `useBoard` (clicks → engine actions), `useLibrary` (load/save cards, decks, sleeves), `useMatch` (online lockstep), `useAuth`, `useCardFlight` (card animations) |
 | `src/lib/`              | Non-React helpers: board rules (`board.ts`), deck editing, ability drafts and the code picker for the card editor, card text ↔ plain text (`cardText.ts`), settings, Supabase access (`library.ts`, `online.ts`, `supabase.ts`), image resizing |
 | `src/engine/`           | Game state and rules: phases and actions (`game.ts`), ability resolver (`abilities.ts`), CONT and card-driven rules (`cont.ts`), code parser (`code.ts`), ability vocabulary (`vocab/`), shared types (`types.ts`) |
-| `src/cardcheck/`        | The skill check: every AUTO/ACT set off on a board built from its card file, every answer played, the game must stay playable |
+| `src/cardcheck/`        | The skill check: every AUTO/ACT set off on a board built from its card file, every answer played, the game must stay playable; every CONT applies only while its conditions hold |
 | `src/bot/`              | The bot: rules (`policy.ts`), search (`search.ts`), evaluation, `arena.ts` (bot vs bot), `lab/` (combo lab boards and search) |
 | `src/data/`             | In-memory card registry (bundled set, replaced by the Supabase library at runtime), default decks, deck validation, sleeves |
 | `src/replay/`           | Replay format (`types.ts`), playback (`play.ts`), guest storage |
@@ -84,7 +84,7 @@ Setup is in [README.md](README.md). `dev`, `build`, `test`, `typecheck` and the 
 | `npm run combos -- <deck>`    | Strongest turns of a deck, by playing them with the engine |
 | `npm run chains`              | Combo chains from the ability codes |
 | `npm run check-cards`         | Ability codes in `content/cards/` the engine doesn't run |
-| `npm run check-skills`        | Bugs: every card's AUTO/ACT abilities played on a board built for each (report in `.temp/skill-check.md`) |
+| `npm run check-skills`        | Bugs: every card's AUTO/ACT abilities played on a board built for each, and its CONT abilities applied (report in `.temp/skill-check.md`) |
 | `npm run vocab-doc`           | Regenerate sections 1–8 of `documents/vocabulary.md` |
 
 ---

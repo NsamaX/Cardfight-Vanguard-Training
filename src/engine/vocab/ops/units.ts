@@ -1,6 +1,6 @@
 // Units on the board: call, ride from the drop zone, retire, stand, swap, hollow, can't be hit
 import { msg } from "../../../i18n/msg";
-import { RC, SAME_COLUMN, isG, other } from "../../rules";
+import { FRONT, RC, SAME_COLUMN, isG, other } from "../../rules";
 import { circleOf, ev, locate } from "../../state";
 import type { Ability, CardInstance, Circle, PlayerState, Zone } from "../../types";
 import { shuffle } from "../../rng";
@@ -26,6 +26,9 @@ function circlesFor(ctx: Ctx, to?: string): Circle[] {
   const ps = me(ctx), self = circleOf(ctx.s, ctx.owner, ctx.r.uid);
   if (to === "empty") return RC.filter((c) => !ps.circles[c]);
   if (to === "different") return RC.filter((c) => !ctx.r.usedCircles.includes(c));
+  if (to === "different-occupied") return RC.filter((c) => !ctx.r.usedCircles.includes(c) && !!ps.circles[c]);
+  // Separate circles in different rows: each call takes a row no earlier call of this step used
+  if (to === "different-rows") return RC.filter((c) => !ctx.r.usedCircles.some((u) => u === c || FRONT.includes(u) === FRONT.includes(c)));
   if (to === "not-self") return RC.filter((c) => c !== self);
   if (to === "same-column") {
     // This unit's column; a card off the field (Hades Steersman in the drop zone) means the column of "that unit"
@@ -46,6 +49,17 @@ function runCall(ctx: Ctx): boolean {
   const [src, dst] = ctx.c.pos[0].split("→");
   const ps = me(ctx), r = ctx.r;
   if (src === "G") return true;   // a G guardian calling itself: done by the rules (game.ts)
+
+  // call(deck→GC, n=5, rest): the top cards of the deck guard (Quintet Wall)
+  if (src === "deck") {
+    if (!ctx.s.battle) return true;
+    for (const top of ps.deck.slice(0, num(ctx.c.named.n ?? "1"))) {
+      ev(ctx.out, "call", ctx.owner, msg("log.callGC", { card: ctx.db[top.key].name }), top.uid);
+      const inst = moveCard(ctx.db, ctx.s, top.uid, "GC");
+      if (ctx.c.pos.includes("rest")) inst.rested = true;
+    }
+    return true;
+  }
 
   // call(self→GC): during a guard step, this card guards (Skeleton Assault Soldier from the bind zone)
   if (src === "self" && dst === "GC") {
@@ -136,6 +150,9 @@ function restUnit(ctx: Ctx, u: CardInstance) {
   say(ctx, "log.rest", { card: ctx.db[u.key].name }, u.uid);
 }
 
+// Our other rear-guards that may still be put into hollow
+const hollowable = (ctx: Ctx) => matching(ctx, rcUnits(ctx)).filter((u) => u.uid !== ctx.r.uid && !u.hollowed);
+
 const rideOptions = (ctx: Ctx) => matching(ctx, me(ctx).drop).filter((i) => !isG(ctx.db[i.key]));
 
 // The filter of the call in the same ability (what "the called units" can be)
@@ -151,12 +168,13 @@ function callCauses(c: Code): Caused[] {
 export const UNIT_OPS: Record<string, OpSpec> = {
   call: {
     causes: callCauses,
-    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→RC, n≤#, to=different)", "call(drop→RC, n≤#, filter={filter}, to=same-column)", "call(drop→RC, n≤#, filter={filter}, to=not-self)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→RC, to=same-column)", "call(self→GC)", "call(G→GC, self)"],
-    text: "Call cards to rear-guard circles (to= empty / different / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone",
+    forms: ["call(drop→RC, n≤#, filter={filter})", "call(drop→RC, n≤#, to=different-rows)", "call(drop→RC, n≤#, to=different-occupied)", "call(deck→GC, n=#, rest)", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→RC, n≤#, to=different)", "call(drop→RC, n≤#, filter={filter}, to=same-column)", "call(drop→RC, n≤#, filter={filter}, to=not-self)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→RC, to=same-column)", "call(self→GC)", "call(G→GC, self)"],
+    text: "Call cards to rear-guard circles (to= empty / different / different-rows / different-occupied (circles with a unit) / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone; deck→GC = the top cards of the deck",
     // Something to call: a card in the named zones that passes the filter (e.g. "that card" is still in the drop zone)
     canDo: (ctx) => {
       const [src] = ctx.c.pos[0].split("→");
       if (src === "G") return true;
+      if (src === "deck") return me(ctx).deck.length > 0 && !!ctx.s.battle;
       if (src === "self" && ctx.c.pos[0].endsWith("GC")) return selfCallable(ctx) && !!ctx.s.battle;
       if (src === "self") return selfCallable(ctx) && circleOptions(ctx, ctx.c.named.to).length > 0;
       const ps = me(ctx);
@@ -276,13 +294,12 @@ export const UNIT_OPS: Record<string, OpSpec> = {
     canPay: (ctx) => matching(ctx, rcUnits(ctx)).length >= num(ctx.c.pos[0]),
     run: (ctx) => rcTo(ctx, "soul", msg("choice.rcToSoul", { n: num(ctx.c.pos[0]) })),
   },
-  // lose-ability(self, until=turn-end): this ability can't trigger again this turn. lose-ability(self, Restraint, …): keywords are placeholders, nothing to lose
+  // lose-ability(self, until=turn-end): this ability can't trigger again this turn. lose-ability(self, Restraint, …): the unit loses the keyword (cont.ts attackBan)
   "lose-ability": {
     forms: ["lose-ability(self, until=turn-end)", "lose-ability(self, Restraint, until=turn-end)"], text: "This unit loses this ability (or a keyword) until the end of the turn",
     run: (ctx) => {
-      if (ctx.c.pos[1]) return true;
       const at = sourceAt(ctx);
-      if (at) at.inst.usedThisTurn.push(`lost:${ctx.r.key}`);
+      if (at) at.inst.usedThisTurn.push(`lost:${ctx.c.pos[1] ?? ctx.r.key}`);
       return true;
     },
   },
@@ -358,17 +375,28 @@ export const UNIT_OPS: Record<string, OpSpec> = {
     },
   },
   hollow: {
-    causes: (c, ab) => [{ move: { from: "RC", to: "drop", by: "hollow" }, who: c.pos[0] === "called" ? "chosen" : "self", filter: c.pos[0] === "called" ? callFilter(ab) : undefined }],
-    forms: ["hollow(self)", "hollow(called)"], text: "Hollow: the unit is retired at the end of the turn (the player may choose not to hollow itself)",
+    causes: (c, ab) => [{ move: { from: "RC", to: "drop", by: "hollow" }, who: c.pos[0] === "self" ? "self" : "chosen", filter: c.pos[0] === "called" ? callFilter(ab) : c.named.filter }],
+    forms: ["hollow(self)", "hollow(called)", "hollow(other-own-RC, n≤#, filter={filter})"], text: "Hollow: the unit is retired at the end of the turn (the player may choose not to hollow itself; other-own-RC: may choose another rear-guard)",
     // Already hollowed (e.g. called as hollowed by another effect): nothing to do, so the Hollow AUTO isn't offered again
     canDo: (ctx) => {
       if (ctx.c.pos[0] === "called") return true;
+      if (ctx.c.pos[0] === "other-own-RC") return hollowable(ctx).length > 0;
       const at = sourceAt(ctx);
       return at?.zone === "circle" && !at.inst.hollowed;
     },
     run: (ctx) => {
       if (ctx.c.pos[0] === "called") {
         for (const d of ctx.r.done.called ?? []) { const i = locate(ctx.s, d.uid); if (i?.zone === "circle") i.inst.hollowed = true; }
+        return true;
+      }
+      if (ctx.c.pos[0] === "other-own-RC") {
+        const opts = hollowable(ctx);
+        if (!opts.length) return true;
+        if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.hollowOther"), opts, 0, Math.min(range(ctx, ctx.c.pos[1], "n≤1").max, opts.length));
+        for (const u of ctx.r.answer.uids) {
+          const i = locate(ctx.s, u);
+          if (i?.zone === "circle" && !i.inst.hollowed) { i.inst.hollowed = true; say(ctx, "log.hollow", { card: ctx.db[i.inst.key].name }, u); }
+        }
         return true;
       }
       const at = sourceAt(ctx);

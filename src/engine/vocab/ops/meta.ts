@@ -106,7 +106,7 @@ export const META_OPS: Record<string, OpSpec> = {
   "attack-tax": { forms: ["attack-tax(CB(#), RC)"], text: "Rear-guards can't attack a vanguard unless the cost is paid (CONT; Honoly)", run: () => true, cont: () => {} },
   // CONT: read by the LB(n) condition (vocab/conditions.ts)
   "lb-always": { forms: ["lb-always(own-VC)"], text: "Our vanguard's Limit Break is active at any damage (CONT; Brutal Shade)", run: () => true, cont: () => {} },
-  keyword: { forms: ["keyword(Sentinel)", "keyword(Revelation)"], text: "A keyword (Sentinel: deck limit and guard rules; others are placeholders)", passive: true, run: () => true },
+  keyword: { forms: ["keyword(Sentinel)", "keyword(Revelation)", "keyword(Lord)", "keyword(Restraint)"], text: "A keyword (Sentinel: deck limit and guard rules; Lord: can't attack while we have a unit of another clan; Restraint: can't attack; Revelation is a placeholder)", passive: true, run: () => true },
   "deck-limit": { forms: ["deck-limit(#)"], text: "A deck may have up to n copies of this card instead of 4 (deck building; Mike the Shipwright)", passive: true, run: () => true },
   "all-clan": { forms: ["all-clan(self)"], text: "Counts as every clan for deck building", passive: true, run: () => true },
 };

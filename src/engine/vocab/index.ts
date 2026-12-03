@@ -105,7 +105,7 @@ const TIMING_KEYS: Record<string, KeyCheck> = {
 const PLACES: Partial<Record<Ability["kind"], string[]>> = {
   ACT: ["vc", "front_left", "gZone", "drop"],
   AUTO: ["vc", "front_left", "guardian", "drop", "bind"],
-  CONT: ["vc", "front_left"],
+  CONT: ["vc", "front_left", "guardian"],
 };
 
 function zoneOk(ab: Ability): boolean {

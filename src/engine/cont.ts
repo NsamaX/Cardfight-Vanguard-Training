@@ -17,12 +17,14 @@ const asResolving = (db: CardDB, owner: PlayerId, inst: CardInstance, key: strin
 });
 
 export function refreshContinuous(db: CardDB, s: GameState) {
-  for (const p of PLAYERS) for (const u of fieldUnits(s.players[p])) {
+  for (const p of PLAYERS) for (const u of [...fieldUnits(s.players[p]), ...s.players[p].guardian]) {
     if (u.mods.some((m) => m.until === "cont")) u.mods = u.mods.filter((m) => m.until !== "cont");
     if (u.grants?.some((g) => g.fromCont)) u.grants = u.grants.filter((g) => !g.fromCont);
   }
   for (const p of PLAYERS) {
-    for (const [circle, inst] of Object.entries(s.players[p].circles) as [Circle, CardInstance | undefined][]) {
+    // Units on the circles, and guardians (a CONT with zone GC, e.g. Clemmie's Shield)
+    const places: [string, CardInstance | undefined][] = [...Object.entries(s.players[p].circles), ...s.players[p].guardian.map((g) => ["guardian", g] as [string, CardInstance])];
+    for (const [circle, inst] of places) {
       if (!inst) continue;
       // Printed CONT abilities, and CONT abilities granted until the end of the turn (Dianne)
       const conts: [string, Ability][] = [...db[inst.key].abilities.map((ab, i) => [String(i), ab] as [string, Ability]),
@@ -88,6 +90,23 @@ export function contEffect(db: CardDB, s: GameState, p: PlayerId, circle: Circle
     && condsHold({ db, s, owner: p, source: inst, key: String(i) }, ab.cond, "resolve"));
 }
 
+// Why the unit on this circle can't attack, if a keyword forbids it: Restraint (unless lost this turn, lose-ability),
+// or Lord while we have a unit of another clan
+export function attackBan(db: CardDB, s: GameState, p: PlayerId, circle: Circle): "err.restraint" | "err.lord" | undefined {
+  const ps = s.players[p], inst = ps.circles[circle];
+  if (!inst) return undefined;
+  if (!inst.usedThisTurn.includes("lost:Restraint") && hasKeyword(db, s, p, circle, "Restraint")) return "err.restraint";
+  const clan = db[inst.key].clan;
+  if (hasKeyword(db, s, p, circle, "Lord") && fieldUnits(ps).some((u) => db[u.key].clan !== clan)) return "err.lord";
+  return undefined;
+}
+
+const hasKeyword = (db: CardDB, s: GameState, p: PlayerId, circle: Circle, word: string) => {
+  const inst = s.players[p].circles[circle]!;
+  return db[inst.key].abilities.some((ab, i) => ab.kind === "CONT" && abilityZoneOk(ab.zone, circle)
+    && ab.effect.includes(`keyword(${word})`) && condsHold({ db, s, owner: p, source: inst, key: String(i) }, ab.cond, "resolve"));
+};
+
 // opp-guard-min(n) (Bartholomew): the fewest hand cards the defender may call to GC at once (0 is always allowed); 1 = no limit
 export function guardMin(db: CardDB, s: GameState, attacker: PlayerId): number {
   let min = 1;
@@ -105,7 +124,9 @@ export function guardMin(db: CardDB, s: GameState, attacker: PlayerId): number {
 export function attackTaxes(db: CardDB, s: GameState, attacker: Circle, target: Circle): string[] {
   const out: string[] = [];
   for (const p of PLAYERS) {
-    for (const [circle, inst] of Object.entries(s.players[p].circles) as [Circle, CardInstance | undefined][]) {
+    // Units on the circles, and guardians (a CONT with zone GC, e.g. Clemmie's Shield)
+    const places: [string, CardInstance | undefined][] = [...Object.entries(s.players[p].circles), ...s.players[p].guardian.map((g) => ["guardian", g] as [string, CardInstance])];
+    for (const [circle, inst] of places) {
       if (!inst) continue;
       db[inst.key].abilities.forEach((ab, i) => {
         if (ab.kind !== "CONT" || !abilityZoneOk(ab.zone, circle) || !condsHold({ db, s, owner: p, source: inst, key: String(i) }, ab.cond, "resolve")) return;

@@ -36,7 +36,7 @@ function contMods(ctx: Ctx, stat: Stat | "drive" | "intercept", value: number) {
   if (uids === false) return;
   for (const u of uids) {
     const at = locate(ctx.s, u);
-    if (at?.zone === "circle") at.inst.mods.push({ stat, value, source: ctx.r.label, until: "cont" });
+    if (at?.zone === "circle" || at?.zone === "guardian") at.inst.mods.push({ stat, value, source: ctx.r.label, until: "cont" });
   }
 }
 

@@ -28,5 +28,3 @@ text: |
 
   - **Zone:** VC | **Timing:** At the end of the battle that this unit attacked | **Cost:** CB1, choose a face down card from your G zone with the same card name as this unit, turn it face up, choose a card from your hand, and discard it
     - **Effect:** You may pay the cost. If you do, look at four cards from the top of your deck, put up to one card from among them into your drop zone, shuffle your deck, choose a card from your drop zone, call it to (RC), and it gets Power+5000 for each face up card in your G zone until end of turn.
-notes: |
-  Engine gap: search(…, look=top-4) ignores look= other than top-5, so the whole deck is searched.

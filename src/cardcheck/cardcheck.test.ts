@@ -28,6 +28,17 @@ describe("skill check", () => {
     expect(r.cases).toEqual([]);
   });
 
+  it("a CONT applies while its conditions hold, and not when one fails", () => {
+    const r = check(card("T/5", { kind: "CONT", zone: "RC", cond: ["own-turn", "GB(1)"], effect: ["power(+2000, self)"] }));
+    expect(r.cases.map((c) => c.variant)).toEqual(["applies", "not when own-turn fails", "not when GB(1) fails"]);
+    expect(r.cases.flatMap((c) => c.findings)).toEqual([]);
+  });
+
+  it("reports a CONT that changes no unit", () => {
+    const r = check(card("T/6", { kind: "CONT", zone: "RC", effect: ["power(+2000, other-own, n≤1)"] }));   // a choice: a CONT can't ask
+    expect(r.cases[0].findings.map((f) => f.kind)).toEqual(["cont-no-effect"]);
+  });
+
   it("an ACT whose cost can't be paid isn't used", () => {
     const r = check(card("T/3", { kind: "ACT", zone: "RC", cost: ["CB(1)"], effect: ["draw(1)"] }));
     expect(r.cases.find((c) => c.variant.startsWith("not when CB"))?.findings).toEqual([]);

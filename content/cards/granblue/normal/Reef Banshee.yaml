@@ -27,4 +27,3 @@ text: |
   - Sentinel
 notes: |
   The wiki lists this card as Sentinel (Quintet Wall).
-  Engine gap: call() can't call from the deck (deck→GC, rest), so Quintet Wall puts no guardians.

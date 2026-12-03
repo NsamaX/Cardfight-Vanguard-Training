@@ -28,5 +28,3 @@ text: |
 
   - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1
     - **Effect:** Choose up to two cards from your drop zone, and call them to separate (RC) with a unit.
-notes: |
-  Engine gap: call() ignores to=different-occupied, so the cards may go to empty circles.

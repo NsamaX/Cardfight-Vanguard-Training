@@ -19,7 +19,12 @@ isn't a phase step on the non-turn player's decision.
   (the same list as `npm run check-cards`): they aren't played, since the engine would skip those codes and the rest
   would pass. "Clean" means every code ran.
 - It checks that abilities run and the game stays playable, not that an effect's numbers match the card text.
-- Not checked yet: CONT, STRIDE, G GUARDIAN, ULTIMATE STRIDE abilities, and keyword markers (`keyword(Revelation)`).
+- CONT abilities (`src/cardcheck/cont.ts`): the card is placed where its zone says (VC, RC or GC) and its conditions are met;
+  the conditions must hold and, for Power / Shield / Critical / drive / skill / grant effects, some unit must change compared
+  with the same board without that ability. Then one condition at a time fails (own-turn: the opponent's turn) and nothing
+  may change. Effects the rules read themselves (keywords, `opp-guard-min`, stride cost grades) only get the condition check.
+- Not checked yet: STRIDE, G GUARDIAN, ULTIMATE STRIDE abilities (the rules run them the same way for every card), and keyword
+  markers without a condition (`keyword(Revelation)`).
 
 ## Sandbox — test card abilities by hand
 
@@ -77,7 +82,7 @@ Notes from past games: `.temp/playtest-notes.md`.
 | Command | What it checks |
 | ------- | -------------- |
 | `npm test` | Every test (engine rules, bot, board, online, the skill check itself) |
-| `npm run check-skills` | Every card's AUTO/ACT abilities (see Skill check) |
+| `npm run check-skills` | Every card's AUTO/ACT/CONT abilities (see Skill check) |
 | `npm run typecheck` | `src/` only; scripts need a temporary tsconfig that includes them |
 
 ## Cards and Images

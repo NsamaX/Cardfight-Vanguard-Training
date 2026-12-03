@@ -1,6 +1,7 @@
 // Possible actions where the engine is waiting: generated from rough rules, then the engine decides legality (rules live only in the engine)
 import { apply, usableActs, type Result } from "../engine/game";
 import { BEHIND, FRONT, RC, RuleError, SAME_COLUMN, bothVanguardsGrade3, canBoost, isG, other, vcGrade, type CardDB } from "../engine/rules";
+import { attackBan } from "../engine/cont";
 import type { Action, CardInstance, Circle, GameState, PlayerId } from "../engine/types";
 
 export function tryApply(db: CardDB, s: GameState, p: PlayerId, a: Action): Result | undefined {
@@ -54,7 +55,7 @@ export function candidates(db: CardDB, s: GameState, p: PlayerId): Action[] {
       if (s.phase === "battle" && s.step === "attack" && !(s.turn === 1 && p === s.firstPlayer)) {
         for (const a of FRONT) {
           const u = ps.circles[a];
-          if (!u || u.rested) continue;
+          if (!u || u.rested || attackBan(db, s, p, a)) continue;
           const b = BEHIND[a];
           const bu = b ? ps.circles[b] : undefined;
           const booster = bu && !bu.rested && canBoost(db[bu.key]) ? b : undefined;

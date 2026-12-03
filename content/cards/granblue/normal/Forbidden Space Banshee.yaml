@@ -27,5 +27,3 @@ text: |
 
   - **Zone:** RC | **Condition:** GB1 | **Cost:** CB1, put this unit into your soul
     - **Effect:** Look at ten cards from the top of your deck, search for up to three cards with the hollow ability from among them, put them into your drop zone, and shuffle your deck.
-notes: |
-  Engine gap: search(…, look=top-10) ignores look= other than top-5, so the whole deck is searched.

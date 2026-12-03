@@ -92,7 +92,7 @@ function collectTriggers(db: CardDB, s: GameState) {
           // A 1/turn ability already waiting: it can resolve only once, so this event joins that offer
           const waiting = ab.cond?.includes("1/turn") && s.queue.find((q) => q.owner === p && q.uid === inst.uid && q.key === key && !q.carry);
           if (waiting) { (waiting.more ??= []).push(e); continue; }
-          s.queue.push({ owner: p, uid: inst.uid, key, ability: ab, event: e, label: label(db, inst, ab, key), optional: isOptional(ab), moment: s.moment });
+          s.queue.push({ owner: p, uid: inst.uid, key, ability: ab, event: e, label: label(db, inst, ab, key), optional: isOptional(ab), moment: s.moment, gen: inst.gen ?? 0 });
         }
       }
     }
@@ -117,7 +117,7 @@ export function releaseDelayed(s: GameState, at: "battle-end" | "turn-end") {
 function delay(db: CardDB, s: GameState, r: Resolving, out: Out) {
   const op = r.ops[r.i], at = delayOf(op)!;
   const effect = [withoutDelay(op), ...r.ops.slice(r.i + 1)];
-  const entry: QueueEntry = { owner: r.owner, uid: r.uid, key: r.key, ability: { kind: "AUTO", effect }, event: r.event, label: r.label, optional: false, carry: { done: r.done, at } };
+  const entry: QueueEntry = { owner: r.owner, uid: r.uid, key: r.key, ability: { kind: "AUTO", effect }, event: r.event, label: r.label, optional: false, carry: { done: r.done, at }, gen: r.gen };
   (s.delayed ??= []).push({ at, entry });
   if (at === "turn-end") {
     for (const u of willLeave(stepCtx(db, s, r, out), effect[0])) { const l = locate(s, u); if (l) l.inst.leaving = true; }
@@ -195,6 +195,8 @@ export function blocked(db: CardDB, s: GameState, entry: QueueEntry): Msg | unde
   const asHeart = at?.zone === "heart" && entry.event?.kind === "stride";
   const where = at?.zone === "circle" ? at.circle! : asHeart ? "vc" : at?.zone ?? "";
   const self = entry.event && "uid" in entry.event && entry.event.uid === entry.uid;
+  // The card left its zone (and maybe came back) while the ability waited: it is a new card, and the ability is gone
+  if (at && entry.gen !== undefined && (at.inst.gen ?? 0) !== entry.gen) return msg("reason.moved");
   if (!at || ((!self || at.zone === "circle") && !abilityZoneOk(entry.ability.zone, where)) || !condOk(db, s, entry.owner, at.inst, entry.key, entry.ability, "resolve")) return msg("reason.condUnmet");
   const ctx = stepCtx(db, s, toResolving(entry, false), []);
   if (!(entry.ability.cost ?? []).every((code) => canPayCode(ctx, code))) return msg("reason.cannotPay");
@@ -221,6 +223,7 @@ export function startResolving(db: CardDB, s: GameState, entry: QueueEntry, out:
   const why = blocked(db, s, entry);
   if (why) { ev(out, "skip", entry.owner, msg("log.blocked", { label: entry.label, why }), entry.uid); return; }
   const r = toResolving(entry, activated);
+  r.gen ??= locate(s, r.uid)?.inst.gen ?? 0;
   if (entry.ability.cond?.includes("1/turn")) {
     const same = s.queue.filter((e) => e.owner === entry.owner && e.uid === entry.uid && e.key === entry.key);
     if (same.length) r.thatCards = thatUids([entry, ...same]);
@@ -253,7 +256,11 @@ function runResolving(db: CardDB, s: GameState, out: Out): boolean {
   while (r.i < r.ops.length) {
     if (delayOf(r.ops[r.i])) { delay(db, s, r, out); break; }
     nextMoment(s);
-    if (!runCode(stepCtx(db, s, r, out), r.ops[r.i])) {
+    // A step that moves the ability's own card (call this card, put it into the soul) keeps following it; a new card met later doesn't
+    const before = locate(s, r.uid)?.inst.gen ?? 0;
+    const ran = runCode(stepCtx(db, s, r, out), r.ops[r.i]);
+    if (r.gen === before) r.gen = locate(s, r.uid)?.inst.gen ?? before;
+    if (!ran) {
       // A card choice with only one possible answer (every option must be taken) answers itself
       const c = r.choice;
       if (c?.kind === "cards" && c.options.length > 0 && c.min === c.options.length) { r.answer = { uids: c.options }; r.choice = undefined; continue; }

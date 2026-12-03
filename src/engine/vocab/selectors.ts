@@ -17,7 +17,9 @@ const own = (ctx: Ctx) => ctx.s.players[ctx.owner];
 const at = (ctx: Ctx, uid: string) => locate(ctx.s, uid);
 const onField = (ctx: Ctx, uids: string[]) => uids.map((u) => at(ctx, u)).filter((l) => l?.zone === "circle").map((l) => l!.inst);
 const rcUnits = (ctx: Ctx, p = ctx.owner) => RC.map((c) => ctx.s.players[p].circles[c]).filter((i): i is CardInstance => !!i);
-const doneOnField = (tag: string) => (ctx: Ctx) => onField(ctx, (ctx.r.done[tag] ?? []).map((d) => d.uid));
+// The cards a step acted on, still the same cards (not ones that left the field and came back)
+const doneOnField = (tag: string) => (ctx: Ctx) => onField(ctx, (ctx.r.done[tag] ?? []).map((d) => d.uid))
+  .filter((i) => { const d = ctx.r.done[tag]!.find((x) => x.uid === i.uid)!; return d.gen === undefined || (i.gen ?? 0) === d.gen; });
 const attackedOwn = (ctx: Ctx) => {
   const b = ctx.s.battle;
   return b && ctx.s.turnPlayer !== ctx.owner ? own(ctx).circles[b.target] : undefined;

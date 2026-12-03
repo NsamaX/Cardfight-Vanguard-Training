@@ -1,5 +1,6 @@
-// Checks every card's AUTO and ACT abilities from the card files (src/cardcheck): each is set off on a board built for it,
-// every answer to its questions is played, and the game must stay playable. Writes .temp/skill-check.md
+// Checks every card's AUTO, ACT and CONT abilities from the card files (src/cardcheck): each AUTO/ACT is set off on a board built
+// for it, every answer to its questions is played, and the game must stay playable; each CONT must apply only while its
+// conditions hold. Writes .temp/skill-check.md
 //   npm run check-skills                 all cards
 //   npm run check-skills -- <name part>  cards whose name contains it
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -38,7 +39,7 @@ for (const r of results) {
 const checked = results.filter((r) => !r.skipped && !r.unsupported).length;
 const notChecked = results.filter((r) => r.skipped).length;
 const sorted = [...groups.values()].sort((a, z) => z.labels.size - a.labels.size);
-const summary = `${chosen.length} cards, ${checked} abilities checked (${ok} clean), ${unsupported.length} not supported by the engine, ${notChecked} not checked (CONT, STRIDE, G GUARDIAN, keywords); ${sorted.length} problem(s), ${unset.length} case(s) not fully checked`;
+const summary = `${chosen.length} cards, ${checked} abilities checked (${ok} clean), ${unsupported.length} not supported by the engine, ${notChecked} not checked (STRIDE, G GUARDIAN, keywords); ${sorted.length} problem(s), ${unset.length} case(s) not fully checked`;
 const lines = ["# Skill check", "", summary, "", "## Problems", ""];
 for (const g of sorted) {
   lines.push(`### ${g.kind} (${g.labels.size} abilit${g.labels.size > 1 ? "ies" : "y"})`, "", `- ${g.example}`);

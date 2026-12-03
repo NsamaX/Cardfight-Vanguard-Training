@@ -18,6 +18,7 @@ export function reset(inst: CardInstance, faceUp = true): CardInstance {
   inst.grants = [];
   inst.leaving = false;
   inst.faceUp = faceUp;
+  inst.gen = (inst.gen ?? 0) + 1;
   return inst;
 }
 

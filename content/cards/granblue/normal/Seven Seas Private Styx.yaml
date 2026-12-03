@@ -25,5 +25,3 @@ text: |
   - Forerunner
   - **Zone:** RC | **Timing:** When your other unit with "Seven Seas" in its card name is placed on (RC) from drop zone | **Cost:** Put this unit into your soul
     - **Effect:** If you have a grade 3 or greater vanguard with "Seven Seas" in its card name, you may pay the cost. If you do, choose a grade 1 or greater card with "Seven Seas" in its card name from your drop zone, call it to (RC), and at the end of that turn, retire that unit.
-notes: |
-  Check that enter(RC, other-own, from=drop) accepts filter=; if not, the ability triggers for any unit called from the drop zone.

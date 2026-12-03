@@ -70,6 +70,7 @@ export interface CardInstance {
   usedThisTurn: string[];   // 1/Turn abilities already used (ability key)
   grants?: Ability[];       // abilities granted by other cards (end at end of turn or on zone change)
   leaving?: boolean;    // a delayed effect will remove it from the field at the end of the turn (e.g. retire the called units)
+  gen?: number;         // how many times it changed zone: a card that changes zone is a new card, so abilities that followed the old one lose it
   soul?: CardInstance[];   // a rear-guard's own soul (cards under it): moves with the unit between circles, goes to the drop zone when it leaves the field
 }
 
@@ -114,7 +115,7 @@ export interface MoveEvent {
 export type TriggerEvent =
   | MoveEvent
   | { kind: "stride"; player: PlayerId; uid: string; key: string }
-  | { kind: "ridden-upon"; player: PlayerId; uid: string }
+  | { kind: "ridden-upon"; player: PlayerId; uid: string; riderKey: string }   // riderKey: the card that rode
   | { kind: "legion"; player: PlayerId; uid: string }   // uid = the vanguard that Legioned
   | { kind: "attack"; player: PlayerId; uid: string; circle: Circle; target: Circle }
   | { kind: "boost"; player: PlayerId; uid: string; key: string; boostedUid: string; boostedKey: string; boostedCircle: Circle }   // uid = the booster
@@ -137,11 +138,12 @@ export interface QueueEntry {
   blocked?: boolean;    // can't be used right now (marked while it waits): not offered while others can go first
   passed?: boolean;     // waiting when its owner pressed next: declined if optional, resolved in order if forced (abilities triggered later are still offered)
   carry?: { done: Record<string, Done[]>; at: "battle-end" | "turn-end" };   // the rest of an ability delayed by at= (see Delayed): what its earlier steps did
+  gen?: number;         // the source card's CardInstance.gen when it triggered (or was last followed): a different gen = a new card
   moment?: number;      // when it triggered (GameState.moment): abilities with the same moment triggered together
 }
 
 // A card an ability step acted on, remembered under a tag (souled, called, returned, charged, stood, milled) so later steps can refer to it
-export interface Done { uid: string; key: string }
+export interface Done { uid: string; key: string; gen?: number }   // gen: the card's CardInstance.gen then (it is a new card once that changes)
 
 // The rest of an ability that waits for a later moment ("at the end of that battle / turn, ..."), queued as a forced ability then
 export interface Delayed { at: "battle-end" | "turn-end"; entry: QueueEntry }

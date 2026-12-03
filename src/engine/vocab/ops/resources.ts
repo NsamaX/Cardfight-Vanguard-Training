@@ -16,10 +16,20 @@ function flipDamage(ps: PlayerState, n: number, toFaceUp: boolean) {
 }
 
 export const RESOURCE_OPS: Record<string, OpSpec> = {
+  // CB(1, filter=name("…")): only matching damage cards pay it, and the player picks which when more match
   CB: {
-    forms: ["CB(#)"], text: "Counter Blast: turn face-up damage face down",
-    canPay: (ctx) => me(ctx).damage.filter((d) => d.faceUp).length >= num(ctx.c.pos[0]),
-    run: (ctx) => { flipDamage(me(ctx), num(ctx.c.pos[0]), false); say(ctx, "log.cb", { n: num(ctx.c.pos[0]) }); return true; },
+    forms: ["CB(#)", 'CB(#, filter=name("$"))'], text: "Counter Blast: turn face-up damage face down (filter= which ones)",
+    canPay: (ctx) => matching(ctx, me(ctx).damage.filter((d) => d.faceUp)).length >= num(ctx.c.pos[0]),
+    run: (ctx) => {
+      const n = num(ctx.c.pos[0]);
+      if (!ctx.c.named.filter) { flipDamage(me(ctx), n, false); say(ctx, "log.cb", { n }); return true; }
+      const opts = matching(ctx, me(ctx).damage.filter((d) => d.faceUp));
+      if (opts.length > n && !ctx.r.answer?.uids) return askCards(ctx, msg("choice.cb", { n }), opts, n, n);
+      const picked = opts.length > n ? opts.filter((d) => ctx.r.answer!.uids!.includes(d.uid)) : opts.slice(0, n);
+      for (const d of picked) d.faceUp = false;
+      say(ctx, "log.cb", { n: picked.length });
+      return true;
+    },
   },
   CC: {
     forms: ["CC(#)"], text: "Counter Charge: turn face-down damage face up (the player picks which when there are more)",

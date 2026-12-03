@@ -27,5 +27,3 @@ text: |
 
   - **Zone:** RC | **Cost:** Put this unit into your soul
     - **Effect:** Put three cards from the top of your deck into your drop zone.
-notes: |
-  Engine gap: ridden-upon(self) ignores by=, so it triggers whichever clan rides.

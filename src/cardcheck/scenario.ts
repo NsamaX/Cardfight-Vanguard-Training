@@ -42,7 +42,7 @@ export function labelOf(card: Card, idx: number): string {
   return same.length > 1 ? `${card.name} [${ab.kind} ${same.indexOf(ab) + 1}]` : `${card.name} [${ab.kind}]`;
 }
 
-const RUNTIME_TERMS = /^(battle-phase|own-turn|self-boosted|souled-name|rode|called-has-hollow|attack-count|self-hollowed)|^(souled|called|returned|charged|stood|milled|soul-charged|hollow-milled|called-power|self-power|dropped)/;
+export const RUNTIME_TERMS = /^(battle-phase|own-turn|self-boosted|souled-name|rode|called-has-hollow|attack-count|self-hollowed)|^(souled|called|returned|charged|stood|milled|soul-charged|hollow-milled|called-power|self-power|dropped)/;
 
 export function build(db: CardDB, card: Card, idx: number, v: Variant): Built {
   const ab = card.abilities[idx];
@@ -81,6 +81,35 @@ export function build(db: CardDB, card: Card, idx: number, v: Variant): Built {
   const notes = (ab.cond ?? []).flatMap(condTerms).filter((term) => !RUNTIME_TERMS.test(term) && !(v.kind === "cond-false" && v.term === term)
     && !checkTerm({ db, s, owner: OWNER, source: locate(s, c.uid)?.inst, key: abilityKey(idx) }, term, "trigger")).map((term) => `condition ${term} doesn't hold on the board`);
   return { plan: { start: s, steps: plan, uid: c.uid, key: abilityKey(idx), label: labelOf(card, idx), notes } };
+}
+
+// A CONT ability's board: the card where its zone says, its conditions met (or, for a negative case, one of them failing).
+// own-turn fails on the opponent's turn
+export function buildCont(db: CardDB, card: Card, idx: number, v: Variant): { s: GameState; uid: string } | { skip: string } {
+  const ab = card.abilities[idx];
+  if (ab.zone === "hand") return { skip: "a CONT in hand is read by the rules while a cost is paid" };
+  const b = new Builder(db, OWNER);
+  const own = fillersFor(db, card.clan, card.race, "A");
+  base(b, own, OWNER);
+  base(b, fillersFor(db, "Filler Clan", "Filler", "B"), OPP);
+  let c: CardInstance;
+  if (ab.zone === "GC") { c = b.inst(card.key); b.ps(OWNER).guardian.push(c); }
+  else {
+    const placed = place(b, card, ab, parseCode(""), own);
+    if (typeof placed === "string") return { skip: placed };
+    c = placed;
+  }
+  seedFilters(b, card, ab);
+  for (const term of (ab.cond ?? []).flatMap(condTerms)) {
+    if (term === "own-turn") continue;
+    const r = setTerm(b, card, c, term, true, own, idx);
+    if (r) return { skip: r };
+  }
+  if (v.kind === "cond-false") {
+    if (v.term === "own-turn") b.s.turnPlayer = OPP;
+    else { const r = setTerm(b, card, c, v.term, false, own, idx); if (r) return { skip: r }; }
+  }
+  return { s: b.done(), uid: c.uid };
 }
 
 // ---------- The board both sides start with ----------
@@ -163,6 +192,12 @@ function realMatches(db: CardDB, card: Card, flt: string, wantG = false): Card[]
   return Object.values(db).filter((c) => !isFiller(c.key) && (wantG ? c.type === "g-unit" || c.type === "g-guardian" : c.type === "normal" || c.type === "trigger"))
     .filter((c) => { try { return cardMatches(c, flt, env); } catch { return false; } })
     .sort((a, z) => (a.clan === card.clan ? 0 : 1) - (z.clan === card.clan ? 0 : 1) || a.grade - z.grade);
+}
+
+// A filter the ability counts (count-in-soul(…), …) that no real card in the library passes: the board can't hold one
+export function uncountable(db: CardDB, card: Card, ab: Ability): string | undefined {
+  const codes = [...(ab.cost ?? []), ...ab.effect, ...(ab.cond ?? [])].join(" ; ");
+  return [...codes.matchAll(COUNTER_FILTER_RE)].map((m) => m[2].trim()).find((flt) => flt && !realMatches(db, card, flt, /G-GUARDIAN/.test(flt)).length);
 }
 
 function filtersIn(ab: Ability): string[] {
@@ -431,6 +466,9 @@ function timing(b: Builder, card: Card, ab: Ability, t: Code, c: CardInstance, f
   const noBoost = v.kind === "cond-false" && v.term === "self-boosted";
   const attack = (p: PlayerId, attacker: Circle, target: Circle = "vc") => {
     const behind: Circle = attacker === "vc" ? "back_center" : attacker === "front_left" ? "back_left" : "back_right";
+    // A unit with Restraint attacks only after losing it this turn (Stormride Ghost Ship's own AUTO): start the turn that way
+    const u = b.ps(p).circles[attacker];
+    if (u && b.db[u.key].abilities.some((x) => x.effect.includes("keyword(Restraint)"))) u.usedThisTurn.push("lost:Restraint");
     steps.push({ player: p, action: (st) => {
       const bst = st.players[p].circles[behind];
       const booster = !noBoost && bst && !bst.rested && b.db[bst.key].skill === "boost" ? behind : undefined;

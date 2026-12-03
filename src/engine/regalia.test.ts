@@ -177,7 +177,7 @@ describe("an ability that can't be used yet waits behind the others", () => {
     return apply(db, s, "me", { type: "call-g-guardian", gUid: me.gZone[0].uid, discardUid: me.hand[0].uid });
   }
 
-  it("Eir's AUTO isn't offered next to Iris's; after Iris it is skipped with the reason", () => {
+  it("Eir's AUTO isn't offered next to Iris's; after Iris put it into the soul it is skipped with the reason", () => {
     const r = irisWithEir(false);
     s = r.state;
     expect(s.awaiting?.kind).not.toBe("order-queue");      // Iris (forced) resolves by itself: no order to choose
@@ -188,7 +188,7 @@ describe("an ability that can't be used yet waits behind the others", () => {
       all.push(...res.events);
     }
     expect(s.queue.filter((e) => e.owner === "me")).toHaveLength(0);
-    expect(all.some((e) => e.text.key === "log.blocked" && (e.text.params?.why as { key: string }).key === "reason.cannotPay")).toBe(true);
+    expect(all.some((e) => e.text.key === "log.blocked" && (e.text.params?.why as { key: string }).key === "reason.moved")).toBe(true);
     expect(s.players.me.bind).toHaveLength(0);
   });
 

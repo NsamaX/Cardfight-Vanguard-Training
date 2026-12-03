@@ -20,5 +20,3 @@ text: |
 
   - **Timing:** When this unit is placed on (RC)
     - **Effect:** Look at ten cards from the top of your deck, search for up to one card from among them, put it into your drop zone, and shuffle your deck.
-notes: |
-  Engine gap: search(…, look=top-10) ignores look= other than top-5, so the whole deck is searched.

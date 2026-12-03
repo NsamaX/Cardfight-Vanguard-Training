@@ -7,7 +7,7 @@ import { locate, playerMsg } from "../engine/state";
 import { msg, type Msg } from "../i18n/msg";
 import { fmt } from "../lib/format";
 import { BEHIND, FRONT, RuleError, SAME_COLUMN, isSentinel, other, powerOf, shieldOf } from "../engine/rules";
-import { guardianDiscardFilter, strideCostGrade, strideCostOk } from "../engine/cont";
+import { attackBan, guardianDiscardFilter, strideCostGrade, strideCostOk } from "../engine/cont";
 import { cardMatches } from "../engine/vocab/filters";
 import type { Action, CardInstance, Circle, GameState, PlayerId, QueueEntry } from "../engine/types";
 import type { RecordedAction } from "../replay/types";
@@ -386,6 +386,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     if (mine && unit && s.phase === "battle" && s.step === "attack") {
       const col = columnOf(c), isFront = c === col;
       if (isFront && unit.rested) { setError(msg("err.restedAttack")); return; }
+      const ban = isFront && attackBan(db, s, p, c);
+      if (ban) { setError(msg(ban, { card: db[unit.key].name })); return; }
       if (!isFront && !canBoost(db, unit)) { setError(msg("err.boostGrade")); return; }
       const cur = sel?.kind === "attack" && sel.col === col ? sel : { kind: "attack" as const, player: p, col, front: false, back: false };
       const next = isFront ? { ...cur, front: !cur.front } : { ...cur, back: !cur.back };

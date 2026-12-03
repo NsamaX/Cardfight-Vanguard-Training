@@ -28,5 +28,3 @@ text: |
 
   - **Zone:** Drop zone | **Cost:** Choose a card with "Seven Seas" in its card name from your hand, and discard it
     - **Effect:** Call this card to an open (RC).
-notes: |
-  Check that enter(RC, other-own, from=drop) applies filter=, and that an ACT with zone drop is offered from the drop zone.

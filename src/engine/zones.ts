@@ -169,7 +169,7 @@ export function rideOnto(db: CardDB, s: GameState, p: PlayerId, uid: string, out
   if (underG) ps.heart = inst; else ps.circles.vc = inst;
   s.riddenThisTurn = true;
   ev(out, "ride", p, msg("log.ride", { player: playerMsg(p), card: name(db, inst) }), inst.uid);
-  emit(db, s, { kind: "ridden-upon", player: p, uid: old.uid });
+  emit(db, s, { kind: "ridden-upon", player: p, uid: old.uid, riderKey: inst.key });
   moved(db, s, { player: p, uid: inst.uid, key: inst.key, from, to: "VC" });
   return inst;
 }

@@ -3,6 +3,7 @@ import { cardByKey as db } from "../data/cards";
 import { presetDecks } from "../data/decks";
 import { apply, createGame, refreshAwaiting } from "./game";
 import { powerOf, shieldOf } from "./rules";
+import { moveCard, placeOnRC, takeForCircle } from "./zones";
 import type { Action, CardInstance, GameState, PlayerId } from "./types";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
@@ -283,5 +284,55 @@ describe("order of simultaneous abilities", () => {
     while (s.awaiting?.kind === "order-queue") use("me", "Mick");   // the return to the deck resolved by itself (it triggered alone)
     expect(s.players.me.circles.front_left?.uid).toBe(mick.uid);
     expect(s.players.me.deck.some((c) => c.uid === mick.uid)).toBe(false);
+  });
+});
+
+describe("a card that changes zone is a new card", () => {
+  const TEST = "TEST/NEW-CARD", PLAIN = "TEST/PLAIN";
+  const power = (u: CardInstance) => u.mods.filter((m) => m.stat === "power").reduce((n, m) => n + m.value, 0);
+  // Leave the field and come back on the same circle (e.g. retired, then called again from the drop zone)
+  const leaveAndReturn = (u: CardInstance) => {
+    moveCard(db, s, u.uid, "drop");
+    const { inst: back, from } = takeForCircle(s, u.uid);
+    placeOnRC(db, s, "me", back, "front_left", from, []);
+  };
+
+  it("an ability still waiting for the old card doesn't give the new one Power", () => {
+    newGame();
+    db[TEST] = { ...db[K.gun], key: TEST, abilities: [{ kind: "AUTO", timing: "attack(self)", effect: ["power(+5000, self, until=turn-end)"] }] };
+    const u = inst(TEST);
+    s.players.me.circles.front_left = u;
+    const ab = db[TEST].abilities[0];
+    s.queue.push({ owner: "me", uid: u.uid, key: "0", ability: ab, label: "test [AUTO]", optional: false, gen: 0 },
+      { owner: "me", uid: u.uid, key: "0", ability: ab, label: "test [AUTO]", optional: true, gen: 0 });
+    leaveAndReturn(u);
+    refreshAwaiting(s);
+    act("me", { type: "order-queue", index: 0 });
+    expect(power(s.players.me.circles.front_left!)).toBe(0);
+    delete db[TEST];
+  });
+
+  it("a delayed step about the called units doesn't follow one that left and was called again", () => {
+    newGame();
+    db[TEST] = { ...db[K.gun], key: TEST, abilities: [{ kind: "ACT", zone: "VC", effect: ["call(drop→RC, n≤1)", "power(+5000, called, until=turn-end)", "retire(own, target=called, at=turn-end)"] }] };
+    const me = s.players.me;
+    me.circles = { vc: inst(TEST) };
+    db[PLAIN] = { ...db[K.gun], key: PLAIN, abilities: [] };
+    const card = inst(PLAIN);
+    me.drop = [card];
+    s.phase = "main";
+    refreshAwaiting(s);
+    act("me", { type: "activate", cardUid: me.circles.vc!.uid, abilityIndex: 0 });
+    const front = () => s.players.me.circles.front_left;
+    pick("me", card.uid);
+    to("me", "front_left");
+    expect(power(front()!)).toBe(5000);
+    leaveAndReturn(front()!);
+    expect(power(front()!)).toBe(0);
+    for (let i = 0; i < 5 && s.turnPlayer === "me"; i++) act("me", { type: "next-phase" });
+    expect(s.turnPlayer).toBe("bot");
+    expect(front()?.uid).toBe(card.uid);   // still on the field: the delayed retire was about the old card
+    delete db[TEST];
+    delete db[PLAIN];
   });
 });

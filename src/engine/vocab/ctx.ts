@@ -18,7 +18,11 @@ export const askCards = (ctx: Ctx, prompt: Msg, options: CardInstance[], min: nu
   extra?: { bonus?: { stat: "power" | "shield" | "critical"; value: number }; by?: PlayerId }) =>
   ask(ctx, { kind: "cards", prompt, options: options.map((i) => i.uid), min, max, ...extra });
 
-export const sourceAt = (ctx: Ctx) => locate(ctx.s, ctx.r.uid);
+// This ability's card, unless it changed zone since the ability last followed it (then it is a new card)
+export const sourceAt = (ctx: Ctx) => {
+  const at = locate(ctx.s, ctx.r.uid);
+  return at && (ctx.r.gen === undefined || (at.inst.gen ?? 0) === ctx.r.gen) ? at : undefined;
+};
 
 const eventUid = (e?: Ctx["r"]["event"]) => (e && "uid" in e ? e.uid : undefined);
 export const thatCards = (ctx: Ctx) => ctx.r.thatCards ?? [eventUid(ctx.r.event)].filter((u): u is string => !!u);
@@ -41,5 +45,5 @@ export function checkChosen(ctx: Ctx, uids: string[], flt = ctx.c.named.filter ?
 
 // Remember the cards a step acted on under a tag, for later steps (souled≥2, per souled, called, stood, ...)
 export function record(ctx: Ctx, tag: string, insts: CardInstance[]) {
-  (ctx.r.done[tag] ??= []).push(...insts.map((i) => ({ uid: i.uid, key: i.key })));
+  (ctx.r.done[tag] ??= []).push(...insts.map((i) => ({ uid: i.uid, key: i.key, gen: i.gen ?? 0 })));
 }

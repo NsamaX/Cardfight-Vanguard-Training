@@ -20,4 +20,3 @@ text: |
     - **Effect:** Until end of turn, this unit gets "AUTO (RC): When this unit's attack hits a vanguard, choose one of your opponent's rear-guards, and retire it.".
 notes: |
   The file name of the image says C, but the card prints R; the id follows the card.
-  Check that enter(RC, own, from=drop) triggers for any of our units called from the drop zone.

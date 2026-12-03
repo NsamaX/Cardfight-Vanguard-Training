@@ -2,7 +2,7 @@
 // apply() takes state + an action and returns a new state + events; never modifies the old state, and randomizes only via the seed
 import { actAt, blocked, condOk, declineEntry, emit, nextMoment, releaseDelayed, settle, startResolving, worksFromDrop, type ResumeHandlers } from "./abilities";
 import { collectMoves, drawCard, moveCard, moved, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, unlockAll, type CardMove } from "./zones";
-import { attackTaxes, contEffect, guardMin, guardianDiscardFilter, isUltimate, payRuleCost, refreshContinuous, strideCostOk } from "./cont";
+import { attackBan, attackTaxes, contEffect, guardMin, guardianDiscardFilter, isUltimate, payRuleCost, refreshContinuous, strideCostOk } from "./cont";
 import { cardMatches } from "./vocab/filters";
 import { cloneState } from "./clone";
 import { shuffle } from "./rng";
@@ -408,6 +408,8 @@ function attack(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type
   const atk = ps.circles[a.attacker];
   if (!FRONT.includes(a.attacker) || !atk) throw new RuleError("err.attackFront");
   if (atk.rested) throw new RuleError("err.restedAttack");
+  const ban = attackBan(db, s, p, a.attacker);
+  if (ban) throw new RuleError(ban, { card: name(db, atk) });
   if (!FRONT.includes(a.target) || !opp.circles[a.target]) throw new RuleError("err.targetFront");
   let booster: CardInstance | undefined;
   if (a.booster) {

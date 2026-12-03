@@ -44,8 +44,16 @@ const zonesOf = (ctx: Ctx, spec: string) => spec.split("+").flatMap((z) => (z ==
 
 export const CARD_OPS: Record<string, OpSpec> = {
   draw: {
-    forms: ["draw(#)"], text: "Draw cards",
-    run: (ctx) => { for (let i = 0; i < num(ctx.c.pos[0]); i++) if (!drawCard(ctx.db, ctx.s, ctx.owner, ctx.out)) return true; return true; },
+    forms: ["draw(#)", "draw(≤#)"], text: "Draw cards (≤n: the player chooses up to n)",
+    run: (ctx) => {
+      let n = num(ctx.c.pos[0]);
+      if (ctx.c.pos[0].includes("≤")) {
+        if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.drawUpTo", { n }), options: Array.from({ length: n + 1 }, (_, i) => String(n - i)) });
+        n = Number(ctx.r.answer.option);
+      }
+      for (let i = 0; i < n; i++) if (!drawCard(ctx.db, ctx.s, ctx.owner, ctx.out)) return true;
+      return true;
+    },
   },
   // mill(3) / mill(≤3): "up to" lets the player choose how many
   mill: {
@@ -90,12 +98,12 @@ export const CARD_OPS: Record<string, OpSpec> = {
   },
   search: {
     causes: (c) => [{ move: { from: "deck", to: c.pos[0].endsWith("hand") ? "hand" : "drop" }, who: "chosen", filter: c.named.filter }],
-    forms: ["search(deck→hand, n≤#, filter={filter})", "search(deck→drop, n≤#, filter={filter})", "search(deck→hand, n≤#, filter={filter}, look=top-5)", "search(deck→hand, n≤#, filter={filter}, shuffle=later)"],
-    text: "Search the deck (or its top 5) for cards, put them into hand or the drop zone, then shuffle (shuffle=later: a later shuffle(deck) step does it, when the card does something in between)",
+    forms: ["search(deck→hand, n≤#, filter={filter})", "search(deck→drop, n≤#, filter={filter})", "search(deck→hand, n≤#, filter={filter}, look=top-#)", "search(deck→drop, n≤#, filter={filter}, look=top-#)", "search(deck→drop, n≤#, look=top-#)", "search(deck→hand, n≤#, filter={filter}, shuffle=later)"],
+    text: "Search the deck (or its top n, look=top-n) for cards, put them into hand or the drop zone, then shuffle (shuffle=later: a later shuffle(deck) step does it, when the card does something in between)",
     run: (ctx) => {
       const ps = me(ctx), dst = ctx.c.pos[0].split("→")[1];
       const max = num(ctx.c.pos.find((x) => x.startsWith("n")) ?? "n≤1");
-      const pool = matching(ctx, ctx.c.named.look === "top-5" ? ps.deck.slice(0, 5) : ps.deck);
+      const pool = matching(ctx, ctx.c.named.look ? ps.deck.slice(0, num(ctx.c.named.look)) : ps.deck);
       if (pool.length && !ctx.r.answer?.uids) return askCards(ctx, msg(dst === "hand" ? "choice.searchHand" : "choice.searchDrop", { n: max }), pool, 0, max);
       const found = (ctx.r.answer?.uids ?? []).map((u) => moveCard(ctx.db, ctx.s, u, dst === "hand" ? "hand" : "drop"));
       for (const inst of found) {
