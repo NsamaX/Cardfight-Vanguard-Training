@@ -339,9 +339,9 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 
 /* Our hand with the dock on its right: a secondary button over the primary, always in the same place (an empty one keeps its frame) */
-.foot { --dock-w: 216px; grid-area: mhand; display: grid; grid-template-columns: var(--dock-w) minmax(0, 1fr) var(--dock-w); column-gap: 16px; align-items: end; min-width: 0; }
-.foot > .hand { grid-column: 2; }
-.dock { grid-column: 3; position: relative; z-index: 4; display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+.foot { --dock-w: 216px; grid-area: mhand; display: grid; grid-template-columns: minmax(0, 1fr) var(--dock-w); column-gap: 16px; align-items: end; min-width: 0; }
+.foot > .hand { grid-column: 1; }
+.dock { grid-column: 2; position: relative; z-index: 4; display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
 .dock-slot { min-width: 0; height: 44px; display: flex; }
 .dock-slot.primary { height: 48px; }
 .dock-slot:empty { border: 1px dashed var(--line); border-radius: 8px; }
@@ -458,8 +458,8 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
    with the dock); when space runs out the cards overlap, the last one fully visible */
 .hand { position: relative; z-index: 3; min-width: 0; }
 .hand.me { padding: 6px 0 10px; }
-.hand.bot { grid-area: bhand; padding: 10px calc(var(--dock-w, 216px) + 16px) 6px; }
-.hand-row { position: relative; display: flex; justify-content: center; align-items: flex-end; transition: transform .2s; }
+.hand.bot { grid-area: bhand; padding: 10px calc(var(--dock-w, 216px) + 16px) 6px 0; }   /* clear of a replay's controls in the top-right corner */
+.hand-row { position: relative; display: flex; justify-content: flex-start; align-items: flex-end; transition: transform .2s; }
 .hand.bot .hand-row { align-items: flex-start; }
 .hand-slot { flex: 0 1 calc(var(--card-w) + 6px); min-width: 0; }
 .hand-slot:last-child { flex: none; width: var(--card-w); }
@@ -603,12 +603,9 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .card-peek { position: relative; width: 420px; max-height: 100%; padding: 0; gap: 0; overflow: hidden; }
 .card-peek .insp { max-height: calc(82dvh - 24px); padding: 16px; }
 
-/* Tablets held upright: the rail and the board; the hand runs from the left edge to the dock */
+/* Tablets held upright: the rail and the board */
 .app.tablet { --panel-w: 0px; grid-template-columns: var(--rail-w) minmax(0, 1fr); }
 .app.tablet > aside.right { display: none; }
-.app.tablet .foot { grid-template-columns: minmax(0, 1fr) var(--dock-w); }
-.app.tablet .foot > .hand { grid-column: 1; }
-.app.tablet .foot > .dock { grid-column: 2; }
 /* card details and the history in the middle of the board, the rail left uncovered; the history nearly as tall as the screen */
 .app.tablet .veil.sheet { left: var(--rail-w); align-items: center; padding: 48px 24px; }
 .app.tablet .sheet-box { max-height: 100%; border-radius: 16px; }
@@ -618,6 +615,13 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 /* the card editor: smaller, in the middle of the board, the rail left uncovered */
 .app.tablet .card-ed-veil { left: var(--rail-w); padding: 48px 24px; }
 .app.tablet .card-ed { width: min(560px, 100%); height: min(800px, 100%); }
+/* the board: the halves as a phone's (pile counts over a 3 x 2 field), so the cards grow with the height instead of being held to
+   seven slots across: as tall as two hands, the bar and two halves of a pile row and two slot rows allow. Decks and the zone
+   dialogs keep the seven-slot size */
+.app.tablet main:not(.decks) { --card-h: clamp(56px, min(calc((100dvh - 360px) / 6), calc((100vw - var(--rail-w) - 2 * var(--board-edge)) / 3 - 40px)), 128px);
+  --card-w: calc(var(--card-h) * .6875); }
+.app.tablet main .half { max-width: calc(3 * var(--cell) + 60px); }
+.app.tablet main .veil { --card-w: min(88px, (100vw - 24px - 32px - 9 * 6px) / 10); --card-h: calc(var(--card-w) / .6875); }
 
 /* Phones: the board alone. The menu in the top-right corner (a sheet of the rail's items), the opponent's hand peeking in along the top,
    the phases under it; each half is a row of pile counts (tap one to see the zone) and the 3 x 2 field, its cards as big as our hand's;
@@ -677,34 +681,34 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .app:not(.wide) .deck-builder > .deck-foot { grid-row: 3; grid-column: 1 / -1; border-left: none; }
 /* a dialog or sheet is open: the menu button would cover its × */
 .app.phone:has(.veil > .dialog, .veil.sheet, .card-ed-veil, .top-veil) .rail { display: none; }
-/* halves: pile counts in a row of six, the field below (ours) or above (theirs) */
-.app.phone .half { --cell: calc(var(--card-h) + 10px); --card-w: calc(var(--card-h) * .6875); --slot-h: calc(var(--card-h) + 8px);
+/* halves (phones and tablets): pile counts in a row of six, the field below (ours) or above (theirs) */
+.app:not(.wide) .half { --cell: calc(var(--card-h) + 10px); --card-w: calc(var(--card-h) * .6875); --slot-h: calc(var(--card-h) + 8px);
   grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 6px; row-gap: 2px; justify-content: stretch; width: 100%; max-width: 420px; justify-self: center; }
-.app.phone .half.bot { align-self: end;
+.app:not(.wide) .half.bot { align-self: end;
   grid-template-areas: "bind drop deck damage gZone playedG" "back_right back_right back_center back_center back_left back_left" "front_right front_right vc vc front_left front_left"; }
-.app.phone .half.me { align-self: start;
+.app:not(.wide) .half.me { align-self: start;
   grid-template-areas: "front_left front_left vc vc front_right front_right" "back_left back_left back_center back_center back_right back_right" "playedG gZone damage deck drop bind"; }
-.app.phone .half > .cell:not(.pile-group):not(.played-g) { position: relative; align-items: center; }
+.app:not(.wide) .half > .cell:not(.pile-group):not(.played-g) { position: relative; align-items: center; }
 /* the words above a circle sit on its top edge instead of a row of their own */
-.app.phone .cell-label.tags { position: absolute; z-index: 2; top: -9px; left: 0; right: 0; height: 18px; pointer-events: none; }
-.app.phone .cell-label.tags > * { pointer-events: auto; height: 18px; line-height: 16px; font-size: 9px; padding: 0 5px; }
+.app:not(.wide) .cell-label.tags { position: absolute; z-index: 2; top: -9px; left: 0; right: 0; height: 18px; pointer-events: none; }
+.app:not(.wide) .cell-label.tags > * { pointer-events: auto; height: 18px; line-height: 16px; font-size: 9px; padding: 0 5px; }
 /* small cards: the trigger word and the shield shrink to the card's width (SENTINEL, 15,000) */
 .app.phone .card .mark { max-width: calc(100% - 6px); padding: 0 2px; font-size: clamp(6px, calc(var(--card-w) / 6), 8px); letter-spacing: -.02em; overflow: hidden; }
 .app.phone .card .shield-tag { left: 2px; right: 2px; padding: 0 2px; text-align: center; font-size: clamp(8px, calc(var(--card-w) * .2), 10.5px); letter-spacing: -.02em; }
 /* a dialog's × as easy to find and hit as the card details' */
 .app:not(.wide) .dialog-head .btn { width: 36px; height: 36px; padding: 0; border-color: var(--line); font-size: 18px; color: var(--ink); }
-.app.phone .half { row-gap: 10px; }
-.app.phone .half.bot .pile-group, .app.phone .half.bot .played-g { margin-bottom: 4px; }
-.app.phone .half.me .pile-group, .app.phone .half.me .played-g { margin-top: 4px; }
-.app.phone .pile-group, .app.phone .played-g { position: relative; min-height: 48px; justify-content: center; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
-.app.phone .pile-group .cell-label, .app.phone .played-g .cell-label { height: auto; flex-wrap: wrap; justify-content: center; gap: 0 4px; padding: 0; font-size: 8.5px; letter-spacing: .08em; }
-.app.phone .cell-label .n { width: 100%; margin: 0; text-align: center; font-size: 17px; letter-spacing: 0; line-height: 1.2; }
+.app:not(.wide) .half { row-gap: 10px; }
+.app:not(.wide) .half.bot .pile-group, .app:not(.wide) .half.bot .played-g { margin-bottom: 4px; }
+.app:not(.wide) .half.me .pile-group, .app:not(.wide) .half.me .played-g { margin-top: 4px; }
+.app:not(.wide) .pile-group, .app:not(.wide) .played-g { position: relative; min-height: 48px; justify-content: center; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.app:not(.wide) .pile-group .cell-label, .app:not(.wide) .played-g .cell-label { height: auto; flex-wrap: wrap; justify-content: center; gap: 0 4px; padding: 0; font-size: 8.5px; letter-spacing: .08em; }
+.app:not(.wide) .cell-label .n { width: 100%; margin: 0; text-align: center; font-size: 17px; letter-spacing: 0; line-height: 1.2; }
 /* the pile itself stays (cards fly to and from it) but out of sight, inside its count */
-.app.phone .pile-group .zone-slot, .app.phone .played-g .zone-slot { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; pointer-events: none; overflow: hidden; border: none; }
-.app.phone .pile-group:has(.zone-slot.can) { border: 1.5px dashed var(--pick); }
-.app.phone .pile-group:has(.zone-slot.chosen) { border: 1.5px solid var(--pick); }
-.app.phone .pile-group:has(.zone-slot.source) { border: 1.5px solid var(--hi); }
-.app.phone .pile-group:has(.zone-slot.active) { border: 1.5px solid var(--act); box-shadow: 0 0 8px var(--act); }
+.app:not(.wide) .pile-group .zone-slot, .app:not(.wide) .played-g .zone-slot { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; pointer-events: none; overflow: hidden; border: none; }
+.app:not(.wide) .pile-group:has(.zone-slot.can) { border: 1.5px dashed var(--pick); }
+.app:not(.wide) .pile-group:has(.zone-slot.chosen) { border: 1.5px solid var(--pick); }
+.app:not(.wide) .pile-group:has(.zone-slot.source) { border: 1.5px solid var(--hi); }
+.app:not(.wide) .pile-group:has(.zone-slot.active) { border: 1.5px solid var(--act); box-shadow: 0 0 8px var(--act); }
 /* battle bar: the phase dots, the numbers, the question */
 .app.phone .mid { --card-h: var(--ph); --card-w: calc(var(--ph) * .6875); height: 92px; padding: 6px 4px; }
 .phase-dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
@@ -727,7 +731,7 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 /* our hand scrolls sideways, cards side by side; the dock becomes the bottom bar: Undo | secondary | primary */
 .app.phone .foot { display: contents; }
 .app.phone .foot > .hand { grid-area: mhand; padding: 2px 0 4px; min-height: 0; }
-.app.phone .hand.me .hand-row { justify-content: flex-start; gap: 6px; overflow-x: auto; padding: 6px 4px 2px; scrollbar-width: none; }
+.app.phone .hand.me .hand-row { gap: 6px; overflow-x: auto; padding: 6px 4px 2px; scrollbar-width: none; }
 .app.phone .hand.me .hand-slot { flex: none; width: var(--card-w); }
 .app.phone .foot > .dock { grid-area: dock; flex-direction: row; gap: 8px; padding: 4px 0 max(10px, env(safe-area-inset-bottom)); }
 .app.phone .dock-slot { height: 52px; flex: 1; }
@@ -742,7 +746,7 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .app.phone .choice-panel { position: fixed; left: 0; right: 0; bottom: 76px; max-height: 72dvh; margin: 0; border-radius: 16px 16px 0 0; }
 /* cards an ability reveals: over the battle bar, where its question is */
 .app.phone .reveal { grid-area: mid; }
-/* the G zone's dashed green frame already says a G guardian can be called */
+/* a zone's cards five to a row */
 .app.phone .modal { width: calc(5 * var(--card-w) + 4 * 6px + 32px); }
 .app.phone .veil { --card-w: min(88px, (100vw - 24px - 32px - 4 * 6px) / 5); --card-h: calc(var(--card-w) / .6875); }
 .app.phone .modal .mb { grid-template-columns: repeat(5, minmax(0, 1fr)); }
