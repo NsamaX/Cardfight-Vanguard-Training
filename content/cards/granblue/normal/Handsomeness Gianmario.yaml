@@ -24,5 +24,4 @@ text: |
   - **Condition:** GB1 | **Timing:** When this unit is placed on (RC) from your drop zone
     - **Effect:** Until end of turn, this unit gets Power+3000, and "AUTO (RC): When this unit's attack hits a vanguard, CC1/SC1.". Then, if this unit is hollowed, this unit gets Power+3000 until end of turn.
 notes: |
-  The second icon after CC1 reads as Soul Charge; the icon is small, so check it against another source.
   Both AUTO abilities trigger on the same placement; the last +3000 only applies if the player resolves Hollow first.

@@ -20,6 +20,7 @@ export const FILTERS: Record<string, FilterSpec> = {
   "same-name-as-VC": { forms: ["same-name-as-VC"], text: "The same card name as our vanguard", test: (c, _a, env) => !!env.vcName && c.name === env.vcName },
   "not-same-name": { forms: ["not-same-name"], text: "A different card name than the source", test: (c, _a, env) => !env.source || c.name !== env.source.name },
   "normal-unit": { forms: ["normal-unit"], text: "A normal unit (not a trigger or G card)", test: (c) => c.type === "normal" },
+  "trigger-unit": { forms: ["trigger-unit"], text: "A trigger unit", test: (c) => c.type === "trigger" },
   heal: { forms: ["heal"], text: "A Heal trigger", test: (c) => c.trigger === "heal" },
   "heal-trigger": { forms: ["heal-trigger"], text: "A Heal trigger", test: (c) => c.trigger === "heal" },
   "G-GUARDIAN": { forms: ["G-GUARDIAN"], text: "A G guardian", test: (c) => c.type === "g-guardian" },

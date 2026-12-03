@@ -20,5 +20,3 @@ text: |
 
   - **Zone:** RC | **Timing:** When an attack hits during the battle that this unit boosted | **Cost:** Choose a card from your hand, and discard it
     - **Effect:** You may pay the cost. If you do, draw a card.
-notes: |
-  Check that the timing attack-hit(boosted) fires for the unit this card boosted.

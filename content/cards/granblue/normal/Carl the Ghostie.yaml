@@ -19,5 +19,3 @@ text: |
 
   - **Timing:** When this card is put into your drop zone from your deck | **Cost:** CB1
     - **Effect:** You may pay the cost. If you do, call this card to an open (RC).
-notes: |
-  Check that call(self→RC) works from the drop zone.

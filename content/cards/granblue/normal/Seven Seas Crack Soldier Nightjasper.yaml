@@ -20,6 +20,3 @@ text: |
 
   - **Zone:** RC | **Timing:** When this unit attacks a vanguard | **Cost:** Put two cards from the top of your deck into your drop zone
     - **Effect:** You may pay the cost. If you do, until end of that battle, this unit gets "AUTO (RC): When this unit's attack hits, if you have a vanguard with "Seven Seas" in its card name, CC1/SC1.".
-notes: |
-  The second icon after CC1 reads as Soul Charge; the icon is small, so check it against another source.
-  Check that grant() accepts an if= inside the granted effect and until=battle-end.

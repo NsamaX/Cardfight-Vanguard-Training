@@ -15,7 +15,7 @@ abilities:
   - kind: "AUTO"
     timing: "enter(GC, self)"
     cost: ["CB(1)", "retire-own(1)"]
-    effect: ["call(drop→RC, n=1, filter=normal-unit & name(\"Ghostie\"), to=empty)", "shield(+10000, self, until=battle-end)"]
+    effect: ["call(drop→RC, n≤1, filter=normal-unit & name(\"Ghostie\"), to=empty)", "shield(+10000, self, until=battle-end)"]
 text: |
   ### G GUARDIAN
 

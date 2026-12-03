@@ -20,5 +20,3 @@ text: |
 
   - **Zone:** Drop zone | **Cost:** Choose one of your rear-guards not named "Seven Seas Helmsman, Nightcrow", and retire it
     - **Effect:** If you have a vanguard with "Seven Seas" in its card name, call this card to (RC).
-notes: |
-  Check that an ACT with zone drop is offered from the drop zone, and that call(self→RC) works from there.

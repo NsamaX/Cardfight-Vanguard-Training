@@ -17,7 +17,7 @@ abilities:
     zone: "drop"
     cond: ["GB(1)"]
     cost: ["CB(1)", "rest-own(1, filter=grade-1)"]
-    effect: ["call(self→RC, to=empty)", "hollow(self)", "power(+4000, self, until=turn-end)"]
+    effect: ["call(self→RC, to=empty)", "hollow(called)", "power(+4000, self, until=turn-end)"]
 text: |
   ### AUTO
 

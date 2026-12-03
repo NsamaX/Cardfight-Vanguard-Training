@@ -75,7 +75,11 @@ function runCall(ctx: Ctx): boolean {
     const circles = circleOptions(ctx, ctx.c.named.to);
     if (!at || !selfCallable(ctx) || !circles.length) return true;
     if (!r.answer) return ask(ctx, { kind: "circle", prompt: msg("choice.callSelf", { card: ctx.db[at.inst.key].name }), side: ctx.owner, options: circles });
-    if (r.answer.to) { const { inst, from } = takeForCircle(ctx.s, r.uid); placeOnRC(ctx.db, ctx.s, ctx.owner, inst, r.answer.to, from, ctx.out); }
+    if (r.answer.to) {
+      const { inst, from } = takeForCircle(ctx.s, r.uid);
+      placeOnRC(ctx.db, ctx.s, ctx.owner, inst, r.answer.to, from, ctx.out);
+      record(ctx, "called", [inst]);
+    }
     return true;
   }
 
@@ -166,8 +170,10 @@ const hollowable = (ctx: Ctx) => matching(ctx, rcUnits(ctx)).filter((u) => u.uid
 
 const rideOptions = (ctx: Ctx) => matching(ctx, me(ctx).drop).filter((i) => !isG(ctx.db[i.key]));
 
-// The filter of the call in the same ability (what "the called units" can be)
-const callFilter = (ab: Ability) => [...(ab.cost ?? []), ...ab.effect].map(parseCode).find((x) => x.name === "call")?.named.filter;
+// The call in the same ability, and its filter (what "the called units" can be)
+const callIn = (ab: Ability) => [...(ab.cost ?? []), ...ab.effect].map(parseCode).find((x) => x.name === "call");
+const callFilter = (ab: Ability) => callIn(ab)?.named.filter;
+const callsSelf = (ab: Ability) => !!callIn(ab)?.pos[0]?.startsWith("self→");
 
 function callCauses(c: Code): Caused[] {
   const [src, to] = (c.pos[0] ?? "").split("→") as [string, Zone];
@@ -386,7 +392,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
     },
   },
   hollow: {
-    causes: (c, ab) => [{ move: { from: "RC", to: "drop", by: "hollow" }, who: c.pos[0] === "self" ? "self" : "chosen", filter: c.pos[0] === "called" ? callFilter(ab) : c.named.filter }],
+    causes: (c, ab) => [{ move: { from: "RC", to: "drop", by: "hollow" }, who: c.pos[0] === "self" || (c.pos[0] === "called" && callsSelf(ab)) ? "self" : "chosen", filter: c.pos[0] === "called" ? callFilter(ab) : c.named.filter }],
     forms: ["hollow(self)", "hollow(called)", "hollow(other-own-RC, n≤#, filter={filter})"], text: "Hollow: the unit is retired at the end of the turn (the player may choose not to hollow itself; other-own-RC: may choose another rear-guard)",
     // Already hollowed (e.g. called as hollowed by another effect): nothing to do, so the Hollow AUTO isn't offered again
     canDo: (ctx) => {

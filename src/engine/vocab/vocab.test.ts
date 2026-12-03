@@ -27,7 +27,7 @@ describe("vocabulary", () => {
 
   it("reports unknown codes, filters, conditions, targets, and amounts", () => {
     const card = { ...cards[0], name: "Test", abilities: [
-      { kind: "AUTO" as const, timing: "when-moon-rises(self)", cond: ["full-moon"], effect: ["fly(1)", "power(+1000, everyone)", "draw(1, if=lucky≥1)", "to-soul(drop, n≤mystery, filter=shiny)"] },
+      { kind: "AUTO" as const, timing: "when-moon-rises(self)", cond: ["full-moon"], effect: ["fly(1)", "power(+1000, everyone)", "draw(1, if=lucky≥1)", "to-soul(drop, n≤mystery, filter=shiny)", "draw(1, if=milled(shiny)≥2)", "to-soul(drop, n≤milled(shiny))"] },
     ] };
     expect(validateCard(card)).toEqual([
       "Test #1 AUTO: unknown timing when-moon-rises(self)",
@@ -37,6 +37,8 @@ describe("vocabulary", () => {
       "Test #1 AUTO: unknown condition lucky≥1 in draw(1, if=lucky≥1)",
       "Test #1 AUTO: unknown amount mystery in to-soul(drop, n≤mystery, filter=shiny)",
       "Test #1 AUTO: unknown filter shiny in to-soul(drop, n≤mystery, filter=shiny)",
+      "Test #1 AUTO: unknown condition milled(shiny)≥2 in draw(1, if=milled(shiny)≥2)",
+      "Test #1 AUTO: unknown amount milled(shiny) in to-soul(drop, n≤milled(shiny))",
     ]);
   });
 

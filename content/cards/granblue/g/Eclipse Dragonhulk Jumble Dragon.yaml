@@ -15,7 +15,7 @@ abilities:
     effect: ["stride(self)"]
   - kind: "AUTO"
     timing: "enter(VC, self)"
-    effect: ["mill(4)", "power(+5000 per milled(normal-unit), self, until=turn-end)", "call(drop→RC, n≤1, if=milled(trigger)≥2)"]
+    effect: ["mill(≤4)", "power(+5000 per milled(normal-unit), self, until=turn-end)", "call(drop→RC, n≤1, if=milled(trigger-unit)≥2)"]
 text: |
   ### STRIDE
 
@@ -26,6 +26,3 @@ text: |
 
   - **Timing:** When this unit is placed on (VC)
     - **Effect:** Put up to four cards from the top of your deck into your drop zone. This unit gets Power+5000 for each normal unit that was put into the drop zone until end of turn. If two or more trigger units were put into your drop zone, choose a card from your drop zone, and you may call it to (RC).
-notes: |
-  "Up to four" is coded as mill(4); the card lets the player stop earlier (mill(≤4) exists only as a cost).
-  Check that the filter trigger in milled(trigger) counts trigger units.

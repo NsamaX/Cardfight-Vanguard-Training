@@ -1,7 +1,7 @@
 // Counters: numbers an ability can read, used in conditions (souled≥2), amounts (n=count-in-drop(…)), and "for each" (per souled)
 import { generationBreak, other, powerOf } from "../rules";
 import type { CardInstance, Circle } from "../types";
-import { cardMatches } from "./filters";
+import { cardMatches, unknownFilterTerms } from "./filters";
 import type { CounterSpec, Scope } from "./types";
 
 const env = (sc: Scope, i?: CardInstance) => ({ db: sc.db, source: sc.source && sc.db[sc.source.key], sourceKey: sc.source?.key, sourceUid: sc.source?.uid, uid: i?.uid });
@@ -94,7 +94,13 @@ export function knownAmount(expr: string): boolean {
   if (m) return knownAmount(m[1]);
   m = e.match(/^(\d+) (.+)$/);
   if (m) return knownAmount(m[2]);
-  return !!counterRef(e);
+  return knownCounter(e);
+}
+
+// For the validator: a known counter whose filter argument has only known terms (an unknown term would count nothing)
+export function knownCounter(expr: string): boolean {
+  const ref = counterRef(expr);
+  return !!ref && !unknownFilterTerms(ref[1]).length;
 }
 
 // How many cards a choice allows: "n≤3" up to 3, "n=2" exactly 2, "n=2..3" two to three, n≤<amount> / n=<amount> also work

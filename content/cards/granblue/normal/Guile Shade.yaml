@@ -25,7 +25,7 @@ abilities:
     zone: "drop"
     cond: ["GB(1)"]
     cost: ["SB(1)", "rest-own(1, filter=grade≥1)"]
-    effect: ["call(self→RC, to=empty)", "hollow(self)"]
+    effect: ["call(self→RC, to=empty)", "hollow(called)"]
 text: |
   ### AUTO
 
@@ -38,5 +38,3 @@ text: |
 
   - **Zone:** Drop zone | **Condition:** GB1 | **Cost:** SB1, choose a grade 1 or greater rear-guard, and [Rest] it
     - **Effect:** Call this card to an open (RC) as hollowed.
-notes: |
-  "Call as hollowed" is coded as hollow(self), which lets the player decline; the card makes it hollowed without a choice.

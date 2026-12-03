@@ -2,7 +2,7 @@
 // or a comparison of a counter with a number, e.g. souled≥2, G-faceup(name("Regalia"))≥2, opp-vc-grade=2
 import { quoted, splitTop } from "../code";
 import { RC, generationBreak, hasHollow } from "../rules";
-import { COUNTERS, counterRef } from "./counters";
+import { COUNTERS, counterRef, knownCounter } from "./counters";
 import type { PredicateSpec, Scope } from "./types";
 
 const opp = (sc: Scope) => (sc.owner === "me" ? "bot" : "me");
@@ -86,4 +86,7 @@ export function condsHold(sc: Scope, conds: string[] | undefined, phase: "trigge
   return (conds ?? []).every((c) => condTerms(c).every((t) => checkTerm(sc, t, phase)));
 }
 
-export const unknownCondTerms = (c: string) => condTerms(c).filter((t) => !parseTerm(t));
+export const unknownCondTerms = (c: string) => condTerms(c).filter((t) => {
+  const p = parseTerm(t);
+  return !p || ("counter" in p && !knownCounter(t.match(COMPARE)![1]));
+});

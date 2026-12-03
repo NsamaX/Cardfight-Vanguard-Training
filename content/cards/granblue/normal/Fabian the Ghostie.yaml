@@ -20,7 +20,7 @@ abilities:
   - kind: "AUTO"
     timing: "move(self, from=deck, to=drop)"
     cost: ["CB(1)"]
-    effect: ["call(self→RC, to=empty)", "hollow(self)"]
+    effect: ["call(self→RC, to=empty)", "hollow(called)"]
 text: |
   ### AUTO
 
@@ -29,6 +29,3 @@ text: |
     - **Effect:** This unit gets Power+4000 until end of that battle.
   - **Timing:** When this card is put into your drop zone from your deck | **Cost:** CB1
     - **Effect:** You may pay the cost. If you do, call this card to an open (RC) as hollowed.
-notes: |
-  Check that call(self→RC) works from the drop zone (so far it is only used from VC by Forerunner).
-  "Call as hollowed" is coded as hollow(self), which lets the player decline; the card makes it hollowed without a choice.
