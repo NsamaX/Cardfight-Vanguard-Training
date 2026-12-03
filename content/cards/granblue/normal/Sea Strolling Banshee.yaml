@@ -13,10 +13,10 @@ abilities:
   - kind: "AUTO"
     timing: "enter(RC, self, from=drop)"
     cond: ["vc-clan(Granblue)"]
-    cost: ["CB(1)"]
+    cost: ["SB(1)"]
     effect: ["draw(1)"]
 text: |
   ### AUTO
 
-  - **Timing:** When this unit is placed on (RC) from your drop zone | **Cost:** CB1
+  - **Timing:** When this unit is placed on (RC) from your drop zone | **Cost:** SB1
     - **Effect:** If you have a <<Granblue>> vanguard, you may pay the cost. If you do, draw a card.

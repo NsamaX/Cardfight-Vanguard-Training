@@ -90,4 +90,12 @@ Notes from past games: `.temp/playtest-notes.md`.
 - `/add-card` skill (`.claude/skills/add-card/`): add a card or sleeve from an image the user placed in `.temp/`.
 - `python tools/clean_images.py` (PyYAML, numpy, Pillow): raw scans in `.temp/` (one file per card in SOURCES, or a whole folder of wiki downloads in FOLDERS) → `content/images/<clan>/`, sleeves in
   `.temp/sleeves/` → `content/sleeves/` (listed in `SOURCES` / `SLEEVES`).
+- `python tools/wiki_text.py <clan>` (PyYAML): each card file against its Fandom wiki page (cached in `.temp/wiki/<clan>/`,
+  `--refetch` to fetch again): name, card code, type, grade, power, shield, trigger, race, skill, and the text ability by
+  ability. Finds image → card file mistakes without reading every image; then read the image of each listed card whose
+  difference changes the meaning: the wiki often shows another printing or errata, so it is a lead, not the answer.
+  `--selftest` plants errors (numbers, CB↔SB, grade, "other", "up to", zones, circles, a dropped sentence, numbers swapped
+  between abilities, every stat) in the cards that match and reports how many it catches; run it for a new clan and fix the
+  tool if anything is missed. Not checked: Critical (the wiki has no field) and reminder text in parentheses. OCR
+  (Tesseract) was tried first and misreads too much (cost icons, "ten" → "te").
 - `npm run sync-defaults`: upload `content/` to Supabase after a card, deck or image changes.
