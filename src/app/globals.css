@@ -237,7 +237,6 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 }
 .cell-label { flex: none; height: 20px; display: flex; align-items: center; gap: 6px; padding: 0 2px; font: 600 10px "IBM Plex Mono", monospace; letter-spacing: .12em; color: var(--mute); white-space: nowrap; }
 .cell-label .n { margin-left: auto; color: var(--ink); }
-.cell-label .gb { color: var(--ink); }
 .cell-label.tags { position: relative; justify-content: center; }
 /* SOUL stays centered; what the unit is doing (JUST CALLED, ACT, ...) lays over it, and a brief one fades to show it again */
 .cell-label.tags .tag-word { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); }
@@ -462,11 +461,14 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 @keyframes ability-in { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 .reveal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; display: flex; gap: 8px; padding: 10px; border-radius: 10px; background: var(--panel); box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
 /* Our hand in one row along the bottom edge, the opponent's the same along the top (as wide as ours, which shares its row
-   with the dock); when space runs out the cards overlap, the last one fully visible */
+   with the dock); centered on the board until it reaches the dock, then it grows to the left; when space runs out the
+   cards overlap, the last one fully visible */
 .hand { position: relative; z-index: 3; min-width: 0; }
 .hand.me { padding: 6px 0 10px; }
 .hand.bot { grid-area: bhand; padding: 10px calc(var(--dock-w, 216px) + 16px) 6px 0; }   /* clear of a replay's controls in the top-right corner */
-.hand-row { position: relative; display: flex; justify-content: flex-start; align-items: flex-end; transition: transform .2s; }
+.hand-row { position: relative; display: flex; justify-content: center; align-items: flex-end; transition: transform .2s; }
+/* as wide as the dock and its gap, so the cards center on the whole row; it gives way before the cards start to overlap */
+.hand-row::before { content: ""; flex: 0 100000 calc(var(--dock-w, 216px) + 16px); min-width: 0; }
 .hand.bot .hand-row { align-items: flex-start; }
 .hand-slot { flex: 0 1 calc(var(--card-w) + 6px); min-width: 0; }
 .hand-slot:last-child { flex: none; width: var(--card-w); }
@@ -740,6 +742,11 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 .app.phone .foot > .hand { grid-area: mhand; padding: 2px 0 4px; min-height: 0; }
 .app.phone .hand.me .hand-row { gap: 6px; overflow-x: auto; padding: 6px 4px 2px; scrollbar-width: none; }
 .app.phone .hand.me .hand-slot { flex: none; width: var(--card-w); }
+/* no dock beside the hands: centered with auto margins, which drop to 0 once our hand scrolls */
+.app.phone .hand-row { justify-content: flex-start; }
+.app.phone .hand-row::before { display: none; }
+.app.phone .hand-slot:first-child { margin-left: auto; }
+.app.phone .hand-slot:last-child { margin-right: auto; }
 .app.phone .foot > .dock { grid-area: dock; flex-direction: row; gap: 8px; padding: 4px 0 max(10px, env(safe-area-inset-bottom)); }
 .app.phone .dock-slot { height: 52px; flex: 1; }
 .app.phone .dock-slot .btn { font-size: 15px; }

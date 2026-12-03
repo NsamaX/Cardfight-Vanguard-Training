@@ -45,13 +45,13 @@ export function GZoneSlot({ ps, light, onOpen }: { ps: PlayerState; light: Light
 }
 
 // Face-up G units in the order used, upright in a row like damage (two slots wide), the newest nearest the field and
-// fully visible. gb: Generation Break when an effect makes it differ from the number of face-up G units
+// fully visible. gb: the count, face-up G units plus a G unit on the vanguard circle (Generation Break)
 export function PlayedG({ ps, gb, onInspect }: { ps: PlayerState; gb: number; onInspect: (uid: string) => void }) {
   const t = useT();
   const up = ps.gZone.filter((c) => c.faceUp);
   return (
     <div className="cell played-g" style={{ gridArea: "playedG" }}>
-      <div className="cell-label"><span>{t("badge.playedG")}</span>{gb !== up.length && <span className="gb">{t("badge.gb", { n: gb })}</span>}<span className="n">{up.length}</span></div>
+      <div className="cell-label"><span>{t("badge.faceupG")}</span><span className="n">{gb}</span></div>
       <div className="zone-slot sideways" style={{ "--n": up.length } as React.CSSProperties}>
         {up.map((c, i) => <span key={c.uid} className="side-card" style={{ "--i": i } as React.CSSProperties}><CardView inst={c} noRotate plain noGrade onClick={() => onInspect(c.uid)} /></span>)}
       </div>
