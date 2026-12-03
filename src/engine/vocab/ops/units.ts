@@ -79,7 +79,12 @@ function runCall(ctx: Ctx): boolean {
     return true;
   }
 
-  const { min, max } = range(ctx, ctx.c.pos.find((x) => x.startsWith("n≤")) ?? (ctx.c.named.n ? `n=${ctx.c.named.n}` : "1"), "1");
+  // The number is counted once, when the call starts (n≤rc-count: the rear-guards before any is called)
+  if (r.local.max === undefined) {
+    const n = range(ctx, ctx.c.pos.find((x) => x.startsWith("n≤")) ?? (ctx.c.named.n ? `n=${ctx.c.named.n}` : "1"), "1");
+    Object.assign(r.local, n);
+  }
+  const min = Number(r.local.min), max = Number(r.local.max);
   const called = (r.done.called ?? []).map((d) => d.uid);
   // Set rules in the filter (grade-sum≤4, different-names): offer only cards that keep the cards called so far valid
   const so = () => (r.done.called ?? []).map((d) => ctx.db[d.key]);

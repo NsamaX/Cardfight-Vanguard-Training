@@ -337,6 +337,31 @@ describe("a card that changes zone is a new card", () => {
   });
 });
 
+describe("call", () => {
+  const TEST = "TEST/NEW-CARD", PLAIN = "TEST/PLAIN";
+
+  it("up to the number of rear-guards counts them once, before the first call", () => {
+    newGame();
+    db[TEST] = { ...db[K.gun], key: TEST, abilities: [{ kind: "ACT", zone: "VC", effect: ["call(drop→RC, n≤rc-count, to=different)"] }] };
+    db[PLAIN] = { ...db[K.gun], key: PLAIN, abilities: [] };
+    const me = s.players.me;
+    me.circles = { vc: inst(TEST), front_left: inst(PLAIN), back_left: inst(PLAIN) };
+    const drop = [inst(PLAIN), inst(PLAIN), inst(PLAIN)];
+    me.drop = [...drop];
+    s.phase = "main";
+    refreshAwaiting(s);
+    act("me", { type: "activate", cardUid: me.circles.vc!.uid, abilityIndex: 0 });
+    pick("me", drop[0].uid);
+    to("me", "front_right");
+    pick("me", drop[1].uid);
+    to("me", "back_center");
+    expect(s.awaiting?.choice).toBeUndefined();
+    expect(s.players.me.drop.map((c) => c.uid)).toEqual([drop[2].uid]);
+    delete db[TEST];
+    delete db[PLAIN];
+  });
+});
+
 describe("Forerunner", () => {
   // Our ride step on turn 3 with this grade 0 on VC; the rider is Negrobone (Granblue, grade 1)
   function rideOver(starter: string) {
