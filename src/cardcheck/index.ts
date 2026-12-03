@@ -1,6 +1,7 @@
 // Checks every AUTO and ACT ability of a card from its card file alone: builds a board where it should trigger, sets it off with
 // real actions, plays every answer to its questions, and checks the game stays playable; then one condition or cost at a time
-// is made to fail, and the ability must not run
+// is made to fail, and the ability must not run. An ability with codes the engine doesn't know isn't played: it is reported as
+// unsupported (the engine would skip those codes and the rest would look clean)
 import { cardByKey } from "../data/cards";
 import { parseCode } from "../engine/code";
 import type { CardDB } from "../engine/rules";
@@ -8,12 +9,13 @@ import type { Card } from "../engine/types";
 import { blocked } from "../engine/abilities";
 import { locate } from "../engine/state";
 import type { GameState } from "../engine/types";
+import { isPassive, validateAbility } from "../engine/vocab";
 import { condTerms, condsHold } from "../engine/vocab/conditions";
 import { explore, type Finding } from "./explore";
 import { OPP_TURN_TIMINGS, build, labelOf, type Variant } from "./scenario";
 
 export interface CaseResult { variant: string; skip?: string; findings: Finding[]; notes: string[]; nodes: number; capped: boolean }
-export interface AbilityResult { card: string; key: string; label: string; kind: string; skipped?: string; cases: CaseResult[] }
+export interface AbilityResult { card: string; key: string; label: string; kind: string; skipped?: string; unsupported?: string[]; cases: CaseResult[] }
 
 const CHECKED = new Set(["AUTO", "ACT"]);
 const STATIC_TERM = /^(GB|LB|1\/turn|hand[<>]opp-hand|middle-column-other-unit|not-self-hollowed|vc-name|heart-name|vc-clan|name-in-drop|vc-legion|self-legion|opp-no-ride-last-turn|self-boosted)|^(GB|vc-grade|opp-vc-grade|G-faceup|drop|drop-count|soul|hand|damage|count-in-drop|count-in-soul|rc-count|count-rc|opp-rc-count|hollowed)[(≥≤=]/;
@@ -23,6 +25,9 @@ export function checkCard(card: Card, base: CardDB = cardByKey): AbilityResult[]
   return card.abilities.map((ab, idx) => {
     const res: AbilityResult = { card: card.name, key: card.key, label: labelOf(card, idx), kind: ab.kind, cases: [] };
     if (!CHECKED.has(ab.kind)) { res.skipped = `${ab.kind} isn't checked yet`; return res; }
+    const unsupported = validateAbility(card, idx);
+    if (unsupported.length) { res.unsupported = unsupported; return res; }
+    if (!ab.cost?.length && ab.effect.every(isPassive)) { res.skipped = "a keyword, nothing to run"; return res; }
     const variants: Variant[] = [{ kind: "positive" }];
     const t = parseCode(ab.timing ?? "");
     const ownTurnOnly = (ab.cond ?? []).some((x) => /own-turn|battle-phase/.test(x)) || (t.name === "enter" && t.pos[0] !== "RC");

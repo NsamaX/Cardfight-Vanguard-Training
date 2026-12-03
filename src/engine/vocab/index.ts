@@ -134,9 +134,12 @@ function checkAbility(ab: Ability, where: string, out: string[]) {
 }
 
 // Problems with a card's ability codes (empty = the engine runs every ability as written)
-export function validateCard(card: Card): string[] {
+export const validateCard = (card: Card): string[] => card.abilities.flatMap((_, i) => validateAbility(card, i));
+
+export function validateAbility(card: Card, idx: number): string[] {
   const out: string[] = [];
-  card.abilities.forEach((ab, i) => checkAbility(ab, `${card.name} #${i + 1} ${ab.kind}`, out));
+  const ab = card.abilities[idx];
+  checkAbility(ab, `${card.name} #${idx + 1} ${ab.kind}`, out);
   return out;
 }
 

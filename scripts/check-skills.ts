@@ -15,9 +15,11 @@ const results: AbilityResult[] = chosen.flatMap((c) => checkCard(c));
 // The same problem in many abilities usually has one cause: grouped by kind and message (card names taken out)
 const groups = new Map<string, { kind: string; example: string; path: string[]; labels: Set<string> }>();
 const unset: string[] = [];
+const unsupported: string[] = [];
 let ok = 0;
 for (const r of results) {
   if (r.skipped) continue;
+  if (r.unsupported) { unsupported.push(`- ${r.label} (${r.key}): ${r.unsupported.map((p) => p.split(": ").slice(1).join(": ")).join("; ")}`); continue; }
   let clean = true;
   for (const c of r.cases) {
     if (c.skip) { unset.push(`- ${r.label} (${r.key}), ${c.variant}: ${c.skip}`); clean = false; continue; }
@@ -33,10 +35,10 @@ for (const r of results) {
   if (clean) ok++;
 }
 
-const checked = results.filter((r) => !r.skipped).length;
-const notChecked = results.length - checked;
+const checked = results.filter((r) => !r.skipped && !r.unsupported).length;
+const notChecked = results.filter((r) => r.skipped).length;
 const sorted = [...groups.values()].sort((a, z) => z.labels.size - a.labels.size);
-const summary = `${chosen.length} cards, ${checked} abilities checked (${ok} clean), ${notChecked} not checked (CONT, STRIDE, G GUARDIAN); ${sorted.length} problem(s)`;
+const summary = `${chosen.length} cards, ${checked} abilities checked (${ok} clean), ${unsupported.length} not supported by the engine, ${notChecked} not checked (CONT, STRIDE, G GUARDIAN, keywords); ${sorted.length} problem(s), ${unset.length} case(s) not fully checked`;
 const lines = ["# Skill check", "", summary, "", "## Problems", ""];
 for (const g of sorted) {
   lines.push(`### ${g.kind} (${g.labels.size} abilit${g.labels.size > 1 ? "ies" : "y"})`, "", `- ${g.example}`);
@@ -44,6 +46,7 @@ for (const g of sorted) {
   lines.push(`- in: ${[...g.labels].join(", ")}`, "");
 }
 lines.push("## Not fully checked (look at these by hand)", "", ...unset, "");
+lines.push("## Not supported by the engine (not played; add the codes first, see npm run check-cards)", "", ...unsupported, "");
 mkdirSync(join(ROOT, ".temp"), { recursive: true });
 writeFileSync(join(ROOT, ".temp/skill-check.md"), lines.join("\n"));
 console.log(`${summary}\nReport: .temp/skill-check.md`);

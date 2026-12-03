@@ -22,6 +22,12 @@ describe("skill check", () => {
     expect(r.cases[0].findings.map((f) => f.kind)).toContain("not-triggered");
   });
 
+  it("an ability with a code the engine doesn't know is reported unsupported, not played as clean", () => {
+    const r = check(card("T/4", { kind: "AUTO", timing: "enter(RC, self)", effect: ["draw(1)", "no-such-op(1)"] }));
+    expect(r.unsupported).toEqual(["Check T/4 #1 AUTO: unknown code no-such-op in no-such-op(1)"]);
+    expect(r.cases).toEqual([]);
+  });
+
   it("an ACT whose cost can't be paid isn't used", () => {
     const r = check(card("T/3", { kind: "ACT", zone: "RC", cost: ["CB(1)"], effect: ["draw(1)"] }));
     expect(r.cases.find((c) => c.variant.startsWith("not when CB"))?.findings).toEqual([]);

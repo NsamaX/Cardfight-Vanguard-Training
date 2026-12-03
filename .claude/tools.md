@@ -15,9 +15,11 @@ click (only abilities that triggered together are ordered by the player), the ne
 isn't a phase step on the non-turn player's decision.
 
 - Report: `.temp/skill-check.md`, problems grouped by cause (one fix often clears many abilities), then the abilities it
-  couldn't set up or play fully: look at those in the sandbox.
+  couldn't set up or play fully: look at those in the sandbox. Last, the abilities with codes the engine doesn't know
+  (the same list as `npm run check-cards`): they aren't played, since the engine would skip those codes and the rest
+  would pass. "Clean" means every code ran.
 - It checks that abilities run and the game stays playable, not that an effect's numbers match the card text.
-- Not checked yet: CONT, STRIDE, G GUARDIAN, ULTIMATE STRIDE abilities.
+- Not checked yet: CONT, STRIDE, G GUARDIAN, ULTIMATE STRIDE abilities, and keyword markers (`keyword(Revelation)`).
 
 ## Sandbox — test card abilities by hand
 
