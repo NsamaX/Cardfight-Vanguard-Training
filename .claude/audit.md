@@ -8,9 +8,11 @@ says, and the engine plays them, without breaking cards already done. Granblue i
 
 ### 1. All YAML first
 
-- Add every card with `/add-card` (image → YAML), codes included, even codes the engine doesn't know yet.
-- `python tools/wiki_text.py <clan>`: stats and text against the Fandom wiki. Every difference that could change the
-  meaning is read on the image; the image wins.
+- Images: `python tools/wiki_images.py "<Clan>"` downloads every grade 0–4 card of the clan from the Fandom wiki.
+- Add every card with `/add-card` (image → YAML), codes included, even codes the engine doesn't know yet. Every card's
+  image is read on its own, in full, and the file is checked against it (layers (a) and (b) of step 5) before the next
+  card. A reading in doubt is looked up with `python tools/wiki_text.py <card>`; the image wins, and a disagreement
+  goes to the user.
 - `npm run check-cards`: the unknown codes are the engine work list for step 2.
 
 ### 2. Engine, one code at a time
@@ -33,7 +35,7 @@ Run after every engine change:
 
 ### 4. Tool checks and fixes
 
-- `check-cards` (unknown codes, text vs code numbers), `check-skills`, `wiki_text.py`.
+- `check-cards` (unknown codes, text vs code numbers), `check-skills`.
 - A card bug: fix the YAML. The same kind of mistake on several cards: a new check in `src/cardcheck/` (or the validator).
 
 ### 5. Card-by-card review against the image (the 100% pass)

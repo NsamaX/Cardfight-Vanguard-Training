@@ -7,6 +7,10 @@ description: Add a new card or sleeve to the default library from an image the u
 
 Follow the sections in order and finish with the report at the end.
 
+This is step 1 of [audit.md](../../audit.md): every card file is written from its own image, read in full, so the file is
+right from the start (layers (a) and (b) of audit step 5) instead of being compared with the wiki afterwards. The wiki is
+only a second opinion for a reading in doubt (step 1).
+
 Reference docs: the card file format in [README.md](../../../README.md#content-files), [vocabulary.md](../../../documents/vocabulary.md) (ability codes), [timing-g.md](../../../documents/timing-g.md) (timing), [rules-g.md](../../../documents/rules-g.md) (rules).
 
 ## What the user provides
@@ -14,8 +18,7 @@ Reference docs: the card file format in [README.md](../../../README.md#content-f
 | What | Where | File name |
 |---|---|---|
 | One raw card image | `.temp/` | Anything, e.g. `G-RC02-002EN-ZR.webp` |
-| A whole clan (wiki downloads) | `.temp/<folder>/<grade>/` (sometimes `.temp/<folder>/<set>/<grade>/`) | The wiki's file name: card code + rarity, e.g. `G-TD08-004EN.webp`, `BT02-026EN_R.webp`, `VGE_BT02-014EN.webp` |
-| The clan's wiki page (to check completeness) | `.temp/<folder>/` | `<Clan> _ Cardfight!! Vanguard Wiki _ Fandom.htm` |
+| A whole clan (wiki downloads) | `.temp/cards/...` (from `python tools/wiki_images.py "<Clan>"`, or a folder the user names) | The wiki's file name: card code + rarity, e.g. `G-TD08-004EN.webp`, `BT02-026EN_R.webp`, `VGE_BT02-014EN.webp` |
 | Raw sleeve image | `.temp/sleeves/` | Anything |
 
 If the user doesn't name the file, look for files in `.temp/` not yet in `SOURCES` (and files in `.temp/sleeves/` not yet in `SLEEVES`) of `tools/clean_images.py`. If there are several, ask which ones to add.
@@ -24,9 +27,9 @@ Don't edit or delete files in `.temp/` unless the user asks: the script rebuilds
 
 ### A whole clan
 
-1. **Check it is complete:** parse the "List of <clan> cards" tables (Grade 0–4) from the saved wiki page, read each image's name bar (crop the name bars of many cards into one sheet instead of opening every image), and report cards missing, duplicated (same card, different codes), or not on the list. The per-grade folder counts should match the wiki's grade tables.
+1. **Check it is complete:** `wiki_images.py` takes its card list from the clan's wiki page ("List of <clan> cards", Grade 0–4) and prints how many cards it found; the folder should hold that many images. Report the cards in its `_failed.txt` (no image downloaded) and duplicates (same card, different codes).
 2. **Make the images first:** add `"<folder>": "<clan folder>"` to `FOLDERS` in `tools/clean_images.py` and run it (step 6). Every image is named by the code in its file name, so no card file is needed yet.
-3. **Add the cards one set at a time** (e.g. G-TD08, then G-CHB03), commit after each set, and report each set before starting the next. Read several cards per look by cropping the top (grade, shield, skill, trigger) and the text box of 2–3 cards into one sheet.
+3. **Add the cards one set at a time** (e.g. G-TD08, then G-CHB03), commit after each set, and report each set before starting the next. Every card goes through steps 1–5 on its own image: no sheets of several cards, no field filled from the wiki, memory, or a similar card.
 4. **Library cards already in the set:** change their `ids` to the English code and replace the old code everywhere it is referenced (`content/decks/`, `src/**/*.test.ts`, `scripts/`). Keep the abilities unless the English text differs.
 5. **After the last set:** the user runs `npm run sync-defaults` (see Publish). Old card keys left in players' libraries and decks that reference them need cleaning in Supabase; ask before touching anyone's data.
 
@@ -36,7 +39,13 @@ Don't edit or delete files in `.temp/` unless the user asks: the script rebuilds
 
 ### Step 1: Read the card image
 
-Open the image and note the following. If text is small, crop and enlarge that part of the image before reading it. If anything is still unreadable, ask the user. Don't guess; when an icon is too small to be sure (e.g. Soul Blast vs Soul Charge), say what you read and note it in `notes`.
+Open this card's image on its own and read every item below from it. Always crop and enlarge the text box (and any small icon or number) before reading it; a whole card at once is too small to be sure of costs, numbers and icons.
+
+**A reading in doubt** (a blurred word or number, Soul Blast vs Soul Charge, a cut-off rarity): look the card up with
+`python tools/wiki_text.py <card code, image file name, or card name>`, which prints the wiki's stats, printings and
+effect text. The image wins:
+- The wiki fits what the image shows: use it, and list the card in the report as "settled with the wiki".
+- The wiki disagrees with what the image shows, shows another printing, or the image still can't tell: ask the user, and say what you read and what the wiki says. Don't guess.
 
 | Data | Where on the card |
 |---|---|
@@ -145,6 +154,14 @@ Copy the English text from the card verbatim. Group by kind in this order: ULTIM
 - Clan names use `<<Granblue>>` as printed.
 - Card icons are written as text: circles in parentheses, e.g. `(RC)`; costs abbreviated, e.g. `CB1`, `SC1`.
 
+### Step 5b: Check the file against the image
+
+Before the next card, check the finished file against its image once more, as [audit.md](../../audit.md) step 5 does:
+- **(a) Image → file:** grade, Power, Shield, Critical, skill, trigger and its Power, race, clan, `ids`, and the text sentence by sentence, including reminder text.
+- **(b) Text → code:** every sentence has a code with the same numbers, targets ("other", "up to", "choose"), filters, conditions, costs, timings and durations, and the code says nothing the text doesn't. Check each code's meaning in [vocabulary.md](../../../documents/vocabulary.md), not by its name.
+
+A difference found here is fixed before moving on.
+
 ### Step 6: Make the card image
 
 1. Tell `tools/clean_images.py` about the raw image:
@@ -195,7 +212,7 @@ The app reads the default set from Supabase, not from `content/`. Tell the user 
 
 Cover all of these:
 - Files created or changed, with paths
-- Anything unreadable from the image, or guessed/translated (nothing guessed without saying so)
+- Anything unreadable from the image, or translated; cards settled with `wiki_text.py` and what was read from it; questions still open for the user
 - Ability codes the engine doesn't support yet, and what happens during play (they are in the card's `notes` and `KNOWN_GAPS`)
 - The image check result (and any card you straightened with `CORNERS`), and the `npm run typecheck` / `npm test` results
 - That `npm run sync-defaults` is needed to publish

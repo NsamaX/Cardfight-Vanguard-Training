@@ -35,7 +35,7 @@ signed-in players (Google) get their own copy of it in Supabase. What the app do
 | `content/`              | Default cards, decks, card images, sleeves (YAML; source of `src/data/content.json` and `sync-defaults`) |
 | `supabase/migrations/`  | Database schema, RLS, and the online-match functions |
 | `scripts/`              | Command-line tools (see Scripts) |
-| `tools/`                | `clean_images.py`: card and sleeve images from raw scans; `wiki_text.py`: card text against the Fandom wiki |
+| `tools/`                | `clean_images.py`: card and sleeve images from raw scans; `wiki_images.py`: a clan's card images from the Fandom wiki; `wiki_text.py`: one card's wiki page, for a reading in doubt |
 | `documents/`            | Development reference: rules, timing, ability codes (see Documentation), and the README screenshot |
 | `.temp/`                | Git-ignored: raw scans, `memory/` (project notes), playtest notes, sandbox scenarios and state |
 
