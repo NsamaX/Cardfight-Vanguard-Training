@@ -1,0 +1,21 @@
+title: Rookie Pirate, Gina's ACT looks at the top card (shown to the player), keeps it or puts it on the bottom, then draws
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Rotten Sea, Negrorook"
+  rc: { front_left: "Rookie Pirate, Gina" }
+  hand: ["Seven Seas Shipmate, Nightalert", "Witch Doctor of Powdered Bone, Negrobone"]
+  deckTop: ["Seven Seas Shipmate, Nightalert", "Witch Doctor of Languor, Negrolazy"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+play:
+  - act: { type: activate, cardUid: "@Rookie Pirate, Gina", abilityIndex: 1 }
+  - expect: { awaits: choice.discard, has: { me.soul: ["Rookie Pirate, Gina"] }, units: { me.front_left: null } }
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+  - expect: { awaits: choice.lookTopOrBottom, has: { me.drop: ["Witch Doctor of Powdered Bone, Negrobone"] } }
+  - act: { type: choose, option: bottom }
+  # the top card went to the bottom, so the draw is the second card
+  - expect: { logs: [log.toBottom], count: { me.hand: 2 }, has: { me.hand: ["Witch Doctor of Languor, Negrolazy", "Seven Seas Shipmate, Nightalert"] }, power: { me.vc: 9000 } }

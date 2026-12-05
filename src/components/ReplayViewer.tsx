@@ -12,7 +12,8 @@ const SPEEDS = [0.5, 1, 2, 4];
 const noop = () => {};
 
 // Step through a past game, see both hands, and continue playing from the step being viewed; another replay can be opened from the menu.
-// follow: a game still being played (the sandbox): starts at the last step, and new steps are shown as they arrive while viewing the last one
+// follow: a game still being played (the sandbox): starts at the last step, and new steps are shown as they arrive while viewing the
+// last one, with the question waiting shown as the player answering sees it
 export function ReplayViewer({ tl, decks, settings, library, onContinue, onOpen, onClose, follow }: {
   tl: Timeline;
   decks: Record<PlayerId, Deck>;
@@ -68,7 +69,7 @@ export function ReplayViewer({ tl, decks, settings, library, onContinue, onOpen,
     <Board
       initial={s} started settings={settings} library={library} onOpenReplay={onOpen} decks={decks} deckOpen={false} onDeckOpen={noop}
       onStart={noop} onNewGame={noop} onApplySettings={noop} onSwapDecks={noop} onPickDeck={noop} onDeckChanged={noop}
-      view={{ log: tl.log.slice(0, tl.logAt[step]), action, foot, onClose }}
+      view={{ log: tl.log.slice(0, tl.logAt[step]), action, foot, onClose, questions: follow }}
     />
   );
 }

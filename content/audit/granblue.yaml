@@ -1,0 +1,16 @@
+# granblue audit ledger: npm run audit-status (scripts/audit-status.ts)
+G-BT06/086EN:
+  hash: 87cdcab582
+  a: 2026-12-05
+  b: 2026-12-05
+  c: 2026-12-05
+  d: 2026-12-05
+G-BT08/087EN:
+  hash: e7bd112551
+  a: 2026-12-05
+  b: 2026-12-05
+  c: 2026-12-05
+G-BT08/093EN:
+  hash: 59ea55f0ba
+  c: 2026-12-05
+  d: 2026-12-05

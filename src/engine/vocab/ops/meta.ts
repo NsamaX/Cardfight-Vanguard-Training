@@ -49,7 +49,7 @@ export const META_OPS: Record<string, OpSpec> = {
     forms: ["choose(CC(1), SC(1))"], text: "The player chooses one of the effects",
     run: (ctx) => {
       if (ctx.r.local.pick === undefined) {
-        if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.effect"), options: ctx.c.pos });
+        if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.effect"), options: ctx.c.pos, cards: [ctx.r.uid] });
         ctx.r.local.pick = ctx.r.answer.option;
         ctx.r.answer = undefined;
       }

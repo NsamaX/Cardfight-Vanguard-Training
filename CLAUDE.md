@@ -31,8 +31,9 @@ signed-in players (Google) get their own copy of it in Supabase. What the app do
 | `src/bot/`              | The bot: rules (`policy.ts`), search (`search.ts`), evaluation, `arena.ts` (bot vs bot), `lab/` (combo lab boards and search) |
 | `src/data/`             | In-memory card registry (bundled set, replaced by the Supabase library at runtime), default decks, deck validation, sleeves |
 | `src/replay/`           | Replay format (`types.ts`), playback (`play.ts`), guest storage |
+| `src/scenarios/`        | Scenario files → a board (`build.ts`, shared with the sandbox) and their `play:` steps checked (`run.ts`); `npm test` plays `content/scenarios/` |
 | `src/i18n/`             | Dictionaries (`en.ts` defines the keys, `ja.ts`) and `useT()` |
-| `content/`              | Default cards, decks, card images, sleeves (YAML; source of `src/data/content.json` and `sync-defaults`) |
+| `content/`              | Default cards, decks, card images, sleeves (YAML; source of `src/data/content.json` and `sync-defaults`); `scenarios/` (card scenario tests), `audit/` (clan audit ledgers) |
 | `supabase/migrations/`  | Database schema, RLS, and the online-match functions |
 | `scripts/`              | Command-line tools (see Scripts) |
 | `tools/`                | `clean_images.py`: card and sleeve images from raw scans; `wiki_images.py`: a clan's card images from the Fandom wiki; `wiki_text.py`: one card's wiki page, for a reading in doubt |
@@ -85,6 +86,7 @@ Setup is in [README.md](README.md). `dev`, `build`, `test`, `typecheck` and the 
 | `npm run chains`              | Combo chains from the ability codes |
 | `npm run check-cards`         | Ability codes in `content/cards/` the engine doesn't run, and cards whose text and codes give different numbers (Power, CB, GB, draw, ...) |
 | `npm run check-skills`        | Bugs: every card's AUTO/ACT abilities played on a board built for each, and its CONT abilities applied (report in `.temp/skill-check.md`) |
+| `npm run audit-status`        | Clan audit progress per card from `content/audit/` (see [.claude/audit.md](.claude/audit.md)) |
 | `npm run vocab-doc`           | Regenerate sections 1–8 of `documents/vocabulary.md` |
 
 ---
@@ -95,8 +97,10 @@ Setup is in [README.md](README.md). `dev`, `build`, `test`, `typecheck` and the 
   AskUserQuestion dialogs are Thai.
 - **UI text:** add the key to `src/i18n/en.ts` and `ja.ts` (typecheck fails if they differ). Engine and lib use
   `msg("key", {...})` / `throw new RuleError("key", {...})`; components use `const t = useT()`.
-- **A rule bug** gets a test in `src/engine/*.test.ts` with the fix. **A card bug** isn't tested card by card: fix it, then
-  `npm run check-skills`; a bug that check can't see becomes a new check in `src/cardcheck/` (it then covers every card).
+- **A rule bug** gets a test in `src/engine/*.test.ts` with the fix. **A card bug**: fix it, then `npm run check-skills`;
+  a kind of bug that check can't see becomes a new check in `src/cardcheck/` (it then covers every card). A card's own
+  behavior that no check can judge (amounts, which unit, a question asked or not) gets a scenario test in
+  `content/scenarios/<clan>/` (format: `src/scenarios/run.ts`), as every card of an audited clan has.
 - **Changing a card's stats or abilities on request:** first read its image in `content/images/<clan>/` and say so if it
   disagrees with the request.
 - **Commits** only when asked, on `main`, never a new branch; the message says what changed for the player.
@@ -120,5 +124,6 @@ Read only what the task needs. Large files: grep or read one section, not the wh
 | [.temp/memory/project-roadmap.md](.temp/memory/project-roadmap.md) | Picking the next task |
 | [.temp/memory/board-redesign.md](.temp/memory/board-redesign.md), [target-devices.md](.temp/memory/target-devices.md) | Any UI or layout change |
 | [.temp/memory/sandbox-testing.md](.temp/memory/sandbox-testing.md) | Why check-skills comes before the sandbox |
+| [.temp/memory/granblue-audit.md](.temp/memory/granblue-audit.md) | Continuing the Granblue audit: where it stands, the question kinds already checked, open findings |
 
 `.temp/memory/` (git-ignored) holds project notes from past sessions; add a new note there and a row here.

@@ -1,0 +1,22 @@
+title: Rookie Pirate, Gina's ACT keeps the top card, draws it, and gives Power+5000 with a face up G zone card
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Rotten Sea, Negrorook"
+  rc: { front_left: "Rookie Pirate, Gina" }
+  hand: ["Witch Doctor of Powdered Bone, Negrobone"]
+  deckTop: ["Seven Seas Shipmate, Nightalert"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+play:
+  - act: { type: activate, cardUid: "@Rookie Pirate, Gina", abilityIndex: 1 }
+  # the only normal unit in hand is discarded without asking
+  - expect: { awaits: choice.lookTopOrBottom, count: { me.hand: 0 } }
+  - act: { type: choose, option: top }
+  - expect: { logs: [log.keepTop], has: { me.hand: ["Seven Seas Shipmate, Nightalert"] } }
+  - act: { type: select-target, uids: ["@Witch Doctor of the Rotten Sea, Negrorook"] }
+  - expect: { power: { me.vc: 14000 }, awaits: next-phase }

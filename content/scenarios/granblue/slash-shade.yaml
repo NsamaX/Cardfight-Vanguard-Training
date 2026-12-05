@@ -1,0 +1,22 @@
+title: Slash Shade calls itself from the drop zone when a Seven Seas vanguard attacks (CB1, retire a grade 1+ rear-guard), Power+2000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Seven Seas Sage, Plegeton"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", back_left: "Witch Doctor of Languor, Negrolazy" }
+  drop: ["Seven Seas Master Swordsman, Slash Shade"]
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.retireOwn, logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+  - expect: { awaits: choice.callSelf }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Seven Seas Master Swordsman, Slash Shade" }, power: { me.front_left: 11000 }, has: { me.drop: ["Witch Doctor of Powdered Bone, Negrobone"] }, lacks: { me.drop: ["Seven Seas Master Swordsman, Slash Shade"] } }

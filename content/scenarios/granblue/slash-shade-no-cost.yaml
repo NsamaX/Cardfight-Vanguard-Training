@@ -1,0 +1,16 @@
+title: Slash Shade isn't offered without a grade 1 or greater rear-guard to retire
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Seven Seas Sage, Plegeton"
+  rc: { back_left: "Rough Seas Banshee" }
+  drop: ["Seven Seas Master Swordsman, Slash Shade"]
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, units: { me.front_left: null } }

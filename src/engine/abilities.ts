@@ -1,5 +1,6 @@
 // The ability resolver: catch events → queue the AUTO abilities they trigger → resolve each ability step by step,
 // stopping to ask the player midway. What each code means lives in vocab/ (one registry for every code).
+import { costWords } from "./vocab/costWords";
 import { msg, type Msg } from "../i18n/msg";
 import { parseCode } from "./code";
 import { RC, other, type CardDB } from "./rules";
@@ -246,7 +247,7 @@ function markUsed(s: GameState, r: Resolving) {
 function runResolving(db: CardDB, s: GameState, out: Out): boolean {
   const r = s.resolving!;
   if (!r.asked) {
-    if (!r.answer) { r.choice = { kind: "yesno", prompt: msg("q.useCost", { label: r.label, cost: r.ability.cost!.join(", ") }) }; return false; }
+    if (!r.answer) { r.choice = { kind: "yesno", prompt: msg("q.useCost", { label: r.label, cost: costWords(r.ability.cost!) }), cards: [r.uid] }; return false; }
     const yes = r.answer.option === "yes";
     r.answer = undefined;
     r.asked = true;

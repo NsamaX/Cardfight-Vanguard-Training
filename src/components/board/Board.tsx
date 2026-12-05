@@ -65,7 +65,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   onDeckChanged: (d: Deck) => void;      // the deck's cards changed: the side using it restarts with the new version
   onDeckUpdated?: (d: Deck) => void;     // only the G zone order or sleeves changed: update the deck without restarting
   base?: { start?: GameState; actions: RecordedAction[] };   // a game continued from a replay: earlier steps to include in this game's replay
-  view?: { log: LogEntry[]; action: ReactNode; foot: ReactNode; onClose: () => void };   // replay viewer: board only; action = right slot of the middle bar, foot = bottom of the left panel; onClose leaves the replay
+  view?: { log: LogEntry[]; action: ReactNode; foot: ReactNode; onClose: () => void; questions?: boolean };   // replay viewer: board only; action = right slot of the middle bar, foot = bottom of the left panel; onClose leaves the replay; questions: see useBoard
   onOpenReplay?: (src: ReplaySource) => void;
   library?: LibraryHandle;
   openSettings?: boolean;   // start with the settings dialog open (first board after entering the site)
@@ -74,7 +74,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
 }) {
   // The bot starts thinking after Start (the board is recreated every game, so the bot's memory resets every game)
   const bot = useMemo(() => (started && !view && !online ? new VanguardBot(db, settings.bot ?? DEFAULT_BOT, decks) : undefined), [started, view, settings.bot]);   // a G zone reorder doesn't need a new bot (a real deck change restarts the board anyway)
-  const board = useBoard(started ? initial : undealt(initial, false), bot, view && { log: view.log }, online && { seat: online.seat, actions: online.actions, send: online.send, outOfSync: online.outOfSync });
+  const board = useBoard(started ? initial : undealt(initial, false), bot, view && { log: view.log, questions: view.questions }, online && { seat: online.seat, actions: online.actions, send: online.send, outOfSync: online.outOfSync });
   const t = useT();
   const [showSettings, setShowSettings] = useState(!!openSettings);
   const screen = useScreen();   // laptops and tablets held sideways get the right panel; narrower screens show cards and the history in sheets
@@ -161,6 +161,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   // Touch screens (no hover) and screens without the right panel: press and hold a card to see its details
   const touch = narrow || (typeof matchMedia === "function" && matchMedia("(hover: none)").matches);
   const tip = useTip(mainRef, touch);
+  const showTip = !!tip && !deckOpen && !view?.questions;   // the sandbox: nothing covers the question
   useLongPress(mainRef, touch, setPeek);
   const peeked = peek ? findCard(s, peek) : undefined;
   // Press Start: the starting vanguard leaves the deck for VC first, then 5 cards are drawn (no timer to cancel, since the board only waits for Start once)
@@ -173,7 +174,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   }, [started]);
   const next = nextLabel(s, db);
   const question = board.question();
-  const ours = started && !deckOpen && !board.mulligan && !board.botTurn && !view && !(online && s.winner);
+  const ours = started && !deckOpen && !board.mulligan && !board.botTurn && (!view || !!view.questions) && !(online && s.winner);
   const showNext = ours && !question;
   const step = showNext ? stepText(s) : undefined;
   const sleeveVars = Object.fromEntries((["me", "bot"] as const).flatMap((p) => [
@@ -280,7 +281,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   );
   let primary: ReactNode, secondary: ReactNode, more: ReactNode, row: ReactNode[] | undefined;
   const q = started && !deckOpen && !board.mulligan ? question : undefined;
-  if (view) primary = view.action;
+  if (view && !(view.questions && q?.buttons.length)) primary = view.action;
   else if (online && winner && !online.abandoned) primary = <button className="btn primary" disabled={online.ready[online.seat]} onClick={online.onReady}>{t("btn.ready")}</button>;
   else if (!started && !deckOpen) primary = <button className="btn primary" disabled={online?.ready[online.seat]} onClick={onStart}>{t("btn.start")}</button>;
   else if (started && !deckOpen && board.mulligan) primary = <button className="btn primary" onClick={board.mulligan.confirm}>{t(board.mulligan.picks ? "btn.change" : "btn.confirm")}</button>;
@@ -348,7 +349,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} away={!online && p !== deckSide} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)} />)}</CardHover.Provider>}
         <div className="mid">
           {/* Screens without the right panel: a tip covers the battle bar until Got it */}
-          {tip && !deckOpen && narrow && <TipRow tip={tip} />}
+          {showTip && narrow && <TipRow tip={tip} />}
           {/* Far left: undo/redo | middle: attacker (power + drive check) | question or step text, plus Start/mulligan/swap | defender (power + guard cards) | far right: answer and phase buttons */}
           <div className="mid-main">
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
@@ -392,7 +393,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         </div>
         {/* The history stays mounted while the Card tab is open, so the turns opened or closed by hand stay that way */}
         <LogPanel log={board.log} bottom={bottom} hidden={tab !== "log"} onInspect={(uid) => { board.setInspect(uid); setTab("card"); }} />
-        {tip && !deckOpen && !narrow && <TipRow tip={tip} />}
+        {showTip && !narrow && <TipRow tip={tip} />}
         {tab === "card" && (deckOpen ? <Inspector cardKey={deckCard} /> : <Inspector cardKey={panelCard?.inst.key} power={panelCard?.power} context={context} resolving={!!resolving && panelCard?.inst.uid === resolving.inst.uid} />)}
       </aside>
     </div>

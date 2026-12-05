@@ -20,6 +20,7 @@
     "check-cards": "vite-node scripts/check-cards.ts",
     "precheck-skills": "npm run content",
     "check-skills": "node scripts/vite-node.mjs scripts/check-skills.ts --",
+    "audit-status": "node scripts/vite-node.mjs scripts/audit-status.ts --",
     "prevocab-doc": "npm run content",
     "vocab-doc": "vite-node scripts/vocab-doc.ts",
     "prechains": "npm run content",

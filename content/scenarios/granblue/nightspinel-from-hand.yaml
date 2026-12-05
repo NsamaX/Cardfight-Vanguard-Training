@@ -1,0 +1,19 @@
+title: Nightspinel gets nothing when a Seven Seas unit is called from the hand, or when it calls itself
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Granblue Nightrose
+  vc: "Seven Seas Sage, Plegeton"
+  hand: ["Seven Seas Shipmate, Nightalert", "Seven Seas Shipmate, Nightalert"]
+  drop: ["Seven Seas Pillager, Nightspinel"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+play:
+  - act: { type: activate, cardUid: "@Seven Seas Pillager, Nightspinel", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Seven Seas Shipmate, Nightalert"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { power: { me.front_right: 9000 } }
+  - act: { type: call, uid: "@Seven Seas Shipmate, Nightalert", to: back_right }
+  - expect: { power: { me.front_right: 9000 } }

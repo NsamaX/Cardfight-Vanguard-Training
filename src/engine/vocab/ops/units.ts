@@ -74,7 +74,7 @@ function runCall(ctx: Ctx): boolean {
     const at = sourceAt(ctx);
     const circles = circleOptions(ctx, ctx.c.named.to);
     if (!at || !selfCallable(ctx) || !circles.length) return true;
-    if (!r.answer) return ask(ctx, { kind: "circle", prompt: msg("choice.callSelf", { card: ctx.db[at.inst.key].name }), side: ctx.owner, options: circles });
+    if (!r.answer) return ask(ctx, { kind: "circle", prompt: msg("choice.callSelf", { card: ctx.db[at.inst.key].name }), side: ctx.owner, options: circles, cards: [at.inst.uid] });
     if (r.answer.to) {
       const { inst, from } = takeForCircle(ctx.s, r.uid);
       placeOnRC(ctx.db, ctx.s, ctx.owner, inst, r.answer.to, from, ctx.out);
@@ -136,7 +136,7 @@ function runCall(ctx: Ctx): boolean {
     if (!r.answer?.to) {
       if (r.answer) { r.local.card = undefined; return true; }   // no circle chosen = stop calling
       const inst = locate(ctx.s, String(r.local.card))!.inst;
-      return ask(ctx, { kind: "circle", prompt: msg("choice.callCircle", { card: ctx.db[inst.key].name }), side: ctx.owner, options: circles });
+      return ask(ctx, { kind: "circle", prompt: msg("choice.callCircle", { card: ctx.db[inst.key].name }), side: ctx.owner, options: circles, cards: [inst.uid] });
     }
     const to = r.answer.to;
     r.answer = undefined;

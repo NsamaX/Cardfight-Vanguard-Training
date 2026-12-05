@@ -1,0 +1,18 @@
+title: Slash Shade also answers a Seven Seas G unit's attack (Loved by the Seven Seas, Nightmist)
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Loved by the Seven Seas, Nightmist"
+  heart: "Seven Seas Sage, Plegeton"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone" }
+  drop: ["Seven Seas Master Swordsman, Slash Shade"]
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+play:
+  - expect: { power: { me.vc: 26000 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: order-queue }

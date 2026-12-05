@@ -148,11 +148,12 @@ export interface Done { uid: string; key: string; gen?: number }   // gen: the c
 // The rest of an ability that waits for a later moment ("at the end of that battle / turn, ..."), queued as a forced ability then
 export interface Delayed { at: "battle-end" | "turn-end"; entry: QueueEntry }
 
+// cards (yesno, option, circle): the cards the question is about, shown to the player answering when they aren't on the field
 export type Choice =
-  | { kind: "yesno"; prompt: Msg }
-  | { kind: "option"; prompt: Msg; options: string[]; cards?: string[] }   // cards: what the question is about, shown to the player answering
+  | { kind: "yesno"; prompt: Msg; cards?: string[] }
+  | { kind: "option"; prompt: Msg; options: string[]; cards?: string[] }
   | { kind: "cards"; prompt: Msg; options: string[]; min: number; max: number; bonus?: { stat: "power" | "shield" | "critical"; value: number }; by?: PlayerId }   // by: the opponent answers instead of the ability's owner
-  | { kind: "circle"; prompt: Msg; side: PlayerId; options: Circle[] };
+  | { kind: "circle"; prompt: Msg; side: PlayerId; options: Circle[]; cards?: string[] };
 
 export interface Resolving extends QueueEntry {
   ops: string[];

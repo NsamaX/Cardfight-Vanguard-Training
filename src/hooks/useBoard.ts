@@ -20,6 +20,12 @@ const REVEAL_MS = 800;      // how long revealed cards stay on show before going
 const ABILITY_MS = 1600;    // how long an ability the other side started stays on show (at least: one still resolving stays until it's done)
 const TICK_MS = 100;
 const SHUFFLE_MS = 900;     // the deck's shuffle animation
+// Answers an ability offers, as words: look-top's top or bottom, choose's Counter Charge or Soul Charge; the rest (numbers) as they are
+const OPTION_LABELS: Record<string, Msg> = { top: msg("btn.keepTop"), bottom: msg("btn.toBottom") };
+function optionLabel(o: string): Msg | string {
+  const charge = o.match(/^(CC|SC)\((\d+)\)$/);
+  return charge ? msg(charge[1] === "CC" ? "btn.counterCharge" : "btn.soulCharge", { n: Number(charge[2]) }) : OPTION_LABELS[o] ?? o;
+}
 
 // A button in the middle bar; title = what it does, shown on hover
 export interface QuestionButton { label: Msg | string; title?: string; disabled?: boolean; onClick: () => void }
@@ -36,10 +42,12 @@ export interface OnlineSeat { seat: PlayerId; actions: RecordedAction[]; send: (
 const traceOnline = (() => { try { return globalThis.localStorage?.getItem("debug-online") === "1"; } catch { return false; } })();
 
 // bot: the bot playing the "bot" side (none = control both sides yourself)
-// view: replay viewer (shows the board with the given history; clicks don't affect the game)
+// view: replay viewer (shows the board with the given history; clicks don't affect the game); questions: the question waiting
+// is shown as the player answering sees it (prompt, choice panel, answer buttons), and answering does nothing (the sandbox)
 // online: the other side is a player on another client; there is no undo, since actions already sent can't be taken back
-export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[] }, online?: OnlineSeat) {
+export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]; questions?: boolean }, online?: OnlineSeat) {
   const readOnly = !!view;
+  const showQuestions = !view || !!view.questions;
   const [s, setS] = useState(initial);
   const [log, setLog] = useState<LogEntry[]>(view?.log ?? []);
   const [actions, setActions] = useState<RecordedAction[]>([]);
@@ -85,6 +93,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   // While an ability resolves and waits for an answer, the source card has an orange border
   const queued = ordering ? s.queue.filter((e) => e.owner === actor) : [];   // indexes match the order-queue action
   const offered = queued.filter((e) => !e.blocked);   // the ones that can be used now (the others wait their turn)
+  // Their cards that aren't on the field (drop zone, bind, soul): shown in a panel, since only the pile would light up
+  const waitingAway = [...new Set(offered.map((e) => e.uid))].filter((u) => { const f = findCard(s, u); return f && !f.circle; });
   // Every pending ability is optional: the player may do something else (call, move, use ACT), treated as declining
   const skippable = queued.length > 0 && queued.every((e) => e.optional);
   const acts = usableActs(db, s);                                                       // ACT usable in the main phase
@@ -519,7 +529,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   // Question in the middle bar: an ability chosen by clicking (yes/no), or a question while an ability resolves (yes/no, choose effect, choose circle)
   function baseQuestion(): { prompt?: Msg; buttons: QuestionButton[] } | undefined {
     const yes = msg("btn.yes"), no = msg("btn.no");
-    if (botTurn || readOnly) return undefined;
+    if (botTurn || !showQuestions) return undefined;
     // Stride step: stride = click the G zone, pick a G unit, then pick hand cards to discard (total grade 3+)
     if (striding && mode?.kind === "stride") {
       const gs = mode.picks.reduce((n, u) => n + strideCostGrade(db, s, actor!, findCard(s, u)!.inst), 0);
@@ -570,7 +580,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
         { label: msg("btn.millN", { n: millN }), onClick: () => act({ type: "choose", option: String(millN) }) },
       ] };
     }
-    if (choice?.kind === "option") return { prompt, buttons: choice.options.map((o) => ({ label: o, onClick: () => act({ type: "choose", option: o }) })) };
+    if (choice?.kind === "option") return { prompt, buttons: choice.options.map((o) => ({ label: optionLabel(o), onClick: () => act({ type: "choose", option: o }) })) };
   }
 
   // Phase button: pending abilities are treated as declined (forced ones resolve automatically in order), then continue if still on the same step
@@ -648,7 +658,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     canNext: !botTurn && !readOnly && (s.awaiting?.kind === "next-phase" || s.awaiting?.kind === "guard" || ordering),
     botTurn, hiddenHand: remote, reveal, desync, shuffling,
     shownAbility: shownAbility ?? (remote && !readOnly && !staged ? abilityResolving(db, s, remote) : undefined),
-    actions, readOnly,
+    actions, readOnly, showQuestions,
+    waitingAway: botTurn || !showQuestions ? [] : waitingAway, menuOpen: !!menu,
     setInspect, setPile,
     setState: setS,   // replace the whole board, used when dealing after Start
   };

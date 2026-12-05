@@ -1,0 +1,28 @@
+title: Nightspinel calls itself from the drop zone to an open RC (discard a Seven Seas), then gets Power+2000 when another Seven Seas is called from the drop zone
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Granblue Nightrose
+  vc: "Seven Seas Sage, Plegeton"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", back_left: "Witch Doctor of Languor, Negrolazy" }
+  hand: ["Seven Seas Shipmate, Nightalert", "Witch Doctor of Powdered Bone, Negrobone"]
+  drop: ["Seven Seas Pillager, Nightspinel", "Seven Seas Master Swordsman, Slash Shade"]
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+play:
+  - act: { type: activate, cardUid: "@Seven Seas Pillager, Nightspinel", abilityIndex: 1 }
+  # only the Seven Seas card in hand pays the cost: discarded without asking
+  - expect: { awaits: choice.callSelf, has: { me.drop: ["Seven Seas Shipmate, Nightalert"] }, count: { me.hand: 1 } }
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Seven Seas Pillager, Nightspinel" }, power: { me.front_right: 9000 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Seven Seas Master Swordsman, Slash Shade" }, power: { me.front_right: 11000, me.front_left: 11000 } }

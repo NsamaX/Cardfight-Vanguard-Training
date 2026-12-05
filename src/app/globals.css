@@ -758,6 +758,7 @@ aside.right .tabs button.on { background: var(--soft); color: var(--ink); }
 /* a card's abilities and an ability's choices come up as sheets above the bottom bar */
 .app.phone .card-menu { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 76px; width: auto; transform: none; border-radius: 16px 16px 0 0; }
 .app.phone .choice-panel { position: fixed; left: 0; right: 0; bottom: 76px; max-height: 72dvh; margin: 0; border-radius: 16px 16px 0 0; }
+.app.phone .choice-panel.from-top { top: 0; bottom: auto; max-height: 45dvh; padding-right: 72px; border-radius: 0 0 16px 16px; }   /* right: clear of the menu button */
 /* cards an ability reveals: over the battle bar, where its question is */
 .app.phone .reveal { grid-area: mid; }
 .app.phone .replay-actions { flex-direction: column; }   /* too narrow for three buttons side by side */
