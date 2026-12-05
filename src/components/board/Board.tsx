@@ -324,7 +324,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
           <div className={`ability-shown ${pos(other(bottom))}`} key={board.shownAbility.inst.uid + board.shownAbility.tag}>
             <CardView inst={board.shownAbility.inst} plain noRotate />
             <div className="ability-text">
-              <span className="tag">{board.shownAbility.tag}</span>
+              <span className="tag">{board.shownAbility.tag}{(board.shownAbility.times ?? 1) > 1 && ` ×${board.shownAbility.times}`}</span>
               <span className="nm">{db[board.shownAbility.inst.key].name}</span>
               {board.shownAbility.text && <p>{board.shownAbility.text}</p>}
             </div>

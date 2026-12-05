@@ -65,6 +65,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   const [desync, setDesync] = useState(false);
   const [shownAbility, setShownAbility] = useState<ShownAbility>();   // the other side's ability on show in the middle (one at a time)
   const abilityQueue = useRef<ShownAbility[]>([]);
+  const abilityTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const revealing = useRef(false);   // revealed cards are covering the middle of the board
   const [shuffling, setShuffling] = useState<Partial<Record<PlayerId, boolean>>>({});   // decks being shuffled (animation)
   const applied = useRef(online?.actions.length ?? 0);   // online: how many of the match's actions this board has played
@@ -177,16 +178,24 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
 
   // Show the new board after actions were played: the mulligan's cards go back to the deck first, revealed cards stay on show for a moment
   // The other side's abilities, one after another, each for at least ABILITY_MS of time on screen (doesn't hold up the game).
-  // Revealed cards cover the middle of the board, so the clock waits while they are shown
-  function showAbilities(list: ShownAbility[]) {
-    const idle = !abilityQueue.current.length;
-    abilityQueue.current.push(...list);
-    if (!idle || !list.length) return;
+  // Revealed cards cover the middle of the board, so the clock waits while they are shown.
+  // The same ability of the same card used again right after is one showing (×n). fresh: the game now waits on us, so the
+  // abilities still queued from before are dropped (they would cover the board while we decide); only this move's are shown
+  function showAbilities(list: ShownAbility[], fresh: boolean) {
+    if (fresh) { clearTimeout(abilityTimer.current); abilityQueue.current = []; setShownAbility(undefined); }
+    const q = abilityQueue.current, idle = !q.length;
+    for (const a of list) {
+      const last = q.at(-1);
+      if (last && last.inst.uid === a.inst.uid && last.tag === a.tag) last.times = (last.times ?? 1) + 1;
+      else q.push(a);
+    }
+    if (!idle) { setShownAbility({ ...q[0] }); return; }
+    if (!list.length) return;
     const step = () => {
       const a = abilityQueue.current[0];
-      setShownAbility(a);
+      setShownAbility(a && { ...a });
       if (!a) return;
-      const tick = (left: number) => setTimeout(() => {
+      const tick = (left: number) => abilityTimer.current = setTimeout(() => {
         const more = revealing.current ? left : left - TICK_MS;
         if (more > 0) tick(more); else { abilityQueue.current.shift(); step(); }
       }, TICK_MS);
@@ -197,7 +206,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
 
   function commit(st: GameState, entries: LogEntry[], done: RecordedAction[], moves: CardMove[]) {
     const shown = revealedBy(entries, st);
-    if (remote && !readOnly) showAbilities(abilitiesStarted(db, entries, st, remote));
+    if (remote && !readOnly) showAbilities(abilitiesStarted(db, entries, st, remote), !!st.awaiting && st.awaiting.player !== remote);
     const shuffled = [...new Set(entries.filter((e) => e.text.key === "log.shuffle" || e.text.key === "log.returnToDeck").map((e) => e.player))];
     if (shuffled.length && !readOnly) {
       setShuffling(Object.fromEntries(shuffled.map((p) => [p, true])));

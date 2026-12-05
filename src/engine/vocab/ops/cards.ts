@@ -286,7 +286,7 @@ export const CARD_OPS: Record<string, OpSpec> = {
     run: (ctx) => {
       const ps = me(ctx), top = ps.deck[0];
       if (!top) return true;
-      if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.lookTopOrBottom", { card: cardName(ctx, top) }), options: ["top", "bottom"] });
+      if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.lookTopOrBottom", { card: cardName(ctx, top) }), options: ["top", "bottom"], cards: [top.uid] });
       if (ctx.r.answer.option === "bottom") { ps.deck.push(ps.deck.shift()!); say(ctx, "log.toBottom"); }
       else say(ctx, "log.keepTop");
       return true;

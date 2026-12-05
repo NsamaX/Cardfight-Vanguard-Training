@@ -215,7 +215,7 @@ export function groupByTurn(log: LogEntry[]): { turn: number; items: LogEntry[] 
 }
 
 // An ability the other side started, shown in the middle of the board for a moment: the card, the ability's tag ([AUTO 2]), and what it does
-export interface ShownAbility { inst: CardInstance; tag: string; text?: string }
+export interface ShownAbility { inst: CardInstance; tag: string; text?: string; times?: number }   // times: used again right after, shown once as ×n
 
 export function abilitiesStarted(db: CardDB, events: GameEvent[], s: GameState, side: PlayerId): ShownAbility[] {
   return events.filter((e) => e.code === "ability" && e.player === side && e.cardUid).flatMap((e) => shownAbility(db, s, e.cardUid!, String(e.text.params?.label ?? "")) ?? []);

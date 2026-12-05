@@ -14,11 +14,14 @@ const STEPS_SHOWN = 3;
 // stay in view): the ability's card and kind, what it has done so far (its log lines since it started), the question, and the cards.
 // When the choices come from a public zone (drop, bind, soul, damage) or our hand, the whole zone is shown and the cards that
 // can't be chosen are dimmed. Pick and confirm with the dock's buttons; Hide folds the panel to look at the board
-// (the question in the battle bar or the resolving card brings it back)
+// (the question in the battle bar or the resolving card brings it back).
+// A question with answers instead of cards to pick (top or bottom) shows the cards it is about, answered with the dock's buttons
 export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId }) {
   const { s, choice, choicePicks, toggleChoicePick, fieldChoice, choiceMin, setChoiceMin, log } = board;
   const t = useT();
-  if (choice?.kind !== "cards" || fieldChoice || choiceMin || board.botTurn || board.readOnly) return null;
+  if (board.botTurn || board.readOnly) return null;
+  if (choice?.kind === "option" && choice.cards?.length) return <ShownCards board={board} side={side} prompt={t(choice.prompt)} uids={choice.cards} />;
+  if (choice?.kind !== "cards" || fieldChoice || choiceMin) return null;
   const res = s.resolving, src = res ? findCard(s, res.uid) : undefined;
   const start = res ? log.map((e) => e.text.key === "log.abilityStart" && e.cardUid === res.uid).lastIndexOf(true) : -1;
   const done = start < 0 ? [] : log.slice(start + 1).filter((e) => e.text.key !== "log.shuffle").slice(-STEPS_SHOWN);
@@ -51,6 +54,28 @@ export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId
         })}
       </div>
       {list.length > choice.options.length && <span className="mute">{t("choice.dimmed")}</span>}
+    </section>
+  );
+}
+
+function ShownCards({ board, side, prompt, uids }: { board: BoardModel; side: PlayerId; prompt: string; uids: string[] }) {
+  const res = board.s.resolving, src = res ? findCard(board.s, res.uid) : undefined;
+  const cards = uids.map((u) => findCard(board.s, u)?.inst).filter((c): c is CardInstance => !!c);
+  return (
+    <section className={`choice-panel over-${side}`}>
+      <div className="choice-head">
+        {res && <span className="kind">{res.ability.kind}</span>}
+        <span className="nm">{src ? db[src.inst.key].name : ""}</span>
+      </div>
+      <p className="choice-q">{prompt}</p>
+      <div className="choice-cards">
+        {cards.map((c) => (
+          <div key={c.uid} className="choice-card">
+            <ModalCard inst={{ ...c, faceUp: true }} onClick={() => board.setInspect(c.uid)} />
+            <span className="choice-nm">{db[c.key].name}</span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
