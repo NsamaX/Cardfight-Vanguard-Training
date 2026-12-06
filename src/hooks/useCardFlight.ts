@@ -6,7 +6,8 @@ export const MOVE_MS = 400;
 export const MOVE_EASE = "cubic-bezier(.2,.7,.2,1)";
 export const FLIP_MS = 200;
 export const DEAL_GAP_MS = 90;
-const STRIDE_MS = 800;   // a G unit striding: it rises from the G zone, grows over the dimmed board and lands on VC   // several cards entering the hand/returning to the deck at once (game start/mulligan) go one at a time
+const STRIDE_MS = 800;   // a G unit striding: it rises from the G zone, grows over the dimmed board and lands on VC
+export const STRIDE_SHOW_MS = 1300;   // the whole stride show: the stride-veil animation in globals.css (the flight, then the flash)   // several cards entering the hand/returning to the deck at once (game start/mulligan) go one at a time
 
 // Center of a card on the page (pagePixels); turned = placed horizontally (rest/damage)
 export interface Spot { x: number; y: number; turned: boolean }

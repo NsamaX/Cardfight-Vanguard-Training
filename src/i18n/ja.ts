@@ -48,6 +48,8 @@ export const ja: Dict = {
   "mark.sentinel": "SENTINEL",
   "fx.hit": "ヒット",
   "fx.guard": "ガード",
+  "fx.limitBreak": "リミットブレイク",
+  "fx.generationBreak": "ジェネレーションブレイク",
   "trigger.critical": "クリティカルトリガー",
   "trigger.heal": "ヒールトリガー",
   "trigger.stand": "スタンドトリガー",

@@ -482,6 +482,16 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
   background: radial-gradient(circle, rgba(255, 255, 255, .95) 0%, rgba(255, 214, 120, .7) 30%, rgba(255, 170, 60, 0) 70%);
   transform: translate(-50%, -50%) scale(.3); animation: stride-flash .6s ease-out forwards; }
 @keyframes stride-flash { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
+/* A Limit Break / Generation Break ability starting (useBattlePops): a band sweeps across the middle of the board, before the ability's panel */
+.break-banner { position: absolute; left: 0; right: 0; top: 50%; z-index: 8; pointer-events: none; display: flex; align-items: center; justify-content: center;
+  padding: 10px 0; transform: translateY(-50%); opacity: 0; --brk: #f5a524;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .82) 15%, rgba(0, 0, 0, .82) 85%, transparent);
+  border-block: 2px solid var(--brk); animation: break-banner 1s ease-in-out both; }
+.break-banner.lb { --brk: #e5484d; }
+.break-banner b { font: 800 30px/1 "IBM Plex Mono", monospace; letter-spacing: .14em; color: #fff; text-shadow: 0 0 12px var(--brk), 0 0 26px var(--brk); }
+@keyframes break-banner { 0% { opacity: 0; transform: translate(-30%, -50%); } 20% { opacity: 1; transform: translate(0, -50%); }
+  80% { opacity: 1; transform: translate(0, -50%); } 100% { opacity: 0; transform: translate(30%, -50%); } }
+
 /* A battle's result over the attacked unit, on show while the board holds (RESULT_MS in useBoard) */
 .battle-pop { position: fixed; z-index: 9; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
   font: 800 30px/1 "IBM Plex Mono", monospace; letter-spacing: .08em; color: #fff; animation: battle-pop .9s ease-out forwards; }
@@ -491,6 +501,7 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
   28% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) {
   .battle-pop { animation: ability-fade .9s linear reverse forwards; }
+  .break-banner { animation-name: ability-fade; animation-direction: alternate; animation-iteration-count: 2; animation-duration: .5s; }
   .trig > .card { animation: none; box-shadow: 0 0 10px 2px var(--trig); }
   .trig::before { display: none; }
   .trigger-pop { animation: ability-fade 1.1s linear reverse forwards; }

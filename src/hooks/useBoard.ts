@@ -12,8 +12,9 @@ import { cardMatches } from "../engine/vocab/filters";
 import type { Action, CardInstance, Circle, GameState, PlayerId, QueueEntry } from "../engine/types";
 import type { RecordedAction } from "../replay/types";
 import type { CardMove } from "../engine/zones";
-import { DEAL_GAP_MS, FLIP_MS, MOVE_MS } from "./useCardFlight";
-import { abilitiesStarted, abilityResolving, canBoost, canIntercept, columnOf, findCard, isTarget, returningToDeck, revealSteps, revealedBy, sourcePiles, type Light, type LogEntry, type Mode, type Sel, type ShownAbility, type Zone } from "../lib/board";
+import { BANNER_MS } from "./useBattlePops";
+import { DEAL_GAP_MS, FLIP_MS, MOVE_MS, STRIDE_SHOW_MS } from "./useCardFlight";
+import { abilitiesStarted, abilityResolving, breakOf, canBoost, canIntercept, columnOf, findCard, isTarget, returningToDeck, revealSteps, revealedBy, sourcePiles, type Light, type LogEntry, type Mode, type Sel, type ShownAbility, type Zone } from "../lib/board";
 
 const BOT_DELAY_MS = 450;   // pause between bot actions so you can follow along
 const BOT_TRIGGER_MS = 1800;   // the bot's trigger stays on show (lands, turns face up, glows) before the bot gives its effect
@@ -50,7 +51,11 @@ const traceOnline = (() => { try { return globalThis.localStorage?.getItem("debu
 const guardiansLeave = (s: GameState, st: GameState) =>
   (["me", "bot"] as const).some((p) => s.players[p].guardian.length > 0 && st.players[p].guardian.length === 0);
 
-export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]; questions?: boolean }, online?: OnlineSeat) {
+// A replay step played forward by one: shown as it was in the game (revealed cards, results, abilities of both sides)
+export interface ReplayStep { prev: GameState; entries: LogEntry[]; moves: CardMove[]; done: RecordedAction }
+export interface BoardView { log: LogEntry[]; questions?: boolean; play?: ReplayStep; onBusy?: (busy: boolean) => void }
+
+export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online?: OnlineSeat) {
   const readOnly = !!view;
   const showQuestions = !view || !!view.questions;
   const [s, setS] = useState(initial);
@@ -70,7 +75,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   const [opened, setOpened] = useState(false);
   const [flight, setFlight] = useState<{ s: GameState; moves: CardMove[] }>();   // the cards the last action moved, in order (animated one step after another)          // a pending ability was just opened by clicking: Cancel on its first question goes back
   const [trigArmed, setTrigArmed] = useState(false);    // the trigger card was clicked; the cursor shows what it will give
-  const [popTo, setPopTo] = useState<number>();          // while cards are on show: the log entries up to here may play their effects (the battle's result waits)
+  const [popTo, setPopTo] = useState<number>();
+  const [popsFrom, setPopsFrom] = useState(0);          // replay: log entries before here play no effects (they were jumped over)          // while cards are on show: the log entries up to here may play their effects (the battle's result waits)
   const [staged, setStaged] = useState(false);          // showing cards returning to the deck before the redraw, or revealed cards: undo/redo disabled
   const [reveal, setReveal] = useState<{ player: PlayerId; cards: CardInstance[]; drive: CardInstance[] }>();   // cards shown in the middle of the board / drive check cards on the battle bar
   const [millN, setMillN] = useState(0);                // "up to n" cards from the deck to the drop: how many pressed so far
@@ -80,6 +86,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
 
   const [desync, setDesync] = useState(false);
   const [shownAbility, setShownAbility] = useState<ShownAbility>();   // the other side's ability on show in the middle (one at a time)
+  const [holding, setHolding] = useState(false);   // a stride or a Limit Break / Generation Break banner is on show: ability and question panels wait until it is done
+  const holdRef = useRef(false);
   const abilityQueue = useRef<ShownAbility[]>([]);
   const abilityTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const revealing = useRef(false);   // revealed cards are covering the middle of the board
@@ -112,12 +120,24 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   // Piles a card choice picks from (deck, drop...): green for both players, so the opponent sees where a card is being chosen even without the dialog
   const choicePiles = sourcePiles(s, choice?.kind === "cards" ? choice.options : []);
 
-  // Replay viewer: stepping shows that step's board (no new board is created, so cards move continuously)
+  // Replay viewer: stepping shows that step's board (no new board is created, so cards move continuously).
+  // One step forward plays as it did in the game; any other jump drops what was on show and shows the board at once
   useEffect(() => {
     if (!view) return;
-    setS(initial);
+    stageTimers.current.forEach(clearTimeout);
+    stageTimers.current = [];
+    setReveal(undefined);
+    revealing.current = false;
+    holdRef.current = false;
+    setHolding(false);
+    setPopTo(undefined);
+    setStaged(false);
     setLog(view.log);
+    const p = view.play;
+    if (p) present(p.prev, initial, p.entries, [p.done], p.moves, view.log.length - p.entries.length);
+    else { setS(initial); showAbilities([], true); setPopsFrom(view.log.length); }
   }, [initial]);
+  useEffect(() => { view?.onBusy?.(staged); }, [staged]);
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 2600); return () => clearTimeout(t); }, [error]);
   // The mulligan selection mode exists only while waiting for the mulligan (one side at a time)
   useEffect(() => {
@@ -214,7 +234,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
       setShownAbility(a && { ...a });
       if (!a) return;
       const tick = (left: number) => abilityTimer.current = setTimeout(() => {
-        const more = revealing.current ? left : left - TICK_MS;
+        const more = revealing.current || holdRef.current ? left : left - TICK_MS;
         if (more > 0) tick(more); else { abilityQueue.current.shift(); step(); }
       }, TICK_MS);
       tick(ABILITY_MS);
@@ -223,13 +243,6 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   }
 
   function commit(st: GameState, entries: LogEntry[], done: RecordedAction[], moves: CardMove[]) {
-    const shown = revealedBy(entries, st);
-    if (remote && !readOnly) showAbilities(abilitiesStarted(db, entries, st, remote), !!st.awaiting && st.awaiting.player !== remote);
-    const shuffled = [...new Set(entries.filter((e) => e.text.key === "log.shuffle" || e.text.key === "log.returnToDeck").map((e) => e.player))];
-    if (shuffled.length && !readOnly) {
-      setShuffling(Object.fromEntries(shuffled.map((p) => [p, true])));
-      setTimeout(() => setShuffling({}), SHUFFLE_MS);
-    }
     bot?.observe?.(entries);
     // The other side's move: remember the units it placed on the field; our own move clears them
     const placed = moves.filter((m) => m.to === "VC" || m.to === "RC");
@@ -239,24 +252,51 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     setFuture([]);
     setLog(log.concat(entries));
     setActions(actions.concat(done));
+    present(s, st, entries, done, moves, log.length);
+    clearUi();
+  }
+
+  // Timeouts of the steps on show (a replay stepping elsewhere cancels them)
+  const stageTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = (f: () => void, ms: number) => { stageTimers.current.push(setTimeout(f, ms)); };
+
+  // Show the move from s to st: its revealed cards one step at a time, the battle's result while the board holds, then st.
+  // logBefore: the log's length before entries (their battle result waits until the cards on show are done)
+  function present(s: GameState, st: GameState, entries: LogEntry[], done: RecordedAction[], moves: CardMove[], logBefore: number) {
+    const shown = revealedBy(entries, st);
+    // A stride flies after the cards discarded for it have landed
+    const strideMs = entries.some((e) => e.code === "stride") ? STRIDE_SHOW_MS + (moves.some((m) => m.from === "hand" && m.to === "drop") ? MOVE_MS : 0) : 0;
+    const holdMs = strideMs + entries.filter((e) => breakOf(db, st, e)).length * BANNER_MS;
+    if (holdMs) {
+      holdRef.current = true;
+      setHolding(true);
+      later(() => { holdRef.current = false; setHolding(false); }, holdMs);
+    }
+    if (readOnly) showAbilities(view?.questions ? [] : abilitiesStarted(db, entries, st), false);
+    else if (remote) showAbilities(abilitiesStarted(db, entries, st, remote), !!st.awaiting && st.awaiting.player !== remote);
+    const shuffled = [...new Set(entries.filter((e) => e.text.key === "log.shuffle" || e.text.key === "log.returnToDeck").map((e) => e.player))];
+    if (shuffled.length) {
+      setShuffling(Object.fromEntries(shuffled.map((p) => [p, true])));
+      setTimeout(() => setShuffling({}), SHUFFLE_MS);
+    }
     const result = entries.some((e) => e.code === "hit" || e.code === "no-hit");
     const mull = done.find((r) => r.action.type === "mulligan" && r.action.returnUids.length);
     if (mull?.action.type === "mulligan") {
       const n = mull.action.returnUids.length;
       setS(returningToDeck(s, mull.player, mull.action.returnUids));
       setStaged(true);
-      setTimeout(() => { setS(st); setStaged(false); }, MOVE_MS + (n - 1) * DEAL_GAP_MS);   // redraw once the last card reaches the deck
+      later(() => { setS(st); setStaged(false); }, MOVE_MS + (n - 1) * DEAL_GAP_MS);   // redraw once the last card reaches the deck
     } else if (shown) {
       const steps = revealSteps(s, shown, st);
       setStaged(true);
-      setPopTo(log.length);
+      setPopTo(logBefore);
       const finish = () => { setS(st); setReveal(undefined); revealing.current = false; setStaged(false); };
       const play = (i: number) => {
-        if (i === steps.length) { setPopTo(undefined); if (result) setTimeout(finish, RESULT_MS); else finish(); return; }
+        if (i === steps.length) { setPopTo(undefined); if (result) later(finish, RESULT_MS); else finish(); return; }
         setS(steps[i].s);
         setReveal({ player: shown.player, cards: steps[i].cards, drive: steps[i].drive });
         revealing.current = steps[i].cards.length > 0;
-        setTimeout(() => play(i + 1), MOVE_MS + REVEAL_MS + (steps[i].drive.length ? FLIP_MS : 0));
+        later(() => play(i + 1), MOVE_MS + REVEAL_MS + (steps[i].drive.length ? FLIP_MS : 0));
       };
       play(0);
     } else if (result || guardiansLeave(s, st)) {
@@ -266,9 +306,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
       hold.awaiting = undefined;
       setS(hold);
       setStaged(true);
-      setTimeout(() => { setS(st); setFlight({ s: st, moves }); setStaged(false); }, RESULT_MS);
+      later(() => { setS(st); setFlight({ s: st, moves }); setStaged(false); }, RESULT_MS);
     } else { setS(st); setFlight({ s: st, moves }); }
-    clearUi();
   }
 
   // Online: play the opponent's new actions (after any cards on show have finished, so each step starts from the settled board)
@@ -616,6 +655,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   return {
     s, log, error, actor,
     shownLog: popTo ?? log.length,   // log entries whose effects (battle result) may show now
+    popsFrom,
     moves: flight?.s === s ? flight.moves : undefined,
     lightOf: (uid: string): Light =>
       trig && !botTurn && uid === s.battle?.checkCard?.uid ? (trigArmed ? "active" : "source")
@@ -679,7 +719,10 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     act, unguard, clickHand, clickCircle, clickPileCard, toggleChoicePick, question, next, cardMenu,
     canNext: !botTurn && !readOnly && (s.awaiting?.kind === "next-phase" || s.awaiting?.kind === "guard" || ordering),
     botTurn, hiddenHand: remote, reveal, desync, shuffling,
-    shownAbility: shownAbility ?? (remote && !readOnly && !staged ? abilityResolving(db, s, remote) : undefined),
+    holding,
+    shownAbility: holding ? undefined : shownAbility ?? (staged ? undefined
+      : remote && !readOnly ? abilityResolving(db, s, remote)
+      : readOnly && !view?.questions && s.resolving ? abilityResolving(db, s, s.resolving.owner) : undefined),
     actions, readOnly, showQuestions,
     waitingAway: botTurn || !showQuestions ? [] : waitingAway, menuOpen: !!menu,
     setInspect, setPile,

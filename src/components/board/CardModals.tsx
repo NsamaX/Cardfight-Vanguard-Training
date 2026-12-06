@@ -21,7 +21,7 @@ const STEPS_SHOWN = 3;
 export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId }) {
   const { s, choice, choicePicks, toggleChoicePick, fieldChoice, choiceMin, setChoiceMin, log } = board;
   const t = useT();
-  if (board.botTurn || !board.showQuestions || board.shownMin) return null;
+  if (board.botTurn || !board.showQuestions || board.shownMin || board.holding) return null;
   if (!choice) return board.waitingAway.length && !board.menuOpen && s.awaiting?.prompt
     ? <ShownCards board={board} side={side} top={false} prompt={t(s.awaiting.prompt)} uids={board.waitingAway} light="source" /> : null;
   if (choice.kind !== "cards") {

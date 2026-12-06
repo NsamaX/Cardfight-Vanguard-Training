@@ -31,17 +31,27 @@ export function ReplayViewer({ tl, decks, settings, library, onContinue, onOpen,
   const [speed, setSpeed] = useState(1);
   const s = tl.states[step];
   const lastSeen = useRef(last);
+  const [busy, setBusy] = useState(false);   // the board is still showing this step (revealed cards, a battle's result)
+  // One step forward plays as it did in the game; the step it came from, remembered when the step changes
+  const from = useRef(step);
+  const prev = useRef(step);
+  if (prev.current !== step) { from.current = prev.current; prev.current = step; }
+  const k = from.current;
+  const play = step === k + 1 && tl.steps?.[k]
+    ? { prev: tl.states[k], entries: tl.log.slice(tl.logAt[k], tl.logAt[step]), moves: tl.steps[k].moves, done: tl.steps[k].done }
+    : undefined;
 
   useEffect(() => {
     if (follow && step === lastSeen.current) setStep(last);
     lastSeen.current = last;
   }, [last]);
 
+  // Playing: the next step once the board has finished showing this one
   useEffect(() => {
-    if (!playing) return;
-    const id = setInterval(() => setStep((i) => Math.min(last, i + 1)), PLAY_MS / SPEEDS[speed]);
-    return () => clearInterval(id);
-  }, [playing, last, speed]);
+    if (!playing || busy) return;
+    const id = setTimeout(() => setStep((i) => Math.min(last, i + 1)), PLAY_MS / SPEEDS[speed]);
+    return () => clearTimeout(id);
+  }, [playing, busy, step, last, speed]);
   useEffect(() => { if (step >= last) setPlaying(false); }, [step, last]);
 
   const go = (i: number) => { setPlaying(false); setStep(Math.max(0, Math.min(last, i))); };
@@ -69,7 +79,7 @@ export function ReplayViewer({ tl, decks, settings, library, onContinue, onOpen,
     <Board
       initial={s} started settings={settings} library={library} onOpenReplay={onOpen} decks={decks} deckOpen={false} onDeckOpen={noop}
       onStart={noop} onNewGame={noop} onApplySettings={noop} onSwapDecks={noop} onPickDeck={noop} onDeckChanged={noop}
-      view={{ log: tl.log.slice(0, tl.logAt[step]), action, foot, onClose, questions: follow }}
+      view={{ log: tl.log.slice(0, tl.logAt[step]), action, foot, onClose, questions: follow, play, onBusy: setBusy }}
     />
   );
 }

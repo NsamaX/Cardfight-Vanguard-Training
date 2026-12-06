@@ -224,15 +224,17 @@ export function groupByTurn(log: LogEntry[]): { turn: number; items: LogEntry[] 
 // An ability the other side started, shown in the middle of the board for a moment: the card, the ability's tag ([AUTO 2]), and what it does
 export interface ShownAbility { inst: CardInstance; tag: string; text?: string; times?: number }   // times: used again right after, shown once as ×n
 
-export function abilitiesStarted(db: CardDB, events: GameEvent[], s: GameState, side: PlayerId): ShownAbility[] {
-  return events.filter((e) => e.code === "ability" && e.player === side && e.cardUid).flatMap((e) => shownAbility(db, s, e.cardUid!, String(e.text.params?.label ?? "")) ?? []);
+// side: only that player's (none = both, the replay viewer)
+export function abilitiesStarted(db: CardDB, events: GameEvent[], s: GameState, side?: PlayerId): ShownAbility[] {
+  return events.filter((e) => e.code === "ability" && (!side || e.player === side) && e.cardUid).flatMap((e) => shownAbility(db, s, e.cardUid!, String(e.text.params?.label ?? "")) ?? []);
 }
 
 // The ability the other side is resolving right now (it stays on show while they make its choices)
 export const abilityResolving = (db: CardDB, s: GameState, side: PlayerId): ShownAbility | undefined =>
   s.resolving?.owner === side ? shownAbility(db, s, s.resolving.uid, s.resolving.label) : undefined;
 
-function shownAbility(db: CardDB, s: GameState, uid: string, label: string): ShownAbility | undefined {
+// The card's ability a label names ("… [AUTO 2]"; granted abilities aren't on the card)
+function abilityOf(db: CardDB, s: GameState, uid: string, label: string) {
   const f = findCard(s, uid);
   if (!f) return undefined;
   const tag = abilityTag(label);
@@ -240,5 +242,19 @@ function shownAbility(db: CardDB, s: GameState, uid: string, label: string): Sho
   const m = tag.match(/^\[(\w+)(?: (\d+))?(, granted)?\]$/);
   const same = m && !m[3] ? card.abilities.filter((a) => a.kind === m[1]) : [];
   const ab = m?.[2] ? same[Number(m[2]) - 1] : same.length === 1 ? same[0] : undefined;
-  return { inst: { ...f.inst, faceUp: true, rested: false }, tag, text: ab && abilitySummary(card.text, card.abilities, ab) };
+  return { f, card, tag, ab };
+}
+
+function shownAbility(db: CardDB, s: GameState, uid: string, label: string): ShownAbility | undefined {
+  const a = abilityOf(db, s, uid, label);
+  if (!a) return undefined;
+  return { inst: { ...a.f.inst, faceUp: true, rested: false }, tag: a.tag, text: a.ab && abilitySummary(a.card.text, a.card.abilities, a.ab) };
+}
+
+// The Limit Break / Generation Break of an ability that started (its "ability" log entry), if it has one
+export function breakOf(db: CardDB, s: GameState, e: GameEvent): { kind: "LB" | "GB" } | undefined {
+  if (e.code !== "ability" || !e.cardUid) return undefined;
+  const a = abilityOf(db, s, e.cardUid, String(e.text.params?.label ?? ""));
+  const cond = a?.ab?.cond?.find((c) => /^(LB|GB)\(\d+\)$/.test(c));
+  return cond ? { kind: cond.slice(0, 2) as "LB" | "GB" } : undefined;
 }

@@ -2,24 +2,27 @@
 import { apply, createGame } from "../engine/game";
 import { RuleError, type CardDB } from "../engine/rules";
 import type { GameState } from "../engine/types";
+import type { CardMove } from "../engine/zones";
 import type { LogEntry } from "../lib/board";
-import type { Replay, ReplaySource, StatesFile } from "./types";
+import type { RecordedAction, Replay, ReplaySource, StatesFile } from "./types";
 
 export interface Timeline {
   states: GameState[];
   log: LogEntry[];
   logAt: number[];           // number of history lines at each step
   brokenAt?: number;         // this action can't be applied under the current rules (rules changed after saving); replays up to the step before
+  steps?: { done: RecordedAction; moves: CardMove[] }[];   // steps[i]: the action from states[i] to states[i + 1] and the cards it moved (a states file has none)
 }
 
 export function replayTimeline(db: CardDB, r: Replay): Timeline {
   let s = r.start ? structuredClone(r.start) : createGame(db, { seed: r.seed, decks: r.decks, firstPlayer: r.firstPlayer });
-  const t: Timeline = { states: [s], log: [], logAt: [0] };
+  const t: Timeline = { states: [s], log: [], logAt: [0], steps: [] };
   for (let i = 0; i < r.actions.length; i++) {
     try {
       const res = apply(db, s, r.actions[i].player, r.actions[i].action);
       s = res.state;
       t.log.push(...res.events.map((e) => ({ ...e, turn: s.turn })));
+      t.steps!.push({ done: r.actions[i], moves: res.moves });
     } catch (e) {
       if (!(e instanceof RuleError)) throw e;
       t.brokenAt = i;

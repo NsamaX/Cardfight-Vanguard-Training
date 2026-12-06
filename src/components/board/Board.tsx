@@ -5,7 +5,7 @@ import { DEFAULT_SLEEVES } from "../../data/sleeves";
 import { canIntercept, generationBreak, other, powerOf } from "../../engine/rules";
 import { gGuardianBlocked } from "../../engine/game";
 import type { Circle, Deck, GameState, PlayerId } from "../../engine/types";
-import { useBoard, type OnlineSeat, type QuestionButton } from "../../hooks/useBoard";
+import { useBoard, type BoardView, type OnlineSeat, type QuestionButton } from "../../hooks/useBoard";
 import { MOVE_MS, useCardFlight } from "../../hooks/useCardFlight";
 import { useScreen } from "../../hooks/useFitScreen";
 import { useBattlePops } from "../../hooks/useBattlePops";
@@ -66,7 +66,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   onDeckChanged: (d: Deck) => void;      // the deck's cards changed: the side using it restarts with the new version
   onDeckUpdated?: (d: Deck) => void;     // only the G zone order or sleeves changed: update the deck without restarting
   base?: { start?: GameState; actions: RecordedAction[] };   // a game continued from a replay: earlier steps to include in this game's replay
-  view?: { log: LogEntry[]; action: ReactNode; foot: ReactNode; onClose: () => void; questions?: boolean };   // replay viewer: board only; action = right slot of the middle bar, foot = bottom of the left panel; onClose leaves the replay; questions: see useBoard
+  view?: BoardView & { action: ReactNode; foot: ReactNode; onClose: () => void };   // replay viewer: board only; action = right slot of the middle bar, foot = bottom of the left panel; onClose leaves the replay; the rest: see useBoard
   onOpenReplay?: (src: ReplaySource) => void;
   library?: LibraryHandle;
   openSettings?: boolean;   // start with the settings dialog open (first board after entering the site)
@@ -75,7 +75,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
 }) {
   // The bot starts thinking after Start (the board is recreated every game, so the bot's memory resets every game)
   const bot = useMemo(() => (started && !view && !online ? new VanguardBot(db, settings.bot ?? DEFAULT_BOT, decks) : undefined), [started, view, settings.bot]);   // a G zone reorder doesn't need a new bot (a real deck change restarts the board anyway)
-  const board = useBoard(started ? initial : undealt(initial, false), bot, view && { log: view.log, questions: view.questions }, online && { seat: online.seat, actions: online.actions, send: online.send, outOfSync: online.outOfSync });
+  const board = useBoard(started ? initial : undealt(initial, false), bot, view && { log: view.log, questions: view.questions, play: view.play, onBusy: view.onBusy }, online && { seat: online.seat, actions: online.actions, send: online.send, outOfSync: online.outOfSync });
   const t = useT();
   const [showSettings, setShowSettings] = useState(!!openSettings);
   const screen = useScreen();   // laptops and tablets held sideways get the right panel; narrower screens show cards and the history in sheets
@@ -157,7 +157,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const { s, actor, mode, selUid, picks } = board;
   const mainRef = useRef<HTMLElement>(null);
   const seen = useCardFlight(mainRef, s, board.moves);
-  useBattlePops(mainRef, board.log, board.shownLog);
+  useBattlePops(mainRef, board.log, board.shownLog, s, board.popsFrom);
   // Compact board (touch screens: no hover, no side panels): press and hold a card to see its details
   const [peek, setPeek] = useState<string>();
   // Touch screens (no hover) and screens without the right panel: press and hold a card to see its details

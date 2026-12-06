@@ -51,6 +51,8 @@ export const en = {
   "mark.sentinel": "SENTINEL",
   "fx.hit": "HIT",
   "fx.guard": "GUARD",
+  "fx.limitBreak": "LIMIT BREAK",
+  "fx.generationBreak": "GENERATION BREAK",
   "trigger.critical": "CRITICAL TRIGGER",
   "trigger.heal": "HEAL TRIGGER",
   "trigger.stand": "STAND TRIGGER",
