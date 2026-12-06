@@ -473,6 +473,15 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .trigger-pop.crit { text-shadow: 0 0 4px #000, 0 0 10px #e5484d; }
 @keyframes trigger-pop { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
   30% { transform: translate(-50%, -55%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -110%); } }
+/* Striding (useCardFlight): the board dims under the rising G unit, which glows, and a flash bursts from VC as it lands */
+.stride-veil { position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 55%, rgba(0, 0, 0, .45), rgba(0, 0, 0, .8)); animation: stride-veil 1.3s ease-in-out both; }
+@keyframes stride-veil { 0% { opacity: 0; } 15%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.card.ghost.grand { box-shadow: 0 0 24px 6px rgba(255, 214, 120, .85), 0 0 60px 16px rgba(255, 170, 60, .45); }
+.stride-flash { position: fixed; z-index: 9; width: calc(var(--card-h) * 1.6); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .95) 0%, rgba(255, 214, 120, .7) 30%, rgba(255, 170, 60, 0) 70%);
+  transform: translate(-50%, -50%) scale(.3); animation: stride-flash .6s ease-out forwards; }
+@keyframes stride-flash { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
 /* A battle's result over the attacked unit, on show while the board holds (RESULT_MS in useBoard) */
 .battle-pop { position: fixed; z-index: 9; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
   font: 800 30px/1 "IBM Plex Mono", monospace; letter-spacing: .08em; color: #fff; animation: battle-pop .9s ease-out forwards; }

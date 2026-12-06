@@ -5,7 +5,8 @@ import { pagePixels, type Box } from "./useFitScreen";
 export const MOVE_MS = 400;
 export const MOVE_EASE = "cubic-bezier(.2,.7,.2,1)";
 export const FLIP_MS = 200;
-export const DEAL_GAP_MS = 90;   // several cards entering the hand/returning to the deck at once (game start/mulligan) go one at a time
+export const DEAL_GAP_MS = 90;
+const STRIDE_MS = 800;   // a G unit striding: it rises from the G zone, grows over the dimmed board and lands on VC   // several cards entering the hand/returning to the deck at once (game start/mulligan) go one at a time
 
 // Center of a card on the page (pagePixels); turned = placed horizontally (rest/damage)
 export interface Spot { x: number; y: number; turned: boolean }
@@ -21,12 +22,13 @@ const flights = new WeakMap<HTMLElement, HTMLElement>();
 // the cards there, and is quick: the vanguard riding on or leaving covers it, as a real card goes under the vanguard
 const slides = (el: HTMLElement, from: Spot, to: Spot) => !!el.closest(".slot") && Math.hypot(from.x - to.x, from.y - to.y) < el.offsetWidth;
 
-function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, delay = 0, landed?: () => void) {
+function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, delay = 0, landed?: () => void, grand = false) {
   const w = el.offsetWidth, h = el.offsetHeight;
   const ghost = look.cloneNode(true) as HTMLElement;
   ghost.removeAttribute("data-uid");
   ghost.classList.remove("sel", "pick", "guard", "source", "active", "can", "chosen");
   ghost.classList.add("ghost");
+  if (grand) ghost.classList.add("grand");
   const css = getComputedStyle(el);
   for (const v of ["--sleeve", "--g-sleeve"]) ghost.style.setProperty(v, css.getPropertyValue(v));
   const slot = slides(el, from, to) ? el.closest<HTMLElement>(".slot") : undefined;
@@ -42,10 +44,17 @@ function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, dela
   flights.set(el, ghost);
   el.style.visibility = "hidden";
   const turn = (t: boolean) => (t ? " rotate(90deg)" : "");
-  const anim = ghost.animate([
-    { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)${turn(from.turned)}` },
-    { transform: `translate(0px, 0px)${turn(to.turned)}` },
-  ], { duration: slot ? FLIP_MS : MOVE_MS, delay: slot ? 0 : delay, easing: MOVE_EASE, fill: "both" });
+  const dx = from.x - to.x, dy = from.y - to.y;
+  const anim = grand
+    ? ghost.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(.7)`, easing: "cubic-bezier(.3,.8,.4,1)" },
+      { transform: `translate(${dx * .45}px, ${dy * .45 - h * .6}px) scale(1.8)`, offset: .55, easing: "cubic-bezier(.6,0,.9,.4)" },
+      { transform: "translate(0px, 0px) scale(1)" },
+    ], { duration: STRIDE_MS, delay, fill: "both" })
+    : ghost.animate([
+      { transform: `translate(${dx}px, ${dy}px)${turn(from.turned)}` },
+      { transform: `translate(0px, 0px)${turn(to.turned)}` },
+    ], { duration: slot ? FLIP_MS : MOVE_MS, delay: slot ? 0 : delay, easing: MOVE_EASE, fill: "both" });
   const done = () => {
     ghost.remove();
     if (flights.get(el) !== ghost) return;
@@ -72,6 +81,20 @@ function flip(el: HTMLElement) {
 const backLook = () => Object.assign(document.createElement("span"), { className: "back" });
 // A card entering VC/RC from another zone flies upright and only then rests, if it is placed rested
 const rest = (el: HTMLElement) => el.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(90deg)" }], { duration: FLIP_MS, easing: "ease-out" });
+
+// Striding: the board dims while the G unit flies, then a flash bursts from VC as it lands
+function strideShow(main: HTMLElement, to: Spot, delay: number) {
+  const veil = Object.assign(document.createElement("div"), { className: "stride-veil" });
+  veil.style.animationDelay = `${delay}ms`;
+  veil.addEventListener("animationend", () => veil.remove());
+  main.appendChild(veil);
+  return () => {
+    const flash = Object.assign(document.createElement("span"), { className: "stride-flash" });
+    Object.assign(flash.style, { left: `${to.x}px`, top: `${to.y}px` });
+    flash.addEventListener("animationend", () => flash.remove());
+    main.appendChild(flash);
+  };
+}
 
 // Remember every card's position (by uid) on every state change; cards whose position changed fly to the new place
 // Cards in hand are moved by Hand itself (using these remembered positions as the start for cards entering the hand); cards in dialogs don't count
@@ -102,7 +125,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
       return last ? !field(last.from) : !prevField.has(uid);
     };
     const toDeck: { el: HTMLElement; from: Spot; now: Spot; look: HTMLElement }[] = [];
-    const flying: { el: HTMLElement; from: Spot; now: Spot; look?: HTMLElement; uid: string; landed?: () => void }[] = [];
+    const flying: { el: HTMLElement; from: Spot; now: Spot; look?: HTMLElement; uid: string; landed?: () => void; grand?: boolean }[] = [];
     for (const el of main.querySelectorAll<HTMLElement>("[data-uid]")) {
       const uid = el.dataset.uid!;
       if (seen.has(uid) || el.closest(".veil")) continue;
@@ -124,6 +147,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
       const look = el.closest(".reveal") ? undefined : prevHand.get(uid);   // a revealed card shows its face on the way, even from a hidden hand
       if (look && el.closest(".deck")) toDeck.push({ el, from, now, look });
       else if (prevDown.has(uid) && !down && el.closest(".bside")) flying.push({ el, from, now, look: backLook(), uid, landed: () => flip(el) });
+      else if (moves?.some((m) => m.uid === uid && m.from === "G" && m.to === "VC")) flying.push({ el, from, now, uid, grand: true });
       else if (entered(uid) && el.classList.contains("rested") && el.closest(".slot")) flying.push({ el, from: { ...from, turned: false }, now: { ...now, turned: false }, look, uid, landed: () => rest(el) });
       else flying.push({ el, from, now, look, uid });
     }
@@ -138,7 +162,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
       delay.set(m.uid, start);
     });
     const delayOf = (uid: string) => delay.get(uid) ?? 0;
-    for (const f of flying) fly(f.el, f.from, f.now, f.look, delayOf(f.uid), f.landed);
+    for (const f of flying) fly(f.el, f.from, f.now, f.look, delayOf(f.uid), f.grand ? strideShow(main, f.now, delayOf(f.uid)) : f.landed, f.grand);
     toDeck.sort((a, b) => a.from.x - b.from.x).forEach((f, i) => fly(f.el, f.from, f.now, f.look, i * DEAL_GAP_MS));
   }, [dep]);
   return seen;
