@@ -103,9 +103,9 @@ main.turn-bot::before, main.turn-me::after { opacity: 1; }
 main.decks > :not(.deck-switch):not(.deck-panel):not(.veil) { display: none; }
 main.decks > .deck-panel { grid-area: dpanel; border-radius: 8px; }
 main.decks > .deck-panel.away { display: none; }
-.deck-switch { grid-area: dswitch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; padding-top: 4px; }
+.deck-switch { grid-area: dswitch; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding-top: 4px; }
 .deck-switch .btn { height: 44px; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; line-height: 1.2; }
-.deck-switch .btn:last-child { align-items: center; }
+.deck-switch .btn.swap { align-items: center; }
 .deck-switch .btn b { font-size: 11px; letter-spacing: .04em; color: var(--mute); }
 .deck-switch .btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
 .deck-switch .btn.on { border-color: var(--ink); background: var(--soft); }
@@ -125,34 +125,24 @@ main.decks > .deck-panel.away { display: none; }
 .collection-bar { flex: none; display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .chip { height: 28px; min-width: 36px; padding: 0 10px; }
 .chip.on { background: var(--ink); color: var(--inv); border-color: var(--ink); }
-.clan-filter { margin-left: auto; height: 28px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
-.clan-filter + .search { margin-left: 0; }
+.card-filter { height: 28px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
+.card-filter + .search { margin-left: 0; }
 .search { margin-left: auto; width: 180px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
 .collection { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, var(--card-w)); gap: 10px 12px; align-content: start; }
 .collect { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .collect.full .card { opacity: .4; }
 .collect { position: relative; }
 .collect .edit-card { position: absolute; bottom: 0; right: 0; height: 20px; width: 20px; padding: 0; background: var(--panel); font-size: 11px; }
-.new-card { height: var(--card-h); width: var(--card-w); text-align: center; border: 1px dashed var(--line); border-radius: 5px; background: transparent; color: var(--ink); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
-.new-card:hover:not(:disabled) { border-color: var(--ink); }
-button.new-card:disabled { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--mute); cursor: default; }
-.new-card .soon { font-size: 10px; font-weight: 400; }
-label.new-card { display: flex; align-items: center; justify-content: center; }
-.new-card.busy { opacity: .5; cursor: progress; }
-.collection-bar .tabs { display: flex; gap: 6px; margin-left: 12px; }
-.collection-bar .tabs:first-child { margin-left: auto; }
+.collection-bar .tabs { display: flex; gap: 6px; margin-left: auto; }
 .sleeve-tile .card { cursor: default; }
 .sleeve-tile.pickable .card { cursor: pointer; }
-.sleeve-tile .edit-card { top: 0; bottom: auto; }
 .card-ed-veil, .top-veil { position: fixed; z-index: 30; }
 .card-ed { color-scheme: dark; }
 .card-ed option { background: var(--panel); color: var(--ink); }
 .card-ed { width: min(1100px, 100%); height: min(900px, 100%); display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .card-ed-info { min-height: 0; overflow-y: auto; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; border-right: 1px solid var(--line); scrollbar-width: none; }
 .card-ed-img { grid-column: 1 / -1; justify-self: center; position: relative; width: 190px; height: 277px; border: 1px dashed var(--line); border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; }
-.card-ed-img:hover { border-color: var(--ink); }
 .card-ed-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.card-ed-img input { display: none; }
 .card-ed .fld { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .card-ed .fld.wide, .card-ed-info .code { grid-column: 1 / -1; }
 .card-ed .fld > span, .skill-ed-row .k { font: 500 10px "IBM Plex Mono", monospace; letter-spacing: .08em; color: color-mix(in srgb, var(--ink) 75%, var(--mute)); text-transform: uppercase; }

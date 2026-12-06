@@ -7,7 +7,7 @@ import type { Replay, ReplaySource } from "../../replay/types";
 
 const fileName = (r: Replay) => `vanguard-${r.createdAt.slice(0, 10)}-turn${r.turn}.json`;
 
-// Signed in: replays in Supabase. Guest: replays in this browser's localStorage
+// Signed in: replays in Supabase. Guest: replays in this browser session (sessionStorage)
 const cloud = { load: loadCloudReplays, save: saveCloudReplay, remove: deleteCloudReplay };
 const local = { load: async () => loadReplays(), save: async (r: Replay) => saveReplay(r), remove: async (id: string) => deleteReplay(id) };
 

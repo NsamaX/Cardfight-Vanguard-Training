@@ -1,20 +1,17 @@
-import { createContext, useContext, useState, type ChangeEvent } from "react";
+import { createContext, useContext, useState } from "react";
 import type { Card, CardType } from "../../engine/types";
 import { clanNames } from "../../data/cards";
-import type { MsgKey } from "../../i18n/msg";
 import { useT } from "../../i18n/react";
 import {
   DEFAULT_ABILITY, DEFAULT_FILTER, KINDS, SLOT, codePath, codeTemplates, emptyDraft, fill, filterTemplates, filterTerms, fromGrantDraft, joinFilter, joinParts,
   nextSteps, splitParts, templateFor, templateOf, toAbility, toDraft, toGrantDraft, valuesOf, type Draft, type GrantDraft, type KindPick, type ListField, type Parts,
 } from "../../lib/abilityDraft";
 import { validateCard } from "../../engine/vocab";
-import { fromPlainText, toPlainText } from "../../lib/cardText";
-import { shrinkImage } from "../../lib/image";
+import { toPlainText } from "../../lib/cardText";
 
-// Create/edit a card: the left side has the image, card data, and the card's real text (one field); the right side has the ability boxes
-// Boxes pick codes from a dropdown (every code the engine knows, plus codes library cards use); numbers and quoted texts become input fields
+// A card's details, view only: the left side has the image, card data, and the card's real text; the right side has the ability boxes
+// Boxes show each code as its dropdown steps (every code the engine knows, plus codes library cards use), all switched off
 
-const IMG_W = 408, IMG_H = 595;   // half the size of the library card images
 const TYPES: CardType[] = ["normal", "trigger", "g-unit", "g-guardian"];
 const TRIGGERS = ["critical", "heal", "stand", "draw"] as const;
 const SKILLS = ["boost", "intercept", "twin-drive", "triple-drive"] as const;
@@ -129,35 +126,11 @@ function GrantPick({ value, onChange }: { value: string; onChange: (v: string) =
   );
 }
 
-function buildCard(card: Card, powerText: string, text: string, drafts: Draft[]): Card {
-  const power = powerText.trim();
-  return {
-    ...card,
-    name: card.name.trim(),
-    grade: card.type.startsWith("g-") ? 4 : card.grade,
-    power: power ? parseInt(power, 10) : undefined,
-    powerPlus: power.endsWith("+") || undefined,
-    trigger: card.type === "trigger" ? card.trigger ?? "critical" : undefined,
-    triggerPower: card.type === "trigger" ? card.triggerPower : undefined,
-    text: fromPlainText(text.trim()),
-    abilities: drafts.map(toAbility),
-  };
-}
-
-export function CardEditor({ initial, onSave, onCancel, onDelete, usedIn = [], readOnly }: {
-  readOnly?: boolean;                        // view only: every field and Delete are off
-  initial: Card; onSave: (c: Card) => Promise<MsgKey | null>; onCancel: () => void;
-  onDelete?: () => Promise<MsgKey | null>;   // unset = a new card not saved yet
-  usedIn?: string[];                         // names of the decks holding the card: it can't be deleted until they drop it
-}) {
+export function CardEditor({ initial, onClose }: { initial: Card; onClose: () => void }) {
   const [card, setCard] = useState(initial);
   const [powerText, setPowerText] = useState(initial.power != null ? `${initial.power}${initial.powerPlus ? "+" : ""}` : "");
-  const [text, setText] = useState(() => toPlainText(initial.text));   // edited as plain text, saved back in the markdown layout
+  const [text] = useState(() => toPlainText(initial.text));
   const [drafts, setDrafts] = useState<Draft[]>(() => initial.abilities.map(toDraft));
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [baseline] = useState(() => JSON.stringify(buildCard(card, powerText, text, drafts)));
-  const dirty = JSON.stringify(buildCard(card, powerText, text, drafts)) !== baseline;
   const t = useT();
   const [codes] = useState<Codes>(() => ({ timing: codeTemplates("timing"), cond: codeTemplates("cond"), cost: codeTemplates("cost"), effect: codeTemplates("effect"), filter: filterTemplates() }));
   // Codes the engine wouldn't run as written (unknown codes, conditions, filters, targets): shown under the abilities
@@ -170,46 +143,15 @@ export function CardEditor({ initial, onSave, onCancel, onDelete, usedIn = [], r
   const editItem = (i: number, f: ListField, k: number, v: string | null) =>
     editDraft(i, { [f]: v === null ? drafts[i][f].filter((_, j) => j !== k) : drafts[i][f].map((x, j) => (j === k ? v : x)) });
 
-  async function upload(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      set("image", await shrinkImage(file, IMG_W, IMG_H));
-    } catch {
-      setError(t("cardEd.badImage"));
-    }
-  }
-
-  async function save() {
-    if (!card.name.trim()) return setError(t("cardEd.needName"));
-    const out = buildCard(card, powerText, text, drafts);
-    setSaving(true);
-    const err = await onSave(out);
-    setSaving(false);
-    if (err) setError(t(err));
-  }
-
-  async function remove() {
-    if (!onDelete) return;
-    if (usedIn.length) return setError(t("cardEd.inDecks", { decks: usedIn.join(", ") }));
-    if (!confirm(t("cardEd.confirmDelete", { name: initial.name }))) return;
-    setSaving(true);
-    const err = await onDelete();
-    setSaving(false);
-    if (err) setError(t(err));
-  }
-
   return (
     <CodesContext.Provider value={codes}>
-    <div className="veil card-ed-veil" onClick={onCancel}>
+    <div className="veil card-ed-veil" onClick={onClose}>
       <div className="card-ed" onClick={(e) => e.stopPropagation()}>
-        <fieldset className="card-ed-body" disabled={readOnly}>
+        <fieldset className="card-ed-body" disabled>
         <div className="card-ed-info">
-          <label className="card-ed-img" title={t("cardEd.image")}>
-            {card.image ? <img src={card.image} alt="" /> : <span className="mute">{t("cardEd.image")}</span>}
-            <input type="file" accept="image/*" onChange={upload} />
-          </label>
+          <div className="card-ed-img">
+            {card.image && <img src={card.image} alt="" />}
+          </div>
           <label className="fld wide"><span>{t("cardEd.name")}</span><input value={card.name} onChange={(e) => set("name", e.target.value)} /></label>
           <label className="fld"><span>{t("cardEd.type")}</span>
             <select value={card.type} onChange={(e) => set("type", e.target.value as CardType)}>
@@ -240,9 +182,7 @@ export function CardEditor({ initial, onSave, onCancel, onDelete, usedIn = [], r
             {clanNames().map((c) => <option key={c} value={c}>{c}</option>)}
           </select></label>
           <label className="fld wide"><span>{t("cardEd.text")}</span>
-            {readOnly   // a disabled textarea can't be scrolled in every browser
-              ? <div className="card-ed-text">{text}</div>
-              : <textarea rows={10} value={text} placeholder={t("cardEd.textHint")} onChange={(e) => setText(e.target.value)} />}
+            <div className="card-ed-text">{text}</div>
           </label>
           <span className="mute mono code">{card.key}</span>
         </div>
@@ -290,10 +230,7 @@ export function CardEditor({ initial, onSave, onCancel, onDelete, usedIn = [], r
         </fieldset>
 
         <div className="card-ed-foot">
-          {onDelete && <button className="btn" disabled={saving || readOnly} onClick={remove}>{t("cardEd.delete")}</button>}
-          <span className="err">{error}</span>
-          <button className="btn" onClick={onCancel}>{t("deck.cancel")}</button>
-          <button className="btn primary" disabled={saving || !dirty} onClick={save}>{t("cardEd.save")}</button>
+          <button className="btn" onClick={onClose}>{t("deck.cancel")}</button>
         </div>
       </div>
     </div>

@@ -1,32 +1,34 @@
-import { useContext, useState, type ChangeEvent } from "react";
+import { useContext, useState } from "react";
 import { cardByKey as db, cards, fitsClan } from "../../data/cards";
 import { countCards, validateDeck } from "../../data/decks";
 import { DEFAULT_SLEEVES, type Sleeve } from "../../data/sleeves";
-import type { Card, Deck, PlayerId } from "../../engine/types";
-import type { MsgKey } from "../../i18n/msg";
+import type { Card, CardType, Deck, PlayerId } from "../../engine/types";
 import { useT } from "../../i18n/react";
-import { shrinkImage } from "../../lib/image";
 import { publicUrl } from "../../lib/library";
 import { G_ZONE_SIZE, MAIN_SIZE, addCard, byGradeThenName, canAdd, copiesIn, coverCard, deckClan, displayInstance, removeCard, setStarter } from "../../lib/deckEdit";
 import { isSentinel } from "../../engine/rules";
-import { emptyCard } from "../../lib/abilityDraft";
 import { CardHover, CardView } from "../CardView";
 import { CardEditor } from "./CardEditor";
 
-const FILTERS = ["All", "0", "1", "2", "3", "G"] as const;
-type Filter = (typeof FILTERS)[number];
+const TYPES: CardType[] = ["normal", "trigger", "g-unit", "g-guardian"];
 // Slots above the deck list: Deck shows the starting vanguard; Main / G are the sleeves
 const SLOTS = ["starter", "sleeve", "g_sleeve"] as const;
 type Slot = (typeof SLOTS)[number];
 type SleeveSlot = Exclude<Slot, "starter">;
-const SLEEVE_W = 440, SLEEVE_H = 640;
-// Creating, editing and deleting cards is switched off for now: + Create is off and the editor only shows the card
-const CARD_EDITING = false;
 
 function ListIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M5 4h9M5 8h9M5 12h9M2 4h.01M2 8h.01M2 12h.01" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MagnifierIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M10 10l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -39,39 +41,25 @@ const snapshot = (d: Deck) => JSON.stringify(d, (_, v) =>
 // (click to remove, ★ sets the starting vanguard). The first grade 0 added is the starting vanguard, the first card added is the cover.
 // Sleeves: click a Main/G slot to empty it, then click a sleeve in the list to fill the empty slot (Main first).
 // A slot still empty on Done saves as unset = this side's default sleeve.
-export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onSaveCard, onDeleteCard, sleeves, onAddSleeve, onDeleteSleeve }: {
+export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, sleeves }: {
   p: PlayerId;
   initial: Deck; decks: Deck[]; onDone: (d: Deck) => void; onCancel: () => void;
-  onSaveCard: (c: Card) => Promise<MsgKey | null>; onDeleteCard: (key: string) => Promise<MsgKey | null>;
   onDelete?: () => void;   // unset = no Delete button (a new deck not saved yet, or the last deck)
-  sleeves: Sleeve[]; onAddSleeve: (name: string, image: string) => Promise<void>; onDeleteSleeve: (path: string) => Promise<void>;
+  sleeves: Sleeve[];
 }) {
   const [deck, setDeck] = useState<Deck>(() => ({ ...initial, cover: initial.cover ?? coverCard(initial) ?? "" }));   // older decks: pin the automatic cover so adding a card doesn't replace it
   const [baseline] = useState(() => snapshot(deck));
   const [tab, setTab] = useState<"cards" | "sleeves">("cards");
   const [listOpen, setListOpen] = useState(false);   // phones and tablets: the deck list slides over the cards and stays open while adding
-  const [uploading, setUploading] = useState(false);
   const [emptied, setEmptied] = useState<SleeveSlot[]>([]);
-  const [filter, setFilter] = useState<Filter>("All");
+  const [type, setType] = useState("");
+  const [grade, setGrade] = useState("");
   const [query, setQuery] = useState("");
   const [clan, setClan] = useState("");
-  const [cardEdit, setCardEdit] = useState<Card | null>(null);
+  const [viewCard, setViewCard] = useState<Card | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const hover = useContext(CardHover);
   const t = useT();
-
-  async function saveCard(c: Card): Promise<MsgKey | null> {
-    const err = await onSaveCard(c);
-    if (!err) setCardEdit(null);
-    return err;
-  }
-  async function deleteCard(key: string): Promise<MsgKey | null> {
-    const err = await onDeleteCard(key);
-    if (!err) setCardEdit(null);
-    return err;
-  }
-  // Decks holding the card, this deck as currently edited (saved or not) in place of its saved copy
-  const decksWith = (key: string) => [deck, ...decks.filter((d) => d.id !== deck.id)].filter((d) => d.main[key] || d.g_zone[key]).map((d) => d.name);
 
   // A deck without its own sleeve uses this side's default, so the slot and the sleeve list show that one
   const sleeveOf = (slot: SleeveSlot) => (emptied.includes(slot) ? undefined : deck[slot] ?? DEFAULT_SLEEVES[p][slot]);
@@ -89,33 +77,17 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
     setEmptied(emptied.filter((s) => s !== slot));
   }
 
-  async function removeSleeve(sl: Sleeve) {
-    if (!confirm(t("sleeve.confirmDelete", { name: sl.name }))) return;
-    await onDeleteSleeve(sl.path);
-    setDeck((d) => ({ ...d, sleeve: d.sleeve === sl.path ? undefined : d.sleeve, g_sleeve: d.g_sleeve === sl.path ? undefined : d.g_sleeve }));
-  }
-
-  async function newSleeve(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    const name = prompt(t("sleeve.name"), file.name.replace(/\.\w+$/, ""))?.trim();
-    if (!name) return;
-    setUploading(true);
-    try {
-      await onAddSleeve(name, await shrinkImage(file, SLEEVE_W, SLEEVE_H));
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  // Once the deck has a clan, the library shows only cards that fit it; the clan filter narrows further
+  // Once the deck has a clan, the library shows only cards that fit it; the clan, type and grade filters narrow further
+  // (each lists only what the library holds; "" = all)
   const own = deckClan(deck);
   const allowed = cards.filter((c) => !own || fitsClan(c, own));
   const clans = [...new Set(allowed.map((c) => c.clan).filter(Boolean))].sort();
+  const types = TYPES.filter((x) => allowed.some((c) => c.type === x));
+  const grades = [...new Set(allowed.map((c) => String(c.grade)))].sort();
   const pool = allowed
     .filter((c) => !clans.includes(clan) || c.clan === clan)
-    .filter((c) => filter === "All" || (filter === "G" ? c.type.startsWith("g-") : !c.type.startsWith("g-") && c.grade === Number(filter)))
+    .filter((c) => !types.includes(type as CardType) || c.type === type)
+    .filter((c) => !grades.includes(grade) || String(c.grade) === grade)
     .filter((c) => !query || c.name.includes(query))
     .sort((a, b) => byGradeThenName(a.key, b.key));
   const errors = validateDeck(deck).filter((e) => e.key !== "deck.err.mainSize");
@@ -139,10 +111,17 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
       <div className="collection-pane">
         <div className="collection-bar">
           {tab === "cards" && <>
-            {FILTERS.map((f) => <button key={f} className={`btn chip ${filter === f ? "on" : ""}`} onClick={() => setFilter(f)}>{f === "All" ? t("deck.all") : f}</button>)}
-            <select className="clan-filter" value={clans.includes(clan) ? clan : ""} onChange={(e) => setClan(e.target.value)} aria-label={t("cardEd.clan")}>
+            <select className="card-filter" value={clans.includes(clan) ? clan : ""} onChange={(e) => setClan(e.target.value)} aria-label={t("cardEd.clan")}>
               <option value="">{t("deck.allClans")}</option>
               {clans.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select className="card-filter" value={types.includes(type as CardType) ? type : ""} onChange={(e) => setType(e.target.value)} aria-label={t("cardEd.type")}>
+              <option value="">{t("deck.allTypes")}</option>
+              {types.map((x) => <option key={x} value={x}>{t(`type.${x}`)}</option>)}
+            </select>
+            <select className="card-filter" value={grades.includes(grade) ? grade : ""} onChange={(e) => setGrade(e.target.value)} aria-label={t("insp.grade")}>
+              <option value="">{t("deck.allGrades")}</option>
+              {grades.map((g) => <option key={g} value={g}>{t("deck.grade", { n: g })}</option>)}
             </select>
             <input className="search" placeholder={t("deck.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
           </>}
@@ -154,32 +133,24 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
         </div>
         {tab === "sleeves" && (
           <div className="collection">
-            <label className={`new-card ${uploading ? "busy" : ""}`}>
-              {t("deck.create")}
-              <input type="file" accept="image/*" hidden disabled={uploading} onChange={newSleeve} />
-            </label>
             {sleeves.map((sl) => (
               <div key={sl.path} className={`collect sleeve-tile ${sleeveOf("sleeve") === sl.path || sleeveOf("g_sleeve") === sl.path ? "full" : ""} ${emptied.length ? "pickable" : ""}`} onClick={() => pickSleeve(sl.path)}>
                 <div className="card">
                   <img src={publicUrl(sl.path)} alt="" draggable={false} />
                   <span className="strip"><span className="nm">{sl.name}</span></span>
                 </div>
-                {sl.own && <button className="btn edit-card" title={t("sleeve.delete")} aria-label={t("sleeve.delete")} onClick={(e) => { e.stopPropagation(); removeSleeve(sl); }}>×</button>}
               </div>
             ))}
           </div>
         )}
         {tab === "cards" && <div className="collection">
-          <button className="new-card" disabled={!CARD_EDITING} onClick={() => setCardEdit(emptyCard())}>
-            {t("deck.create")}{!CARD_EDITING && <span className="soon">{t("deck.notYet")}</span>}
-          </button>
           {pool.map((c) => {
             const n = copiesIn(deck, c.key);
             return (
               <div key={c.key} className={`collect ${canAdd(deck, c.key) ? "" : "full"}`}>
                 <CardView inst={displayInstance(c.key)} mark onClick={() => { hover?.(c.key); setDeck(addCard(deck, c.key)); }} />
                 <span className="copies">{n > 0 ? `x${n}` : ""}</span>
-                <button className="btn edit-card" title={t("cardEd.edit")} onClick={() => setCardEdit(c)}>✎</button>
+                <button className="btn edit-card" title={t("cardEd.view")} aria-label={t("cardEd.view")} onClick={() => setViewCard(c)}><MagnifierIcon /></button>
               </div>
             );
           })}
@@ -222,9 +193,8 @@ export function DeckBuilder({ p, initial, decks, onDone, onCancel, onDelete, onS
           <button className="btn primary" disabled={countCards(deck.main) !== MAIN_SIZE || snapshot(deck) === baseline} onClick={() => onDone(deck)}>{t("deck.done")}</button>
         </div>
       </div>
+      {viewCard && <CardEditor initial={viewCard} onClose={() => setViewCard(null)} />}
       {confirmDelete && onDelete && <DeleteDeckDialog name={initial.name} onDelete={onDelete} onClose={() => setConfirmDelete(false)} />}
-      {cardEdit && <CardEditor initial={cardEdit} onSave={saveCard} onCancel={() => setCardEdit(null)} readOnly={!CARD_EDITING}
-        onDelete={db[cardEdit.key] ? () => deleteCard(cardEdit.key) : undefined} usedIn={decksWith(cardEdit.key)} />}
     </div>
   );
 }

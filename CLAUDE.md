@@ -1,7 +1,7 @@
 # Cardfight Vanguard Training — Project Guide
 
 A web app for practicing Cardfight!! Vanguard (G era): a rules engine that runs every phase and card ability, a bot
-opponent, online play between friends, replays, and card / deck / sleeve building. Guests play the bundled default set;
+opponent, online play between friends, replays, and deck / sleeve building. Guests play the bundled default set;
 signed-in players (Google) get their own copy of it in Supabase. What the app does for players: [README.md](README.md).
 
 ## Tech Stack
@@ -25,7 +25,7 @@ signed-in players (Google) get their own copy of it in Supabase. What the app do
 | `src/app/`              | Next.js entry (layout, page) and `api/sandbox/` (dev only: the sandbox file for `/?sandbox`) |
 | `src/components/`       | React UI, data and callbacks via props: `GameApp` (which screen), `board/` (the board), `deck/` (deck and card screens), `ReplayViewer`, `SandboxView`, `OnlineRoom` |
 | `src/hooks/`            | Screen state: `useBoard` (clicks → engine actions), `useLibrary` (load/save cards, decks, sleeves), `useMatch` (online lockstep), `useAuth`, `useCardFlight` (card animations) |
-| `src/lib/`              | Non-React helpers: board rules (`board.ts`), deck editing, ability drafts and the code picker for the card editor, card text ↔ plain text (`cardText.ts`), settings, Supabase access (`library.ts`, `online.ts`, `supabase.ts`), image resizing |
+| `src/lib/`              | Non-React helpers: board rules (`board.ts`), deck editing, ability drafts and the code picker for the card view, card text ↔ plain text (`cardText.ts`, checked by its round-trip test), settings, Supabase access (`library.ts`, `online.ts`, `supabase.ts`) |
 | `src/engine/`           | Game state and rules: phases and actions (`game.ts`), ability resolver (`abilities.ts`), CONT and card-driven rules (`cont.ts`), code parser (`code.ts`), ability vocabulary (`vocab/`), shared types (`types.ts`) |
 | `src/cardcheck/`        | The skill check: every AUTO/ACT set off on a board built from its card file, every answer played, the game must stay playable; every CONT applies only while its conditions hold |
 | `src/bot/`              | The bot: rules (`policy.ts`), search (`search.ts`), evaluation, `arena.ts` (bot vs bot), `lab/` (combo lab boards and search) |

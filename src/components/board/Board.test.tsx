@@ -663,7 +663,7 @@ describe("board", () => {
   });
 
   it("replay keeps the decks as dealt, even after the G zone is reordered mid-game", async () => {
-    localStorage.clear();
+    sessionStorage.clear();
     const s = createGame(db, { seed: 4, firstPlayer: "me", decks: { me: deck, bot: deck } });
     vi.useFakeTimers();
     render(s);
@@ -680,7 +680,7 @@ describe("board", () => {
   });
 
   it("replay: not saved automatically; save in Replays, then step through it (both hands visible)", async () => {
-    localStorage.clear();
+    sessionStorage.clear();
     const s = createGame(db, { seed: 4, firstPlayer: "me", decks: { me: deck, bot: deck } });
     vi.useFakeTimers();
     render(s);

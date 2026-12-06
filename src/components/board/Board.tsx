@@ -64,7 +64,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   onSwapDecks: () => void;
   onPickDeck: (p: PlayerId, d: Deck) => void;
   onDeckChanged: (d: Deck) => void;      // the deck's cards changed: the side using it restarts with the new version
-  onDeckUpdated?: (d: Deck) => void;     // only the G zone order or sleeves changed: update the deck without restarting
+  onDeckUpdated?: (d: Deck) => void;     // only the G zone order changed: update the deck without restarting
   base?: { start?: GameState; actions: RecordedAction[] };   // a game continued from a replay: earlier steps to include in this game's replay
   view?: BoardView & { action: ReactNode; foot: ReactNode; onClose: () => void };   // replay viewer: board only; action = right slot of the middle bar, foot = bottom of the left panel; onClose leaves the replay; the rest: see useBoard
   onOpenReplay?: (src: ReplaySource) => void;
@@ -143,15 +143,12 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     library.saveDeck(d);
     onDeckChanged(d);
   }
-  // Guests may reorder the G zone too; it lasts for this session only
+  // Guests may reorder the G zone too; like their decks it lasts for this browser session only
   function reorderG(p: PlayerId, from: string, to: string) {
     const d = moveG(decks[p], from, to);
     if (d === decks[p]) return;
     library.saveDeck(d);
     onDeckUpdated?.(d);
-  }
-  async function deleteSleeve(path: string) {
-    for (const d of await library.deleteSleeve(path)) onDeckUpdated?.(d);
   }
 
   const { s, actor, mode, selUid, picks } = board;
@@ -340,15 +337,14 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
         )}
         {deckOpen && !online && (
           <div className="deck-switch">
-            {(["bot", "me"] as const).map((p) => (
-              <button key={p} className={`btn ${deckSide === p ? "on" : ""}`} onClick={() => setDeckSide(p)}>
-                <b>{t(p === "me" ? "deck.sideMe" : "deck.sideBot")}</b><span>{decks[p].name}</span>
-              </button>
-            ))}
-            <button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button>
+            {(["bot", "swap", "me"] as const).map((p) => p === "swap"
+              ? <button key={p} className="btn swap" onClick={onSwapDecks}>{t("btn.swap")}</button>
+              : <button key={p} className={`btn ${deckSide === p ? "on" : ""}`} onClick={() => setDeckSide(p)}>
+                  <b>{t(p === "me" ? "deck.sideMe" : "deck.sideBot")}</b><span>{decks[p].name}</span>
+                </button>)}
           </div>
         )}
-        {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} away={!online && p !== deckSide} current={decks[p]} decks={library.decks} editable={signedIn && !online} sleeves={library.sleeves} onAddSleeve={library.addSleeve} onDeleteSleeve={deleteSleeve} onSaveDeck={saveDeck} onSaveCard={library.saveCard} onDeleteCard={library.deleteCard} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)} />)}</CardHover.Provider>}
+        {deckOpen && <CardHover.Provider value={setDeckCard}>{(online ? [bottom] : (["bot", "me"] as const)).map((p) => <DeckPanel key={p} p={pos(p)} away={!online && p !== deckSide} current={decks[p]} decks={library.decks} editable={!online} sleeves={library.sleeves} onSaveDeck={saveDeck} onDeleteDeck={library.deleteDeck} onPick={(d) => onPickDeck(p, d)} />)}</CardHover.Provider>}
         <div className="mid">
           {/* Screens without the right panel: a tip covers the battle bar until Got it */}
           {showTip && narrow && <TipRow tip={tip} />}

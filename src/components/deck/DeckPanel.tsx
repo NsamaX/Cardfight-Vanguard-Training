@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { Sleeve } from "../../data/sleeves";
-import type { Card, Deck, PlayerId } from "../../engine/types";
-import type { MsgKey } from "../../i18n/msg";
+import type { Deck, PlayerId } from "../../engine/types";
 import { useT } from "../../i18n/react";
 import { duplicateDeck, newDeck } from "../../lib/deckEdit";
 import { DeckBuilder } from "./DeckBuilder";
@@ -9,19 +8,15 @@ import { DeckList } from "./DeckList";
 import { DeckView } from "./DeckView";
 
 // Replaces each side's half of the board when Decks is open: deck list, deck view, or the deck create/edit screen
-// Guests (editable = false) can only view and use decks
-export function DeckPanel({ p, away, current, decks, editable, sleeves, onAddSleeve, onDeleteSleeve, onSaveDeck, onSaveCard, onDeleteCard, onDeleteDeck, onPick }: {
+// editable = false (online) can only view and use decks
+export function DeckPanel({ p, away, current, decks, editable, sleeves, onSaveDeck, onDeleteDeck, onPick }: {
   p: PlayerId;
   away?: boolean;                    // one side shows at a time: the other side's panel stays mounted (keeps its screen) but hidden
   current: Deck;
   decks: Deck[];                     // shared by both sides
   editable: boolean;
   sleeves: Sleeve[];
-  onAddSleeve: (name: string, image: string) => Promise<void>;
-  onDeleteSleeve: (path: string) => Promise<void>;
   onSaveDeck: (d: Deck) => void;
-  onSaveCard: (c: Card) => Promise<MsgKey | null>;
-  onDeleteCard: (key: string) => Promise<MsgKey | null>;
   onDeleteDeck: (id: string) => void;
   onPick: (d: Deck) => void;
 }) {
@@ -45,7 +40,7 @@ export function DeckPanel({ p, away, current, decks, editable, sleeves, onAddSle
     <section className={`deck-panel ${p} ${away ? "away" : ""}`}>
       {editing
         ? <DeckBuilder p={p} initial={editing} onDone={save} onCancel={() => setEditing(null)}
-            onDelete={decks.length > 1 && decks.some((d) => d.id === editing.id) ? () => { onDeleteDeck(editing.id); setEditing(null); setViewing(null); } : undefined} onSaveCard={onSaveCard} onDeleteCard={onDeleteCard} decks={decks} sleeves={sleeves} onAddSleeve={onAddSleeve} onDeleteSleeve={onDeleteSleeve} />
+            onDelete={decks.length > 1 && decks.some((d) => d.id === editing.id) ? () => { onDeleteDeck(editing.id); setEditing(null); setViewing(null); } : undefined} decks={decks} sleeves={sleeves} />
         : viewing
           ? <DeckView deck={viewing} current={viewing.id === current.id} onBack={() => setViewing(null)}
               onEdit={editable ? () => setEditing(viewing) : undefined} onUse={() => onPick(viewing)}
