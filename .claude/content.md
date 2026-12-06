@@ -7,7 +7,7 @@
 | `content/cards/<clan>/trigger/`  | Trigger units |
 | `content/decks/`                 | Default decks (the file name is the deck id) |
 | `content/nations.yaml`           | Clans of each nation (ultimate stride needs the nations to match) |
-| `content/images/<clan>/`         | Card images, 544×793 PNG, named by card code with `/` → `_`; not in git (uploaded by `sync-defaults`, backed up outside the repo) |
+| `content/images/<clan>/`         | Card images, 544×793 PNG, named by card code with `/` → `_`; not in git (uploaded by `sync-defaults` as WebP, backed up outside the repo) |
 | `content/sleeves/`               | Sleeve images, 440×640 |
 
 `<clan>` is the card's `clan` in lowercase with spaces → `-`. **Card code** = the first part of the first `ids` entry

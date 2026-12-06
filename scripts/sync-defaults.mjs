@@ -1,10 +1,11 @@
 // Upload the default set from content/ to Supabase: cards -> default_cards, decks -> default_decks,
-// card images (content/images/<clan>/*.png) -> card-images bucket under defaults/, sleeves (content/sleeves/*) -> defaults/sleeves/ + default_sleeves
+// card images (content/images/<clan>/*.png, uploaded as WebP) -> card-images bucket under defaults/, sleeves (content/sleeves/*) -> defaults/sleeves/ + default_sleeves
 // Needs SUPABASE_SECRET_KEY, so run it only on your machine: npm run sync-defaults
 // Players who already signed in get only the defaults they haven't received yet, once each (see claim_defaults in 0006_new_defaults.sql).
 import { createClient } from "@supabase/supabase-js";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
+import sharp from "sharp";
 import { parse } from "yaml";
 import { imageName, toCard } from "../src/data/cardFile.ts";
 
@@ -25,8 +26,10 @@ for (const { data } of load("content/cards/*/*/*.yaml")) {
   const file = join(root, "content/images", clanDir(card.clan), imageName(card.key));
   let image_path = null;
   if (existsSync(file)) {
-    image_path = `defaults/${imageName(card.key)}`;
-    check(await db.storage.from("card-images").upload(image_path, readFileSync(file), { contentType: "image/png", upsert: true }), `upload ${image_path}`);
+    // Every player downloads these from the bucket: WebP is about a seventh of the PNG with the card text still sharp
+    image_path = `defaults/${imageName(card.key).replace(/\.png$/, ".webp")}`;
+    const webp = await sharp(file).webp({ quality: 85 }).toBuffer();
+    check(await db.storage.from("card-images").upload(image_path, webp, { contentType: "image/webp", upsert: true }), `upload ${image_path}`);
   }
   cards.push({ key: card.key, data: card, image_path });
 }
@@ -55,4 +58,17 @@ check(await db.from("default_cards").delete().not("key", "in", keep(cards, "key"
 check(await db.from("default_decks").delete().not("id", "in", keep(decks, "id")), "prune default_decks");
 check(await db.from("default_sleeves").delete().not("id", "in", keep(sleeves, "id")), "prune default_sleeves");
 
-console.log(`synced ${cards.length} cards (${cards.filter((c) => c.image_path).length} images), ${decks.length} decks, ${sleeves.length} sleeves`);
+// Card images no card uses any more (the PNGs from before WebP, images of removed cards); sleeves sit in defaults/sleeves/, not here.
+// Online replays saved before keep the old URLs, so their pictures go too.
+const used = new Set(cards.map((c) => c.image_path).filter(Boolean));
+const stale = [];
+// No images on this machine (content/images/ isn't in git): leave the bucket alone rather than empty it
+for (let offset = 0; used.size; offset += 1000) {
+  const { data: files, error } = await db.storage.from("card-images").list("defaults", { limit: 1000, offset });
+  check({ error }, "list defaults/");
+  stale.push(...files.filter((f) => f.id && !used.has(`defaults/${f.name}`)).map((f) => `defaults/${f.name}`));   // f.id null = a folder
+  if (files.length < 1000) break;
+}
+for (let i = 0; i < stale.length; i += 100) check(await db.storage.from("card-images").remove(stale.slice(i, i + 100)), "remove old images");
+
+console.log(`synced ${cards.length} cards (${cards.filter((c) => c.image_path).length} images), ${decks.length} decks, ${sleeves.length} sleeves; removed ${stale.length} old images`);
