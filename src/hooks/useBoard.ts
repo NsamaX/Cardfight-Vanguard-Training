@@ -296,7 +296,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
         setS(steps[i].s);
         setReveal({ player: shown.player, cards: steps[i].cards, drive: steps[i].drive });
         revealing.current = steps[i].cards.length > 0;
-        later(() => play(i + 1), MOVE_MS + REVEAL_MS + (steps[i].drive.length ? FLIP_MS : 0));
+        later(() => play(i + 1), MOVE_MS + REVEAL_MS + (shown.drive[i] ? FLIP_MS : 0));   // a drive check card (on the battle bar, or as a trigger) turns over
       };
       play(0);
     } else if (result || guardiansLeave(s, st)) {
