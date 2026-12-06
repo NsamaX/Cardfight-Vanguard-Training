@@ -16,11 +16,11 @@ import { BANNER_MS } from "./useBattlePops";
 import { DEAL_GAP_MS, FLIP_MS, MOVE_MS, STRIDE_SHOW_MS } from "./useCardFlight";
 import { abilitiesStarted, abilityResolving, breakOf, canBoost, canIntercept, columnOf, findCard, isTarget, returningToDeck, revealSteps, revealedBy, sourcePiles, type Light, type LogEntry, type Mode, type Sel, type ShownAbility, type Zone } from "../lib/board";
 
-const BOT_DELAY_MS = 450;   // pause between bot actions so you can follow along
+const BOT_DELAY_MS = 500;   // pause between bot actions so you can follow along (after what its last action set off has finished showing)
 const BOT_TRIGGER_MS = 1800;   // the bot's trigger stays on show (lands, turns face up, glows) before the bot gives its effect
 const REVEAL_MS = 800;      // how long revealed cards stay on show before going on
 const RESULT_MS = 900;      // a battle's result (HIT / GUARD) stays on show this long, guardians still on GC, before the board goes on
-const ABILITY_MS = 1600;    // how long an ability the other side started stays on show (at least: one still resolving stays until it's done)
+const ABILITY_MS = 1000;    // how long an ability the other side started stays on show (at least: one still resolving stays until it's done)
 const TICK_MS = 100;
 const SHUFFLE_MS = 900;     // the deck's shuffle animation
 // Answers an ability offers, as words: look-top's top or bottom, choose's Counter Charge or Soul Charge; the rest (numbers) as they are
@@ -337,16 +337,17 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
     commit(st, entries, fresh, moves);
   }, [online?.actions, staged, desync]);
 
-  // The bot's turn: let the bot think and send an action (cancelled if the state changes before it finishes, e.g. undo)
+  // The bot's turn: let the bot think and send an action (cancelled if the state changes before it finishes, e.g. undo).
+  // It waits like a player would: until a stride, a break banner and its abilities on show have finished
   useEffect(() => {
-    if (!bot || !botTurn) return;
+    if (!bot || !botTurn || holding || shownAbility) return;
     let alive = true;
     const decision = s.awaiting!;
     const t = setTimeout(() => {
       bot.decide(s, decision).then((a) => { if (alive) act(a, undefined, true); }, (e) => console.error(e));
     }, decision.kind === "trigger-target" ? BOT_TRIGGER_MS : BOT_DELAY_MS);
     return () => { alive = false; clearTimeout(t); };
-  }, [s, bot, botTurn]);
+  }, [s, bot, botTurn, holding, !!shownAbility]);
 
   // Undo/redo one action at a time (state and log go back together)
   // Playing the bot: skip the points where the bot decides, stopping on the player's turn
