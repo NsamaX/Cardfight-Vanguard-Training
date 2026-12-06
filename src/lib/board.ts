@@ -27,12 +27,15 @@ export function returningToDeck(state: GameState, p: PlayerId, uids: string[]): 
   return s;
 }
 
-// Cards an action showed the opponent (revealed from hand or the top of the deck, searched into hand, the whole hand, drive checks); next = the state after the action
-// drive = drive check cards (shown on the attacker's side of the battle bar like triggers, the rest in the middle of the board)
-export function revealedBy(events: GameEvent[], next: GameState): { player: PlayerId; uids: string[]; drive: string[] } | undefined {
-  const uids: string[] = [], drive: string[] = [];
-  let player: PlayerId | undefined;
+// Cards an action showed the opponent (revealed from hand or the top of the deck, searched into hand, the whole hand, drive and damage checks); next = the state after the action
+// drive = drive check cards (shown on the attacker's side of the battle bar like triggers, the rest in the middle of the board);
+// damage = damage check cards (shown on the defender's side, then into the damage zone)
+export interface Revealed { player: PlayerId; uids: string[]; drive: string[]; damage: string[]; defender?: PlayerId }
+export function revealedBy(events: GameEvent[], next: GameState): Revealed | undefined {
+  const uids: string[] = [], drive: string[] = [], damage: string[] = [];
+  let player: PlayerId | undefined, defender: PlayerId | undefined;
   for (const e of events) {
+    if (e.code === "damage-check" && e.cardUid) { damage.push(e.cardUid); defender ??= e.player; continue; }
     const found = e.text.key === "log.revealHand" ? next.players[e.player].hand.map((h) => h.uid)
       : (e.text.key === "log.reveal" || e.text.key === "log.revealTop" || e.text.key === "log.searchHand" || e.code === "drive-check") && e.cardUid ? [e.cardUid] : [];
     if (!found.length) continue;
@@ -40,7 +43,8 @@ export function revealedBy(events: GameEvent[], next: GameState): { player: Play
     if (e.code === "drive-check") drive.push(...found);
     uids.push(...found.filter((u) => !uids.includes(u)));
   }
-  return player && { player, uids, drive };
+  player ??= defender;
+  return player && { player, uids, drive, damage, defender };
 }
 
 // Intermediate step: the revealed cards leave where they were (to be shown in the middle of the board or the battle bar); nobody needs to answer anything meanwhile
@@ -51,23 +55,29 @@ export function revealing(state: GameState, uids: string[]): { s: GameState; car
   return { s, cards };
 }
 
-// The steps shown for an action that revealed cards: drive checks go one card at a time (revealed on the battle bar, then into the hand before the next one)
-// Other revealed cards (search, reveal from hand) are shown together in the middle of the board on every step
-// Triggers already shown are done (grey) from the first step, and a drive check card that is a trigger shows as one as soon as it is revealed
-export function revealSteps(state: GameState, shown: { player: PlayerId; uids: string[]; drive: string[] }, next: GameState): { s: GameState; cards: CardInstance[]; drive: CardInstance[] }[] {
+// The steps shown for an action that revealed cards: drive checks, then damage checks, go one card at a time (revealed on the
+// battle bar, then into the hand / damage zone before the next one). Other revealed cards (search, reveal from hand) are shown
+// together in the middle of the board on every step.
+// Triggers already shown are done (grey) from the first step, and a check card that is a trigger shows as one as soon as it is revealed
+export interface RevealStep { s: GameState; cards: CardInstance[]; drive: CardInstance[]; damage: CardInstance[]; check?: { uid: string; kind: "drive" | "damage" } }
+export function revealSteps(state: GameState, shown: Revealed, next: GameState): RevealStep[] {
   const after = next.battle?.triggers ?? [];
   const rest = shown.uids.filter((u) => !shown.drive.includes(u));
-  const drives = shown.drive.length ? shown.drive : [undefined];
-  return drives.map((_, k) => {
-    const mid = revealing(state, [...rest, ...shown.drive.slice(0, k + 1)]);
-    const done = shown.drive.slice(0, k);
-    mid.s.players[shown.player].hand.push(...mid.cards.filter((c) => done.includes(c.uid)));
+  const checks = [...shown.drive.map((uid) => ({ uid, kind: "drive" as const })), ...shown.damage.map((uid) => ({ uid, kind: "damage" as const }))];
+  return (checks.length ? checks : [undefined]).map((check, k) => {
+    const mid = revealing(state, [...rest, ...checks.slice(0, k + 1).map((c) => c.uid)]);
+    for (const d of checks.slice(0, k)) {
+      const card = mid.cards.find((c) => c.uid === d.uid);
+      if (!card) continue;
+      if (d.kind === "drive") mid.s.players[shown.player].hand.push(card);
+      else mid.s.players[shown.defender!].damage.push(card);
+    }
     const trigs = mid.s.battle && (mid.s.battle.triggers ??= []);
     for (const t of trigs ?? []) t.done = after.find((a) => a.card.uid === t.card.uid)?.done ?? t.done;
-    const drive = mid.cards.filter((c) => c.uid === shown.drive[k]);
-    const trig = after.find((a) => a.card.uid === shown.drive[k]);
-    if (trigs && trig && drive[0] && !trigs.some((t) => t.card.uid === trig.card.uid)) { trigs.push({ ...trig, card: drive[0] }); drive.length = 0; }
-    return { s: mid.s, cards: mid.cards.filter((c) => rest.includes(c.uid)), drive };
+    const now = mid.cards.filter((c) => c.uid === check?.uid);
+    const trig = check && after.find((a) => a.card.uid === check.uid);
+    if (trigs && trig && now[0] && !trigs.some((t) => t.card.uid === trig.card.uid)) { trigs.push({ ...trig, card: now[0] }); now.length = 0; }
+    return { s: mid.s, cards: mid.cards.filter((c) => rest.includes(c.uid)), drive: check?.kind === "drive" ? now : [], damage: check?.kind === "damage" ? now : [], check };
   });
 }
 

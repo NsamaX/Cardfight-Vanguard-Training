@@ -25,7 +25,7 @@ export function BattleNum({ p, s, preview }: { p: PlayerId; s: GameState; previe
     : <span className={`num def ${p}`}><span className="big">{s.battle?.noHit || preview?.sentinel ? "--" : fmt(b.total + (preview?.shield ?? 0))}</span><Shield label={t("battle.defense")} /></span>;
 }
 
-export function BattleSide({ p, s, lightOf, onInspect, onCheck, onGuardian, drive = [] }: {
+export function BattleSide({ p, s, lightOf, onInspect, onCheck, onGuardian, drive = [], damage = [] }: {
   p: PlayerId;
   s: GameState;
   lightOf: (uid: string) => Light;
@@ -33,6 +33,7 @@ export function BattleSide({ p, s, lightOf, onInspect, onCheck, onGuardian, driv
   onCheck?: (uid: string) => void;       // click a revealed check card (choose the trigger effect)
   onGuardian?: (uid: string) => boolean;  // click a card on GC: return it to where it came from (false = can't, show details instead)
   drive?: CardInstance[];                 // drive check cards being shown before they go to hand (attacker only)
+  damage?: CardInstance[];                // damage check cards being shown before they go to the damage zone (defender only)
 }) {
   const b = battleSummary(db, s);
   const tr = useT();
@@ -47,6 +48,7 @@ export function BattleSide({ p, s, lightOf, onInspect, onCheck, onGuardian, driv
   const cards = atk ? [...trigs("drive"), ...drive.map((c) => <span key={c.uid}><CardView inst={c} plain noRotate /></span>)] : [
     ...b.guardians.map((g) => <span key={g.uid}><CardView inst={g} plain noRotate light={lightOf(g.uid)} onClick={() => { if (!onGuardian?.(g.uid)) onInspect(g.uid); }} /></span>),
     ...trigs("damage"),
+    ...damage.map((c) => <span key={c.uid}><CardView inst={c} plain noRotate /></span>),
   ];
   return <div className={cls}>{cards}</div>;
 }

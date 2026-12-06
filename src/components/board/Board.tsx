@@ -361,7 +361,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
               {!deckOpen && <BattleNum p={defender} s={s} preview={board.guardPreview} />}
               {deckOpen && !online && <div className="steps"><button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button></div>}
             </div>
-            {deckOpen ? <div /> : <BattleSide p={defender} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} />}
+            {deckOpen ? <div /> : <BattleSide p={defender} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} damage={board.reveal?.damage} />}
           </div>
         </div>
         {side(bottom)}

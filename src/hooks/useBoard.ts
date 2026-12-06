@@ -78,7 +78,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
   const [popTo, setPopTo] = useState<number>();
   const [popsFrom, setPopsFrom] = useState(0);          // replay: log entries before here play no effects (they were jumped over)          // while cards are on show: the log entries up to here may play their effects (the battle's result waits)
   const [staged, setStaged] = useState(false);          // showing cards returning to the deck before the redraw, or revealed cards: undo/redo disabled
-  const [reveal, setReveal] = useState<{ player: PlayerId; cards: CardInstance[]; drive: CardInstance[] }>();   // cards shown in the middle of the board / drive check cards on the battle bar
+  const [reveal, setReveal] = useState<{ player: PlayerId; cards: CardInstance[]; drive: CardInstance[]; damage: CardInstance[] }>();   // cards shown in the middle of the board / drive and damage check cards on the battle bar
   const [millN, setMillN] = useState(0);                // "up to n" cards from the deck to the drop: how many pressed so far
   const [choiceMin, setChoiceMin] = useState(false);    // card choice dialog minimized to look at the board
   const [shownMin, setShownMin] = useState(false);      // the panel of cards off the field (waiting abilities, a question about them) hidden until the board changes
@@ -291,12 +291,22 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
       setStaged(true);
       setPopTo(logBefore);
       const finish = () => { setS(st); setReveal(undefined); revealing.current = false; setStaged(false); };
+      // The battle's result shows after the drive checks, before the damage checks (on the board as it was, if nothing was driven)
+      const resultAt = result ? steps.findIndex((x) => x.check?.kind === "damage") : -1;
+      let resulted = false;
       const play = (i: number) => {
-        if (i === steps.length) { setPopTo(undefined); if (result) later(finish, RESULT_MS); else finish(); return; }
+        if (i === resultAt && !resulted) {
+          resulted = true;
+          if (i === 0) { const hold = structuredClone(s); hold.awaiting = undefined; setS(hold); }
+          setPopTo(undefined);
+          later(() => play(i), RESULT_MS);
+          return;
+        }
+        if (i === steps.length) { setPopTo(undefined); if (result && resultAt < 0) later(finish, RESULT_MS); else finish(); return; }
         setS(steps[i].s);
-        setReveal({ player: shown.player, cards: steps[i].cards, drive: steps[i].drive });
+        setReveal({ player: shown.player, cards: steps[i].cards, drive: steps[i].drive, damage: steps[i].damage });
         revealing.current = steps[i].cards.length > 0;
-        later(() => play(i + 1), MOVE_MS + REVEAL_MS + (shown.drive[i] ? FLIP_MS : 0));   // a drive check card (on the battle bar, or as a trigger) turns over
+        later(() => play(i + 1), MOVE_MS + REVEAL_MS + (steps[i].check ? FLIP_MS : 0));   // a check card (on the battle bar, or as a trigger) turns over
       };
       play(0);
     } else if (result || guardiansLeave(s, st)) {
