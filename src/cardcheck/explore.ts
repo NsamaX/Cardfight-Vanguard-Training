@@ -112,7 +112,7 @@ function answers(s: GameState, d: Decision): Action[] {
   if (!c) return [];
   if (c.kind === "yesno") return [{ type: "choose", option: "yes" }, { type: "choose", option: "no" }];
   if (c.kind === "option") return c.options.map((option) => ({ type: "choose", option }));
-  if (c.kind === "circle") return [...c.options.map((to) => ({ type: "select-target", uids: [], to }) as Action), { type: "select-target", uids: [] }];
+  if (c.kind === "circle") return [...c.options.map((to) => ({ type: "select-target", uids: [], to }) as Action), ...(c.forced ? [] : [{ type: "select-target", uids: [] } as Action])];
   const sets = new Map<string, string[]>();
   const add = (u: string[]) => { if (u.length >= c.min && u.length <= c.max) sets.set([...u].sort().join(","), u); };
   add(c.options.slice(0, c.min));

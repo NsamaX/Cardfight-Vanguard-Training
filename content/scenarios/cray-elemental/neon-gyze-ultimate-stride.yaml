@@ -20,6 +20,9 @@ play:
   - act: { type: stride, gUid: "@Neon Gyze", discardUids: ["@Thunder Elemental, Barigiran#2"] }
   - expect: { units: { me.vc: "Dragon Deity of Destruction, Gyze", me.front_left: null }, count: { me.soul: 0, me.gZone: 0 }, power: { me.vc: 30000 } }
   - act: { type: select-target, uids: ["@Zeroth Dragon of Zenith Peak, Ultima"] }
+  # the call is forced: no circle is not an answer
+  - act: { type: select-target, uids: [] }
+    refused: err.circleNeeded
   - act: { type: select-target, uids: [], to: front_left }
   # the last one is picked without asking; to a different RC each
   - act: { type: select-target, uids: [], to: front_left }

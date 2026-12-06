@@ -147,7 +147,7 @@ function runCall(ctx: Ctx): boolean {
     if (!r.answer?.to) {
       if (r.answer) { r.local.card = undefined; return true; }   // no circle chosen = stop calling
       const inst = locate(ctx.s, String(r.local.card))!.inst;
-      return ask(ctx, { kind: "circle", prompt: msg("choice.callCircle", { card: ctx.db[inst.key].name }), side: ctx.owner, options: circles, cards: [inst.uid] });
+      return ask(ctx, { kind: "circle", prompt: msg("choice.callCircle", { card: ctx.db[inst.key].name }), side: ctx.owner, options: circles, cards: [inst.uid], ...(count < min ? { forced: true } : {}) });
     }
     const to = r.answer.to;
     r.answer = undefined;

@@ -142,6 +142,7 @@ function selectTarget(_db: CardDB, s: GameState, p: PlayerId, a: Extract<Action,
     s.resolving!.answer = { uids: a.uids };
   } else if (c.kind === "circle") {
     if (a.to && !c.options.includes(a.to)) throw new RuleError("err.circleNotOption");
+    if (!a.to && c.forced) throw new RuleError("err.circleNeeded");
     s.resolving!.answer = { to: a.to, uids: [] };
   } else throw new RuleError("err.needOption");
   s.resolving!.choice = undefined;
@@ -655,7 +656,7 @@ function offerCheckReplacement(db: CardDB, s: GameState, p: PlayerId): boolean {
     if (!RC.some((c) => ps.circles[c]?.uid === inst.uid)) continue;
     const i = db[inst.key].abilities.findIndex((ab) => ab.kind === "CONT" && ab.effect.includes("damage-check-bind-self(self)"));
     const ab = db[inst.key].abilities[i];
-    s.queue.push({ owner: p, uid: inst.uid, key: String(i), ability: { kind: "AUTO", zone: "RC", cond: ab.cond, effect: ["damage-check-bind-self(self)"] }, label: `${name(db, inst)} [CONT]`, optional: true, moment: s.moment, gen: inst.gen ?? 0 });
+    s.queue.push({ owner: p, uid: inst.uid, key: String(i), ability: { kind: "CONT", zone: "RC", cond: ab.cond, effect: ["damage-check-bind-self(self)"] }, label: `${name(db, inst)} [CONT]`, optional: true, moment: s.moment, gen: inst.gen ?? 0 });
     any = true;
   }
   return any;
@@ -708,7 +709,7 @@ function triggerTarget(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action,
   const neon = instead && activeConts(db, s, p, "trigger-power-becomes")[0].inst;
   // Gyze on VC: our units aren't affected by the trigger effect (immune-except)
   const immune = immuneTo(db, s, p, b.checkCard?.uid);
-  if (neon) s.queue.push({ owner: p, uid: neon.uid, key: "trigger", ability: { kind: "AUTO", effect: [instead] }, label: `${name(db, neon)} [CONT]`, optional: false, moment: s.moment });
+  if (neon) s.queue.push({ owner: p, uid: neon.uid, key: "trigger", ability: { kind: "CONT", effect: [instead] }, label: `${name(db, neon)} [CONT]`, optional: false, moment: s.moment });
   else if (!immune) {
     powerUnit.mods.push({ stat: "power", value: t.power, source: "trigger", until: "turn-end" });
     ev(out, "trigger", p, msg("log.triggerPower", { card: name(db, powerUnit), v: String(t.power) }), powerUnit.uid);
@@ -752,7 +753,10 @@ export function refreshAwaiting(s: GameState) {
   if (qp) {
     const all = s.queue.filter((e) => e.owner === qp);
     const mine = all.some((e) => !e.blocked) ? all.filter((e) => !e.blocked) : all;
-    const prompt = mine.length > 1 ? msg("prompt.order") : msg(mine[0].optional ? "prompt.oneOptional" : "prompt.oneForced", { label: mine[0].label });
+    const bindInstead = mine.length === 1 && mine[0].ability.effect[0] === "damage-check-bind-self(self)";
+    const prompt = mine.length > 1 ? msg("prompt.order")
+      : bindInstead ? msg("prompt.bindInstead", { card: mine[0].label.replace(/ \[[^\]]+\]$/, "") })
+      : msg(mine[0].optional ? "prompt.oneOptional" : "prompt.oneForced", { label: mine[0].label });
     s.awaiting = { player: qp, kind: "order-queue", prompt };
     return;
   }

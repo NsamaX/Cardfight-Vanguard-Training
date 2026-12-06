@@ -641,7 +641,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
       ] };
     }
     const prompt = s.awaiting?.prompt;
-    if (choice?.kind === "circle") return { prompt, buttons: [{ label: msg("btn.none"), onClick: () => act({ type: "select-target", uids: [] }) }] };
+    if (choice?.kind === "circle") return { prompt, buttons: choice.forced ? [] : [{ label: msg("btn.none"), onClick: () => act({ type: "select-target", uids: [] }) }] };
     if (choice?.kind === "yesno") return { prompt, buttons: [{ label: yes, onClick: () => act({ type: "choose", option: "yes" }) }, { label: no, onClick: () => act({ type: "choose", option: "no" }) }] };
     // Up to n cards into the drop: one button adds a card each press (up to n), the other puts that many
     if (choice?.kind === "option" && choice.prompt.key === "choice.millUpTo") {

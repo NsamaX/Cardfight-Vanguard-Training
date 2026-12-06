@@ -85,7 +85,7 @@ export function candidates(db: CardDB, s: GameState, p: PlayerId): Action[] {
     }
     case "select-target": {
       const c = d.choice;
-      if (c?.kind === "circle") return [...c.options.map((to) => ({ type: "select-target" as const, uids: [], to })), { type: "select-target", uids: [] }];
+      if (c?.kind === "circle") return [...c.options.map((to) => ({ type: "select-target" as const, uids: [], to })), ...(c.forced ? [] : [{ type: "select-target" as const, uids: [] }])];
       if (c?.kind === "cards") {
         if (c.min === 0) out.push({ type: "select-target", uids: [] });
         if (c.max >= 1 && c.min <= 1) for (const u of c.options) out.push({ type: "select-target", uids: [u] });
@@ -123,7 +123,7 @@ export function fallbacks(s: GameState): Action[] {
     case "choose": return c?.kind === "yesno" ? [{ type: "choose", option: "no" }, { type: "choose", option: "yes" }] : c?.kind === "option" ? c.options.map((o) => ({ type: "choose", option: o })) : [];
     case "select-target":
       if (c?.kind === "cards") return [{ type: "select-target", uids: c.options.slice(0, c.min) }, { type: "select-target", uids: c.options.slice(0, Math.max(1, c.min)) }];
-      return [{ type: "select-target", uids: [] }, ...(c?.kind === "circle" ? c.options.map((to) => ({ type: "select-target" as const, uids: [], to })) : [])];
+      return [...(c?.kind === "circle" && c.forced ? [] : [{ type: "select-target" as const, uids: [] }]), ...(c?.kind === "circle" ? c.options.map((to) => ({ type: "select-target" as const, uids: [], to })) : [])];
     case "trigger-target": return [{ type: "trigger-target", powerTo: "vc" }];
   }
   return [];
