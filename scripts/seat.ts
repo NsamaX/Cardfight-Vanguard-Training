@@ -102,12 +102,12 @@ async function main() {
   const saved = load();
   if (cmd === "create") {
     const { lib, deck } = await library();
-    const room = await online.createRoom(userId, deck, lib.cards);
+    const room = await online.createRoom(userId, deck);
     save({ room });
     console.log(`Room code: ${room.code}`);
   } else if (cmd === "join") {
     const { lib, deck } = await library();
-    const m = await online.joinRoom(userId, arg, deck, lib.cards);
+    const m = await online.joinRoom(userId, arg, deck);
     save({ match: m.id, seen: 0 });
     console.log(`Joined ${m.opponent}'s room`);
     const cur = await current(load());

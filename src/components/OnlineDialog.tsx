@@ -90,8 +90,8 @@ export function OnlineDialog({ library, deck, onReady, onClose }: {
             <form className="dialog-form" onSubmit={(e) => {
               e.preventDefault();
               if (!picked || deckError || busy) return;
-              if (!code) run(async () => setRoom(await createRoom(userId, picked, library.cards)));
-              else if (codeOk) run(async () => onReady({ match: await joinRoom(userId, code, picked, library.cards), actions: [] }));
+              if (!code) run(async () => setRoom(await createRoom(userId, picked)));
+              else if (codeOk) run(async () => onReady({ match: await joinRoom(userId, code, picked), actions: [] }));
             }}>
               <label className="set-row"><span>{t("online.codeLabel")}</span>
                 <input inputMode="numeric" autoComplete="off" maxLength={CODE_LENGTH} placeholder={t("online.codeHint")} value={code}

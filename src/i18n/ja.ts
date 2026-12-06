@@ -264,6 +264,7 @@ export const ja: Dict = {
   "online.notMigrated": "データベースのマイグレーションが不足しています。supabase/migrations を順番に実行してください",
   "online.waiting": "{name}の操作待ち…",
   "online.left": "{name}が対戦から退出しました",
+  "online.badDeck": "{name}のデッキがデッキ構築ルールに違反しているため、対戦を終了しました",
   "online.leaveConfirm": "この対戦から退出しますか？両プレイヤーの対戦が終了します",
   "online.sendFailed": "操作を送信できませんでした。ページを再読み込みすると対戦を再開できます",
   "online.desync": "盤面のずれが発生しました。ページを再読み込みすると対戦を再開できます",

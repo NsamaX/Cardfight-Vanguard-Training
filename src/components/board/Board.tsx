@@ -95,7 +95,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   // then Log (screens without the right panel), Settings, Colors
   const decksItem = (off: boolean) => item(deckOpen ? "close" : "decks", deckOpen ? "btn.close" : "btn.decks", () => onDeckOpen(!deckOpen), false, off);
   const replaysItem = (off: boolean) => item("replays", "btn.replays", () => setShowReplays(true), false, off);
-  const reloadNeeded = !!online && (board.desync || (!!online.problem && online.problem !== "online.otherOutOfSync"));
+  const reloadNeeded = !!online && (board.desync || (!!online.problem && online.problem !== "online.otherOutOfSync" && online.problem !== "online.badDeck"));
   const menuItems: MenuItem[] = [
     ...(online ? [
       item("leave", "btn.leave", () => { if (online.abandoned || winner || confirm(t("online.leaveConfirm"))) online.onLeave(); }),

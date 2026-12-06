@@ -31,6 +31,15 @@ export function OnlineRoom({ start, library, userId, onNext, onLeave }: {
   const mountActions = useRef(start.actions).current;
   const initial = useMemo(() => (begun ? rebuild(m, mountActions) : setupBoard(m)), [begun, begun || JSON.stringify(m.decks)]);
 
+  // Each client checks only its own deck before sending it, so the opponent's is checked here: a deck that breaks the
+  // rules (sent by a changed client) ends the match
+  const theirs = m.decks[m.seat === "me" ? "bot" : "me"];
+  useEffect(() => {
+    if (m.abandoned || !validateDeck(theirs).length) return;
+    live.setProblem("online.badDeck");
+    leaveMatch(m.id).catch(() => {});
+  }, [JSON.stringify(theirs)]);
+
   useEffect(() => {
     if (!m.next) return;
     let alive = true;
@@ -47,7 +56,7 @@ export function OnlineRoom({ start, library, userId, onNext, onLeave }: {
     const error = validateDeck(d)[0];
     if (error) { alert(t(error)); return; }
     setDeckOpen(false);
-    press(() => setMatchDeck(m.id, d, library.cards));
+    press(() => setMatchDeck(m.id, d));
   }
 
   return (

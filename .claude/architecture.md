@@ -2,8 +2,11 @@
 
 ## Online Play
 
-`join_match` rolls the seed and first player in the database and stores both decks with their card data in the `matches`
-row (a guest card whose key the host uses with different data is renamed `<key>~2`). Each client runs the engine locally.
+`join_match` rolls the seed and first player in the database and stores both decks in the `matches` row; a trigger fills in
+each deck's card data from `default_cards` (clients can't send their own), and each client checks the opponent's deck
+against the deck rules and ends the match if it breaks them (a guest card whose key the host uses with different data,
+after a `sync-defaults` between create and join, is renamed `<key>~2`). Each client runs the engine locally, so either
+client can read the whole state (hands, deck order): online play is for friends, not strangers.
 Actions go into `match_actions` with a `seq`; the other client gets them through Realtime (poll every 4 s as a fallback).
 Host = engine `me`, guest = `bot`; the board shows the local side at the bottom. Rooms pair only on the same commit
 (`NEXT_PUBLIC_BUILD_ID` from `next.config.ts`), so the dev server must be restarted after a commit. Rematches:

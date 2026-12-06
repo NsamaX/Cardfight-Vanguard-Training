@@ -267,6 +267,7 @@ export const en = {
   "online.notMigrated": "The database is missing a migration. Run supabase/migrations in order",
   "online.waiting": "{name}'s move…",
   "online.left": "{name} left the match",
+  "online.badDeck": "{name}'s deck breaks the deck rules, so the match was ended",
   "online.leaveConfirm": "Leave this match? It ends for both players",
   "online.sendFailed": "Couldn't send your move. Reload the page to resume the match",
   "online.desync": "The boards went out of sync. Reload the page to resume the match",
