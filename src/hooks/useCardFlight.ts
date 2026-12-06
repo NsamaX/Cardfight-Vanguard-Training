@@ -21,7 +21,7 @@ const flights = new WeakMap<HTMLElement, HTMLElement>();
 // the cards there, and is quick: the vanguard riding on or leaving covers it, as a real card goes under the vanguard
 const slides = (el: HTMLElement, from: Spot, to: Spot) => !!el.closest(".slot") && Math.hypot(from.x - to.x, from.y - to.y) < el.offsetWidth;
 
-function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, delay = 0) {
+function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, delay = 0, landed?: () => void) {
   const w = el.offsetWidth, h = el.offsetHeight;
   const ghost = look.cloneNode(true) as HTMLElement;
   ghost.removeAttribute("data-uid");
@@ -51,6 +51,7 @@ function fly(el: HTMLElement, from: Spot, to: Spot, look: HTMLElement = el, dela
     if (flights.get(el) !== ghost) return;
     flights.delete(el);
     el.style.visibility = "";
+    landed?.();
   };
   anim.finished.then(done, done);
 }
@@ -66,6 +67,9 @@ function flip(el: HTMLElement) {
     el.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: FLIP_MS / 2, easing: "ease-out" });
   }, () => back.remove());
 }
+
+// A check card flies face down from the deck and turns face up once it is on the battle bar
+const backLook = () => Object.assign(document.createElement("span"), { className: "back" });
 
 // Remember every card's position (by uid) on every state change; cards whose position changed fly to the new place
 // Cards in hand are moved by Hand itself (using these remembered positions as the start for cards entering the hand); cards in dialogs don't count
@@ -87,7 +91,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
     faceDown.clear();
     const page = pagePixels();
     const toDeck: { el: HTMLElement; from: Spot; now: Spot; look: HTMLElement }[] = [];
-    const flying: { el: HTMLElement; from: Spot; now: Spot; look?: HTMLElement; uid: string }[] = [];
+    const flying: { el: HTMLElement; from: Spot; now: Spot; look?: HTMLElement; uid: string; turnUp?: boolean }[] = [];
     for (const el of main.querySelectorAll<HTMLElement>("[data-uid]")) {
       const uid = el.dataset.uid!;
       if (seen.has(uid) || el.closest(".veil")) continue;
@@ -99,7 +103,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
         const moving = el.closest(".hand-slot")?.getAnimations?.() ?? [];
         if (moving.length) Promise.all(moving.map((a) => a.finished)).then(() => { if (seen.get(uid) === now && el.isConnected) seen.set(uid, spotOf(pagePixels().rect(el.getBoundingClientRect()))); }, () => {});
       }
-      const down = !!el.querySelector(":scope > .back");
+      const down = !!el.querySelector(":scope > .back") || el.classList.contains("back");
       if (down) faceDown.add(uid);
       const from = prev.get(uid);
       if (!still && prevDown.has(uid) && !down && el.closest(".slot") && from && Math.abs(from.x - now.x) < 1 && Math.abs(from.y - now.y) < 1 && typeof el.animate === "function") flip(el);
@@ -107,6 +111,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
       if (Math.abs(from.x - now.x) < 1 && Math.abs(from.y - now.y) < 1) continue;
       const look = el.closest(".reveal") ? undefined : prevHand.get(uid);   // a revealed card shows its face on the way, even from a hidden hand
       if (look && el.closest(".deck")) toDeck.push({ el, from, now, look });
+      else if (prevDown.has(uid) && !down && el.closest(".bside")) flying.push({ el, from, now, look: backLook(), uid, turnUp: true });
       else flying.push({ el, from, now, look, uid });
     }
     // Each step starts once the last step in which something flew has landed (cards entering the hand fly in Hand, and count too)
@@ -120,7 +125,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
       delay.set(m.uid, start);
     });
     const delayOf = (uid: string) => delay.get(uid) ?? 0;
-    for (const f of flying) fly(f.el, f.from, f.now, f.look, delayOf(f.uid));
+    for (const f of flying) fly(f.el, f.from, f.now, f.look, delayOf(f.uid), f.turnUp ? () => flip(f.el) : undefined);
     toDeck.sort((a, b) => a.from.x - b.from.x).forEach((f, i) => fly(f.el, f.from, f.now, f.look, i * DEAL_GAP_MS));
   }, [dep]);
   return seen;

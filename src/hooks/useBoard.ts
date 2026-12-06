@@ -12,10 +12,11 @@ import { cardMatches } from "../engine/vocab/filters";
 import type { Action, CardInstance, Circle, GameState, PlayerId, QueueEntry } from "../engine/types";
 import type { RecordedAction } from "../replay/types";
 import type { CardMove } from "../engine/zones";
-import { DEAL_GAP_MS, MOVE_MS } from "./useCardFlight";
+import { DEAL_GAP_MS, FLIP_MS, MOVE_MS } from "./useCardFlight";
 import { abilitiesStarted, abilityResolving, canBoost, canIntercept, columnOf, findCard, isTarget, returningToDeck, revealSteps, revealedBy, sourcePiles, type Light, type LogEntry, type Mode, type Sel, type ShownAbility, type Zone } from "../lib/board";
 
 const BOT_DELAY_MS = 450;   // pause between bot actions so you can follow along
+const BOT_TRIGGER_MS = 1800;   // the bot's trigger stays on show (lands, turns face up, glows) before the bot gives its effect
 const REVEAL_MS = 800;      // how long revealed cards stay on show before going on
 const ABILITY_MS = 1600;    // how long an ability the other side started stays on show (at least: one still resolving stays until it's done)
 const TICK_MS = 100;
@@ -245,7 +246,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
         setS(steps[i].s);
         setReveal({ player: shown.player, cards: steps[i].cards, drive: steps[i].drive });
         revealing.current = steps[i].cards.length > 0;
-        setTimeout(() => play(i + 1), MOVE_MS + REVEAL_MS);
+        setTimeout(() => play(i + 1), MOVE_MS + REVEAL_MS + (steps[i].drive.length ? FLIP_MS : 0));
       };
       play(0);
     } else { setS(st); setFlight({ s: st, moves }); }
@@ -286,7 +287,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     const decision = s.awaiting!;
     const t = setTimeout(() => {
       bot.decide(s, decision).then((a) => { if (alive) act(a, undefined, true); }, (e) => console.error(e));
-    }, BOT_DELAY_MS);
+    }, decision.kind === "trigger-target" ? BOT_TRIGGER_MS : BOT_DELAY_MS);
     return () => { alive = false; clearTimeout(t); };
   }, [s, bot, botTurn]);
 

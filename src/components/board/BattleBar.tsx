@@ -35,13 +35,15 @@ export function BattleSide({ p, s, lightOf, onInspect, onCheck, onGuardian, driv
   drive?: CardInstance[];                 // drive check cards being shown before they go to hand (attacker only)
 }) {
   const b = battleSummary(db, s);
+  const tr = useT();
   const atk = p === s.turnPlayer;
   const cls = `bside ${atk ? "left" : "right"} ${p}`;
   if (!b) return <div className={cls} />;
-  const trigs = (during: "drive" | "damage") => (s.battle?.triggers ?? []).filter((t) => t.during === during).map((t) => (
-    <span key={t.card.uid}><CardView inst={t.card} plain noRotate dim={t.done} light={t.done ? undefined : lightOf(t.card.uid)}
-      onClick={() => (t.done ? onInspect : onCheck ?? onInspect)(t.card.uid)} /></span>
-  ));
+  const trigs = (during: "drive" | "damage") => (s.battle?.triggers ?? []).filter((t) => t.during === during).map((t) => {
+    const kind = db[t.card.key]?.trigger;
+    return <span key={t.card.uid} className={kind && !t.done ? `trig ${kind}` : undefined}>{kind && !t.done && <span className="trig-tag">{tr(`trigger.${kind}`)}</span>}<CardView inst={t.card} plain noRotate dim={t.done} light={t.done ? undefined : lightOf(t.card.uid)}
+      onClick={() => (t.done ? onInspect : onCheck ?? onInspect)(t.card.uid)} /></span>;
+  });
   const cards = atk ? [...trigs("drive"), ...drive.map((c) => <span key={c.uid}><CardView inst={c} plain noRotate /></span>)] : [
     ...b.guardians.map((g) => <span key={g.uid}><CardView inst={g} plain noRotate light={lightOf(g.uid)} onClick={() => { if (!onGuardian?.(g.uid)) onInspect(g.uid); }} /></span>),
     ...trigs("damage"),
