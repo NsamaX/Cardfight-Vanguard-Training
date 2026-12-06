@@ -362,6 +362,9 @@ label.new-card { display: flex; align-items: center; justify-content: center; }
 .choice-steps .step-now { border-color: var(--act); color: var(--act); }
 .choice-q { margin: 0; font-size: 15px; line-height: 1.45; }
 .choice-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.shown-body { display: flex; align-items: center; gap: 16px; }   /* the cards on the left, the question about them on the right */
+.shown-body .choice-q { flex: 1; min-width: 0; }
+.shown-body .choice-cards { flex: 0 1 auto; }
 .choice-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: calc(var(--card-w) + 8px); }
 .choice-card .card.can, .choice-card .card.pick { outline-offset: 2px; }
 .choice-nm { width: 100%; font: 11px "IBM Plex Mono", monospace; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -78,14 +78,16 @@ function ShownCards({ board, side, top, prompt, uids, light }: { board: BoardMod
         <span className="kind">{res!.ability.kind}</span>
         <span className="nm">{db[src.inst.key].name}</span>
       </div>}
-      <p className="choice-q">{prompt}</p>
-      <div className="choice-cards">
-        {cards.map((c) => (
-          <div key={c.uid} className="choice-card">
-            <ModalCard inst={{ ...c, faceUp: true }} light={light} onClick={() => board.setInspect(c.uid)} />
-            <span className="choice-nm">{db[c.key].name}</span>
-          </div>
-        ))}
+      <div className="shown-body">
+        <div className="choice-cards">
+          {cards.map((c) => (
+            <div key={c.uid} className="choice-card">
+              <ModalCard inst={{ ...c, faceUp: true }} light={light} onClick={() => board.setInspect(c.uid)} />
+              {!prompt.includes(db[c.key].name) && <span className="choice-nm">{db[c.key].name}</span>}
+            </div>
+          ))}
+        </div>
+        <p className="choice-q">{prompt}</p>
       </div>
     </section>
   );
