@@ -18,7 +18,7 @@ import { abilitiesStarted, abilityResolving, canBoost, canIntercept, columnOf, f
 const BOT_DELAY_MS = 450;   // pause between bot actions so you can follow along
 const BOT_TRIGGER_MS = 1800;   // the bot's trigger stays on show (lands, turns face up, glows) before the bot gives its effect
 const REVEAL_MS = 800;      // how long revealed cards stay on show before going on
-const GUARD_HOLD_MS = 900;  // guardians stay on GC this long after a battle ends before leaving for the drop zone / G zone
+const RESULT_MS = 900;      // a battle's result (HIT / GUARD) stays on show this long, guardians still on GC, before the board goes on
 const ABILITY_MS = 1600;    // how long an ability the other side started stays on show (at least: one still resolving stays until it's done)
 const TICK_MS = 100;
 const SHUFFLE_MS = 900;     // the deck's shuffle animation
@@ -70,6 +70,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   const [opened, setOpened] = useState(false);
   const [flight, setFlight] = useState<{ s: GameState; moves: CardMove[] }>();   // the cards the last action moved, in order (animated one step after another)          // a pending ability was just opened by clicking: Cancel on its first question goes back
   const [trigArmed, setTrigArmed] = useState(false);    // the trigger card was clicked; the cursor shows what it will give
+  const [popTo, setPopTo] = useState<number>();          // while cards are on show: the log entries up to here may play their effects (the battle's result waits)
   const [staged, setStaged] = useState(false);          // showing cards returning to the deck before the redraw, or revealed cards: undo/redo disabled
   const [reveal, setReveal] = useState<{ player: PlayerId; cards: CardInstance[]; drive: CardInstance[] }>();   // cards shown in the middle of the board / drive check cards on the battle bar
   const [millN, setMillN] = useState(0);                // "up to n" cards from the deck to the drop: how many pressed so far
@@ -238,6 +239,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     setFuture([]);
     setLog(log.concat(entries));
     setActions(actions.concat(done));
+    const result = entries.some((e) => e.code === "hit" || e.code === "no-hit");
     const mull = done.find((r) => r.action.type === "mulligan" && r.action.returnUids.length);
     if (mull?.action.type === "mulligan") {
       const n = mull.action.returnUids.length;
@@ -247,21 +249,24 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     } else if (shown) {
       const steps = revealSteps(s, shown, st);
       setStaged(true);
+      setPopTo(log.length);
+      const finish = () => { setS(st); setReveal(undefined); revealing.current = false; setStaged(false); };
       const play = (i: number) => {
-        if (i === steps.length) { setS(st); setReveal(undefined); revealing.current = false; setStaged(false); return; }
+        if (i === steps.length) { setPopTo(undefined); if (result) setTimeout(finish, RESULT_MS); else finish(); return; }
         setS(steps[i].s);
         setReveal({ player: shown.player, cards: steps[i].cards, drive: steps[i].drive });
         revealing.current = steps[i].cards.length > 0;
         setTimeout(() => play(i + 1), MOVE_MS + REVEAL_MS + (steps[i].drive.length ? FLIP_MS : 0));
       };
       play(0);
-    } else if (guardiansLeave(s, st)) {
-      // The battle ended without revealing cards (no drive check): its guardians stay on show a moment before leaving
+    } else if (result || guardiansLeave(s, st)) {
+      // The battle ended without revealing cards (no drive check): its result shows on the board as it was (the attacked
+      // unit still there, guardians still on GC) before the board goes on
       const hold = structuredClone(s);
       hold.awaiting = undefined;
       setS(hold);
       setStaged(true);
-      setTimeout(() => { setS(st); setFlight({ s: st, moves }); setStaged(false); }, GUARD_HOLD_MS);
+      setTimeout(() => { setS(st); setFlight({ s: st, moves }); setStaged(false); }, RESULT_MS);
     } else { setS(st); setFlight({ s: st, moves }); }
     clearUi();
   }
@@ -610,6 +615,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
 
   return {
     s, log, error, actor,
+    shownLog: popTo ?? log.length,   // log entries whose effects (battle result) may show now
     moves: flight?.s === s ? flight.moves : undefined,
     lightOf: (uid: string): Light =>
       trig && !botTurn && uid === s.battle?.checkCard?.uid ? (trigArmed ? "active" : "source")

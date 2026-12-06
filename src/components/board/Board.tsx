@@ -8,7 +8,7 @@ import type { Circle, Deck, GameState, PlayerId } from "../../engine/types";
 import { useBoard, type OnlineSeat, type QuestionButton } from "../../hooks/useBoard";
 import { MOVE_MS, useCardFlight } from "../../hooks/useCardFlight";
 import { useScreen } from "../../hooks/useFitScreen";
-import { useTriggerPops } from "../../hooks/useTriggerPops";
+import { useBattlePops } from "../../hooks/useBattlePops";
 import { useLongPress } from "../../hooks/useLongPress";
 import { offlineLibrary, type LibraryHandle } from "../../hooks/useLibrary";
 import type { MsgKey } from "../../i18n/msg";
@@ -157,7 +157,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const { s, actor, mode, selUid, picks } = board;
   const mainRef = useRef<HTMLElement>(null);
   const seen = useCardFlight(mainRef, s, board.moves);
-  useTriggerPops(mainRef, board.log);
+  useBattlePops(mainRef, board.log, board.shownLog);
   // Compact board (touch screens: no hover, no side panels): press and hold a card to see its details
   const [peek, setPeek] = useState<string>();
   // Touch screens (no hover) and screens without the right panel: press and hold a card to see its details

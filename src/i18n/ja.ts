@@ -46,6 +46,8 @@ export const ja: Dict = {
   "mark.stand": "STAND",
   "mark.draw": "DRAW",
   "mark.sentinel": "SENTINEL",
+  "fx.hit": "ヒット",
+  "fx.guard": "ガード",
   "trigger.critical": "クリティカルトリガー",
   "trigger.heal": "ヒールトリガー",
   "trigger.stand": "スタンドトリガー",

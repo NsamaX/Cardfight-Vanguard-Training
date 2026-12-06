@@ -49,6 +49,8 @@ export const en = {
   "mark.stand": "STAND",
   "mark.draw": "DRAW",
   "mark.sentinel": "SENTINEL",
+  "fx.hit": "HIT",
+  "fx.guard": "GUARD",
   "trigger.critical": "CRITICAL TRIGGER",
   "trigger.heal": "HEAL TRIGGER",
   "trigger.stand": "STAND TRIGGER",
