@@ -40,5 +40,4 @@ text: |
     - **Effect:** This card is regarded as a G unit.
   - This card is from all clans and nations.
 notes: |
-  Engine gaps: regard-as-G-unit (counts as a G unit in the G zone) and G-to-drop (from the G zone to the drop zone) don't exist yet, and the timing enter(VC, opp, ...) may not; so the card stays in the G zone as a face up card.
   Check that to-G-faceup moves a normal unit from (RC) into the G zone (it was written for G units).

@@ -1,0 +1,20 @@
+title: Rain Elemental, Pichan placed on RC during our turn may Counter Blast 1 so the opponent's unit in its column loses all abilities for the turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Rain Elemental, Pichan"]
+  damage: ["Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Commodore Blueblood", front_right: "Heat Elemental, Howam" }
+play:
+  # bot's front_right faces our front_left
+  - act: { type: call, uid: "@Rain Elemental, Pichan", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { logs: [log.loseAll], count: { me.damage: 1 } }
+  - act: { type: next-phase }
+  # Howam has no ability now: the vanguard may attack a rear-guard
+  - act: { type: attack, attacker: vc, target: front_left }

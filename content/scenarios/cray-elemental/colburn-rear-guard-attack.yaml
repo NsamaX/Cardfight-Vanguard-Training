@@ -1,0 +1,19 @@
+title: Mixed Element, Colburn called against a rear-guard's attack gets no Shield
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Doctor Rouge", "Commodore Blueblood"]
+  gZone: ["Mixed Element, Colburn"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Commodore Blueblood" }
+  hand: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Mixed Element, Colburn", discardUid: "@Doctor Rouge" }
+  - expect: { shield: { me.guardian: 15000 }, count: { me.hand: 1 }, awaits: guard }

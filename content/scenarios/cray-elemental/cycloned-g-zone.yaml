@@ -1,0 +1,13 @@
+title: Storm Element, Cycloned face up in the G zone gives our units without abilities Power+5000 during our turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood", front_right: "Light Elemental, Mekira", back_center: "Air Elemental, Bufoo" }
+  gFaceUp: ["Storm Element, Cycloned"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - expect: { power: { me.front_left: 15000, me.front_right: 13000, me.back_center: 7000, me.vc: 11000 } }

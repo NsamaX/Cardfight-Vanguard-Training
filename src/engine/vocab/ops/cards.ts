@@ -2,6 +2,8 @@
 import { msg } from "../../../i18n/msg";
 import { shuffle as shuffleCards } from "../../rng";
 import { ev } from "../../state";
+import { emit } from "../../abilities";
+import { other } from "../../rules";
 import { drawCard, moveCard } from "../../zones";
 import type { CardInstance, PlayerState } from "../../types";
 import { range } from "../counters";
@@ -17,6 +19,7 @@ function shuffleDeck(ctx: Ctx, log = true) {
   const ps = me(ctx);
   [ps.deck, ctx.s.rngState] = shuffleCards(ps.deck, ctx.s.rngState);
   if (log) say(ctx, "log.shuffle");
+  emit(ctx.db, ctx.s, { kind: "shuffle", player: ctx.owner });
 }
 
 function intoSoul(ctx: Ctx, uids: string[]) {
@@ -44,8 +47,12 @@ const zonesOf = (ctx: Ctx, spec: string) => spec.split("+").flatMap((z) => (z ==
 
 export const CARD_OPS: Record<string, OpSpec> = {
   draw: {
-    forms: ["draw(#)", "draw(≤#)"], text: "Draw cards (≤n: the player chooses up to n)",
+    forms: ["draw(#)", "draw(≤#)", "draw(#, who=all)"], text: "Draw cards (≤n: the player chooses up to n; who=all: every player draws, we first)",
     run: (ctx) => {
+      if (ctx.c.named.who === "all") {
+        for (const p of [ctx.owner, other(ctx.owner)]) for (let i = 0; i < num(ctx.c.pos[0]); i++) if (!drawCard(ctx.db, ctx.s, p, ctx.out)) return true;
+        return true;
+      }
       let n = num(ctx.c.pos[0]);
       if (ctx.c.pos[0].includes("≤")) {
         if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.drawUpTo", { n }), options: Array.from({ length: n + 1 }, (_, i) => String(n - i)) });
@@ -228,7 +235,7 @@ export const CARD_OPS: Record<string, OpSpec> = {
   },
   "to-hand": {
     causes: (c) => [c.pos[0] === "self" ? { move: { from: "drop", to: "hand" }, who: "self" } : { move: { from: "drop", to: "hand" }, who: "chosen", filter: c.named.filter }],
-    forms: ["to-hand(drop, n≤#, filter={filter})", "to-hand(self)"], text: "Return cards from the drop zone (or this card) to hand",
+    forms: ["to-hand(drop, n≤#, filter={filter})", "to-hand(drop, n=#, filter={filter})", "to-hand(self)"], text: "Return cards from the drop zone (or this card) to hand (n= choose exactly that many when there are)",
     run: (ctx) => {
       if (ctx.c.pos[0] === "self") {
         const at = sourceAt(ctx);
@@ -237,7 +244,7 @@ export const CARD_OPS: Record<string, OpSpec> = {
       }
       const ps = me(ctx), opts = matching(ctx, ps.drop);
       if (!opts.length) return true;
-      const { min, max } = range(ctx, ctx.c.pos[1], "n≤1");
+      const { min, max } = range(ctx, howMany(ctx) === "all" ? undefined : howMany(ctx), "n≤1");
       const top = Math.min(max, opts.length);
       if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.toHand", { n: max }), opts, Math.min(min, top), top);
       for (const u of ctx.r.answer.uids) { const inst = moveCard(ctx.db, ctx.s, u, "hand"); say(ctx, "log.toHand", { card: cardName(ctx, inst) }, u); }

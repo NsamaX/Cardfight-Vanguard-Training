@@ -4,7 +4,9 @@ import { FRONT, RC, RuleError, SAME_COLUMN, isG, other } from "../../rules";
 import { circleOf, ev, locate } from "../../state";
 import type { Ability, CardInstance, Circle, PlayerState, Zone } from "../../types";
 import { shuffle } from "../../rng";
-import { lockUnit, moveCard, placeMate, placeOnRC, retireUnit, returnGUnit, rideOnto, takeForCircle } from "../../zones";
+import { lockUnit, moveCard, placeMate, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, takeForCircle } from "../../zones";
+import { activeConts, placeBanned } from "../../cont";
+import { emit } from "../../abilities";
 import { amount, range } from "../counters";
 import { findSet, setOk } from "../filters";
 import { ask, askCards, checkChosen, matching, record, say, sourceAt, thatCards } from "../ctx";
@@ -39,6 +41,16 @@ function circlesFor(ctx: Ctx, to?: string): Circle[] {
     return pair ? [pair] : [];
   }
   return RC;
+}
+
+// Cards a call may take from its named zones (hand, drop, bind): no G cards, except from the bind zone (Gyze calls the Zeroth Dragons);
+// Neon Gyze's bind-stay keeps its cards in the bind zone; Gyze's only-zeroth-dragons keeps other cards off the circles
+function callSources(ctx: Ctx, src: string): CardInstance[] {
+  const ps = me(ctx);
+  const stay = activeConts(ctx.db, ctx.s, ctx.owner, "bind-stay").map((x) => x.code.named.filter ?? "");
+  const bind = ps.bind.filter((b) => !stay.some((f) => matching(ctx, [b], f).length));
+  return matching(ctx, [...(src.includes("hand") ? ps.hand : []), ...(src.includes("drop") ? ps.drop : []), ...(src.includes("bind") ? bind : [])])
+    .filter((i) => (!isG(ctx.db[i.key]) || ps.bind.includes(i)) && !placeBanned(ctx.db, ctx.s, ctx.owner, i.key));
 }
 
 // call(self→RC) works on this card in the soul (a starter), the drop zone or the bind zone
@@ -92,8 +104,7 @@ function runCall(ctx: Ctx): boolean {
   // Set rules in the filter (grade-sum≤4, different-names): offer only cards that keep the cards called so far valid.
   // A card this call put on the field and that went back (called over) is a new card: it may be called again
   const so = () => (r.done.called ?? []).map((d) => ctx.db[d.key]);
-  const pool = () => matching(ctx, [...(src.includes("hand") ? ps.hand : []), ...(src.includes("drop") ? ps.drop : [])])
-    .filter((i) => !isG(ctx.db[i.key]) && setOk([...so(), ctx.db[i.key]], ctx.c.named.filter ?? ""));
+  const pool = () => callSources(ctx, src).filter((i) => setOk([...so(), ctx.db[i.key]], ctx.c.named.filter ?? ""));
 
   if (dst === "GC") {
     // n=2 with "you may call them": all of them or none; as many as the drop zone allows when it can't give n (n≤: any number)
@@ -168,7 +179,7 @@ function restUnit(ctx: Ctx, u: CardInstance) {
 // Our other rear-guards that may still be put into hollow
 const hollowable = (ctx: Ctx) => matching(ctx, rcUnits(ctx)).filter((u) => u.uid !== ctx.r.uid && !u.hollowed);
 
-const rideOptions = (ctx: Ctx) => matching(ctx, me(ctx).drop).filter((i) => !isG(ctx.db[i.key]));
+const rideOptions = (ctx: Ctx) => matching(ctx, ctx.c.pos[0] === "deck→VC" ? me(ctx).deck : me(ctx).drop).filter((i) => !isG(ctx.db[i.key]) && !placeBanned(ctx.db, ctx.s, ctx.owner, i.key));
 
 // The call in the same ability, and its filter (what "the called units" can be)
 const callIn = (ab: Ability) => [...(ab.cost ?? []), ...ab.effect].map(parseCode).find((x) => x.name === "call");
@@ -182,11 +193,128 @@ function callCauses(c: Code): Caused[] {
   return src.split("+").map((from) => ({ move: { from: from as Zone, to }, who: "chosen" as const, filter: c.named.filter }));
 }
 
+// cant-be-chosen(self | chosen, by=opp): the opponent's effects can't choose the unit (Resist); a CONT keeps it while it holds
+const markOp = (stat: "resist", forms: string[], text: string, log: "log.resist"): OpSpec => ({
+  forms, text,
+  cont: (ctx) => { const at = sourceAt(ctx); for (const u of ctx.c.pos[0] === "self" ? (at ? [at.inst] : []) : []) u.mods.push({ stat, value: 1, source: ctx.r.label, until: "cont" }); },
+  run: (ctx) => {
+    const uids = pickUnits(ctx, { who: ctx.c.pos[0] });
+    if (uids === false) return false;
+    for (const u of uids) {
+      const inst = locate(ctx.s, u)!.inst;
+      inst.mods.push({ stat, value: 1, source: ctx.r.label, until: (ctx.c.named.until ?? "turn-end") as "turn-end" | "battle-end" });
+      say(ctx, log, { card: ctx.db[inst.key].name }, u);
+    }
+    return true;
+  },
+});
+
+const shuffleOwn = (ctx: Ctx) => {
+  const ps = me(ctx);
+  [ps.deck, ctx.s.rngState] = shuffle(ps.deck, ctx.s.rngState);
+  say(ctx, "log.shuffle");
+  emit(ctx.db, ctx.s, { kind: "shuffle", player: ctx.owner });
+};
+
+// Dogetts on any RC: the Legion cost becomes its code (drop-to-deck-top(4, filter=grade≥2))
+const legionCost = (ctx: Ctx) => (["me", "bot"] as const).flatMap((p) => activeConts(ctx.db, ctx.s, p, "legion-cost"))[0]?.code.pos[0];
+const legionReturnable = (ctx: Ctx) => { const c = legionCost(ctx); return c ? matching(ctx, me(ctx).drop, parseCode(c).named.filter ?? "") : me(ctx).drop; };
+
+const strideTargets = (ctx: Ctx) => {
+  const vc = me(ctx).circles.vc;
+  if (!vc || ctx.db[vc.key].type === "g-unit") return [];
+  return matching(ctx, me(ctx).gZone.filter((g) => g.faceUp && ctx.db[g.key].type === "g-unit"), ctx.c.pos[0]);
+};
+
+const lockedOf = (ctx: Ctx) => Object.values(me(ctx).locked ?? {}).filter((i): i is CardInstance => !!i);
+
 export const UNIT_OPS: Record<string, OpSpec> = {
+  "cant-be-chosen": markOp("resist", ["cant-be-chosen(self, by=opp)", "cant-be-chosen(chosen, by=opp, until=turn-end)"], "The unit can't be chosen by the effects of the opponent's cards (like Resist)", "log.resist"),
+  // lose-all-abilities(opp-same-column, until=turn-end): the units lose all their abilities and can't gain any (Pichan)
+  "lose-all-abilities": {
+    forms: ["lose-all-abilities(opp-same-column, until=turn-end)"], text: "The units lose all their abilities and can't gain new ones until the end of the turn",
+    run: (ctx) => {
+      const uids = pickUnits(ctx, { who: ctx.c.pos[0] });
+      if (uids === false) return false;
+      for (const u of uids) {
+        const inst = locate(ctx.s, u)!.inst;
+        inst.mods.push({ stat: "lost-all", value: 1, source: ctx.r.label, until: "turn-end" });
+        inst.grants = [];
+        say(ctx, "log.loseAll", { card: ctx.db[inst.key].name }, u);
+      }
+      return true;
+    },
+  },
+  // unlock(own, n=1): choose one of our locked cards and unlock it (it is a unit again, face up)
+  unlock: {
+    forms: ["unlock(own, n=#)"], text: "Choose our locked cards and unlock them",
+    canDo: (ctx) => lockedOf(ctx).length > 0,
+    run: (ctx) => {
+      const ps = me(ctx), opts = lockedOf(ctx);
+      if (!opts.length) return true;
+      const n = Math.min(num(ctx.c.named.n ?? "1"), opts.length);
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.unlock", { n }), opts, n, n);
+      for (const u of ctx.r.answer.uids) {
+        const [c, inst] = (Object.entries(ps.locked ?? {}) as [Circle, CardInstance][]).find(([, i]) => i?.uid === u)!;
+        delete ps.locked![c];
+        inst.faceUp = true;
+        ps.circles[c] = inst;
+        say(ctx, "log.unlock", { card: ctx.db[inst.key].name }, u);
+      }
+      return true;
+    },
+  },
+  // stride-from-G-faceup(name("…")): STRIDE a face-up card with this name from our G zone on our VC (Barigiran)
+  "stride-from-G-faceup": {
+    forms: ['stride-from-G-faceup(name("$"))'], text: "STRIDE a face-up G unit with this name from our G zone on VC",
+    causes: () => [{ stride: true, who: "chosen" }],
+    canDo: (ctx) => strideTargets(ctx).length > 0,
+    run: (ctx) => {
+      const opts = strideTargets(ctx);
+      if (!opts.length) return true;
+      if (opts.length > 1 && !ctx.r.answer?.uids) return askCards(ctx, msg("choice.strideFaceUp"), opts, 1, 1);
+      strideOnto(ctx.db, ctx.s, ctx.owner, ctx.r.answer?.uids?.[0] ?? opts[0].uid, ctx.out);
+      return true;
+    },
+  },
+  // hand-keep(both, 8): each player (we first) chooses that many hand cards and discards the rest (Mistof)
+  "hand-keep": {
+    forms: ["hand-keep(both, #)"], text: "Each player keeps that many cards of their choice in hand and discards the rest",
+    run: (ctx) => {
+      const keep = num(ctx.c.pos[1]);
+      for (const p of [ctx.owner, other(ctx.owner)]) {
+        if (ctx.r.local[`kept-${p}`]) continue;
+        const hand = ctx.s.players[p].hand;
+        if (hand.length > keep) {
+          if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.handKeep", { n: keep }), hand, keep, keep, p === ctx.owner ? undefined : { by: p });
+          for (const h of hand.filter((x) => !ctx.r.answer!.uids!.includes(x.uid))) {
+            const inst = moveCard(ctx.db, ctx.s, h.uid, "drop");
+            ev(ctx.out, "discard", p, msg("log.discard", { card: ctx.db[inst.key].name }), inst.uid);
+          }
+          ctx.r.answer = undefined;
+        }
+        ctx.r.local[`kept-${p}`] = 1;
+      }
+      return true;
+    },
+  },
+  // Bufoo's CONT: read by the rules before each damage check (game.ts, ops/damage.ts); as a step it binds this unit and the check is skipped
+  "damage-check-bind-self": {
+    forms: ["damage-check-bind-self(self)"], text: "We may bind this unit instead of a damage check (CONT, read by the rules before each damage check)",
+    cont: () => {},
+    run: (ctx) => {
+      const at = sourceAt(ctx);
+      if (at?.zone !== "circle" || ctx.s.battle?.checkReplaced) return true;   // another Bufoo already replaced this check
+      moveCard(ctx.db, ctx.s, ctx.r.uid, "bind");
+      say(ctx, "log.bindInstead", { card: ctx.db[at.inst.key].name }, ctx.r.uid);
+      if (ctx.s.battle) ctx.s.battle.checkReplaced = true;
+      return true;
+    },
+  },
   call: {
     causes: callCauses,
-    forms: ["call(drop→RC, n≤#, filter={filter})", "call(drop→RC, n≤#, to=different-rows)", "call(drop→RC, n≤#, to=different-occupied)", "call(deck→GC, n=#, rest)", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→RC, n≤#, to=different)", "call(drop→RC, n≤#, filter={filter}, to=same-column)", "call(drop→RC, n≤#, filter={filter}, to=not-self)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→RC, to=same-column)", "call(self→GC)", "call(G→GC, self)"],
-    text: "Call cards to rear-guard circles (to= empty / different / different-rows / different-occupied (circles with a unit) / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone; deck→GC = the top cards of the deck",
+    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand→RC, n≤#, filter={filter})", "call(bind→RC, n=#, filter={filter}, to=different)", "call(drop→RC, n≤#, to=different-rows)", "call(drop→RC, n≤#, to=different-occupied)", "call(deck→GC, n=#, rest)", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→RC, n≤#, to=different)", "call(drop→RC, n≤#, filter={filter}, to=same-column)", "call(drop→RC, n≤#, filter={filter}, to=not-self)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→RC, to=same-column)", "call(self→GC)", "call(G→GC, self)"],
+    text: "Call cards from hand / drop / bind to rear-guard circles (to= empty / different / different-rows / different-occupied (circles with a unit) / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone; deck→GC = the top cards of the deck",
     // Something to call: a card in the named zones that passes the filter (e.g. "that card" is still in the drop zone)
     canDo: (ctx) => {
       const [src] = ctx.c.pos[0].split("→");
@@ -194,18 +322,17 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       if (src === "deck") return me(ctx).deck.length > 0 && !!ctx.s.battle;
       if (src === "self" && ctx.c.pos[0].endsWith("GC")) return selfCallable(ctx) && !!ctx.s.battle;
       if (src === "self") return selfCallable(ctx) && circleOptions(ctx, ctx.c.named.to).length > 0;
-      const ps = me(ctx);
-      return matching(ctx, [...(src.includes("hand") ? ps.hand : []), ...(src.includes("drop") ? ps.drop : [])]).some((i) => !isG(ctx.db[i.key]));
+      return callSources(ctx, src).length > 0;
     },
     run: runCall,
   },
   // ride(self, rest): this card rides from the drop zone; ride(drop→VC, n≤1, filter={filter}, rest): ride a chosen drop zone card.
   // This isn't the ride step's normal ride (that one can still be used, unless no-normal-ride says otherwise)
   ride: {
-    causes: (c) => [c.pos[0] === "self" ? { move: { from: "drop", to: "VC" }, who: "self" } : { move: { from: "drop", to: "VC" }, who: "chosen", filter: c.named.filter }],
-    forms: ["ride(self)", "ride(self, rest)", "ride(self, stand)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)", "ride(drop→VC, n≤1, filter={filter}, stand)"],
-    text: "Ride this card, or a chosen card, from the drop zone (rest = as [Rest], stand = as [Stand], neither = as the old vanguard was; the old vanguard goes to the soul)",
-    canDo: (ctx) => (ctx.c.pos[0] === "self" ? sourceAt(ctx)?.zone === "drop" : rideOptions(ctx).length > 0),
+    causes: (c) => [c.pos[0] === "self" ? { move: { from: "drop", to: "VC" }, who: "self" } : { move: { from: c.pos[0] === "deck→VC" ? "deck" : "drop", to: "VC" }, who: "chosen", filter: c.named.filter }],
+    forms: ["ride(self)", "ride(self, rest)", "ride(self, stand)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)", "ride(drop→VC, n≤1, filter={filter}, stand)", "ride(deck→VC, n≤1, filter={filter}, stand)"],
+    text: "Ride this card, or a chosen card, from the drop zone or the deck (deck→VC: search it, then shuffle; rest = as [Rest], stand = as [Stand], neither = as the old vanguard was; the old vanguard goes to the soul)",
+    canDo: (ctx) => (ctx.c.pos[0] === "self" ? sourceAt(ctx)?.zone === "drop" : ctx.c.pos[0] === "deck→VC" || rideOptions(ctx).length > 0),
     run: (ctx) => {
       const rest = ctx.c.pos.includes("rest") ? true : ctx.c.pos.includes("stand") ? false : undefined;
       let uid: string | undefined;
@@ -213,12 +340,14 @@ export const UNIT_OPS: Record<string, OpSpec> = {
         if (sourceAt(ctx)?.zone !== "drop") return true;
         uid = ctx.r.uid;
       } else {
+        const fromDeck = ctx.c.pos[0] === "deck→VC";
         const opts = rideOptions(ctx);
-        if (!opts.length) return true;
         const { min } = range(ctx, ctx.c.pos[1] ?? "n≤1", "n≤1");
-        if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.ridePick"), opts, Math.min(min, 1), 1);
-        uid = ctx.r.answer.uids[0];
-        if (!uid) return true;
+        if (opts.length && !ctx.r.answer?.uids) return askCards(ctx, msg("choice.ridePick"), opts, Math.min(min, 1), 1);
+        uid = ctx.r.answer?.uids?.[0];
+        if (uid) record(ctx, "rode", [rideOnto(ctx.db, ctx.s, ctx.owner, uid, ctx.out, rest)]);
+        if (fromDeck) shuffleOwn(ctx);
+        return true;
       }
       record(ctx, "rode", [rideOnto(ctx.db, ctx.s, ctx.owner, uid, ctx.out, rest)]);
       return true;
@@ -231,13 +360,13 @@ export const UNIT_OPS: Record<string, OpSpec> = {
     forms: ['legion(#, name("$"))'], text: "Legion with the named card (ACT of the vanguard; once per turn, the opponent's vanguard grade 3 or greater, return 4 drop zone cards to the deck)",
     canDo: (ctx) => {
       const ps = me(ctx), opp = ctx.s.players[other(ctx.owner)].circles.vc;
-      return ps.circles.vc?.uid === ctx.r.uid && !ps.mate && ps.legionTurn !== ctx.s.turn && ps.drop.length >= 4 && !!opp && ctx.db[opp.key].grade >= 3;
+      return ps.circles.vc?.uid === ctx.r.uid && !ps.mate && ps.legionTurn !== ctx.s.turn && legionReturnable(ctx).length >= 4 && !!opp && ctx.db[opp.key].grade >= 3;
     },
     run: (ctx) => {
       const ps = me(ctx), r = ctx.r;
       if (!r.local.returned) {
-        if (!r.answer?.uids) return askCards(ctx, msg("choice.legionReturn"), ps.drop, 4, 4);
-        for (const u of r.answer.uids) moveCard(ctx.db, ctx.s, u, "deck");
+        if (!r.answer?.uids) return askCards(ctx, msg("choice.legionReturn"), legionReturnable(ctx), 4, 4);
+        for (const u of r.answer.uids) moveCard(ctx.db, ctx.s, u, "deck", { top: !!legionCost(ctx) });
         r.local.returned = 1;
         r.answer = undefined;
       }
@@ -246,8 +375,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       if (opts.length && !r.answer?.uids) return askCards(ctx, msg("choice.legionMate", { card: mateName }), opts, 1, 1);
       if (opts.length) placeMate(ctx.db, ctx.s, ctx.owner, r.answer!.uids![0], ctx.out);
       else say(ctx, "log.legionNoMate", { card: mateName });
-      [ps.deck, ctx.s.rngState] = shuffle(ps.deck, ctx.s.rngState);
-      say(ctx, "log.shuffle");
+      shuffleOwn(ctx);
       return true;
     },
   },
@@ -257,10 +385,11 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   },
   "to-G-faceup": {
     causes: () => [{ move: { from: "VC", to: "G" }, who: "self" }],
-    forms: ["to-G-faceup(self)"], text: "Put this G unit into the G zone face up (its heart is the vanguard again)",
+    forms: ["to-G-faceup(self)"], text: "Put this unit into the G zone face up (a G unit on VC: its heart is the vanguard again; a rear-guard: it leaves the field, e.g. Twitterun)",
     run: (ctx) => {
       const at = sourceAt(ctx);
       if (at?.zone === "circle" && at.circle === "vc") returnGUnit(ctx.db, ctx.s, ctx.owner, ctx.out);
+      else if (at?.zone === "circle") { moveCard(ctx.db, ctx.s, ctx.r.uid, "G"); say(ctx, "log.toGFaceUp", { card: ctx.db[at.inst.key].name }, ctx.r.uid); }
       return true;
     },
   },
@@ -337,7 +466,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   stand: {
     forms: ["stand({target})", "stand(own, filter={filter})", "stand(own, filter={filter}, at=battle-end)"], text: "Stand units",
     run: (ctx) => {
-      const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter });
+      const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter, prompt: (n) => msg("choice.stand", { n }) });
       if (uids === false) return false;
       const units = uids.map((u) => locate(ctx.s, u)!.inst);
       for (const u of units) {
@@ -429,11 +558,18 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   // no-hit(own-attacked, filter={filter}): "choose one of your units … that is being attacked"
   // no-hit(own-unit, filter={filter}): "choose one of your units with …": any of them may be chosen; it only matters if it is the attacked one
   "no-hit": {
-    forms: ["no-hit(own-attacked, until=battle-end)", "no-hit(own-attacked, filter={filter}, until=battle-end)", "no-hit(own-VC-attacked, until=battle-end)", "no-hit(own-unit, filter={filter}, until=battle-end)"],
-    text: "The chosen unit can't be hit this battle (only the attacked one makes a difference)",
+    forms: ["no-hit(own-attacked, until=battle-end)", "no-hit(own-attacked, filter={filter}, until=battle-end)", "no-hit(own-VC-attacked, until=battle-end)", "no-hit(own-unit, filter={filter}, until=battle-end)", "no-hit(own-rear-guard, until=turn-end)"],
+    text: "The chosen unit can't be hit this battle (only the attacked one makes a difference); until=turn-end: for the rest of the turn (remembered as chosen)",
     run: (ctx) => {
-      const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter, prompt: () => msg("choice.noHit") });
+      const turn = ctx.c.named.until === "turn-end";
+      const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter, prompt: () => msg(turn ? "choice.noHitTurn" : "choice.noHit") });
       if (uids === false) return false;
+      if (turn) {
+        const units = uids.map((u) => locate(ctx.s, u)!.inst);
+        for (const u of units) { u.mods.push({ stat: "no-hit", value: 1, source: ctx.r.label, until: "turn-end" }); say(ctx, "log.noHitTurn", { card: ctx.db[u.key].name }, u.uid); }
+        record(ctx, "chosen", units);
+        return true;
+      }
       const b = ctx.s.battle, attacked = b && ctx.s.players[ctx.owner].circles[b.target];
       if (b && attacked && uids.includes(attacked.uid)) { b.noHit = true; say(ctx, "log.noHitEffect"); }
       return true;

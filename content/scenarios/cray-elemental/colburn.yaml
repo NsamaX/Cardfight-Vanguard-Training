@@ -1,0 +1,20 @@
+title: Mixed Element, Colburn called against a vanguard's attack may discard a card for Shield+5000 for every two cards in the opponent's hand
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Doctor Rouge", "Commodore Blueblood"]
+  gZone: ["Mixed Element, Colburn"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Mixed Element, Colburn", discardUid: "@Doctor Rouge" }
+  - act: { type: order-queue, index: 0 }
+  # five cards: two pairs
+  - expect: { shield: { me.guardian: 25000 }, count: { me.hand: 0 } }

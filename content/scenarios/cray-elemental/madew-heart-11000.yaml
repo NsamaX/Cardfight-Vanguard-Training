@@ -1,0 +1,16 @@
+title: Rain Element, Madew strode on a heart with Power 11000 returns nothing
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Lord of the Seven Seas, Nightmist"]
+  drop: ["Thunder Elemental, Barigiran"]
+  gZone: ["Rain Element, Madew"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Rain Element, Madew", discardUids: ["@Lord of the Seven Seas, Nightmist"] }
+  - expect: { count: { me.hand: 0, me.drop: 2 }, awaits: next-phase }

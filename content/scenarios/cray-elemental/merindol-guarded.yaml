@@ -1,0 +1,22 @@
+title: Heat Element, Merindol's granted ability does nothing when the attack doesn't hit
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Granblue Nightrose
+  vc: "Heat Element, Merindol"
+  heart: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood" }
+  gZone: ["Heat Elemental, Magum"]
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Doctor Rouge", "Doctor Rouge"]
+play:
+  - act: { type: activate, cardUid: "@Heat Element, Merindol", abilityIndex: 1 }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Doctor Rouge", "@Doctor Rouge#2"] }
+  - act: { type: end-guard }
+  - expect: { power: { me.front_left: 10000 }, count: { bot.damage: 0 } }

@@ -1,0 +1,23 @@
+title: With Neon Gyze in the G zone, a damage check trigger's Power is replaced by binding a Zeroth Dragon from the G zone; its other effect still applies
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  gZone: ["Zeroth Dragon of Zenith Peak, Ultima", "Miracle Element, Atmos"]
+  gFaceUp: ["Neon Gyze"]
+  deckTop: ["Assault Command, Carignan"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: trigger-target, powerTo: vc, extraTo: vc }
+  - expect: { offers: ["Zeroth Dragon of Zenith Peak, Ultima"], notOffers: ["Miracle Element, Atmos"] }
+  - act: { type: select-target, uids: ["@Zeroth Dragon of Zenith Peak, Ultima"] }
+  # no Power+10000; Critical+1 still applies
+  - expect: { has: { me.bind: ["Zeroth Dragon of Zenith Peak, Ultima"] }, power: { me.vc: 11000 }, critical: { me.vc: 2 } }

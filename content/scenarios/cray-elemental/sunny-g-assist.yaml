@@ -1,0 +1,20 @@
+title: Light Elemental, Sunny removed from the hand for G assist makes every player draw a card
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Light Elemental, Mekira"
+  hand: ["Light Elemental, Sunny", "Dandy Guy, Romario"]
+  deckTop: ["Parting Shade", "Commodore Blueblood", "Dandy Guy, Romario", "Dandy Guy, Romario", "Dandy Guy, Romario", "Dandy Guy, Romario", "Undead Knight of the Corrupting Sword"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Crusher Francesca"]
+play:
+  - act: { type: next-phase }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: ["@Light Elemental, Sunny", "@Dandy Guy, Romario"] }
+  - expect: { count: { me.hand: 3, bot.hand: 1 }, has: { me.hand: ["Parting Shade", "Commodore Blueblood"], bot.hand: ["Crusher Francesca"] } }

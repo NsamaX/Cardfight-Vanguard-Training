@@ -1,0 +1,15 @@
+title: Air Element, Sebreeze can't stride from the G zone against a grade 3 vanguard
+seed: 1
+turn: 4
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Commodore Blueblood"]
+  damage: ["Commodore Blueblood", "Commodore Blueblood"]
+  gZone: ["Air Element, Sebreeze"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Air Element, Sebreeze", abilityIndex: 1 }
+    refused: any

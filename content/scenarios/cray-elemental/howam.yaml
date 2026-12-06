@@ -1,0 +1,25 @@
+title: With Heat Elemental, Howam on the opponent's RC, our vanguard must attack the vanguard, and the battle phase can't end before it has
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood" }
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Heat Elemental, Howam" }
+  deckTop: ["Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: front_left }
+    refused: err.mustAttackVC
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: next-phase }
+    refused: err.mustAttackVC
+  - expect: { awaits: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: next-phase }

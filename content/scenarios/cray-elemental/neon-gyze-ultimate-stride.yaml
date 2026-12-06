@@ -1,0 +1,31 @@
+title: Neon Gyze with three face-up G zone cards ultimate strides by discarding a card with the vanguard's name; every other card on our field, soul and G zone is removed, Gyze takes the vanguard circle and calls the Zeroth Dragons from the bind zone
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood" }
+  soul: ["Light Elemental, Mekira"]
+  hand: ["Thunder Elemental, Barigiran", "Commodore Blueblood"]
+  bind: ["Zeroth Dragon of Zenith Peak, Ultima", "Zeroth Dragon of Distant Sea, Megiddo"]
+  gZone: ["Snow Element, Blizza"]
+  gFaceUp: ["Neon Gyze", "Miracle Element, Atmos", "Heat Elemental, Magum", "Air Element, Sebreeze"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Neon Gyze", discardUids: ["@Commodore Blueblood"] }
+    refused: any
+  - act: { type: stride, gUid: "@Neon Gyze", discardUids: ["@Thunder Elemental, Barigiran#2"] }
+  - expect: { units: { me.vc: "Dragon Deity of Destruction, Gyze", me.front_left: null }, count: { me.soul: 0, me.gZone: 0 }, power: { me.vc: 30000 } }
+  - act: { type: select-target, uids: ["@Zeroth Dragon of Zenith Peak, Ultima"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  # the last one is picked without asking; to a different RC each
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_left: "Zeroth Dragon of Zenith Peak, Ultima", me.front_right: "Zeroth Dragon of Distant Sea, Megiddo" }, count: { me.bind: 0 } }
+  # only Zeroth Dragons can be placed on our circles
+  - act: { type: call, uid: "@Commodore Blueblood", to: back_left }
+    refused: err.onlyZerothDragons

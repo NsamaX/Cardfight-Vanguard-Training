@@ -26,4 +26,4 @@ text: |
 
   - This card is from all clans and nations.
 notes: |
-  Engine gap: lb-change (a vanguard's Limit Break 5 ability becomes Limit Break 4 while this unit is on the field) doesn't exist yet, so the ACT does nothing.
+  No card in the library has an LB5 ability, so the ACT is tested with a test vanguard in src/engine/crayElemental.test.ts.

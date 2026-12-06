@@ -1,0 +1,39 @@
+title: Light Elemental, Honoly removed from the game gives us, until the end of the opponent's next turn, "the opponent's rear-guard attacking a vanguard in the fifth battle or later must Counter Blast 1"
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { back_left: "Light Elemental, Honoly" }
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Storm Element, Cycloned"
+  heart: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood", front_right: "Commodore Blueblood" }
+  damageDown: ["Commodore Blueblood"]
+  deckTop: ["Parting Shade", "Light Elemental, Mekira", "Light Elemental, Mekira", "Parting Shade"]
+play:
+  - act: { type: activate, cardUid: "@Light Elemental, Honoly", abilityIndex: 1 }
+  - expect: { units: { me.back_left: null }, logs: [log.playerEffect] }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  # the opponent's turn
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood#2"] }
+  # the third drive check (Parting Shade) stands one more
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 4 } }
+  - act: { type: attack, attacker: front_right, target: vc }
+    refused: any

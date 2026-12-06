@@ -1,0 +1,32 @@
+title: With Light Elemental, Honoly on RC, a rear-guard can't attack a vanguard in the fifth battle without a Counter Blast 1 to pay
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Storm Element, Cycloned"
+  heart: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood", front_right: "Commodore Blueblood" }
+  damageDown: ["Commodore Blueblood"]
+  deckTop: ["Light Elemental, Mekira", "Light Elemental, Mekira"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Light Elemental, Honoly" }
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  # the two drive checks stand both rear-guards
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood#2"] }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 1, bot.damage: 4 } }
+  - act: { type: attack, attacker: front_right, target: vc }
+    refused: any
+  - expect: { awaits: next-phase }

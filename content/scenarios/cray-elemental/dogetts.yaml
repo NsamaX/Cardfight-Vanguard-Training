@@ -1,0 +1,17 @@
+title: With Earth Elemental, Dogetts on RC, Legion costs four grade 2 or greater cards from the drop zone put on top of the deck
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Dead Sea, Negrobolt"
+  rc: { front_left: "Earth Elemental, Dogetts" }
+  drop: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Undead Knight of the Corrupting Sword", "Lord of the Seven Seas, Nightmist", "Dandy Guy, Romario", "Parting Shade"]
+  deckTop: ["Dragon Undead, Ghoul Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Witch Doctor of the Dead Sea, Negrobolt", abilityIndex: 0 }
+  - expect: { offers: ["Commodore Blueblood", "Undead Knight of the Corrupting Sword", "Lord of the Seven Seas, Nightmist"], notOffers: ["Dandy Guy, Romario", "Parting Shade"] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood", "@Commodore Blueblood#2", "@Undead Knight of the Corrupting Sword", "@Lord of the Seven Seas, Nightmist"] }
+  - expect: { units: { me.front_left: "Earth Elemental, Dogetts" }, count: { me.drop: 3 }, has: { me.drop: ["Commodore Blueblood", "Dandy Guy, Romario", "Parting Shade"] }, logs: [log.legion] }

@@ -1,0 +1,19 @@
+title: Metal Element, Scryew called as a G guardian with a face-up G zone card may discard a card for Shield+10000
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Doctor Rouge", "Commodore Blueblood"]
+  gZone: ["Metal Element, Scryew"]
+  gFaceUp: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Metal Element, Scryew", discardUid: "@Doctor Rouge" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { shield: { me.guardian: 25000 }, count: { me.hand: 0 } }

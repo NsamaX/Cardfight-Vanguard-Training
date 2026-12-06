@@ -3,7 +3,7 @@
 import { costWords } from "./vocab/costWords";
 import { msg, type Msg } from "../i18n/msg";
 import { parseCode } from "./code";
-import { RC, other, type CardDB } from "./rules";
+import { RC, lostAll, other, type CardDB } from "./rules";
 import { ev, locate, playerMsg, win, type Out } from "./state";
 import type { Ability, CardInstance, Circle, GameState, PlayerId, QueueEntry, Resolving, TriggerEvent } from "./types";
 import { OPS, canDoCode, canPayCode, delayOf, isPassive, runCode, withoutDelay } from "./vocab";
@@ -45,7 +45,7 @@ export function abilityZoneOk(zone: string | undefined, where: string): boolean 
 }
 
 export const worksFromDrop = (ab: Ability) => !!ab.zone?.split("/").includes("drop");
-const autoFrom = (db: CardDB, inst: CardInstance, zone: "drop" | "bind") => db[inst.key].abilities.some((a) => a.kind === "AUTO" && !!a.zone?.split("/").includes(zone));
+const autoFrom = (db: CardDB, inst: CardInstance, zone: "drop" | "bind" | "G zone") => db[inst.key].abilities.some((a) => a.kind === "AUTO" && !!a.zone?.split("/").includes(zone));
 
 export function condOk(db: CardDB, s: GameState, owner: PlayerId, inst: CardInstance, key: string, ab: Ability, phase: "trigger" | "resolve"): boolean {
   return condsHold({ db, s, owner, source: inst, key }, ab.cond, phase);
@@ -76,6 +76,7 @@ function collectTriggers(db: CardDB, s: GameState) {
       const selfUid = "uid" in e && e.player === p ? e.uid : undefined;
       // Drop zone and bind zone cards with an AUTO that works from there (e.g. "at the beginning of your ride phase"); the card the event is about is added below
       for (const zone of ["drop", "bind"] as const) for (const d of ps[zone]) if (d.uid !== selfUid && autoFrom(db, d, zone)) cands.push({ inst: d, where: zone, grants: [] });
+      for (const g of ps.gZone) if (g.uid !== selfUid && autoFrom(db, g, "G zone")) cands.push({ inst: g, where: "gZone", grants: [] });
       const known = selfUid ? cands.find((c) => c.inst.uid === selfUid) : undefined;
       if (selfUid) {
         const at = locate(s, selfUid);
@@ -84,6 +85,7 @@ function collectTriggers(db: CardDB, s: GameState) {
         else if (at) cands.push({ inst: at.inst, where: at.zone, grants: captured });
       }
       for (const { inst, where, grants } of cands) {
+        if (lostAll(inst)) continue;   // lose-all-abilities: no ability triggers
         for (const [key, ab] of abilitiesOf(db, inst, grants)) {
           if (!triggers(db, ab, e, inst.uid, p)) continue;
           if (inst.usedThisTurn.includes(`lost:${key}`)) continue;   // lose-ability: this ability is gone until the end of the turn
@@ -200,7 +202,7 @@ export function blocked(db: CardDB, s: GameState, entry: QueueEntry): Msg | unde
   if (at && entry.gen !== undefined && (at.inst.gen ?? 0) !== entry.gen) return msg("reason.moved");
   if (!at || ((!self || at.zone === "circle") && !abilityZoneOk(entry.ability.zone, where)) || !condOk(db, s, entry.owner, at.inst, entry.key, entry.ability, "resolve")) return msg("reason.condUnmet");
   const ctx = stepCtx(db, s, toResolving(entry, false), []);
-  if (!(entry.ability.cost ?? []).every((code) => canPayCode(ctx, code))) return msg("reason.cannotPay");
+  if (!costZero(at.inst, entry.key) && !(entry.ability.cost ?? []).every((code) => canPayCode(ctx, code))) return msg("reason.cannotPay");
   // A "you may" with no cost whose first step has nothing to work on (e.g. no card to choose): nothing to decide
   const first = entry.ability.effect[0];
   if (entry.optional && !entry.ability.cost?.length && first && !canDoCode(ctx, first)) return msg("reason.nothingToDo");
@@ -223,9 +225,18 @@ export function startResolving(db: CardDB, s: GameState, entry: QueueEntry, out:
 
 const eventUid = (e?: QueueEntry["event"]) => (e && "uid" in e ? e.uid : undefined);
 
+// Hyakko's cost-zero on this ability of the vanguard (its next cost is 0)
+const costZero = (inst: CardInstance, key: string) => inst.mods.find((m) => m.stat === "cost-zero" && m.ref === `${inst.uid}:${key}`);
+
+// The ability is used: a cost made 0 (cost-zero) is paid by declaring it, and that change ends.
 // Once a 1/turn ability is used, the same ability's other triggers waiting in the queue can't resolve this turn: drop them
 // (their cards were already offered as "that card")
 function markUsed(s: GameState, r: Resolving) {
+  const inst = locate(s, r.uid)?.inst, zero = inst && costZero(inst, r.key);
+  if (zero && r.ability.cost?.length) {
+    inst!.mods = inst!.mods.filter((m) => m !== zero);
+    r.ops = r.ability.effect.filter((o) => !isPassive(o));
+  }
   if (!r.ability.cond?.includes("1/turn")) return;
   locate(s, r.uid)?.inst.usedThisTurn.push(r.key);
   s.queue = s.queue.filter((e) => !(e.owner === r.owner && e.uid === r.uid && e.key === r.key));

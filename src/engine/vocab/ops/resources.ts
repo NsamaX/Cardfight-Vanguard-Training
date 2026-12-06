@@ -2,12 +2,14 @@
 import { msg } from "../../../i18n/msg";
 import { intoUnitSoul, moveCard } from "../../zones";
 import type { PlayerState } from "../../types";
+import { amount } from "../counters";
 import { askCards, matching, record, say, sourceAt } from "../ctx";
 import type { Ctx, OpSpec } from "../types";
 
 export const num = (t?: string) => parseInt((t ?? "1").replace(/[^\d]/g, ""), 10) || 0;
 const me = (ctx: Ctx): PlayerState => ctx.s.players[ctx.owner];
 // This ability's card as a rear-guard (RC soul codes only work there)
+const rearGuards = (ctx: Ctx) => (["front_left", "front_right", "back_left", "back_center", "back_right"] as const).map((c) => me(ctx).circles[c]).filter((i): i is NonNullable<typeof i> => !!i);
 const rearGuard = (ctx: Ctx) => { const at = sourceAt(ctx); return at?.zone === "circle" && at.circle !== "vc" ? at.inst : undefined; };
 
 function flipDamage(ps: PlayerState, n: number, toFaceUp: boolean) {
@@ -35,7 +37,8 @@ export const RESOURCE_OPS: Record<string, OpSpec> = {
   CC: {
     forms: ["CC(#)"], text: "Counter Charge: turn face-down damage face up (the player picks which when there are more)",
     run: (ctx) => {
-      const down = me(ctx).damage.filter((d) => !d.faceUp), n = Math.min(num(ctx.c.pos[0]), down.length);
+      const down = me(ctx).damage.filter((d) => !d.faceUp), n = Math.min(amount(ctx, ctx.c.pos[0]), down.length);
+      if (!n) return true;
       if (down.length > n && !ctx.r.answer?.uids) return askCards(ctx, msg("choice.cc", { n }), down, n, n);
       const picked = down.length > n ? down.filter((d) => ctx.r.answer!.uids!.includes(d.uid)) : down;
       for (const d of picked) d.faceUp = true;
@@ -111,6 +114,66 @@ export const RESOURCE_OPS: Record<string, OpSpec> = {
       say(ctx, "log.flipG", { card: ctx.db[g.key].name }, g.uid);
       return true;
     },
+  },
+  // flip-G-up-effect(≤1, filter=…): an effect, not a cost: turn up to n matching face-down G zone cards face up
+  "flip-G-up-effect": {
+    forms: ["flip-G-up-effect(≤#, filter={filter})"], text: "Turn up to n matching face-down cards in our G zone face up (an effect)",
+    canDo: (ctx) => matching(ctx, me(ctx).gZone.filter((g) => !g.faceUp)).length > 0,
+    run: (ctx) => {
+      const ps = me(ctx), opts = matching(ctx, ps.gZone.filter((g) => !g.faceUp));
+      const n = Math.min(num(ctx.c.pos[0]), opts.length);
+      if (!n) return true;
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.flipGUpTo", { n }), opts, 0, n);
+      for (const u of ctx.r.answer.uids) {
+        const g = ps.gZone.splice(ps.gZone.findIndex((x) => x.uid === u), 1)[0];
+        g.faceUp = true;
+        ps.gZone.push(g);
+        say(ctx, "log.flipG", { card: ctx.db[g.key].name }, g.uid);
+      }
+      return true;
+    },
+  },
+  // bind-G(n≤1, filter=…): choose up to n matching cards from our G zone and bind them face up (Neon Gyze's trigger effect)
+  "bind-G": {
+    forms: ["bind-G(n≤#, filter={filter})"], text: "Bind up to n matching cards from our G zone face up",
+    run: (ctx) => {
+      const opts = matching(ctx, me(ctx).gZone), n = Math.min(num(ctx.c.pos[0]), opts.length);
+      if (!n) return true;
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.bindFromG"), opts, 0, n);
+      for (const u of ctx.r.answer.uids) { const inst = moveCard(ctx.db, ctx.s, u, "bind"); say(ctx, "log.bind", { card: ctx.db[inst.key].name }, u); }
+      return true;
+    },
+  },
+  // bind-own(2, filter=…): a cost, choose that many of our rear-guards and bind them face up
+  "bind-own": {
+    causes: (c) => [{ move: { from: "RC", to: "bind" }, who: "chosen", filter: c.named.filter }],
+    forms: ["bind-own(#, filter={filter})"], text: "Bind chosen rear-guards of ours face up (a cost)",
+    canPay: (ctx) => matching(ctx, rearGuards(ctx)).length >= num(ctx.c.pos[0]),
+    run: (ctx) => {
+      const n = num(ctx.c.pos[0]);
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.bindOwn", { n }), matching(ctx, rearGuards(ctx)), n, n);
+      for (const u of ctx.r.answer.uids) { const inst = moveCard(ctx.db, ctx.s, u, "bind"); say(ctx, "log.bind", { card: ctx.db[inst.key].name }, u); }
+      return true;
+    },
+  },
+  // G-to-drop(self): this card goes from the G zone to the drop zone (Twitterun)
+  "G-to-drop": {
+    causes: () => [{ move: { from: "G", to: "drop" }, who: "self" }],
+    forms: ["G-to-drop(self)"], text: "Put this card from the G zone into the drop zone",
+    run: (ctx) => { const at = sourceAt(ctx); if (at?.zone === "gZone") { moveCard(ctx.db, ctx.s, ctx.r.uid, "drop"); say(ctx, "log.searchDrop", { card: ctx.db[at.inst.key].name }, ctx.r.uid); } return true; },
+  },
+  // to-G(self): this card (e.g. in the soul, rode upon) goes into the G zone face up (Neon Gyze)
+  "to-G": {
+    causes: () => [{ move: { from: "soul", to: "G" }, who: "self" }],
+    forms: ["to-G(self)"], text: "Put this card into our G zone face up",
+    run: (ctx) => { const at = sourceAt(ctx); if (at && at.zone !== "gZone") { moveCard(ctx.db, ctx.s, ctx.r.uid, "G"); say(ctx, "log.toGFaceUp", { card: ctx.db[at.inst.key].name }, ctx.r.uid); } return true; },
+  },
+  // remove-self: a cost, this unit is removed from the game (Honoly)
+  "remove-self": {
+    causes: () => [{ move: { from: "RC", to: "removed" }, who: "self" }],
+    forms: ["remove-self"], text: "Remove this unit from the game (a cost)",
+    canPay: (ctx) => !!rearGuard(ctx),
+    run: (ctx) => { const u = rearGuard(ctx); if (u) { moveCard(ctx.db, ctx.s, u.uid, "removed"); say(ctx, "log.removed", { card: ctx.db[u.key].name }, u.uid); } return true; },
   },
   bind: {
     forms: ["bind(self)", "bind(self + 1 heal-trigger from drop)"], text: "Bind cards face up (this card, and another Heal trigger from the drop zone)",

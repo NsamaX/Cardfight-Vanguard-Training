@@ -42,7 +42,7 @@ export function labelOf(card: Card, idx: number): string {
   return same.length > 1 ? `${card.name} [${ab.kind} ${same.indexOf(ab) + 1}]` : `${card.name} [${ab.kind}]`;
 }
 
-export const RUNTIME_TERMS = /^(battle-phase|own-turn|self-boosted|souled-name|rode|called-has-hollow|attack-count|self-hollowed)|^(souled|called|returned|charged|stood|milled|soul-charged|hollow-milled|called-power|self-power|dropped)/;
+export const RUNTIME_TERMS = /^(battle-phase|own-turn|opp-vc-attacking|self-boosted|souled-name|rode|called-has-hollow|attack-count|self-hollowed)|^(souled|called|returned|charged|stood|milled|soul-charged|hollow-milled|called-power|self-power|dropped)/;
 
 export function build(db: CardDB, card: Card, idx: number, v: Variant): Built {
   const ab = card.abilities[idx];
@@ -61,6 +61,8 @@ export function build(db: CardDB, card: Card, idx: number, v: Variant): Built {
   seedFilters(b, card, ab);
 
   seedCosts(b, ab, c, own);
+  const lbNeed = seedVanguardAbility(b, ab);
+  if (lbNeed) return { skip: lbNeed };
   for (const term of (ab.cond ?? []).flatMap(condTerms)) {
     const r = setTerm(b, card, c, term, true, own, idx);
     if (r) return { skip: r };
@@ -149,7 +151,8 @@ function place(b: Builder, card: Card, ab: Ability, t: Code, f: Fillers): CardIn
   else if (t.name === "attack-hit" && t.pos[0] === "boosted") where = "back_left";
   else if (self && t.name === "battle-end" && t.named.did === "boost-RC") where = "back_left";
   else if (self && (t.name === "ridden-upon" || t.name === "drive-check" || t.name === "legion")) where = "vc";
-  else if (zone === "VC" || (zone === "" && isGUnit)) where = "vc";
+  else if (self && t.name === "removed-for-g-assist") where = "hand";
+  else if (zone === "VC" || zone === "VC/G zone" || (zone === "" && isGUnit)) where = "vc";
   else if (zone.startsWith("RC") || zone.includes("/RC") || zone === "") where = "front_left";
   else if (zone === "drop" || zone === "bind" || zone === "hand") where = zone;
   else if (zone === "GC") where = "hand";
@@ -165,8 +168,8 @@ function place(b: Builder, card: Card, ab: Ability, t: Code, f: Fillers): CardIn
     return b.put(OWNER, "vc", card.key);
   }
   if (where === "gZone") {
-    if (!isGUnit && card.type !== "g-guardian") return "a G zone ability on a card that isn't a G card";
-    return b.add(OWNER, "gZone", card.key, 1, false)[0];
+    // A card that isn't a G card is in the G zone face up (Twitterun, Neon Gyze)
+    return b.add(OWNER, "gZone", card.key, 1, !isGUnit && card.type !== "g-guardian")[0];
   }
   if (isGUnit) return `a G unit can't start in ${where}`;
   if (["front_left", "back_left", "back_center", "front_right", "back_right"].includes(where)) {
@@ -225,7 +228,17 @@ function seedFilters(b: Builder, card: Card, ab: Ability) {
 
 // Enough of each resource the costs take: soul for SB(n), face-up damage for CB(n), hand cards for discard(n),
 // and rear-guards matching the filter of costs that move our own rear-guards
-const RC_COSTS = new Set(["retire-own", "rc-to-soul", "rc-to-deck-bottom", "rest-own", "lock-own"]);
+const RC_COSTS = new Set(["retire-own", "rc-to-soul", "rc-to-deck-bottom", "rest-own", "lock-own", "bind-own"]);
+// lb-change (Doxic) works on one of our vanguard's Limit Break abilities: the vanguard is a real card that has one
+function seedVanguardAbility(b: Builder, ab: Ability): string | undefined {
+  const lb = ab.effect.map(parseCode).find((k) => k.name === "lb-change");
+  if (!lb) return;
+  const want = `LB(${lb.named.from})`;
+  const card = Object.values(b.db).find((x) => !isFiller(x.key) && x.type !== "g-unit" && x.abilities.some((a) => (a.cond ?? []).some((cd) => condTerms(cd).includes(want))));
+  if (!card) return `no card in the library has a ${want} ability for lb-change`;
+  b.ps(OWNER).circles.vc = b.inst(card.key);
+}
+
 function seedCosts(b: Builder, ab: Ability, c: CardInstance, f: Fillers) {
   const ps = b.ps(OWNER);
   const free: Circle[] = ["back_right", "front_right", "back_left", "back_center"];
@@ -328,6 +341,9 @@ function setTerm(b: Builder, card: Card, c: CardInstance, term: string, hold: bo
       return;
     case "opp-no-ride-last-turn": opp.rodeLastTurn = hold ? undefined : true; return;
     case "self-boosted": return;
+    case "opp-turn": b.s.turnPlayer = hold ? OPP : OWNER; return;
+    case "self-faceup": c.faceUp = hold; return;
+    case "opp-vc-attacking": return hold ? undefined : `${name} depends on the timing`;
     case "battle-phase": case "own-turn": case "souled-name": case "rode": case "called-has-hollow": case "while":
       return hold ? undefined : `${name} depends on the timing`;
   }
@@ -404,6 +420,15 @@ function setCounter(b: Builder, card: Card, c: CardInstance, counter: string, ar
       return units.length < n ? "not enough units to hollow" : undefined;
     }
     case "attack-count": b.s.battlesThisTurn = n - 1; return;
+    case "damaged-this-turn": ps.damagedThisTurn = n; return;
+    case "opp-vc-attacks": b.s.vcAttacksThisTurn = n; return;
+    case "opp-hand": { while (opp.hand.length < n) b.add(OPP, "hand", f.g1); opp.hand.splice(n); return; }
+    case "vc-power": {
+      const vc = ps.circles.vc!;
+      if (vc.uid === c.uid) return "vc-power can't change: the checked card is the vanguard";
+      vc.mods.push({ stat: "power", value: n - (b.db[vc.key].power ?? 0), source: "check", until: "turn-end" });
+      return;
+    }
   }
   return `${counter} depends on the ability's own steps`;
 }
@@ -451,7 +476,7 @@ function inject(uid: string, to: Zone, circle: Circle | undefined, extra: Partia
     const inst = reset(at.inst, to !== "deck");
     if (to === "RC" || to === "VC") s.players[p].circles[circle!] = inst;
     else {
-      const pile = { hand: "hand", deck: "deck", drop: "drop", soul: "soul", damage: "damage", bind: "bind", G: "gZone", GC: "guardian" }[to as string] as "hand";
+      const pile = { hand: "hand", deck: "deck", drop: "drop", soul: "soul", damage: "damage", bind: "bind", G: "gZone", GC: "guardian", removed: "removed" }[to as string] as "hand";
       s.players[p][pile].push(inst);
     }
     emit(db, s, { kind: "move", player: p, uid, key: inst.key, from, to, grants: [], ...extra });
@@ -503,6 +528,16 @@ function timing(b: Builder, card: Card, ab: Ability, t: Code, c: CardInstance, f
         setPhase("ride", "stride");
         const d = b.add(OWNER, "hand", f.g3)[0];
         steps.push({ player: OWNER, action: { type: "stride", gUid: c.uid, discardUids: [d.uid] } });
+        return;
+      }
+      if (zone === "VC" && t.pos[1] === "opp") {
+        // The opponent rides a grade 3 on their turn
+        const of = fillersFor(b.db, "Filler Clan", "Filler", "B"), opp = b.ps(OPP);
+        s.turnPlayer = OPP; s.firstPlayer = OPP;
+        setPhase("ride", "ride"); s.rodeThisTurn = false;
+        opp.circles.vc = filler(of.g2);
+        const rider = b.add(OPP, "hand", of.g3)[0];
+        steps.push({ player: OPP, action: { type: "ride", uid: rider.uid } });
         return;
       }
       if (zone === "VC") {
@@ -618,12 +653,22 @@ function timing(b: Builder, card: Card, ab: Ability, t: Code, c: CardInstance, f
     }
     case "phase-start": {
       const [phase] = t.pos;
-      if (phase === "ride") { s.turnPlayer = OPP; s.firstPlayer = OPP; setPhase("battle", "attack"); steps.push({ player: OPP, action: { type: "next-phase" } }); return; }
+      if (phase === "ride" || phase === "turn") { s.turnPlayer = OPP; s.firstPlayer = OPP; setPhase("battle", "attack"); steps.push({ player: OPP, action: { type: "next-phase" } }); return; }
       if (phase === "main") { setPhase("ride", "stride"); steps.push({ player: OWNER, action: { type: "next-phase" } }); return; }
       setPhase("main");
       steps.push({ player: OWNER, action: { type: "next-phase" } });
       return;
     }
+    case "shuffle": {
+      setPhase("main");
+      const who = t.pos[0] === "opp" ? OPP : OWNER;
+      steps.push({ change: (db, st) => emit(db, st, { kind: "shuffle", player: who }), what: `${who} shuffles the deck by an effect` });
+      return;
+    }
+    case "removed-for-g-assist":
+      setPhase("main");
+      steps.push({ change: inject(c.uid, "removed", undefined, { as: "g-assist" }), what: `remove ${b.db[c.key].name} from hand for G assist` });
+      return;
     case "turn-end": setPhase("battle", "attack"); steps.push({ player: OWNER, action: { type: "next-phase" } }); return;
     case "legion": {
       setPhase("main");

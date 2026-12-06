@@ -15,18 +15,13 @@ abilities:
     timing: "enter(GC, self)"
     cond: ["vc-grade≤2"]
     effect: ["no-hit(own-unit, until=battle-end)"]
-  - kind: "CONT"
-    effect: ["all-clan(self)"]
 text: |
   ### AUTO
 
   - **Zone:** GC | **Timing:** When placed
     - **Effect:** If you have one vanguard, and it is grade 2 or less, one of your units cannot be hit until end of that battle.
 
-  ### CONT
-
-  - (This card is from all clans and nations.)
 notes: |
-  A V-era reprint (V-SS05, Premium); its stats and text are taken from the image. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept so the card can be in any clan's deck.
+  A V-era reprint (V-SS05, Premium); its stats and text are taken from the image.
+  It doesn't print "This card is from all clans and nations.": Cray Elemental counts as every clan and nation as a rule of the clan (src/data/cards.ts), so the card has no all-clan(self) code or text line.
   "One of your units" is chosen by the player (the attacked one is the one that matters).
-  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

@@ -1,0 +1,15 @@
+title: Thunder Elemental, Gororo without Generation Break stays grade 0 for a stride cost
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Thunder Elemental, Gororo", "Dandy Guy, Romario"]
+  gZone: ["Heat Elemental, Magum", "Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Heat Elemental, Magum", discardUids: ["@Thunder Elemental, Gororo", "@Dandy Guy, Romario"] }
+    refused: err.strideCost

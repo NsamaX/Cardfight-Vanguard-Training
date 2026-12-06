@@ -1,0 +1,25 @@
+title: Earth Elemental, Pokkur placed on RC with a face-up Cray Elemental G zone card may Soul Blast 1 to unlock one of our cards
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Prison Hades Emperor, Cocytus \"Яeverse\""
+  rc: { front_left: "Commodore Blueblood" }
+  hand: ["Earth Elemental, Pokkur"]
+  soul: ["Dandy Guy, Romario", "Dandy Guy, Romario"]
+  damage: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+  drop: ["Undead Knight of the Corrupting Sword"]
+  gFaceUp: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Ice Prison Hades Emperor, Cocytus \"Яeverse\"", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Undead Knight of the Corrupting Sword"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  # Blueblood was locked for the cost
+  - expect: { units: { me.front_left: null } }
+  - act: { type: call, uid: "@Earth Elemental, Pokkur", to: front_right }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Dandy Guy, Romario"] }
+  - expect: { units: { me.front_left: "Commodore Blueblood" }, count: { me.soul: 1 } }

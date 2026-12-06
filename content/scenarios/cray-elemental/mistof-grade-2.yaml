@@ -1,0 +1,16 @@
+title: Water Elemental, Mistof does nothing at the end of the turn while the opponent's vanguard is grade 2
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Water Elemental, Mistof" }
+  hand: ["Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Commodore Blueblood", "Dandy Guy, Romario"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  hand: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Crusher Francesca"]
+play:
+  - act: { type: next-phase }
+  - expect: { count: { me.hand: 10, bot.hand: 10 } }

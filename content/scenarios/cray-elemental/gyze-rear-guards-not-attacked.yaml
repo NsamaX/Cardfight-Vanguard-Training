@@ -1,0 +1,17 @@
+title: While Dragon Deity of Destruction, Gyze is our vanguard, the opponent can't attack our rear-guards
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Dragon Deity of Destruction, Gyze"
+  rc: { front_left: "Zeroth Dragon of Zenith Peak, Ultima" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: front_left }
+    refused: err.rearGuardsCantBeAttacked
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard }

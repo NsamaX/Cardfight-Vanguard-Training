@@ -1,0 +1,25 @@
+title: Rain Elemental, Zarzan placed on RC may Soul Blast 1 to call up to two cards without abilities from hand; calling two turns Storm Element, Cycloned face up and draws two
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Rain Elemental, Zarzan", "Commodore Blueblood", "Light Elemental, Mekira", "Lord of the Seven Seas, Nightmist"]
+  soul: ["Dandy Guy, Romario"]
+  gZone: ["Storm Element, Cycloned", "Miracle Element, Atmos"]
+  deckTop: ["Parting Shade", "Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Rain Elemental, Zarzan", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Commodore Blueblood", "Light Elemental, Mekira"], notOffers: ["Lord of the Seven Seas, Nightmist"] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: select-target, uids: ["@Light Elemental, Mekira"] }
+  - act: { type: select-target, uids: [], to: back_right }
+  - expect: { offers: ["Storm Element, Cycloned"], notOffers: ["Miracle Element, Atmos"] }
+  - act: { type: select-target, uids: ["@Storm Element, Cycloned"] }
+  # Cycloned face up gives the called units Power+5000
+  - expect: { count: { me.hand: 3 }, has: { me.hand: ["Parting Shade", "Parting Shade", "Lord of the Seven Seas, Nightmist"] }, power: { me.front_right: 15000, me.back_right: 13000 } }

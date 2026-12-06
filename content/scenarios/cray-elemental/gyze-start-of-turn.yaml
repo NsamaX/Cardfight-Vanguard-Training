@@ -1,0 +1,17 @@
+title: Dragon Deity of Destruction, Gyze deals one damage to the opponent's vanguard for each Zeroth Dragon rear-guard at the start of our turn
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Dragon Deity of Destruction, Gyze"
+  rc: { front_left: "Zeroth Dragon of Zenith Peak, Ultima", front_right: "Zeroth Dragon of Distant Sea, Megiddo" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Commodore Blueblood"]
+  deckTop: ["Commodore Blueblood", "Dandy Guy, Romario"]
+play:
+  - act: { type: next-phase }
+  - expect: { count: { bot.damage: 3 }, has: { bot.damage: ["Commodore Blueblood", "Dandy Guy, Romario"] }, logs: [log.damageCheck] }

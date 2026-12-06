@@ -1,0 +1,14 @@
+title: Snow Element, Valancher on a heart with Power 11000 pays its Counter Blast but neither draws nor gets Power
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Snow Element, Valancher"
+  heart: "Thunder Elemental, Barigiran"
+  damage: ["Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Snow Element, Valancher", abilityIndex: 1 }
+  - expect: { power: { me.vc: 26000 }, count: { me.hand: 0 } }

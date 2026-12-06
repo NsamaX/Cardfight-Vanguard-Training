@@ -1,0 +1,16 @@
+title: Air Element, Sebreeze can't stride from the G zone when the opponent rode last turn
+seed: 1
+turn: 4
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Commodore Blueblood"]
+  damage: ["Commodore Blueblood", "Commodore Blueblood"]
+  gZone: ["Air Element, Sebreeze"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  rodeLastTurn: true
+play:
+  - act: { type: activate, cardUid: "@Air Element, Sebreeze", abilityIndex: 1 }
+    refused: any

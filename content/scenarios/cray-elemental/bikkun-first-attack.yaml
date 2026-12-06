@@ -1,0 +1,21 @@
+title: Shadow Elemental, Bikkun does nothing against the opponent vanguard's first attack of the turn
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Shadow Elemental, Bikkun"]
+  deckTop: ["Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Heat Elemental, Magum"
+  heart: "Thunder Elemental, Barigiran"
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Shadow Elemental, Bikkun"] }
+  - expect: { awaits: guard }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 1 } }

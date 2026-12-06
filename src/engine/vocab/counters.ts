@@ -40,6 +40,16 @@ export const COUNTERS: Record<string, CounterSpec> = {
     forms: ["count-rc({filter})"], text: "Our rear-guards matching the filter (not-self: other than this unit)",
     count: (sc, f) => countIn(sc, RC_CIRCLES.map((c) => sc.s.players[sc.owner].circles[c]).filter((u): u is CardInstance => !!u), f),
   },
+  "opp-hand": { forms: ["opp-hand"], text: "Cards in the opponent's hand", count: (sc) => sc.s.players[other(sc.owner)].hand.length },
+  "heart-power": { forms: ["heart-power"], text: "Our heart card's printed Power (0 without a heart)", count: (sc) => { const h = sc.s.players[sc.owner].heart; return h ? sc.db[h.key].power ?? 0 : 0; } },
+  "vc-power": { forms: ["vc-power"], text: "Our vanguard's Power now", count: (sc) => powerOf(sc.db, sc.s.players[sc.owner], "vc") },
+  "G-count": { forms: ["G-count", "G-count({filter})"], text: "Cards in our G zone, face up or face down", count: (sc, f) => countIn(sc, sc.s.players[sc.owner].gZone, f) },
+  "count-units": {
+    forms: ["count-units({filter})"], text: "Our units (vanguard and rear-guards) matching the filter",
+    count: (sc, f) => countIn(sc, Object.values(sc.s.players[sc.owner].circles).filter((u): u is CardInstance => !!u), f),
+  },
+  "damaged-this-turn": { forms: ["damaged-this-turn"], text: "Cards put into our damage zone this turn", count: (sc) => sc.s.players[sc.owner].damagedThisTurn ?? 0 },
+  "opp-vc-attacks": { forms: ["opp-vc-attacks"], text: "Times the opponent's vanguard attacked this turn (0 during our turn)", count: (sc) => (sc.s.turnPlayer !== sc.owner ? sc.s.vcAttacksThisTurn ?? 0 : 0) },
   "opp-vc-power": {
     forms: ["opp-vc-power"], text: "The Power of the opponent's vanguard (e.g. our attack's battle opponent)",
     count: (sc) => powerOf(sc.db, sc.s.players[other(sc.owner)], "vc"),

@@ -1,0 +1,22 @@
+title: Storm Element, Cycloned's drive check revealing a normal unit without abilities stands one of our rear-guards
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Storm Element, Cycloned"
+  heart: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood", front_right: "Light Elemental, Mekira" }
+  rested: [front_left]
+  deckTop: ["Light Elemental, Mekira", "Lord of the Seven Seas, Nightmist"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Commodore Blueblood"]
+play:
+  - expect: { power: { me.vc: 26000, me.front_left: 15000 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - expect: { logs: [log.stand] }
+  - act: { type: attack, attacker: front_left, target: vc }

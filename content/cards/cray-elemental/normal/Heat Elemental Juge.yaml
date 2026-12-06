@@ -26,5 +26,3 @@ text: |
   ### CONT
 
   - This card is from all clans and nations.
-notes: |
-  Engine gap: the condition opp-vc-attacking (the attacking unit is the opponent's vanguard) doesn't exist yet, so the AUTO never activates.

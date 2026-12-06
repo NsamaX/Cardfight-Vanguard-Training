@@ -1,0 +1,20 @@
+title: Snow Element, Blizza attacking a vanguard may Counter Blast 1 and turn a G zone card face up to get Power+5000 for each face-up G zone card
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Snow Element, Blizza"
+  heart: "Thunder Elemental, Barigiran"
+  damage: ["Commodore Blueblood"]
+  gZone: ["Heat Elemental, Magum"]
+  gFaceUp: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  # Magum turned face up: two face-up cards
+  - expect: { power: { me.vc: 36000 }, count: { me.damage: 1 } }

@@ -29,5 +29,3 @@ text: |
   - **Zone:** hand
     - **Effect:** If you have no guardians, you cannot call this card to (GC).
   - This card is from all clans and nations.
-notes: |
-  Engine gap: guard-needs-guardian (it can be called to (GC) only while we already have a guardian) doesn't exist yet, so it can be called as the first guardian.

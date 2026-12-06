@@ -15,19 +15,12 @@ abilities:
     timing: "turn-end"
     cond: ["opp-vc-grade≥3"]
     effect: ["hand-keep(both, 8)"]
-  - kind: "CONT"
-    effect: ["all-clan(self)"]
 text: |
   ### AUTO
 
   - **Zone:** RC | **Timing:** At the end of each turn
     - **Effect:** If your opponent's vanguard is grade 3 or greater, you and your opponent choose eight cards from their hands, and discard the rest of the cards from their hands.
 
-  ### CONT
-
-  - (This card is from all clans and nations.)
 notes: |
   A V-era promo (V-PR/0152EN); its stats (Shield 10000) and text are taken from the image.
-  The card doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept so the card can be in any clan's deck.
-  Engine gap: hand-keep (each player keeps eight cards in hand and discards the rest) doesn't exist yet, so nothing happens. Check that turn-end fires at the end of the opponent's turn too ("each turn").
-  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).
+  It doesn't print "This card is from all clans and nations.": Cray Elemental counts as every clan and nation as a rule of the clan (src/data/cards.ts), so the card has no all-clan(self) code or text line.

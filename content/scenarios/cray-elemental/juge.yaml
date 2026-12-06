@@ -1,0 +1,20 @@
+title: Heat Elemental, Juge placed on GC in a battle where the opponent's grade 2 vanguard attacked makes our attacked unit unable to be hit
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  hand: ["Heat Elemental, Juge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  rc: { back_center: "Light Elemental, Mekira" }
+  deckTop: ["Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - act: { type: guard, uids: ["@Heat Elemental, Juge"] }
+  - act: { type: end-guard }
+  # 18000 against 15000: it hits, but can't
+  - expect: { count: { me.damage: 0 } }

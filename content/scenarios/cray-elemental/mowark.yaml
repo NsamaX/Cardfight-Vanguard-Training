@@ -1,0 +1,26 @@
+title: Cloud Elemental, Mowark with four units without abilities Counter Blasts 1 to ride Thunder Elemental, Barigiran from the deck standing, then may turn Storm Element, Cycloned face up
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  rc: { front_left: "Cloud Elemental, Mowark", front_right: "Commodore Blueblood", back_left: "Light Elemental, Mekira", back_right: "Dandy Guy, Romario" }
+  rested: [vc]
+  damage: ["Commodore Blueblood"]
+  gZone: ["Storm Element, Cycloned"]
+  deckTop: ["Parting Shade", "Thunder Elemental, Barigiran"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Cloud Elemental, Mowark", abilityIndex: 0 }
+  - expect: { offers: ["Thunder Elemental, Barigiran"], notOffers: ["Parting Shade"] }
+  - act: { type: select-target, uids: ["@Thunder Elemental, Barigiran"] }
+  - act: { type: select-target, uids: ["@Storm Element, Cycloned"] }
+  - expect: { units: { me.vc: "Thunder Elemental, Barigiran" }, has: { me.soul: ["Commodore Blueblood"] }, power: { me.front_right: 15000 } }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: activate, cardUid: "@Cloud Elemental, Mowark", abilityIndex: 0 }
+    refused: any
+  - act: { type: next-phase }
+  # rode standing: the new vanguard can attack
+  - act: { type: attack, attacker: vc, target: vc }

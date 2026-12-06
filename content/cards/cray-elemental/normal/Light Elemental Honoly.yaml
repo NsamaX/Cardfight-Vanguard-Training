@@ -18,8 +18,6 @@ abilities:
     zone: "RC"
     cost: ["remove-self"]
     effect: ["grant-player(opp-attack-tax(CB(1), RC, from=battle-5), until=opp-next-turn-end)"]
-  - kind: "CONT"
-    effect: ["all-clan(self)"]
 text: |
   ### ACT
 
@@ -30,9 +28,6 @@ text: |
 
   - **Zone:** RC
     - **Effect:** All rear-guards cannot attack the vanguard during the fifth battle of that turn or more unless CB1 is paid.
-  - (This card is from all clans and nations.)
 notes: |
   The image is the D-PV01/028 reprint (2023); its stats (Shield 10000) and text are taken from it. The wiki gives the same abilities for the G printing (G-BT09/104).
-  The reprint doesn't print "This card is from all clans and nations." (later Cray Elemental cards print it as reminder text, a rule of the clan); all-clan(self) is kept so the card can be in any clan's deck.
-  Engine gaps: the cost remove-self (remove this unit from the game) and the effect grant-player (the player keeps the tax after this unit leaves) don't exist yet, so the ACT can't be used.
-  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).
+  It doesn't print "This card is from all clans and nations.": Cray Elemental counts as every clan and nation as a rule of the clan (src/data/cards.ts), so the card has no all-clan(self) code or text line.

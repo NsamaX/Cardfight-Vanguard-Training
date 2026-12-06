@@ -1,0 +1,17 @@
+title: Heat Elemental, Bobo called from hand at GB1 with three or less damage Counter Charges 1, Soul Charges 1, and deals one damage to our own vanguard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Heat Elemental, Bobo"]
+  damageDown: ["Commodore Blueblood", "Commodore Blueblood"]
+  gFaceUp: ["Miracle Element, Atmos"]
+  deckTop: ["Dandy Guy, Romario", "Light Elemental, Mekira"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Heat Elemental, Bobo", to: front_left }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - expect: { count: { me.damage: 3, me.soul: 1 }, has: { me.soul: ["Dandy Guy, Romario"], me.damage: ["Light Elemental, Mekira"] }, logs: [log.cc, log.damageCheck] }

@@ -1,0 +1,15 @@
+title: Thunder Elemental, Barigiran can't stride Cycloned with only three rear-guards without abilities
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood", front_right: "Commodore Blueblood", back_left: "Light Elemental, Mekira", back_right: "Rain Elemental, Tear" }
+  damage: ["Commodore Blueblood"]
+  gFaceUp: ["Storm Element, Cycloned"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Thunder Elemental, Barigiran", abilityIndex: 1 }
+    refused: any

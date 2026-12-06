@@ -1,0 +1,18 @@
+title: Air Elemental, Bufoo may be bound instead of the fourth damage check from the opponent's Dragon Deity of Destruction, Gyze
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Light Elemental, Mekira"
+  rc: { back_center: "Air Elemental, Bufoo" }
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Dragon Deity of Destruction, Gyze"
+  rc: { front_left: "Zeroth Dragon of Zenith Peak, Ultima", front_right: "Zeroth Dragon of Distant Sea, Megiddo", back_left: "Zeroth Dragon of Zenith Peak, Ultima", back_right: "Zeroth Dragon of Distant Sea, Megiddo" }
+play:
+  - act: { type: next-phase }
+  - expect: { awaits: choice.bindInstead, count: { me.damage: 3 } }
+  - act: { type: select-target, uids: ["@Air Elemental, Bufoo"] }
+  - expect: { count: { me.damage: 3 }, has: { me.bind: ["Air Elemental, Bufoo"] }, lacks: { me.damage: ["Parting Shade"] } }

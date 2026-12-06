@@ -8,6 +8,7 @@ import { condsHold, unknownCondTerms } from "./conditions";
 import { knownAmount, knownRange } from "./counters";
 import { unknownFilterTerms } from "./filters";
 import { CARD_OPS } from "./ops/cards";
+import { DAMAGE_OPS } from "./ops/damage";
 import { META_OPS, grantedAbility } from "./ops/meta";
 import { RESOURCE_OPS } from "./ops/resources";
 import { STAT_OPS } from "./ops/stats";
@@ -17,7 +18,7 @@ import { unknownSelectors } from "./selectors";
 import { TIMINGS, isCardFilter } from "./timings";
 import type { Ctx, OpSpec } from "./types";
 
-export const OPS: Record<string, OpSpec> = { ...RESOURCE_OPS, ...CARD_OPS, ...UNIT_OPS, ...STAT_OPS, ...META_OPS };
+export const OPS: Record<string, OpSpec> = { ...RESOURCE_OPS, ...CARD_OPS, ...UNIT_OPS, ...STAT_OPS, ...META_OPS, ...DAMAGE_OPS };
 
 // Codes that only restate a rule the engine already applies (Hollow: retired at the end of the turn)
 const RULE_RESTATEMENTS = [/^retire\(self, at=turn-end, if=self-hollowed\)$/];
@@ -104,15 +105,15 @@ const TIMING_KEYS: Record<string, KeyCheck> = {
 // Where the engine looks for each kind of ability (activate / usableActs, collectTriggers, cont.ts), as abilityZoneOk names them
 const PLACES: Partial<Record<Ability["kind"], string[]>> = {
   ACT: ["vc", "front_left", "gZone", "drop"],
-  AUTO: ["vc", "front_left", "guardian", "drop", "bind"],
-  CONT: ["vc", "front_left", "guardian"],
+  AUTO: ["vc", "front_left", "guardian", "drop", "bind", "gZone"],
+  CONT: ["vc", "front_left", "guardian", "gZone"],
 };
 
 function zoneOk(ab: Ability): boolean {
   const places = PLACES[ab.kind];
   if (!ab.zone || !places) return true;
-  // A CONT grade change in hand is read by the rules when the card pays a stride cost (cont.ts gradeWhile)
-  const extra = ab.kind === "CONT" && ab.effect.every((e) => parseCode(e).name === "grade") ? ["hand"] : [];
+  // A CONT grade change in hand is read by the rules when the card pays a stride cost (cont.ts gradeWhile), guard-needs-guardian when it guards
+  const extra = ab.kind === "CONT" && ab.effect.every((e) => ["grade", "guard-needs-guardian"].includes(parseCode(e).name)) ? ["hand"] : [];
   return ab.zone.split("/").every((z) => [...places, ...extra].some((p) => abilityZoneOk(z, p)));
 }
 

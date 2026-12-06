@@ -1,0 +1,15 @@
+title: Air Element, Sebreeze strides from the G zone for Counter Blast 2 and a discard while our grade 3 vanguard faces a grade 2 vanguard that wasn't ridden last turn and no G zone card is face up
+seed: 1
+turn: 4
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Commodore Blueblood"]
+  damage: ["Commodore Blueblood", "Commodore Blueblood"]
+  gZone: ["Air Element, Sebreeze"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+play:
+  - act: { type: activate, cardUid: "@Air Element, Sebreeze", abilityIndex: 1 }
+  - expect: { units: { me.vc: "Air Element, Sebreeze" }, power: { me.vc: 26000 }, count: { me.hand: 0, me.damage: 2 } }

@@ -1,0 +1,16 @@
+title: Light Elemental, Peaker at GB1 gives our Power 11000 or less vanguard Power+2000 when it is attacked
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Light Elemental, Peaker" }
+  gFaceUp: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { power: { me.vc: 13000 } }

@@ -1,0 +1,26 @@
+title: Air Elemental, Bufoo, on the opponent's turn after three damage were put into our damage zone, may be bound instead of a damage check
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Light Elemental, Mekira"
+  rc: { back_center: "Air Elemental, Bufoo" }
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Commodore Blueblood", front_right: "Commodore Blueblood" }
+  deckTop: ["Commodore Blueblood", "Assault Command, Carignan"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: trigger-target, powerTo: front_right, extraTo: vc }
+  - expect: { count: { me.damage: 3 } }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.damage: 3 }, has: { me.bind: ["Air Elemental, Bufoo"] }, units: { me.back_center: null }, lacks: { me.damage: ["Parting Shade"] } }

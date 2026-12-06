@@ -2,7 +2,8 @@
 // "a & b" joins selectors that need no choice; a trailing " ≤n" sets how many may be chosen.
 import { msg, type Msg } from "../../i18n/msg";
 import { RC, other } from "../rules";
-import { fieldUnits, locate } from "../state";
+import { circleOf, fieldUnits, locate } from "../state";
+import { activeConts, immuneTo } from "../cont";
 import type { CardInstance, Circle } from "../types";
 import { range } from "./counters";
 import { askCards, matching, sourceAt } from "./ctx";
@@ -24,6 +25,13 @@ const doneOnField = (tag: string) => (ctx: Ctx) => onField(ctx, [...new Set((ctx
 const attackedOwn = (ctx: Ctx) => {
   const b = ctx.s.battle;
   return b && ctx.s.turnPlayer !== ctx.owner ? own(ctx).circles[b.target] : undefined;
+};
+
+// The opponent's circles in a column, seen from our side (the boards face each other: our left column is their right)
+const FACING: Record<Circle, Circle[]> = {
+  front_left: ["front_right", "back_right"], back_left: ["front_right", "back_right"],
+  front_right: ["front_left", "back_left"], back_right: ["front_left", "back_left"],
+  vc: ["back_center"], back_center: ["back_center"],
 };
 
 export const SELECTORS: Record<string, SelectorSpec> = {
@@ -52,6 +60,11 @@ export const SELECTORS: Record<string, SelectorSpec> = {
     pool: (ctx) => { const e = ctx.r.event; return e?.kind === "battle-end" ? onField(ctx, [e.attackerUid]) : e?.kind === "boost" ? onField(ctx, [e.boostedUid]) : []; },
   },
   called: { forms: ["called"], text: "The units this ability called", pool: doneOnField("called") },
+  chosen: { forms: ["chosen"], text: "The units an earlier step of this ability chose", pool: doneOnField("chosen") },
+  "opp-same-column": {
+    forms: ["opp-same-column"], text: "The opponent's rear-guards in this unit's column",
+    pool: (ctx) => { const c = circleOf(ctx.s, ctx.owner, ctx.r.uid); return c ? FACING[c].map((x) => ctx.s.players[other(ctx.owner)].circles[x]).filter((i): i is CardInstance => !!i) : []; },
+  },
   stood: { forms: ["stood"], text: "The units this ability stood", pool: doneOnField("stood") },
 };
 
@@ -76,17 +89,25 @@ export interface Pick {
 }
 
 // The units the effect acts on; false = asked the player (run the step again with the answer)
+// Units this effect can't touch: a player's units under Gyze's immune-except (unless the effect is that card's or a guardian's)
+const ownerOf = (ctx: Ctx, u: CardInstance) => locate(ctx.s, u.uid)?.player ?? ctx.owner;
+const affectable = (ctx: Ctx, u: CardInstance) => !immuneTo(ctx.db, ctx.s, ownerOf(ctx, u), ctx.r.uid);
+
 export function pickUnits(ctx: Ctx, p: Pick): string[] | false {
   const terms = p.who.split("&").map(split);
   const chosen = terms.find(([t]) => SELECTORS[t]?.choose);
   if (!chosen) {
     const all = terms.flatMap(([t]) => SELECTORS[t]?.pool(ctx) ?? []);
-    return [...new Set(matching(ctx, all, p.filter ?? "").map((i) => i.uid))];
+    return [...new Set(matching(ctx, all, p.filter ?? "").filter((u) => affectable(ctx, u)).map((i) => i.uid))];
   }
   if (ctx.r.answer?.uids) return ctx.r.answer.uids;
   const spec = SELECTORS[chosen[0]];
-  const opts = matching(ctx, spec.pool(ctx), p.filter ?? "");
+  // Units of the other player chosen by this effect: Resist (cant-be-chosen) keeps them out; Connell's decoy must be chosen first
+  const theirs = (u: CardInstance) => ownerOf(ctx, u) !== ctx.owner;
+  let opts = matching(ctx, spec.pool(ctx), p.filter ?? "").filter((u) => affectable(ctx, u) && !(theirs(u) && u.mods.some((m) => m.stat === "resist")));
+  const decoys = opts.filter((u) => theirs(u) && activeConts(ctx.db, ctx.s, ownerOf(ctx, u), "decoy").some((d) => d.inst.uid === u.uid));
   const { min, max } = range(ctx, p.n ?? chosen[1], spec.choose!);
+  if (decoys.length && Math.min(max, opts.length) <= decoys.length) opts = decoys;
   const top = Math.min(max, opts.length);
   if (!top) return [];
   const prompt = p.prompt?.(top) ?? msg("choice.grant", { n: top });

@@ -1,0 +1,25 @@
+title: Heat Element, Merindol turns a G zone card face up for "when this unit's attack hits a vanguard, a rear-guard gets Power+5000 for each face-up G zone card"
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Granblue Nightrose
+  vc: "Heat Element, Merindol"
+  heart: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood" }
+  gZone: ["Heat Elemental, Magum"]
+  gFaceUp: ["Miracle Element, Atmos"]
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: activate, cardUid: "@Heat Element, Merindol", abilityIndex: 1 }
+  - act: { type: activate, cardUid: "@Heat Element, Merindol", abilityIndex: 1 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - expect: { power: { me.front_left: 20000 } }

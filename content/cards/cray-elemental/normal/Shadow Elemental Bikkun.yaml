@@ -27,4 +27,4 @@ text: |
 
   - (This card is from all clans and nations)
 notes: |
-  Engine gap: the counter opp-vc-attacks (how many times the opponent's vanguard attacked this turn) doesn't exist yet, so the AUTO never activates.
+  No card in the library stands the vanguard to attack twice, so the AUTO activating is tested in src/engine/crayElemental.test.ts.

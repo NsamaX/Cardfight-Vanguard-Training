@@ -7,8 +7,9 @@ export { cardKey } from "./cardFile";
 // Nation of each clan (content/nations.yaml); a clan field that is itself a nation name (Megiddo: Magallanica) is that nation
 const NATIONS = content.nations as Record<string, string[]>;
 const nationOfClan: Record<string, string> = Object.fromEntries(Object.entries(NATIONS).flatMap(([n, clans]) => clans.map((c) => [c, n])));
+// Cray Elemental is a clan of every clan and nation (a rule of the clan, whether or not the card prints it)
 export function withNation(c: Card): Card {
-  if (c.abilities.some((a) => a.effect.includes("all-clan(self)"))) return { ...c, nation: "all" };
+  if (c.clan === "Cray Elemental" || c.abilities.some((a) => a.effect.includes("all-clan(self)"))) return { ...c, nation: "all" };
   const nation = nationOfClan[c.clan] ?? (NATIONS[c.clan] ? c.clan : undefined);
   return nation ? { ...c, nation } : c;
 }

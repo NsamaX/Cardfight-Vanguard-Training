@@ -1,0 +1,16 @@
+title: Air Elemental, Twitterun in the G zone goes to the drop zone when the opponent places a grade 3 unit on their vanguard circle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  gFaceUp: ["Air Elemental, Twitterun"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  hand: ["Vampire Princess of Night Fog, Nightrose"]
+play:
+  - act: { type: ride, uid: "@Vampire Princess of Night Fog, Nightrose" }
+  - expect: { has: { me.drop: ["Air Elemental, Twitterun"] }, lacks: { me.gZone: ["Air Elemental, Twitterun"] } }

@@ -14,7 +14,7 @@ abilities:
     zone: "RC"
     cond: ["GB(1)"]
     cost: ["bind-own(2, filter=name(\"Snow Elemental, Hyakko\"))"]
-    effect: ["cost-zero(own-VC, filter=cost≥CB(4) & cost≥SB(6), until=paid)"]
+    effect: ["cost-zero(own-VC, min-cost=CB(4)+SB(6), until=turn-end)"]
   - kind: "CONT"
     effect: ["all-clan(self)"]
 text: |
@@ -27,4 +27,4 @@ text: |
 
   - This card is from all clans and nations.
 notes: |
-  Engine gaps: the cost bind-own (bind our rear-guards face up) and the effect cost-zero (a vanguard ability's cost becomes 0 until paid) don't exist yet, so the ACT can't be used.
+  No card in the library has a vanguard ability costing CB4 and SB6, so the ACT is tested with a test vanguard in src/engine/crayElemental.test.ts.

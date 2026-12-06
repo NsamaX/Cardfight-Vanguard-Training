@@ -1,0 +1,15 @@
+title: Air Elemental Fwarlun gets no Power on the opponent's turn
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Air Elemental Fwarlun" }
+  gZone: ["Snow Element, Blizza", "Heat Elemental, Magum"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - expect: { power: { me.front_left: 7000 } }

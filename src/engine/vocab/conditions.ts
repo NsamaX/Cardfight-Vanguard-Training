@@ -25,9 +25,21 @@ const lbAlways = (sc: Scope) => {
   });
 };
 
+// Doxic on our RC changed this vanguard ability's Limit Break number (lb-change): the new number
+const lbChanged = (sc: Scope): number | undefined => {
+  const ps = sc.s.players[sc.owner];
+  if (!sc.source || !sc.key || ps.circles.vc?.uid !== sc.source.uid) return undefined;
+  const ref = `${sc.source.uid}:${sc.key}`;
+  const m = RC.flatMap((c) => ps.circles[c]?.mods ?? []).find((x) => x.stat === "lb-change" && x.ref === ref);
+  return m?.value;
+};
+
 export const PREDICATES: Record<string, PredicateSpec> = {
   GB: { forms: ["GB(#)"], text: "Generation Break n or more", test: (sc, n) => generationBreak(sc.db, sc.s.players[sc.owner]) >= +n },
-  LB: { forms: ["LB(#)"], text: "Limit Break: n or more cards in our damage zone (or lb-always for our vanguard)", test: (sc, n) => sc.s.players[sc.owner].damage.length >= +n || lbAlways(sc) },
+  LB: {
+    forms: ["LB(#)"], text: "Limit Break: n or more cards in our damage zone (or lb-always for our vanguard; lb-change lowers n for one vanguard ability)",
+    test: (sc, n) => sc.s.players[sc.owner].damage.length >= Math.min(+n, lbChanged(sc) ?? +n) || lbAlways(sc),
+  },
   "1/turn": { forms: ["1/turn"], text: "Once per turn", test: (sc) => !sc.source || !sc.key || !sc.source.usedThisTurn.includes(sc.key) },
   "hand>opp-hand": { forms: ["hand>opp-hand"], text: "We have more cards in hand than the opponent", test: (sc) => sc.s.players[sc.owner].hand.length > sc.s.players[opp(sc)].hand.length },
   "hand<opp-hand": { forms: ["hand<opp-hand"], text: "We have fewer cards in hand than the opponent", test: (sc) => sc.s.players[sc.owner].hand.length < sc.s.players[opp(sc)].hand.length },
@@ -39,6 +51,9 @@ export const PREDICATES: Record<string, PredicateSpec> = {
   "not-self-hollowed": { forms: ["not-self-hollowed"], text: "This unit is not hollowed", test: (sc) => !sc.source?.hollowed },
   "battle-phase": { forms: ["battle-phase"], text: "During a battle phase (either player's)", test: (sc) => sc.s.phase === "battle" },
   "own-turn": { forms: ["own-turn"], text: "During our turn", test: (sc) => sc.s.turnPlayer === sc.owner },
+  "opp-turn": { forms: ["opp-turn"], text: "During the opponent's turn", test: (sc) => sc.s.turnPlayer !== sc.owner },
+  "opp-vc-attacking": { forms: ["opp-vc-attacking"], text: "During a battle in which the opponent's vanguard attacked", test: (sc) => !!sc.s.battle && sc.s.turnPlayer !== sc.owner && sc.s.battle.attacker === "vc" },
+  "self-faceup": { forms: ["self-faceup"], text: "This card is face up (e.g. in the G zone)", test: (sc) => !!sc.source?.faceUp },
   // As a cond it's checked when resolving (the unit may be hollowed by another ability that resolves first);
   // a card that has left the field (Seawall Banshee "when this hollowed unit is retired") asks whether it was hollowed as it left
   "self-hollowed": {

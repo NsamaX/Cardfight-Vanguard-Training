@@ -1,0 +1,25 @@
+title: Snow Element, Valancher on a heart with Power 10000 or less Counter Blasts 1 to draw and get Power+5000, once a turn; its hit returns a heal trigger from the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Snow Element, Valancher"
+  heart: "King of Demonic Seas, Basskirk"
+  damage: ["Commodore Blueblood", "Commodore Blueblood"]
+  drop: ["Doctor Rouge", "Commodore Blueblood"]
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Commodore Blueblood"]
+play:
+  - act: { type: activate, cardUid: "@Snow Element, Valancher", abilityIndex: 1 }
+  - expect: { power: { me.vc: 30000 }, count: { me.hand: 1, me.damage: 2 } }
+  - act: { type: activate, cardUid: "@Snow Element, Valancher", abilityIndex: 1 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { offers: ["Doctor Rouge"], notOffers: ["Commodore Blueblood"] }
+  - act: { type: select-target, uids: ["@Doctor Rouge"] }
+  - expect: { has: { me.hand: ["Doctor Rouge"] } }

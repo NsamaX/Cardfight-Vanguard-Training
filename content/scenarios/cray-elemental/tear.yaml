@@ -1,0 +1,20 @@
+title: Rain Elemental, Tear placed on RC may Soul Blast 2 to Counter Charge one for each face-up Cray Elemental card in the G zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Rain Elemental, Tear"]
+  soul: ["Commodore Blueblood", "Commodore Blueblood"]
+  damageDown: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+  gFaceUp: ["Miracle Element, Atmos", "Heat Elemental, Magum", "Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Rain Elemental, Tear", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  # Atmos and Magum: two (Obadiah isn't Cray Elemental)
+  - expect: { awaits: choice.cc }
+  - act: { type: select-target, uids: ["@Commodore Blueblood", "@Commodore Blueblood#2"] }
+  - expect: { count: { me.soul: 0 }, logs: [log.cc] }

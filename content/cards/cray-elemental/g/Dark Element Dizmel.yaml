@@ -17,7 +17,7 @@ abilities:
     effect: ["keyword(Resist)"]
   - kind: "AUTO"
     timing: "enter(GC, self)"
-    effect: ["no-hit(own-rear-guard, until=turn-end)", "cant-be-chosen(that-unit, by=opp, until=turn-end)"]
+    effect: ["no-hit(own-rear-guard, until=turn-end)", "cant-be-chosen(chosen, by=opp, until=turn-end)"]
   - kind: "CONT"
     effect: ["all-clan(self)"]
 text: |
@@ -38,4 +38,3 @@ text: |
   - This card is from all clans and nations.
 notes: |
   The raw image (wiki file PR-0411EN) prints G-FC03/051EN RR; the card is listed under that number.
-  Engine gaps: the keyword Resist and cant-be-chosen don't exist yet, so the opponent can still choose these units; check that no-hit takes own-rear-guard and until=turn-end (the rear-guard can't be hit for the rest of the turn, not only this battle).

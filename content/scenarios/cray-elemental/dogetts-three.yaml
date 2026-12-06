@@ -1,0 +1,14 @@
+title: With Earth Elemental, Dogetts on RC, Legion can't be used with only three grade 2 or greater cards in the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Dead Sea, Negrobolt"
+  rc: { front_left: "Earth Elemental, Dogetts" }
+  drop: ["Commodore Blueblood", "Commodore Blueblood", "Undead Knight of the Corrupting Sword", "Dandy Guy, Romario", "Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Witch Doctor of the Dead Sea, Negrobolt", abilityIndex: 0 }
+    refused: any

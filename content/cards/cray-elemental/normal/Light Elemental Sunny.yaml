@@ -33,5 +33,3 @@ text: |
 
   - Sentinel
   - This card is from all clans and nations.
-notes: |
-  Engine gaps: the timing removed-for-g-assist (removed from hand by G assist) and the argument who=all (every player draws) don't exist yet, so the first AUTO never activates.

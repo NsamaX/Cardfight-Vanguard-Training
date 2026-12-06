@@ -21,8 +21,6 @@ abilities:
     zone: "VC"
     timing: "drive-check(self, filter=normal-unit & no-abilities)"
     effect: ["stand(own-rear-guard)"]
-  - kind: "CONT"
-    effect: ["all-clan(self)"]
 text: |
   ### STRIDE
 
@@ -38,8 +36,6 @@ text: |
 
   - **Zone:** VC/G zone
     - **Effect:** During your turn, if this card is face up, all of your units without any CONT, ACT, or AUTO abilities get Power+5000.
-  - (This card is from all clans and nations.)
 notes: |
-  A V-era reprint (V-SS05, Premium); its text is taken from the image. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept.
-  Engine gaps: the filter no-abilities (a card without CONT, ACT, or AUTO abilities), the condition self-faceup and a CONT working from the G zone don't exist yet, so the CONT does nothing and the AUTO never activates.
-  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).
+  A V-era reprint (V-SS05, Premium); its text is taken from the image.
+  It doesn't print "This card is from all clans and nations.": Cray Elemental counts as every clan and nation as a rule of the clan (src/data/cards.ts), so the card has no all-clan(self) code or text line.

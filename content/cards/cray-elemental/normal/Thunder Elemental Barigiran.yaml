@@ -19,8 +19,6 @@ abilities:
     cond: ["count-rc(no-abilities)≥4"]
     cost: ["CB(1)"]
     effect: ["stride-from-G-faceup(name(\"Storm Element, Cycloned\"))"]
-  - kind: "CONT"
-    effect: ["all-clan(self)"]
 text: |
   ### AUTO
 
@@ -32,10 +30,6 @@ text: |
   - **Zone:** VC | **Cost:** CB1
     - **Effect:** If you have four or more rear-guards without any CONT, ACT, or AUTO abilities, STRIDE a face up "Storm Element, Cycloned" from your G zone on your (VC).
 
-  ### CONT
-
-  - (This card is from all clans and nations.)
 notes: |
-  A V-era reprint (V-SS05, Premium); its stats (grade 3, Power 11000) and text are taken from the image. The wiki's card list files it under grade 2; the card prints grade 3. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept.
-  Engine gaps: the filters no-abilities and not-G (a unit card) and the effect stride-from-G-faceup don't exist yet, so the AUTO finds nothing and the ACT can't be used.
-  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).
+  A V-era reprint (V-SS05, Premium); its stats (grade 3, Power 11000) and text are taken from the image. The wiki's card list files it under grade 2; the card prints grade 3.
+  It doesn't print "This card is from all clans and nations.": Cray Elemental counts as every clan and nation as a rule of the clan (src/data/cards.ts), so the card has no all-clan(self) code or text line.

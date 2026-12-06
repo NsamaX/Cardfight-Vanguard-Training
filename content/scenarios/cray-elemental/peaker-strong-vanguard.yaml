@@ -1,0 +1,17 @@
+title: Light Elemental, Peaker gives nothing when our vanguard has more than 11000 Power
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Miracle Element, Atmos"
+  heart: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Light Elemental, Peaker" }
+  gFaceUp: ["Heat Elemental, Magum"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { power: { me.vc: 26000 }, awaits: guard }

@@ -1,0 +1,21 @@
+title: Air Elemental, Bufoo isn't offered after only one damage this turn
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Light Elemental, Mekira"
+  rc: { back_center: "Air Elemental, Bufoo" }
+  damage: ["Commodore Blueblood", "Commodore Blueblood"]
+  deckTop: ["Commodore Blueblood", "Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Commodore Blueblood", front_right: "Commodore Blueblood" }
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 4 }, has: { me.damage: ["Parting Shade"] }, units: { me.back_center: "Air Elemental, Bufoo" } }

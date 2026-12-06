@@ -13,7 +13,7 @@ abilities:
   - kind: "AUTO"
     zone: "RC"
     timing: "shuffle(opp, by=own-effect)"
-    effect: ["power(+5000, self, until=turn-end)", "grant(CONT[keyword(Resist)], self, until=turn-end)"]
+    effect: ["power(+5000, self, until=turn-end)", "grant(CONT-RC/GC[keyword(Resist)], self, until=turn-end)"]
   - kind: "CONT"
     effect: ["all-clan(self)"]
 text: |
@@ -25,5 +25,3 @@ text: |
   ### CONT
 
   - (This card is from all clans and nations.)
-notes: |
-  Engine gaps: the timing shuffle (the opponent shuffles their deck by their own card's effect) and the keyword Resist don't exist yet, so the AUTO never activates.

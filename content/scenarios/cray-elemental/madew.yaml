@@ -1,0 +1,18 @@
+title: Rain Element, Madew strode on a heart with Power 10000 or less puts a grade 3 card from the drop zone into the hand
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "King of Demonic Seas, Basskirk"
+  hand: ["Lord of the Seven Seas, Nightmist"]
+  drop: ["Thunder Elemental, Barigiran", "Commodore Blueblood"]
+  gZone: ["Rain Element, Madew"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Rain Element, Madew", discardUids: ["@Lord of the Seven Seas, Nightmist"] }
+  - expect: { offers: ["Thunder Elemental, Barigiran", "Lord of the Seven Seas, Nightmist"], notOffers: ["Commodore Blueblood"] }
+  - act: { type: select-target, uids: ["@Thunder Elemental, Barigiran"] }
+  - expect: { has: { me.hand: ["Thunder Elemental, Barigiran"] }, count: { me.hand: 1 } }

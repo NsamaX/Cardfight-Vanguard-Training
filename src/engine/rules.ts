@@ -68,8 +68,14 @@ export const vcGrade =(db: CardDB, ps: PlayerState) => (ps.circles.vc ? db[ps.ci
 // Conditions for stride and G guardian
 export const bothVanguardsGrade3 = (db: CardDB, s: GameState) => PLAYERS.every((p) => vcGrade(db, s.players[p]) >= 3);
 
-// GB = face-up G units on VC and in the G zone combined
+// A card in the G zone that counts as a G unit: a G card, or one with "this card is regarded as a G unit" (Twitterun)
+export const regardedAsG = (c: Card) => isG(c) || c.abilities.some((a) => a.kind === "CONT" && a.zone === "G zone" && a.effect.includes("regard-as-G-unit(self)"));
+
+// GB = face-up G units on VC and in the G zone combined (not other face-up cards there, e.g. Neon Gyze)
 export function generationBreak(db: CardDB, ps: PlayerState): number {
   const onVc = ps.circles.vc && db[ps.circles.vc.key].type === "g-unit" ? 1 : 0;
-  return onVc + ps.gZone.filter((i) => i.faceUp).length;
+  return onVc + ps.gZone.filter((i) => i.faceUp && regardedAsG(db[i.key])).length;
 }
+
+// The unit lost all of its abilities (lose-all-abilities)
+export const lostAll = (inst: CardInstance) => inst.mods.some((m) => m.stat === "lost-all");

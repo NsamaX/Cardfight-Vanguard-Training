@@ -1,0 +1,15 @@
+title: Neon Gyze ridden upon goes to the G zone instead of the soul
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Neon Gyze"
+  hand: ["Light Elemental, Mekira"]
+  gZone: []
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: ride, uid: "@Light Elemental, Mekira" }
+  - expect: { has: { me.gZone: ["Neon Gyze"] }, count: { me.soul: 0 } }

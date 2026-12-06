@@ -38,7 +38,7 @@ function moveOk(e: TriggerEvent, c: Code, db: CardDB): e is MoveEvent {
 export const TIMINGS: Record<string, TimingSpec> = {
   enter: {
     forms: ["enter(RC, self)", "enter(VC, self)", "enter(VC/RC, self)", "enter(GC, self)", "enter(RC, self, from=hand)", "enter(RC, other-own, from=drop)", "enter(RC, own, from=drop)",
-      "enter(RC, other-own, from=drop, filter={filter})", "enter(VC, own, filter={filter})", 'enter(RC, self, by=name("$"))'],
+      "enter(RC, other-own, from=drop, filter={filter})", "enter(VC, own, filter={filter})", "enter(VC, opp, filter={filter})", 'enter(RC, self, by=name("$"))'],
     text: "A card is placed on a circle (VC/RC: either; from= where it came from)",
     matches: (e, c, uid, owner, db) => moveOk(e, c, db) && c.pos[0].split("/").includes(e.to) && whose(c.pos[1], e, uid, owner),
   },
@@ -126,7 +126,15 @@ export const TIMINGS: Record<string, TimingSpec> = {
     forms: ["legion(self)", "legion(own-VC)"], text: "This unit Legions (self), or our vanguard Legions (own-VC)",
     matches: (e, c, uid, owner) => e.kind === "legion" && e.player === owner && (c.pos[0] === "own-VC" || e.uid === uid),
   },
-  "phase-start": { forms: ["phase-start(ride, own)", "phase-start(main, own)", "phase-start(battle)"], text: "Our ride / main / battle phase starts", matches: (e, c, _u, owner) => e.kind === "phase-start" && e.player === owner && e.phase === c.pos[0] },
+  shuffle: {
+    forms: ["shuffle(opp, by=own-effect)"], text: "The opponent (opp) or we (own) shuffle the deck by an effect of their own card",
+    matches: (e, c, _u, owner) => e.kind === "shuffle" && (c.pos[0] === "opp" ? e.player !== owner : e.player === owner),
+  },
+  "removed-for-g-assist": {
+    forms: ["removed-for-g-assist(self)"], text: "This card is removed from the hand by the G assist step",
+    matches: (e, _c, uid) => e.kind === "move" && e.uid === uid && e.from === "hand" && e.to === "removed" && e.as === "g-assist",
+  },
+  "phase-start": { forms: ["phase-start(turn, own)", "phase-start(ride, own)", "phase-start(main, own)", "phase-start(battle)"], text: "Our turn (its beginning) / ride / main / battle phase starts", matches: (e, c, _u, owner) => e.kind === "phase-start" && e.player === owner && e.phase === c.pos[0] },
   // STRIDE / G GUARDIAN abilities: the rules (game.ts) use them in their step. As an AUTO, step(guard, own-attacked):
   // the guard step of a battle where our unit is attacked begins (Skeleton Assault Soldier from the bind zone)
   step: {

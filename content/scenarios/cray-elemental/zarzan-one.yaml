@@ -1,0 +1,18 @@
+title: Rain Elemental, Zarzan calling only one card neither turns Cycloned face up nor draws
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Rain Elemental, Zarzan", "Commodore Blueblood", "Lord of the Seven Seas, Nightmist"]
+  soul: ["Dandy Guy, Romario"]
+  gZone: ["Storm Element, Cycloned"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Rain Elemental, Zarzan", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { count: { me.hand: 1 }, power: { me.front_right: 10000 }, awaits: next-phase }

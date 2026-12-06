@@ -1,0 +1,19 @@
+title: Air Element, Ractome called as a G guardian may discard a card to draw a card
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Doctor Rouge", "Commodore Blueblood"]
+  gZone: ["Air Element, Ractome"]
+  deckTop: ["Dandy Guy, Romario"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Air Element, Ractome", discardUid: "@Doctor Rouge" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.hand: ["Dandy Guy, Romario"], me.drop: ["Commodore Blueblood"] }, count: { me.hand: 1 }, shield: { me.guardian: 15000 } }

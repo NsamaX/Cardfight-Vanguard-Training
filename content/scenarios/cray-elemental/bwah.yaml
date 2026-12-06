@@ -1,0 +1,20 @@
+title: Heat Elemental, Bwah hitting a vanguard may retire itself to search the deck for a card with Limit Break
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Heat Elemental, Bwah", back_left: "Light Elemental, Mekira" }
+  deckTop: ["Commodore Blueblood", "Lord of the Seven Seas, Nightmist"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.front_left: null }, has: { me.drop: ["Heat Elemental, Bwah"] }, offers: ["Lord of the Seven Seas, Nightmist"], notOffers: ["Commodore Blueblood"] }
+  - act: { type: select-target, uids: ["@Lord of the Seven Seas, Nightmist"] }
+  - expect: { has: { me.hand: ["Lord of the Seven Seas, Nightmist"] } }

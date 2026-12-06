@@ -1,0 +1,13 @@
+title: Dragon Deity of Destruction, Gyze stays on the vanguard circle at the end of our turn
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Dragon Deity of Destruction, Gyze"
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: next-phase }
+  - expect: { units: { me.vc: "Dragon Deity of Destruction, Gyze" } }

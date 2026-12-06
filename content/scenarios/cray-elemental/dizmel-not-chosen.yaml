@@ -1,0 +1,31 @@
+title: The rear-guard Dark Element, Dizmel picks can't be chosen by the opponent's card effects for the rest of the turn
+seed: 1
+turn: 6
+turnPlayer: bot
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood", front_right: "Light Elemental, Mekira" }
+  hand: ["Doctor Rouge"]
+  gZone: ["Dark Element, Dizmel"]
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Ice Floe Swordsman, Nightsnow"
+  rc: { back_left: "Dandy Guy, Romario" }
+  damage: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+  drop: ["Dragon Undead, Ghoul Dragon"]
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: activate, cardUid: "@Ice Floe Swordsman, Nightsnow", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Dragon Undead, Ghoul Dragon"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Dark Element, Dizmel", discardUid: "@Doctor Rouge" }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  # Ghoul Dragon's hit retires a rear-guard: only Mekira can be chosen
+  - expect: { units: { me.front_left: "Commodore Blueblood", me.front_right: null }, has: { me.drop: ["Light Elemental, Mekira"] } }

@@ -1,0 +1,14 @@
+title: Air Elemental, Twitterun rested when the opponent rode last turn neither draws nor goes to the G zone
+seed: 1
+turn: 4
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Air Elemental, Twitterun" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rodeLastTurn: true
+play:
+  - act: { type: activate, cardUid: "@Air Elemental, Twitterun", abilityIndex: 0 }
+  - expect: { units: { me.front_left: "Air Elemental, Twitterun" }, count: { me.hand: 0 } }

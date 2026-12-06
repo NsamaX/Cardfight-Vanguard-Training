@@ -1,0 +1,15 @@
+title: Air Elemental Fwarlun gets Power+1000 for each Cray Elemental card in the G zone during its own turn, and nothing on the opponent's turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Air Elemental Fwarlun" }
+  gZone: ["Snow Element, Blizza", "Heat Elemental, Magum", "Ghostie Great King, Obadiah"]
+  gFaceUp: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  # three Cray Elemental cards (face down or up); Obadiah isn't one
+  - expect: { power: { me.front_left: 10000 } }

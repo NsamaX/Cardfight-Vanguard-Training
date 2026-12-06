@@ -67,12 +67,24 @@ export interface CardInstance {
   faceUp: boolean;
   hollowed: boolean;
   wasHollowed?: boolean;   // it was hollowed when it last changed zone ("when this hollowed unit is retired")
-  mods: { stat: "power" | "critical" | "shield" | "drive" | "intercept"; value: number; source: string; until: "battle-end" | "turn-end" | "cont" }[];   // cont = from a CONT ability, computed again after every change
+  mods: Mod[];
+
   usedThisTurn: string[];   // 1/Turn abilities already used (ability key)
   grants?: Ability[];       // abilities granted by other cards (end at end of turn or on zone change)
   leaving?: boolean;    // a delayed effect will remove it from the field at the end of the turn (e.g. retire the called units)
   gen?: number;         // how many times it changed zone: a card that changes zone is a new card, so abilities that followed the old one lose it
   soul?: CardInstance[];   // a rear-guard's own soul (cards under it): moves with the unit between circles, goes to the drop zone when it leaves the field
+}
+
+// A change on a unit: a stat, or a mark rules read (no-hit: can't be hit; resist: the opponent's effects can't choose it;
+// lost-all: lost all abilities; lb-change / cost-zero: ref names the vanguard ability changed, as "<uid>:<ability key>").
+// until: cont = from a CONT ability, computed again after every change; field = as long as the unit stays where it is
+export interface Mod {
+  stat: "power" | "critical" | "shield" | "drive" | "intercept" | "no-hit" | "resist" | "lost-all" | "lb-change" | "cost-zero";
+  value: number;
+  source: string;
+  until: "battle-end" | "turn-end" | "cont" | "field";
+  ref?: string;
 }
 
 export interface PlayerState {
@@ -92,6 +104,8 @@ export interface PlayerState {
   removed: CardInstance[];   // removed from the game (e.g. the G assist cost)
   rodeLastTurn?: boolean;    // a unit was ridden on this player's VC during their preceding turn (Sebreeze)
   ultimateStrode?: boolean;  // the G unit on VC came by ultimate stride: the whole G zone is removed when it returns (rules 6.6.3.5)
+  damagedThisTurn?: number;  // cards put into the damage zone this turn (damaged-this-turn)
+  effects?: { code: string; lastTurn: number }[];   // effects the player has (not a unit), e.g. Honoly's attack tax; they end after turn lastTurn
 }
 
 // Zones as move events name them (G = the G zone, GC = the guardian circle)
@@ -106,7 +120,7 @@ export interface MoveEvent {
   from: Zone;
   to: Zone;
   by?: "retire" | "hollow" | "draw" | "drive-check" | "damage-check" | "heal";   // how: retired (hollow = by the Hollow keyword), drawn, a check, healed
-  as?: "g-guardian-cost";          // discarded to pay this cost
+  as?: "g-guardian-cost" | "g-assist";   // discarded to pay this cost / removed from hand by G assist
   cause?: PlayerId;                // moved by an ability (its effect or cost) of this player; unset = by the rules (battle, calling over a unit, …)
   causeKey?: string;               // the card whose ability moved it
   grants: Ability[];               // abilities the card had been granted on the board (it may still trigger them as it leaves)
@@ -123,7 +137,8 @@ export type TriggerEvent =
   | { kind: "attack-hit"; player: PlayerId; uid: string; key: string; boosterUid?: string; target: Circle; notHit?: boolean }   // notHit: attack-hit-always (Bandit Rum): only its own "when this unit's attack hits" abilities
   | { kind: "turn-end"; player: PlayerId }   // the end phase, after the G unit returns (player = the turn player)
   | { kind: "battle-end"; player: PlayerId; attackerUid: string; attackerCircle: Circle; boosterUid?: string; target: Circle }
-  | { kind: "phase-start"; player: PlayerId; phase: "ride" | "main" | "battle" }
+  | { kind: "phase-start"; player: PlayerId; phase: "turn" | "ride" | "main" | "battle" }   // turn: the beginning of the turn, before the stand phase
+  | { kind: "shuffle"; player: PlayerId }   // the player shuffled their deck by their own card's effect
   | { kind: "guard-step"; player: PlayerId };   // the guard step begins; player = the one being attacked
 
 // Abilities waiting in the check timing queue
@@ -184,6 +199,7 @@ export interface GameState {
   riddenThisTurn?: boolean;         // a unit was ridden on the turn player's VC this turn (also by an effect)
   strodeThisTurn: boolean;
   battlesThisTurn?: number;         // battles started this turn, counting the current one (attack-count)
+  vcAttacksThisTurn?: number;       // attacks by the turn player's vanguard this turn
   battle?: Battle;
   events: TriggerEvent[];           // events not yet checked for which AUTO abilities trigger
   queue: QueueEntry[];              // check timing queue
@@ -208,6 +224,8 @@ export interface Battle {
   checkCard?: CardInstance;         // the card revealed for a check (not yet in hand/damage)
   pendingTrigger?: { owner: PlayerId; kind: "critical" | "heal" | "stand" | "draw"; during: "drive" | "damage"; power: number };
   noHit?: boolean;
+  checkReplaced?: boolean;          // the next damage check is replaced (Bufoo binds itself instead)
+  replaceAsked?: number;            // damageLeft when the defender was last offered to replace a damage check
   triggers?: { card: CardInstance; during: "drive" | "damage"; done: boolean }[];   // triggers revealed in this battle (shown on the battle bar)
 }
 

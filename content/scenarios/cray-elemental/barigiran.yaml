@@ -1,0 +1,18 @@
+title: Thunder Elemental, Barigiran ridden may Soul Blast 1 to put up to two cards without abilities from the top seven into the hand
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  hand: ["Thunder Elemental, Barigiran"]
+  deckTop: ["Commodore Blueblood", "Lord of the Seven Seas, Nightmist", "Light Elemental, Mekira", "Dandy Guy, Romario", "Light Elemental, Mekira", "Light Elemental, Mekira", "Light Elemental, Mekira", "Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: ride, uid: "@Thunder Elemental, Barigiran" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Commodore Blueblood", "Light Elemental, Mekira", "Dandy Guy, Romario"], notOffers: ["Lord of the Seven Seas, Nightmist", "Parting Shade"] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood", "@Dandy Guy, Romario"] }
+  - expect: { has: { me.hand: ["Commodore Blueblood", "Dandy Guy, Romario"] }, count: { me.soul: 0 } }

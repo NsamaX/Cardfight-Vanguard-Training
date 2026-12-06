@@ -1,0 +1,17 @@
+title: Air Elemental, Bluroon gets nothing when its own player shuffles
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  rc: { front_left: "Cloud Elemental, Mowark", front_right: "Commodore Blueblood", back_left: "Light Elemental, Mekira", back_right: "Air Elemental, Bluroon", back_center: "Dandy Guy, Romario" }
+  damage: ["Commodore Blueblood"]
+  deckTop: ["Thunder Elemental, Barigiran"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Cloud Elemental, Mowark", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Thunder Elemental, Barigiran"] }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { power: { me.back_right: 9000 }, awaits: next-phase }

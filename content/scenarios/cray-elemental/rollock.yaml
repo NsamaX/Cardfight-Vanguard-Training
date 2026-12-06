@@ -1,0 +1,19 @@
+title: Earth Elemental, Rollock placed on GC while our vanguard is grade 2 or less makes one of our units unable to be hit this battle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  hand: ["Earth Elemental, Rollock"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Heat Elemental, Magum"
+  heart: "Thunder Elemental, Barigiran"
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Earth Elemental, Rollock"] }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 0 } }

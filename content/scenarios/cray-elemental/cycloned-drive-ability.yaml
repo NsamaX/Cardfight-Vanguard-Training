@@ -1,0 +1,21 @@
+title: Storm Element, Cycloned's drive check revealing a unit with abilities stands nothing
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Storm Element, Cycloned"
+  heart: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood" }
+  rested: [front_left]
+  deckTop: ["Lord of the Seven Seas, Nightmist", "Lord of the Seven Seas, Nightmist"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { noLogs: [log.stand] }
+  - act: { type: attack, attacker: front_left, target: vc }
+    refused: any

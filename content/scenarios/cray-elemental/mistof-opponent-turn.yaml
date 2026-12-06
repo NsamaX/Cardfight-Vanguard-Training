@@ -1,0 +1,22 @@
+title: Water Elemental, Mistof also works at the end of the opponent's turn
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Water Elemental, Mistof" }
+  hand: ["Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Parting Shade", "Commodore Blueblood", "Dandy Guy, Romario"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Crusher Francesca"]
+play:
+  - act: { type: next-phase }
+  - act: { type: select-target, uids: ["@Parting Shade", "@Parting Shade#2", "@Parting Shade#3", "@Parting Shade#4", "@Parting Shade#5", "@Parting Shade#6", "@Commodore Blueblood", "@Dandy Guy, Romario"] }
+  # the opponent picks theirs
+  - expect: { awaits: choice.handKeep }
+  - act: { type: select-target, uids: ["@Doctor Rouge", "@Doctor Rouge#2", "@Doctor Rouge#3", "@Doctor Rouge#4", "@Doctor Rouge#5", "@Doctor Rouge#6", "@Doctor Rouge#7", "@Crusher Francesca"] }
+  # our turn starts: eight kept plus the draw
+  - expect: { count: { me.hand: 9, bot.drop: 1, me.drop: 2 }, has: { me.hand: ["Commodore Blueblood", "Dandy Guy, Romario"], bot.drop: ["Doctor Rouge"] } }

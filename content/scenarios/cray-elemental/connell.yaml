@@ -1,0 +1,25 @@
+title: Earth Elemental, Connell at GB1 must be among our units the opponent's card effects choose
+seed: 1
+turn: 6
+turnPlayer: bot
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Earth Elemental, Connell", front_right: "Commodore Blueblood" }
+  gFaceUp: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Ice Floe Swordsman, Nightsnow"
+  rc: { back_left: "Dandy Guy, Romario" }
+  damage: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+  drop: ["Skeleton Cannoneer"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+play:
+  - act: { type: activate, cardUid: "@Ice Floe Swordsman, Nightsnow", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Skeleton Cannoneer"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Earth Elemental, Connell"], notOffers: ["Commodore Blueblood"] }
+  - act: { type: select-target, uids: ["@Earth Elemental, Connell"] }
+  - expect: { units: { me.front_left: null, me.front_right: "Commodore Blueblood" } }

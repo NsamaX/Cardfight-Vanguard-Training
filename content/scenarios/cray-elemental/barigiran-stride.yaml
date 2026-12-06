@@ -1,0 +1,16 @@
+title: Thunder Elemental, Barigiran with four rear-guards without abilities Counter Blasts 1 to stride a face-up Storm Element, Cycloned from the G zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood", front_right: "Commodore Blueblood", back_left: "Light Elemental, Mekira", back_right: "Dandy Guy, Romario" }
+  damage: ["Commodore Blueblood"]
+  gZone: ["Miracle Element, Atmos"]
+  gFaceUp: ["Storm Element, Cycloned"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Thunder Elemental, Barigiran", abilityIndex: 1 }
+  - expect: { units: { me.vc: "Storm Element, Cycloned" }, power: { me.vc: 26000, me.front_left: 15000 } }

@@ -1,0 +1,21 @@
+title: Heat Elemental, Juge does nothing when the attacking vanguard is grade 3
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Commodore Blueblood"
+  hand: ["Heat Elemental, Juge"]
+  deckTop: ["Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_center: "Light Elemental, Mekira" }
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - act: { type: guard, uids: ["@Heat Elemental, Juge"] }
+  - expect: { awaits: guard }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 1 } }

@@ -1,0 +1,16 @@
+title: Thunder Elemental, Gororo at GB1 counts as grade 2 while paying a stride cost
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Thunder Elemental, Gororo", "Dandy Guy, Romario"]
+  gZone: ["Heat Elemental, Magum"]
+  gFaceUp: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Heat Elemental, Magum", discardUids: ["@Thunder Elemental, Gororo", "@Dandy Guy, Romario"] }
+  - expect: { units: { me.vc: "Heat Elemental, Magum" } }

@@ -1,0 +1,27 @@
+title: Dark Element, Dizmel called as a G guardian picks one of our rear-guards that can't be hit for the rest of the turn
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood", front_right: "Light Elemental, Mekira" }
+  hand: ["Doctor Rouge"]
+  gZone: ["Dark Element, Dizmel"]
+  deckTop: ["Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_right: "Commodore Blueblood" }
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Dark Element, Dizmel", discardUid: "@Doctor Rouge" }
+  - expect: { offers: ["Commodore Blueblood", "Light Elemental, Mekira"], notOffers: ["Thunder Elemental, Barigiran"] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: front_left }
+  - act: { type: end-guard }
+  # hit, but it can't be hit: not retired
+  - expect: { units: { me.front_left: "Commodore Blueblood" } }

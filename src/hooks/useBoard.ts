@@ -7,7 +7,7 @@ import { locate, playerMsg } from "../engine/state";
 import { msg, type Msg } from "../i18n/msg";
 import { fmt } from "../lib/format";
 import { BEHIND, FRONT, RuleError, SAME_COLUMN, isSentinel, other, powerOf, shieldOf } from "../engine/rules";
-import { attackBan, guardianDiscardFilter, strideCostGrade, strideCostOk } from "../engine/cont";
+import { attackBan, guardianDiscardFilter, strideCostGrade, strideCostOk, strideable } from "../engine/cont";
 import { cardMatches } from "../engine/vocab/filters";
 import type { Action, CardInstance, Circle, GameState, PlayerId, QueueEntry } from "../engine/types";
 import type { RecordedAction } from "../replay/types";
@@ -422,9 +422,11 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     if (offered.some((e) => e.uid === inst.uid)) { setPile(null); return; }
     // A drop zone card's ACT (e.g. Granblue calling itself back): the dialog closes on its menu
     if (zone === "drop" && p === actor && acts.some((e) => e.uid === inst.uid)) { setPile(null); return; }
-    if (zone !== "gZone" || p !== actor || inst.faceUp) return;
+    if (zone !== "gZone" || p !== actor) return;
     const type = db[inst.key].type;
-    if (s.phase === "ride" && s.step === "stride" && type === "g-unit") { setMode({ kind: "stride", gUid: inst.uid, picks: mode?.kind === "stride" ? mode.picks : [] }); setPile(null); }
+    // A face-down G unit, or Neon Gyze face up (its ULTIMATE STRIDE works from the G zone)
+    if (s.phase === "ride" && s.step === "stride" && strideable(db, inst)) { setMode({ kind: "stride", gUid: inst.uid, picks: mode?.kind === "stride" ? mode.picks : [] }); setPile(null); }
+    if (inst.faceUp) return;
     // A G zone card's ACT (e.g. Sebreeze): the dialog closes on its menu
     if (acts.some((e) => e.uid === inst.uid)) setPile(null);
     if (guarding && type === "g-guardian") {
@@ -599,7 +601,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
       trig && !botTurn && uid === s.battle?.checkCard?.uid ? (trigArmed ? "active" : "source")
       : healing && s.players[actor!].damage.some((d) => d.uid === uid) ? "can"
       : fieldChoice?.options.includes(uid) ? (choicePicks.includes(uid) ? "chosen" : "can")
-      : (striding || mode?.kind === "stride") && s.players[actor!]?.gZone.some((g) => g.uid === uid && !g.faceUp && db[g.key].type === "g-unit") ? (mode?.kind === "stride" && mode.gUid === uid ? "chosen" : "can")
+      : (striding || mode?.kind === "stride") && s.players[actor!]?.gZone.some((g) => g.uid === uid && strideable(db, g)) ? (mode?.kind === "stride" && mode.gUid === uid ? "chosen" : "can")
       : active.includes(uid) ? "active" : sources.includes(uid) ? "source" : undefined,
     // Trigger: click the revealed check card and the cursor shows what it will give (the trigger's Power first, then Critical/Stand); the unit chosen for Power shows the value in advance
     // Only the trigger's owner arms it; the other player (or the side the bot plays) just inspects the card

@@ -1,0 +1,15 @@
+title: Heat Elemental, Howam on our own RC also makes our vanguard attack the vanguard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Heat Elemental, Howam" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Commodore Blueblood" }
+play:
+  - act: { type: attack, attacker: vc, target: front_left }
+    refused: err.mustAttackVC

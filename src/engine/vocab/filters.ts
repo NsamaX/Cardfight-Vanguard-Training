@@ -1,6 +1,6 @@
 // Card filters (filter=a & b & ...): which cards an ability may pick, count, or look for
 import { quoted, splitTop } from "../code";
-import { RuleError, hasHollow } from "../rules";
+import { RuleError, hasHollow, isG } from "../rules";
 import type { Card } from "../types";
 import type { FilterEnv, FilterSpec } from "./types";
 
@@ -23,6 +23,9 @@ export const FILTERS: Record<string, FilterSpec> = {
   "trigger-unit": { forms: ["trigger-unit"], text: "A trigger unit", test: (c) => c.type === "trigger" },
   heal: { forms: ["heal"], text: "A Heal trigger", test: (c) => c.trigger === "heal" },
   "heal-trigger": { forms: ["heal-trigger"], text: "A Heal trigger", test: (c) => c.trigger === "heal" },
+  "not-G": { forms: ["not-G"], text: "Not a G card (a unit card of the main deck)", test: (c) => !isG(c) },
+  "no-abilities": { forms: ["no-abilities"], text: "Has no CONT, ACT or AUTO ability", test: (c) => !c.abilities.some((a) => a.kind === "CONT" || a.kind === "ACT" || a.kind === "AUTO") },
+  "has-limit-break": { forms: ["has-limit-break"], text: "Has a Limit Break (LB) ability", test: (c) => c.abilities.some((a) => (a.cond ?? []).some((x) => /(^|[^\w-])LB\(/.test(x))) },
   "G-GUARDIAN": { forms: ["G-GUARDIAN"], text: "A G guardian", test: (c) => c.type === "g-guardian" },
   "has-hollow": { forms: ["has-hollow"], text: "Has the Hollow ability", test: (c) => hasHollow(c) },
   "has-revelation": { forms: ["has-revelation"], text: "Has the Revelation keyword", test: (c) => hasKeyword(c, "Revelation") },

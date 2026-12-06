@@ -1,0 +1,23 @@
+title: Earth Elemental, Connell without Generation Break doesn't have to be chosen
+seed: 1
+turn: 6
+turnPlayer: bot
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Earth Elemental, Connell", front_right: "Commodore Blueblood" }
+  gZone: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Ice Floe Swordsman, Nightsnow"
+  rc: { back_left: "Dandy Guy, Romario" }
+  damage: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+  drop: ["Skeleton Cannoneer"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+play:
+  - act: { type: activate, cardUid: "@Ice Floe Swordsman, Nightsnow", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Skeleton Cannoneer"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Earth Elemental, Connell", "Commodore Blueblood"] }

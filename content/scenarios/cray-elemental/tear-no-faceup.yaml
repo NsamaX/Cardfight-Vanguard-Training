@@ -1,0 +1,17 @@
+title: Rain Elemental, Tear with no face-up Cray Elemental card in the G zone Counter Charges nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Rain Elemental, Tear"]
+  soul: ["Commodore Blueblood", "Commodore Blueblood"]
+  damageDown: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Rain Elemental, Tear", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0 }, noLogs: [log.cc], awaits: next-phase }

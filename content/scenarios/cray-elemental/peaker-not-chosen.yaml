@@ -1,0 +1,23 @@
+title: Light Elemental, Peaker can't be chosen by the opponent's card effects
+seed: 1
+turn: 6
+turnPlayer: bot
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Light Elemental, Peaker", front_right: "Commodore Blueblood" }
+  gZone: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Ice Floe Swordsman, Nightsnow"
+  rc: { back_left: "Dandy Guy, Romario" }
+  damage: ["Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood", "Commodore Blueblood"]
+  drop: ["Skeleton Cannoneer"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+play:
+  - act: { type: activate, cardUid: "@Ice Floe Swordsman, Nightsnow", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Skeleton Cannoneer"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Commodore Blueblood"], notOffers: ["Light Elemental, Peaker"] }

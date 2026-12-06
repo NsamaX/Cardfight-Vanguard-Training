@@ -1,0 +1,19 @@
+title: Thunder Elemental, Gororo can't be called to GC while we have no guardian
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Thunder Elemental, Gororo", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Thunder Elemental, Gororo"] }
+    refused: err.needGuardian
+  - act: { type: guard, uids: ["@Commodore Blueblood"] }
+  - act: { type: guard, uids: ["@Thunder Elemental, Gororo"] }
+  - expect: { count: { me.guardian: 2 }, shield: { me.guardian: 15000 } }

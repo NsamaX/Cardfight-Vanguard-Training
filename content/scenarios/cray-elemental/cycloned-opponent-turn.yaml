@@ -1,0 +1,14 @@
+title: Storm Element, Cycloned face up in the G zone gives no Power on the opponent's turn
+seed: 1
+turn: 6
+turnPlayer: bot
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Commodore Blueblood" }
+  gFaceUp: ["Storm Element, Cycloned"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - expect: { power: { me.front_left: 10000 } }

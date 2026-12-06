@@ -1,0 +1,14 @@
+title: Cloud Elemental, Mowark can't be used with only three units without abilities
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  rc: { front_left: "Cloud Elemental, Mowark", front_right: "Commodore Blueblood", back_left: "Light Elemental, Mekira", back_right: "Dandy Guy, Romario" }
+  damage: ["Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Cloud Elemental, Mowark", abilityIndex: 0 }
+    refused: any

@@ -1,0 +1,17 @@
+title: Heat Elemental, Magum strides by discarding grade 3 worth of cards, with its Power 16000 plus the heart's
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Dandy Guy, Romario", "Commodore Blueblood"]
+  gZone: ["Heat Elemental, Magum"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Heat Elemental, Magum", discardUids: ["@Dandy Guy, Romario"] }
+    refused: any
+  - act: { type: stride, gUid: "@Heat Elemental, Magum", discardUids: ["@Dandy Guy, Romario", "@Commodore Blueblood"] }
+  - expect: { units: { me.vc: "Heat Elemental, Magum" }, power: { me.vc: 27000 } }

@@ -1,0 +1,15 @@
+title: Heat Elemental, Bobo does nothing without Generation Break 1
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Thunder Elemental, Barigiran"
+  hand: ["Heat Elemental, Bobo"]
+  damageDown: ["Commodore Blueblood"]
+  gZone: ["Miracle Element, Atmos"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Heat Elemental, Bobo", to: front_left }
+  - expect: { count: { me.damage: 1, me.soul: 0 }, awaits: next-phase }
