@@ -274,9 +274,8 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
   const label = (l: QuestionButton["label"]) => (typeof l === "string" ? l : t(l));
   const declines = (b: QuestionButton) => typeof b.label !== "string" && ["btn.no", "btn.none", "btn.cancel", "btn.chooseNone"].includes(b.label.key);
   const guardStep = board.guarding && !board.botTurn && !view && s.awaiting?.kind === "guard";
-  const onNext = () => { if (!board.declined.length || confirm(t("next.declineConfirm", { list: board.declined.join("\n") }))) board.next(); };
   const nextBtn = (showNext || (guardStep && ours)) && (next || board.canNext || !s.battle) && (   /* during a battle, a plain Next that can't be pressed isn't shown */
-    <button className="btn" disabled={!board.canNext} onClick={onNext}>
+    <button className="btn" disabled={!board.canNext} onClick={board.next}>
       {t(guardStep && s.players[s.awaiting!.player].guardian.length ? "next.guardDone" : next ?? "btn.next")}
     </button>
   );
@@ -301,7 +300,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
     primary = <button className="btn primary" disabled>{t("btn.guard")}</button>;
     secondary = nextBtn;
   } else if (nextBtn) {
-    primary = <button className="btn primary" disabled={!board.canNext} onClick={onNext}>{t(next ?? "btn.next")}</button>;
+    primary = <button className="btn primary" disabled={!board.canNext} onClick={board.next}>{t(next ?? "btn.next")}</button>;
     if (board.deselect) secondary = <button className="btn" onClick={board.deselect}>{t("btn.cancel")}</button>;
   } else if (started && !deckOpen && !winner) primary = <button className="btn primary" disabled>{t("ui.waiting")}</button>;
   const dock = !deckOpen && (

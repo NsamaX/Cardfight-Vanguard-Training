@@ -655,8 +655,6 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     undo: past.length && !readOnly && !staged && !online ? () => travel(true) : undefined,
     redo: future.length && !readOnly && !staged && !online ? () => travel(false) : undefined,
     act, unguard, clickHand, clickCircle, clickPileCard, toggleChoicePick, question, next, cardMenu,
-    // "May" abilities the phase button would decline (forced ones resolve anyway)
-    declined: [...new Set(offered.filter((e) => e.optional).map((e) => e.label))],
     canNext: !botTurn && !readOnly && (s.awaiting?.kind === "next-phase" || s.awaiting?.kind === "guard" || ordering),
     botTurn, hiddenHand: remote, reveal, desync, shuffling,
     shownAbility: shownAbility ?? (remote && !readOnly && !staged ? abilityResolving(db, s, remote) : undefined),
