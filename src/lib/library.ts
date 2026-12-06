@@ -3,6 +3,7 @@ import { presetDecks } from "../data/decks";
 import type { Sleeve } from "../data/sleeves";
 import type { Card, Deck } from "../engine/types";
 import type { Replay } from "../replay/types";
+import { fromStoredDeck, toStoredDeck, type StoredDeck } from "./deckEdit";
 import { supabase } from "./supabase";
 
 // Guest: the default set, bot games only; decks can be edited for this browser session (useLibrary). Signed in: the player's own copy of the cards and their decks (default set copied on first sign-in).
@@ -16,13 +17,13 @@ export interface Library {
 const BUCKET = "card-images";
 
 interface CardRow { key: string; data: Omit<Card, "key" | "image">; image_path: string | null }
-interface DeckRow { id: string; name: string; data: Omit<Deck, "id" | "name"> }
+interface DeckRow { id: string; name: string; data: Omit<StoredDeck, "id" | "name"> }
 
 // Public URL of a card image or sleeve in the bucket (undefined without Supabase)
 export const publicUrl = (path?: string | null) => (path && supabase ? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : undefined);
 
 const toCard = (r: CardRow): Card => ({ ...r.data, key: r.key, image: publicUrl(r.image_path) });
-const toDeck = (r: DeckRow): Deck => ({ ...r.data, id: r.id, name: r.name });
+const toDeck = (r: DeckRow): Deck => fromStoredDeck({ ...r.data, id: r.id, name: r.name });
 const toDefaultSleeve = (r: { id: string; image_path: string }): Sleeve => ({ path: r.image_path, name: r.id });
 
 function must<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
@@ -56,7 +57,7 @@ export async function loadLibrary(userId?: string): Promise<Library> {
 }
 
 export async function saveDeck(deck: Deck) {
-  const { id, name, ...data } = deck;
+  const { id, name, ...data } = toStoredDeck(deck);
   must(await supabase!.from("decks").upsert({ id, name, data, updated_at: new Date().toISOString() }));
 }
 
@@ -68,11 +69,11 @@ const REPLAY_LIMIT = 30;
 
 export async function loadCloudReplays(): Promise<Replay[]> {
   const rows = must(await supabase!.from("replays").select("data").order("created_at", { ascending: false }).limit(REPLAY_LIMIT));
-  return rows.map((r: { data: Replay }) => r.data);
+  return rows.map((r: { data: Replay }) => ({ ...r.data, decks: { me: fromStoredDeck(r.data.decks.me), bot: fromStoredDeck(r.data.decks.bot) } }));
 }
 
 export async function saveCloudReplay(r: Replay) {
-  must(await supabase!.from("replays").upsert({ id: r.id, data: r }, { onConflict: "owner,id" }));
+  must(await supabase!.from("replays").upsert({ id: r.id, data: { ...r, decks: { me: toStoredDeck(r.decks.me), bot: toStoredDeck(r.decks.bot) } } }, { onConflict: "owner,id" }));
 }
 
 export async function deleteCloudReplay(id: string) {

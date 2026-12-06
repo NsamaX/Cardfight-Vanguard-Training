@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { presetDecks } from "../data/decks";
 import { cardByKey as db, cards, fitsClan } from "../data/cards";
 import { isSentinel } from "../engine/rules";
-import { addCard, deckClan, moveG, newDeck, removeCard } from "./deckEdit";
+import { addCard, deckClan, fromStoredDeck, moveG, newDeck, removeCard, toStoredDeck } from "./deckEdit";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 
@@ -83,5 +83,22 @@ describe("deck clan", () => {
     expect(fit("Cray Elemental")).toBe(true);
     expect(fit("Magallanica")).toBe(true);
     expect(fit("Genesis")).toBe(false);
+  });
+});
+
+describe("stored deck: G zone order", () => {
+  const deck = { ...newDeck("d"), g_zone: { b: 1, a: 1, c: 1 } };
+  // jsonb gives the keys back in its own order
+  const fromJsonb = (d: object) => JSON.parse(JSON.stringify(d, (_, v) =>
+    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y))) : v));
+
+  it("comes back in the order it was written", () => {
+    expect(Object.keys(fromStoredDeck(fromJsonb(toStoredDeck(deck))).g_zone)).toEqual(["b", "a", "c"]);
+    expect(fromStoredDeck(toStoredDeck(deck))).not.toHaveProperty("g_order");
+  });
+
+  it("a deck stored without g_order keeps the order it has; cards g_order misses go last", () => {
+    expect(Object.keys(fromStoredDeck(deck).g_zone)).toEqual(["b", "a", "c"]);
+    expect(Object.keys(fromStoredDeck({ ...deck, g_order: ["c", "x"] }).g_zone)).toEqual(["c", "b", "a"]);
   });
 });

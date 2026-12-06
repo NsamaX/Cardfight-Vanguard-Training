@@ -7,6 +7,7 @@ import { apply, createGame } from "../engine/game";
 import type { Action, Card, Deck, GameState, PlayerId } from "../engine/types";
 import { msg, type Msg, type MsgKey } from "../i18n/msg";
 import type { RecordedAction } from "../replay/types";
+import { fromStoredDeck, toStoredDeck } from "./deckEdit";
 import { supabase } from "./supabase";
 
 // Clients on different builds could run the engine differently, so join_match refuses to pair them
@@ -102,7 +103,7 @@ export async function createRoom(userId: string, deck: Deck, cards: Card[]): Pro
   await Promise.all(old.map((m: { id: string }) => c.rpc("finish_match", { p_match: m.id })));
   for (let i = 0; i < 5; i++) {
     const { data, error } = await c.from("matches")
-      .insert({ engine_version: ENGINE_VERSION, host_deck: deck, host_cards: snapshot(deck, cards) })
+      .insert({ engine_version: ENGINE_VERSION, host_deck: toStoredDeck(deck), host_cards: snapshot(deck, cards) })
       .select("id, code").single();
     if (!error) return data;
     if (error.code !== "23505") throw error;   // another open room has this code: roll again
@@ -127,7 +128,7 @@ export async function pollRoom(room: WaitingRoom, userId: string): Promise<Onlin
 }
 
 export async function joinRoom(userId: string, code: string, deck: Deck, cards: Card[]): Promise<OnlineMatch> {
-  const { data, error } = await db().rpc("join_match", { p_code: code, p_engine_version: ENGINE_VERSION, p_deck: deck, p_cards: snapshot(deck, cards) });
+  const { data, error } = await db().rpc("join_match", { p_code: code, p_engine_version: ENGINE_VERSION, p_deck: toStoredDeck(deck), p_cards: snapshot(deck, cards) });
   if (error) throw JOIN_ERRORS[error.message] ? new OnlineError(JOIN_ERRORS[error.message]) : error;
   return toMatch(await readRow((data as MatchRow).id), userId);
 }
@@ -161,7 +162,7 @@ export async function readyRematch(id: string): Promise<string | undefined> {
 }
 
 export async function setMatchDeck(id: string, deck: Deck, cards: Card[]) {
-  must(await db().rpc("set_match_deck", { p_match: id, p_deck: deck, p_cards: snapshot(deck, cards) }));
+  must(await db().rpc("set_match_deck", { p_match: id, p_deck: toStoredDeck(deck), p_cards: snapshot(deck, cards) }));
 }
 
 export async function startMatch(id: string) {
@@ -233,11 +234,11 @@ export function matchCards(hostCards: Card[], guestCards: Card[], guestDeck: Dec
 
 async function toMatch(row: MatchRow, userId: string, opponent?: string): Promise<OnlineMatch> {
   const seat: PlayerId = row.host === userId ? "me" : "bot";
-  const { cards, guestDeck } = matchCards(row.host_cards, row.guest_cards!, row.guest_deck!);
+  const { cards, guestDeck } = matchCards(row.host_cards, row.guest_cards!, fromStoredDeck(row.guest_deck!));
   return {
     id: row.id, host: row.host, seat,
     opponent: opponent ?? await displayName(seat === "me" ? row.guest! : row.host),
-    decks: { me: row.host_deck, bot: guestDeck }, cards,
+    decks: { me: fromStoredDeck(row.host_deck), bot: guestDeck }, cards,
     seed: row.seed ?? undefined, firstPlayer: row.first_player ? (row.first_player === "host" ? "me" : "bot") : undefined,
     status: row.status,
     ready: { me: row.host_ready, bot: row.guest_ready },

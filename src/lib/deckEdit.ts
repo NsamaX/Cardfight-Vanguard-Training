@@ -80,6 +80,16 @@ export function moveG(deck: Deck, from: string, to: string): Deck {
   return { ...deck, g_zone: Object.fromEntries(next.map((k) => [k, deck.g_zone[k]])) };
 }
 
+// Postgres jsonb doesn't keep an object's key order, so a deck written to Supabase carries its G zone order as a list
+export type StoredDeck = Deck & { g_order?: string[] };
+export const toStoredDeck = (deck: Deck): StoredDeck => ({ ...deck, g_order: Object.keys(deck.g_zone) });
+// Decks stored before g_order keep the order Postgres gave them
+export function fromStoredDeck({ g_order, ...deck }: StoredDeck): Deck {
+  if (!g_order) return deck;
+  const keys = [...g_order.filter((k) => k in deck.g_zone), ...Object.keys(deck.g_zone).filter((k) => !g_order.includes(k))];
+  return { ...deck, g_zone: Object.fromEntries(keys.map((k) => [k, deck.g_zone[k]])) };
+}
+
 export const setStarter = (deck: Deck, key: string): Deck => ({ ...deck, starter: key });
 
 // A card not in a game, for display with CardView

@@ -46,7 +46,7 @@ check(await db.from("default_sleeves").upsert(sleeves), "default_sleeves");
 // Deck files name a sleeve by its file in content/sleeves/; the app stores the bucket path
 const sleevePath = (name) => (name ? `defaults/sleeves/${name}` : undefined);
 const decks = load("content/decks/*.yaml").map(({ path, data }) => ({
-  id: basename(path, ".yaml"), name: data.name, data: { ...data, sleeve: sleevePath(data.sleeve), g_sleeve: sleevePath(data.g_sleeve) },
+  id: basename(path, ".yaml"), name: data.name, data: { ...data, sleeve: sleevePath(data.sleeve), g_sleeve: sleevePath(data.g_sleeve), g_order: Object.keys(data.g_zone ?? {}) },   // jsonb drops key order
 }));
 check(await db.from("default_decks").upsert(decks), "default_decks");
 
