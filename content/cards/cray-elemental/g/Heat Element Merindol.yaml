@@ -1,0 +1,36 @@
+ids: ["G-FC04/074EN RR"]
+name: "Heat Element, Merindol"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["flip-G-up(1)"]
+    effect: ["grant(AUTO-VC[attack-hit(self, target=VC) → power(+5000 per G-faceup, own-rear-guard, until=turn-end)], self, until=turn-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** Choose a face down card from your G zone, and turn it face up
+    - **Effect:** Until end of turn, this unit gets "AUTO (VC): When this unit's attack hits a vanguard, choose one of your rear-guards, and it gets Power+5000 for each face up card in your G zone until end of turn.".
+
+  ### CONT
+
+  - This card is from all clans and nations.

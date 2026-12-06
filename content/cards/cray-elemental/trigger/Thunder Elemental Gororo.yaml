@@ -1,0 +1,33 @@
+ids: ["PR/0366EN"]
+name: "Thunder Elemental, Gororo"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "CONT"
+    zone: "hand"
+    cond: ["GB(1)", "while(stride-cost)"]
+    effect: ["grade(+2, self)"]
+  - kind: "CONT"
+    zone: "hand"
+    effect: ["guard-needs-guardian(self)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### CONT
+
+  - **Zone:** hand | **Condition:** GB1
+    - **Effect:** While you are paying the cost for STRIDE, this card gets grade +2.
+  - **Zone:** hand
+    - **Effect:** If you have no guardians, you cannot call this card to (GC).
+  - This card is from all clans and nations.
+notes: |
+  Engine gap: guard-needs-guardian (it can be called to (GC) only while we already have a guardian) doesn't exist yet, so it can be called as the first guardian.

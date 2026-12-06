@@ -1,0 +1,37 @@
+ids: ["PR/0227EN"]
+name: "Light Elemental, Sunny"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 0
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "CONT"
+    effect: ["keyword(Sentinel)"]
+  - kind: "AUTO"
+    timing: "removed-for-g-assist(self)"
+    effect: ["draw(1, who=all)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=hand)"
+    cost: ["discard(1)"]
+    effect: ["no-hit(own-VC-attacked, until=battle-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this card is removed from your hand for G assist
+    - **Effect:** All players draw a card.
+  - **Timing:** When this unit is placed on (GC) from hand | **Cost:** Choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, choose one of your vanguards that is being attacked, and that unit cannot be hit until end of that battle.
+
+  ### CONT
+
+  - Sentinel
+  - This card is from all clans and nations.
+notes: |
+  Engine gaps: the timing removed-for-g-assist (removed from hand by G assist) and the argument who=all (every player draws) don't exist yet, so the first AUTO never activates.

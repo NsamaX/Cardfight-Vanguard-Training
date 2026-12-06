@@ -1,0 +1,28 @@
+ids: ["V-SS05/055EN RR"]
+name: "Air Elemental, Bufoo"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 10000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "CONT"
+    zone: "RC"
+    cond: ["opp-turn", "damaged-this-turn≥3"]
+    effect: ["damage-check-bind-self(self)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### CONT
+
+  - **Zone:** RC
+    - **Effect:** During your opponent's turn, if three or more new cards were put into your damage zone this turn, you may "bind this unit" instead of revealing the top card of your deck in your trigger zone for your damage checks.
+  - (This card is from all clans and nations.)
+notes: |
+  A V-era reprint (V-SS05, Premium); its stats and text are taken from the image. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept so the card can be in any clan's deck.
+  Engine gap: damage-check-bind-self (bind this unit instead of a damage check), the condition opp-turn and the counter damaged-this-turn don't exist yet, so it has no effect.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

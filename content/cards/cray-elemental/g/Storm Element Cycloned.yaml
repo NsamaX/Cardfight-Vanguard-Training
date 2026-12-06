@@ -1,0 +1,45 @@
+ids: ["V-SS05/001EN GR"]
+name: "Storm Element, Cycloned"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "CONT"
+    zone: "VC/G zone"
+    cond: ["own-turn", "self-faceup"]
+    effect: ["power(+5000, own, filter=no-abilities)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "drive-check(self, filter=normal-unit & no-abilities)"
+    effect: ["stand(own-rear-guard)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When a normal unit without any CONT, ACT, or AUTO abilities is revealed for the drive check in the battle this unit attacked
+    - **Effect:** [Stand] one of your rear-guards.
+
+  ### CONT
+
+  - **Zone:** VC/G zone
+    - **Effect:** During your turn, if this card is face up, all of your units without any CONT, ACT, or AUTO abilities get Power+5000.
+  - (This card is from all clans and nations.)
+notes: |
+  A V-era reprint (V-SS05, Premium); its text is taken from the image. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept.
+  Engine gaps: the filter no-abilities (a card without CONT, ACT, or AUTO abilities), the condition self-faceup and a CONT working from the G zone don't exist yet, so the CONT does nothing and the AUTO never activates.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

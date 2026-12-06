@@ -1,0 +1,36 @@
+ids: ["G-FC03/050EN RR"]
+name: "Metal Element, Scryew"
+format: [G]
+type: g-guardian
+grade: 4
+shield: 15000
+critical: 1
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "G GUARDIAN"
+    timing: "step(guard, opp)"
+    cost: ["discard(1, filter=heal)"]
+    effect: ["call(G→GC, self)"]
+  - kind: "AUTO"
+    zone: "GC"
+    timing: "enter(GC, self)"
+    cond: ["G-faceup≥1"]
+    cost: ["discard(1)"]
+    effect: ["shield(+10000, self, until=battle-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### G GUARDIAN
+
+  - **Timing:** Opponent Turn's Guard Step | **Cost:** Choose a card with [Heal] from your hand, and discard it
+    - **Effect:** Call this card to your (GC) from face down.
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC) | **Cost:** Choose a card from your hand, and discard it
+    - **Effect:** If the number of face up cards in your G zone is one or more, you may pay the cost. If you do, this unit gets Shield+10000 until end of that battle.
+
+  ### CONT
+
+  - This card is from all clans and nations.

@@ -1,0 +1,30 @@
+ids: ["G-BT05/104EN C"]
+name: "Heat Elemental, Juge"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "GC"
+    timing: "enter(GC, self)"
+    cond: ["opp-vc-attacking", "opp-vc-grade=2"]
+    effect: ["no-hit(own-attacked, until=battle-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC)
+    - **Effect:** If it is during the battle in which your opponent's grade 2 vanguard attacked, choose up to one of your units that is being attacked, and that unit cannot be hit until end of that battle.
+
+  ### CONT
+
+  - This card is from all clans and nations.
+notes: |
+  Engine gap: the condition opp-vc-attacking (the attacking unit is the opponent's vanguard) doesn't exist yet, so the AUTO never activates.

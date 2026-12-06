@@ -5,7 +5,7 @@ import { parseCode, quoted, splitTop } from "../code";
 
 const COSTS: Record<string, MsgKey> = {
   CB: "cost.CB", SB: "cost.SB", discard: "cost.discard", mill: "cost.mill", "flip-G-up": "cost.flipGUp",
-  "retire-own": "cost.retireOwn", "rest-own": "cost.restOwn", "lock-own": "cost.lockOwn", "rc-to-soul": "cost.rcToSoul",
+  "retire-own": "cost.retireOwn", "rest-own": "cost.restOwn", "lock-own": "cost.lockOwn", "bind-own": "cost.bindOwn", "rc-to-soul": "cost.rcToSoul",
   "rc-to-deck-bottom": "cost.rcToDeckBottom", "drop-to-deck-bottom": "cost.dropToDeckBottom", reveal: "cost.reveal",
 };
 const SELF: Record<string, MsgKey> = {

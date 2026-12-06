@@ -27,6 +27,7 @@ SLEEVES = {
 # Folder in .temp/ → clan folder: every image in it (any depth) is saved as content/images/<clan>/<card code>.png,
 # the code read from the file name ("G-BT08-S29EN-SP.webp" -> "G-BT08_S29EN"), so it needs no card file yet
 FOLDERS = {
+    "cards/cray-elemental": "cray-elemental",
     "new": "granblue",
 }
 
@@ -44,6 +45,11 @@ SOURCES = {
     "G-RC02-002EN-ZR.webp": "Zeroth Dragon of Zenith Peak, Ultima",
     "G-RC02-006EN-ZR_(Sample).webp": "Zeroth Dragon of Distant Sea, Megiddo",
     "PR-0255EN.webp": "Light Element, Agleam",
+    # Wiki files whose code isn't the one printed on the card, or two faces of one code
+    "cards/cray-elemental/G-RC02-001EN-ZR-A.webp": "Neon Gyze",
+    "cards/cray-elemental/G-RC02-001EN-ZR-B.webp": "Dragon Deity of Destruction, Gyze",
+    "cards/cray-elemental/PR-0411EN.jpg": "Dark Element, Dizmel",
+    "cards/cray-elemental/PR-0437EN.jpg": "Air Element, Sebreeze",
 }
 
 

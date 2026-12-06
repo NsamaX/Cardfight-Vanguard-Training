@@ -1,0 +1,37 @@
+ids: ["G-RC02/001EN-B ZR"]
+name: "Dragon Deity of Destruction, Gyze"
+format: [G]
+type: g-unit
+grade: 4
+power: "30000"
+critical: 1
+skill: triple-drive
+race: "Gyze"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(VC, self)"
+    effect: ["call(bind→RC, n=5, filter=race(\"Zeroth Dragon\"), to=different)"]
+  - kind: "CONT"
+    zone: "VC"
+    effect: ["only-zeroth-dragons(own)", "no-return-to-G(own)", "immune-except(self & guardians)", "no-attack-rear-guards(own)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "phase-start(turn, own)"
+    effect: ["damage-opp-VC(count-rc(race(\"Zeroth Dragon\")))"]
+text: |
+  ### AUTO
+
+  - **Timing:** When placed on (VC)
+    - **Effect:** Choose five <Zeroth Dragon> from your bind zone, and call them to separate (RC).
+  - **Zone:** VC | **Timing:** At the beginning of your turn
+    - **Effect:** Deal one damage to your opponent's vanguard for each <Zeroth Dragon> on your (RC).
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** You cannot ride nor call any rear-guards other than <Zeroth Dragon>. All of your units do not return to the G zone, and cannot be affected by anything other than this card and your guardians. Your rear-guards cannot be attacked.
+notes: |
+  Back face of G-RC02/001EN (front: "Neon Gyze", G-RC02/001EN-A); it comes into play only by Neon Gyze's ultimate stride, not from a G zone. Its Power has no "+" on the card.
+  The card doesn't print "This card is from all clans and nations." and needs no deck-building rule: it is never in a deck.
+  Engine gaps: call from the bind zone, the CONT (only Zeroth Dragons, no return to the G zone, immunity, rear-guards can't be attacked), the timing phase-start(turn, own) and damage-opp-VC don't exist yet; nothing on this card works.

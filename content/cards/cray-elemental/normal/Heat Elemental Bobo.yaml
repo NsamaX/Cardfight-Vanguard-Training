@@ -1,0 +1,31 @@
+ids: ["G-BT10/044EN R"]
+name: "Heat Elemental, Bobo"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self, from=hand)"
+    cond: ["GB(1)", "damage≤3"]
+    effect: ["CC(1)", "SC(1)", "damage-own-VC(1)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Condition:** GB1 | **Timing:** When this unit is placed on (RC) from hand
+    - **Effect:** If the number of cards in your damage zone is three or less, CC1/SC1, choose one of your vanguards, and deal one damage. (Perform a damage check. Triggers will also activate)
+
+  ### CONT
+
+  - This card is from all clans and nations.
+notes: |
+  "CC1/SC1" means both (user ruling 2026-12-06, as for Negrolazy).
+  Engine gap: damage-own-VC (deal damage to our own vanguard, with a damage check) doesn't exist yet, so only CC1 and SC1 happen.

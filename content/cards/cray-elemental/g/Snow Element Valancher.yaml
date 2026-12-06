@@ -1,0 +1,48 @@
+ids: ["G-FC04/073EN RR"]
+name: "Snow Element, Valancher"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["CB(1)"]
+    effect: ["draw(1, if=heart-power≤10000)", "power(+5000, self, until=turn-end, if=heart-power≤10000)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack-hit(self, target=VC)"
+    cond: ["heart-power≤10000"]
+    effect: ["to-hand(drop, n≤1, filter=heal)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit's attack hits a vanguard
+    - **Effect:** If you have a heart card with Power 10000 or less, choose up to one [Heal] from your drop zone, and return it to your hand.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1
+    - **Effect:** If you have a heart card with Power 10000 or less, draw a card, and this unit gets Power+5000 until end of turn.
+
+  ### CONT
+
+  - This card is from all clans and nations.
+notes: |
+  Engine gap: the counter heart-power (our heart card's Power) doesn't exist yet, so the ACT pays CB1 and does nothing, and the AUTO never activates.

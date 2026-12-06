@@ -367,6 +367,7 @@ export const ja: Dict = {
   "cost.retireOwn": "自分のリアガード{n}枚を退却させる",
   "cost.restOwn": "自分のリアガード{n}枚をレストする",
   "cost.lockOwn": "自分のリアガード{n}枚をロックする",
+  "cost.bindOwn": "自分のリアガード{n}枚を表でバインドする",
   "cost.rcToSoul": "自分のリアガード{n}枚をソウルに置く",
   "cost.rcToDeckBottom": "自分のリアガード{n}枚を山札の下に置く",
   "cost.dropToDeckBottom": "ドロップゾーンから{n}枚を山札の下に置く",

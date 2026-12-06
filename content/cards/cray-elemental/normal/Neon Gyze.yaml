@@ -1,0 +1,53 @@
+ids: ["G-RC02/001EN-A ZR"]
+name: "Neon Gyze"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Gyze"
+clan: "Cray Elemental"
+abilities:
+  - kind: "ULTIMATE STRIDE"
+    zone: "G zone"
+    timing: "step(stride, own)"
+    cond: ["G-faceup≥3"]
+    cost: ["discard(1, filter=same-name-as-VC)"]
+    effect: ["remove-other-cards(own, from=circles+soul+G)", "flip-stride(self, name(\"Dragon Deity of Destruction, Gyze\"))"]
+  - kind: "AUTO"
+    timing: "ridden-upon(self)"
+    effect: ["to-G(self)"]
+  - kind: "CONT"
+    zone: "G zone"
+    effect: ["trigger-power-becomes(bind-G(n≤1, filter=race(\"Zeroth Dragon\")))"]
+  - kind: "CONT"
+    zone: "G zone"
+    effect: ["bind-stay(filter=race(\"Zeroth Dragon\"))"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### ULTIMATE STRIDE
+
+  - **Zone:** G zone | **Timing:** "Dragon Deity of Destruction, Gyze"-Stride Step | **Cost:** Choose a card with the same card name as your vanguard from your hand, and discard it
+    - **Effect:** Remove all of your other cards from your circles, soul, and G zone, flip this card over, and STRIDE it on your (VC).
+
+  ### AUTO
+
+  - **Timing:** When rode upon
+    - **Effect:** Put this card into your G zone.
+
+  ### CONT
+
+  - **Zone:** G zone
+    - **Effect:** For your trigger effects, change the Power increase to "Choose up to one <Zeroth Dragon> from your G zone, and bind it face up".
+  - **Zone:** G zone
+    - **Effect:** The <Zeroth Dragon> in your bind zone cannot move to other areas.
+  - (This card is from all clans and nations.)
+notes: |
+  Front face of G-RC02/001EN; its back is "Dragon Deity of Destruction, Gyze" (G-RC02/001EN-B). The -A / -B suffixes keep the two faces apart (both print G-RC02/001EN ZR).
+  The card doesn't print "This card is from all clans and nations."; all-clan(self) is kept as for every Cray Elemental card (a rule of the clan).
+  The ultimate stride condition (three or more face up cards in the G zone) is the rules' condition, copied from Ultima and Megiddo; the card doesn't print it.
+  Engine gaps: to-G (rode upon → G zone), trigger-power-becomes and bind-stay (the G zone CONTs), and the ultimate stride's remove-other-cards and flip-stride (flip to Gyze) don't exist yet. Neon Gyze stays in the soul when rode upon, so it never reaches the G zone and nothing else on it works.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

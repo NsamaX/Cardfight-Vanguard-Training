@@ -1,0 +1,34 @@
+ids: ["D-PV01/026EN RR"]
+name: "Rain Elemental, Pichan"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    cond: ["own-turn"]
+    cost: ["CB(1)"]
+    effect: ["lose-all-abilities(opp-RC, filter=same-column, until=turn-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) during your turn | **Cost:** CB1
+    - **Effect:** Until end of turn, all of your opponent's rear-guards in the same column as this unit lose all of their abilities, and cannot gain them.
+
+  ### CONT
+
+  - (This card is from all clans and nations.)
+notes: |
+  The image is the D-PV01/026 reprint (2023); its stats (Shield 5000) and text are taken from it.
+  The reprint doesn't print "This card is from all clans and nations." (later Cray Elemental cards print it as reminder text, a rule of the clan); all-clan(self) is kept so the card can be in any clan's deck, as the G printing.
+  Engine gap: lose-all-abilities (the opponent's rear-guards in this unit's column lose their abilities) doesn't exist yet, so after paying CB1 nothing happens.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

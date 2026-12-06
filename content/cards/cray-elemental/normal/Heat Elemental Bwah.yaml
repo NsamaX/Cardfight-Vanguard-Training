@@ -1,0 +1,30 @@
+ids: ["G-BT04/044EN R"]
+name: "Heat Elemental, Bwah"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(self, target=VC)"
+    cost: ["retire-self"]
+    effect: ["search(deck→hand, n≤1, filter=has-limit-break)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit's attack hits a vanguard | **Cost:** Retire this unit
+    - **Effect:** You may pay the cost. If you do, search your deck for up to one card with the (LB) ability, reveal it to your opponent, put it into your hand, and shuffle your deck.
+
+  ### CONT
+
+  - This card is from all clans and nations.
+notes: |
+  Engine gap: the filter has-limit-break (a card with a Limit Break ability) doesn't exist yet; check-cards reports it.

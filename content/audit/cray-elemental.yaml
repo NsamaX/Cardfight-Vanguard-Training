@@ -1,0 +1,135 @@
+# cray-elemental audit ledger: npm run audit-status (scripts/audit-status.ts)
+D-PV01/026EN:
+  hash: c09cf7656f
+  a: 2026-12-06
+D-PV01/027EN:
+  hash: 179851e5ee
+  a: 2026-12-06
+D-PV01/028EN:
+  hash: 1ccc5ef184
+  a: 2026-12-06
+G-BT01/043EN:
+  hash: 92aaabaefe
+  a: 2026-12-06
+  b: 2026-12-06
+G-BT02/043EN:
+  hash: b3bdb23b45
+  a: 2026-12-06
+  b: 2026-12-06
+G-BT02/103EN:
+  hash: 2e737cdaa5
+  a: 2026-12-06
+  b: 2026-12-06
+G-BT03/044EN:
+  hash: 6f4d41ca4a
+  a: 2026-12-06
+G-BT03/104EN:
+  hash: 7df82099f9
+  a: 2026-12-06
+G-BT04/044EN:
+  hash: 7101df08a7
+  a: 2026-12-06
+G-BT04/104EN:
+  hash: 1a398b2406
+  a: 2026-12-06
+G-BT05/044EN:
+  hash: 3c9a2ff02c
+  a: 2026-12-06
+G-BT05/104EN:
+  hash: d8d58a4017
+  a: 2026-12-06
+G-BT06/104EN:
+  hash: fcb74b6de6
+  a: 2026-12-06
+G-BT07/104EN:
+  hash: 5e1c1ba384
+  a: 2026-12-06
+G-BT10/044EN:
+  hash: 56f8dfe798
+  a: 2026-12-06
+G-BT11/104EN:
+  hash: 4394991c3e
+  a: 2026-12-06
+G-BT12/104EN:
+  hash: 56d3a7802a
+  a: 2026-12-06
+G-BT13/052EN:
+  hash: 340fa59eae
+  a: 2026-12-06
+G-BT14/100EN:
+  hash: 2c5e6c6b4b
+  a: 2026-12-06
+G-CMB01/026EN:
+  hash: cd235df710
+  a: 2026-12-06
+G-FC03/049EN:
+  hash: df49d6b263
+  a: 2026-12-06
+  b: 2026-12-06
+G-FC03/050EN:
+  hash: 6f6883bf77
+  a: 2026-12-06
+  b: 2026-12-06
+G-FC03/051EN:
+  hash: 7ef5800f88
+  a: 2026-12-06
+G-FC04/073EN:
+  hash: dbaedb6218
+  a: 2026-12-06
+G-FC04/074EN:
+  hash: ed1134e788
+  a: 2026-12-06
+  b: 2026-12-06
+G-FC04/075EN:
+  hash: 4f3d24094a
+  a: 2026-12-06
+  b: 2026-12-06
+G-RC02/001EN-A:
+  hash: 8b0eb836d7
+  a: 2026-12-06
+G-RC02/001EN-B:
+  hash: 28c217b542
+  a: 2026-12-06
+PR/0165EN:
+  hash: f12ad86d9a
+  a: 2026-12-06
+  b: 2026-12-06
+PR/0227EN:
+  hash: c67ca1c7cb
+  a: 2026-12-06
+PR/0255EN:
+  hash: 0cc4348163
+  a: 2026-12-06
+  b: 2026-12-06
+PR/0366EN:
+  hash: 094d03bbce
+  a: 2026-12-06
+V-PR/0152EN:
+  hash: 984b1a9b33
+  a: 2026-12-06
+V-SS05/001EN:
+  hash: 7ce4a7208c
+  a: 2026-12-06
+V-SS05/050EN:
+  hash: 55299f9cb8
+  a: 2026-12-06
+V-SS05/051EN:
+  hash: e56b9ff08b
+  a: 2026-12-06
+V-SS05/052EN:
+  hash: 37b33098d6
+  a: 2026-12-06
+  b: 2026-12-06
+V-SS05/053EN:
+  hash: a939141df2
+  a: 2026-12-06
+V-SS05/054EN:
+  hash: 2a7dbe16d8
+  a: 2026-12-06
+  b: 2026-12-06
+V-SS05/055EN:
+  hash: b547d0855b
+  a: 2026-12-06
+V-SS05/056EN:
+  hash: 70f925c539
+  a: 2026-12-06

@@ -1,0 +1,30 @@
+ids: ["G-BT02/103EN C"]
+name: "Rain Elemental, Tear"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    cost: ["SB(2)"]
+    effect: ["CC(G-faceup(Cray Elemental))"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) | **Cost:** SB2
+    - **Effect:** You may pay the cost. If you do, choose a card from your damage zone for each face up <<Cray Elemental>> card in your G zone, and turn them face up.
+
+  ### CONT
+
+  - This card is from all clans and nations.
+notes: |
+  Check that CC takes a counter as its amount (one per face up Cray Elemental card in the G zone).

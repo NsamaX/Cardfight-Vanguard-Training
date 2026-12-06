@@ -1,0 +1,38 @@
+ids: ["D-PV01/027EN RR"]
+name: "Light Elemental, Peaker"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 10000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "CONT"
+    zone: "RC"
+    effect: ["cant-be-chosen(self, by=opp)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attacked(own-VC)"
+    cond: ["GB(1)", "vc-power≤11000"]
+    effect: ["power(+2000, own-VC, until=turn-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 | **Timing:** When your Power 11000 or less vanguard is attacked
+    - **Effect:** Choose one of your vanguards, and it gets Power+2000 until end of turn.
+
+  ### CONT
+
+  - **Zone:** RC
+    - **Effect:** This unit cannot be chosen by your opponent's card effects.
+  - (This card is from all clans and nations.)
+notes: |
+  The image is the D-PV01/027 reprint (2023); its stats (Shield 10000) and text are taken from it.
+  The reprint doesn't print "This card is from all clans and nations." (later Cray Elemental cards print it as reminder text, a rule of the clan); all-clan(self) is kept so the card can be in any clan's deck.
+  Engine gaps: cant-be-chosen (the opponent's effects can't choose this unit) doesn't exist yet, so the opponent can still choose it; the counter vc-power (our vanguard's Power) doesn't exist yet, so the AUTO never activates.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

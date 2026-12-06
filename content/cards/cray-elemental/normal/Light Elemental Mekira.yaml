@@ -1,0 +1,22 @@
+ids: ["V-SS05/052EN RR"]
+name: "Light Elemental, Mekira"
+format: [G]
+type: normal
+grade: 1
+power: 8000
+shield: 15000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### CONT
+
+  - (This card is from all clans and nations.)
+notes: |
+  A V-era reprint (V-SS05, Premium); its stats and text are taken from the image. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept so the card can be in any clan's deck.
+  The card has no abilities (a unit "without any CONT, ACT, or AUTO abilities" for Cycloned, Barigiran, Mowark and Zarzan); all-clan(self) is only the clan rule, so the filter no-abilities must not count it.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

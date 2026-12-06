@@ -1,0 +1,44 @@
+ids: ["G-BT06/104EN C"]
+name: "Air Elemental, Twitterun"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["rest-self"]
+    effect: ["draw(1, if=vc-grade=3 & G-faceup=0 & opp-no-ride-last-turn)", "to-G-faceup(self, if=vc-grade=3 & G-faceup=0 & opp-no-ride-last-turn)"]
+  - kind: "CONT"
+    zone: "G zone"
+    effect: ["regard-as-G-unit(self)"]
+  - kind: "AUTO"
+    zone: "G zone"
+    timing: "enter(VC, opp, filter=grade≥3)"
+    effect: ["G-to-drop(self)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Zone:** G zone | **Timing:** When a grade 3 or greater unit is placed on your opponent's (VC)
+    - **Effect:** Put this card into your drop zone from face up.
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** [Rest] this unit
+    - **Effect:** If you have a grade 3 vanguard, and there are no face up cards in your G zone, and no unit was placed on your opponent's (VC) during the ride phase of your opponent's preceding turn, draw a card, and put this unit into your G zone face up.
+
+  ### CONT
+
+  - **Zone:** G zone
+    - **Effect:** This card is regarded as a G unit.
+  - This card is from all clans and nations.
+notes: |
+  Engine gaps: regard-as-G-unit (counts as a G unit in the G zone) and G-to-drop (from the G zone to the drop zone) don't exist yet, and the timing enter(VC, opp, ...) may not; so the card stays in the G zone as a face up card.
+  Check that to-G-faceup moves a normal unit from (RC) into the G zone (it was written for G units).

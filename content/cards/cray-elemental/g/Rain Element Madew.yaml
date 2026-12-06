@@ -1,0 +1,38 @@
+ids: ["G-CMB01/026EN R"]
+name: "Rain Element, Madew"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "enter(VC, self)"
+    cond: ["heart-power≤10000"]
+    effect: ["to-hand(drop, n=1, filter=grade-3)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC)
+    - **Effect:** If you have a heart card with original Power 10000 or less, choose a grade 3 card from your drop zone, and put it into your hand.
+
+  ### CONT
+
+  - This card is from all clans and nations.
+notes: |
+  Engine gap: the condition heart-power (our heart card's original Power) doesn't exist yet, so the AUTO never activates.

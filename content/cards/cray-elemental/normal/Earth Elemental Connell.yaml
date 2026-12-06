@@ -1,0 +1,26 @@
+ids: ["G-BT11/104EN C"]
+name: "Earth Elemental, Connell"
+format: [G]
+type: normal
+grade: 1
+power: 5000
+shield: 5000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "CONT"
+    zone: "RC"
+    cond: ["GB(1)"]
+    effect: ["decoy(self)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### CONT
+
+  - **Zone:** RC | **Condition:** GB1
+    - **Effect:** When your units would be chosen by any fighter due to the effect of your opponent's card, choose units including this unit as much as possible.
+  - This card is from all clans and nations.
+notes: |
+  Engine gap: decoy (the opponent's effects must choose this unit when they can) doesn't exist yet, so it has no effect.

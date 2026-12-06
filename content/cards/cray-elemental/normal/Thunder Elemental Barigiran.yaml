@@ -1,0 +1,41 @@
+ids: ["V-SS05/050EN RR"]
+name: "Thunder Elemental, Barigiran"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "enter(VC, self)"
+    cost: ["SB(1)"]
+    effect: ["search(deck→hand, n≤2, filter=no-abilities & not-G, look=top-7)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["count-rc(no-abilities)≥4"]
+    cost: ["CB(1)"]
+    effect: ["stride-from-G-faceup(name(\"Storm Element, Cycloned\"))"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When placed | **Cost:** SB1
+    - **Effect:** Look at seven cards from the top of your deck, reveal up to two unit cards without any CONT, ACT, or AUTO abilities from among them, put them into your hand, and shuffle your deck.
+
+  ### ACT
+
+  - **Zone:** VC | **Cost:** CB1
+    - **Effect:** If you have four or more rear-guards without any CONT, ACT, or AUTO abilities, STRIDE a face up "Storm Element, Cycloned" from your G zone on your (VC).
+
+  ### CONT
+
+  - (This card is from all clans and nations.)
+notes: |
+  A V-era reprint (V-SS05, Premium); its stats (grade 3, Power 11000) and text are taken from the image. The wiki's card list files it under grade 2; the card prints grade 3. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept.
+  Engine gaps: the filters no-abilities and not-G (a unit card) and the effect stride-from-G-faceup don't exist yet, so the AUTO finds nothing and the ACT can't be used.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

@@ -1,0 +1,25 @@
+ids: ["G-BT05/044EN R"]
+name: "Earth Elemental, Dogetts"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "CONT"
+    zone: "RC"
+    effect: ["legion-cost(drop-to-deck-top(4, filter=grade≥2))"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### CONT
+
+  - **Zone:** RC
+    - **Effect:** The cost of all units' (LEGION) abilities becomes [Choose four grade 2 or greater cards from your drop zone, and put them on the top of your deck in any order].
+  - This card is from all clans and nations.
+notes: |
+  Engine gap: legion-cost (the Legion cost becomes putting four grade 2 or greater drop zone cards on top of the deck) doesn't exist yet, so Legion keeps its usual cost.

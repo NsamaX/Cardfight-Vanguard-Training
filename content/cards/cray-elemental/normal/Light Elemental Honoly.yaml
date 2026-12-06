@@ -1,4 +1,4 @@
-ids: ["G-BT09/104TH C"]
+ids: ["D-PV01/028EN RR"]
 name: "Light Elemental, Honoly"
 format: [G]
 type: normal
@@ -10,25 +10,29 @@ skill: boost
 race: "Elemental"
 clan: "Cray Elemental"
 abilities:
-  - kind: "AUTO"
-    timing: "enter(RC, self)"
-    effect: ["damage-facedown(1)"]
   - kind: "CONT"
     zone: "RC"
     cond: ["attack-count≥5"]
     effect: ["attack-tax(CB(1), RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["remove-self"]
+    effect: ["grant-player(opp-attack-tax(CB(1), RC, from=battle-5), until=opp-next-turn-end)"]
   - kind: "CONT"
     effect: ["all-clan(self)"]
 text: |
-  ### AUTO
+  ### ACT
 
-  - **Timing:** When this unit is placed on (RC)
-    - **Effect:** Choose a face up card in your damage zone, and turn it face down.
+  - **Zone:** RC | **Cost:** Remove this unit
+    - **Effect:** Until the end of your opponent's next turn, you get "when it is the fifth battle of this turn or more and your opponent's rear-guard would attack a vanguard, it cannot attack unless CB1 is paid.".
 
   ### CONT
 
   - **Zone:** RC
-    - **Effect:** During the fifth battle of that turn or later, all rear-guards cannot attack the vanguard unless [CB1] is paid.
-  - This card is from all clans and nations.
+    - **Effect:** All rear-guards cannot attack the vanguard during the fifth battle of that turn or more unless CB1 is paid.
+  - (This card is from all clans and nations.)
 notes: |
-  The image is the D-PV01/028 reprint. Shield 10000 is taken from that image.
+  The image is the D-PV01/028 reprint (2023); its stats (Shield 10000) and text are taken from it. The wiki gives the same abilities for the G printing (G-BT09/104).
+  The reprint doesn't print "This card is from all clans and nations." (later Cray Elemental cards print it as reminder text, a rule of the clan); all-clan(self) is kept so the card can be in any clan's deck.
+  Engine gaps: the cost remove-self (remove this unit from the game) and the effect grant-player (the player keeps the tax after this unit leaves) don't exist yet, so the ACT can't be used.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

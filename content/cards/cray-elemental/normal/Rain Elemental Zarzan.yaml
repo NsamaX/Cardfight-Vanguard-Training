@@ -1,0 +1,32 @@
+ids: ["V-SS05/053EN RR"]
+name: "Rain Elemental, Zarzan"
+format: [G]
+type: normal
+grade: 1
+power: 8000
+shield: 10000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "enter(VC/RC, self)"
+    cost: ["SB(1)"]
+    effect: ["call(hand→RC, n≤2, filter=no-abilities & not-G)", "flip-G-up-effect(≤1, filter=name(\"Storm Element, Cycloned\"), if=called=2)", "draw(2, if=called=2)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When placed | **Cost:** SB1
+    - **Effect:** Call up to two unit cards without any CONT, ACT, or AUTO abilities from your hand to (RC). If you call two cards, turn up to one face down "Storm Element, Cycloned" from your G zone face up, and draw two cards.
+
+  ### CONT
+
+  - (This card is from all clans and nations.)
+notes: |
+  A V-era reprint (V-SS05, Premium); its stats and text are taken from the image. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept so the card can be in any clan's deck.
+  Engine gaps: calling from hand (hand→RC), the filters no-abilities and not-G, and flip-G-up-effect don't exist yet, so after paying SB1 nothing is called and nothing is drawn.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

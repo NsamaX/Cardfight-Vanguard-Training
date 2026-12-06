@@ -1,0 +1,30 @@
+ids: ["G-BT14/100EN C"]
+name: "Shadow Elemental, Bikkun"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "GC"
+    timing: "enter(GC, self)"
+    cond: ["opp-vc-attacks≥2"]
+    effect: ["no-hit(own-unit, until=battle-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC)
+    - **Effect:** If your opponent's vanguard attacked two or more times during this turn, choose one of your units, and it cannot be hit until end of that battle.
+
+  ### CONT
+
+  - (This card is from all clans and nations)
+notes: |
+  Engine gap: the counter opp-vc-attacks (how many times the opponent's vanguard attacked this turn) doesn't exist yet, so the AUTO never activates.

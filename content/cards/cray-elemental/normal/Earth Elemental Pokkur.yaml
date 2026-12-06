@@ -1,0 +1,31 @@
+ids: ["G-BT03/044EN R"]
+name: "Earth Elemental, Pokkur"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    cond: ["G-faceup(Cray Elemental)≥1"]
+    cost: ["SB(1)"]
+    effect: ["unlock(own, n=1)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) | **Cost:** SB1
+    - **Effect:** If there is a face up <<Cray Elemental>> in your G zone, you may pay the cost. If you do, choose one of your locked cards, and unlock it.
+
+  ### CONT
+
+  - This card is from all clans and nations.
+notes: |
+  Engine gap: unlock (unlock one of our locked cards) doesn't exist yet, so after paying SB1 nothing happens.

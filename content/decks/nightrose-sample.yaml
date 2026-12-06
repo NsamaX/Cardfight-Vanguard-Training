@@ -21,7 +21,7 @@ main:                           # 50 cards
   V-SS10/050EN: 4              # Tommy the Ghostie Brothers
   G-BT06/020EN: 3               # Waterspout Djinn (Sentinel)
   BT02/014EN: 1                 # Gust Jinn
-  G-BT09/104TH: 1               # Light Elemental, Honoly
+  D-PV01/028EN: 1               # Light Elemental, Honoly
   # Grade 2
   G-BT06/019EN: 3               # Negrolazy
   G-BT06/087EN: 2               # Skeleton Cannoneer
@@ -38,8 +38,8 @@ g_zone:                         # 14 cards (max 16)
   V-SS10/032EN: 1               # Obadiah
   G-FC04/019EN: 1               # Immortal Galleon
   G-BT13/002TH: 1               # Megiddo
-  G-FC03/049TH: 1               # Sebreeze
+  G-FC03/049EN: 1               # Sebreeze
   V-SS10/038EN: 2               # Negrolily
   V-SS10/036EN: 2               # Negronora
   G-FC03/043EN: 1               # Deep Corpse Dragon
-  MB/044TH: 1                   # Agleam
+  PR/0255EN: 1                  # Agleam

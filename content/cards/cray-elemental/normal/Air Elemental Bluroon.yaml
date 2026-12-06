@@ -1,0 +1,29 @@
+ids: ["G-BT12/104EN C"]
+name: "Air Elemental, Bluroon"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "shuffle(opp, by=own-effect)"
+    effect: ["power(+5000, self, until=turn-end)", "grant(CONT[keyword(Resist)], self, until=turn-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When your opponent shuffles his or her deck due to the effect of his or her card
+    - **Effect:** Until end of turn, this unit gets Power+5000, and "CONT (RC)/(GC): Resist".
+
+  ### CONT
+
+  - (This card is from all clans and nations.)
+notes: |
+  Engine gaps: the timing shuffle (the opponent shuffles their deck by their own card's effect) and the keyword Resist don't exist yet, so the AUTO never activates.

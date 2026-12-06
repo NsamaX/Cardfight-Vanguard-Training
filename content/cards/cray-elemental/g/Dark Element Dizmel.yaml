@@ -1,0 +1,41 @@
+ids: ["G-FC03/051EN RR"]
+name: "Dark Element, Dizmel"
+format: [G]
+type: g-guardian
+grade: 4
+shield: 15000
+critical: 1
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "G GUARDIAN"
+    timing: "step(guard, opp)"
+    cost: ["discard(1, filter=heal)"]
+    effect: ["call(G→GC, self)"]
+  - kind: "CONT"
+    zone: "GC"
+    effect: ["keyword(Resist)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self)"
+    effect: ["no-hit(own-rear-guard, until=turn-end)", "cant-be-chosen(that-unit, by=opp, until=turn-end)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### G GUARDIAN
+
+  - **Timing:** Opponent Turn's Guard Step | **Cost:** Choose a card with [Heal] from your hand, and discard it
+    - **Effect:** Call this card to your (GC) from face down.
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC)
+    - **Effect:** Choose one of your rear-guards, and until end of turn, that unit cannot be hit, and cannot be chosen by the effects of your opponent's cards.
+
+  ### CONT
+
+  - **Zone:** GC
+    - **Effect:** Resist (This unit cannot be chosen by the effects of your opponent's cards)
+  - This card is from all clans and nations.
+notes: |
+  The raw image (wiki file PR-0411EN) prints G-FC03/051EN RR; the card is listed under that number.
+  Engine gaps: the keyword Resist and cant-be-chosen don't exist yet, so the opponent can still choose these units; check that no-hit takes own-rear-guard and until=turn-end (the rear-guard can't be hit for the rest of the turn, not only this battle).

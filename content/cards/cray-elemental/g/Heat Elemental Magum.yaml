@@ -1,0 +1,28 @@
+ids: ["PR/0165EN"]
+name: "Heat Elemental, Magum"
+format: [G]
+type: g-unit
+grade: 4
+power: "16000+"
+critical: 1
+skill: triple-drive
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### CONT
+
+  - This card is from all clans and nations.
+notes: |
+  The card also prints the reminders "(This card cannot be in your main deck)" and how a stride's heart works; they restate the rules and are left out of the text like other G units.

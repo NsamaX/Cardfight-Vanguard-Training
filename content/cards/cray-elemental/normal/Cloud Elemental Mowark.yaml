@@ -1,0 +1,32 @@
+ids: ["V-SS05/051EN RR"]
+name: "Cloud Elemental, Mowark"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Elemental"
+clan: "Cray Elemental"
+abilities:
+  - kind: "ACT"
+    zone: "VC/RC"
+    cond: ["1/turn", "count-units(no-abilities)≥4"]
+    cost: ["CB(1)"]
+    effect: ["ride(deck→VC, n≤1, filter=name(\"Thunder Elemental, Barigiran\"), stand)", "flip-G-up-effect(≤1, filter=name(\"Storm Element, Cycloned\"), if=rode)"]
+  - kind: "CONT"
+    effect: ["all-clan(self)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC/RC | **Condition:** 1/Turn | **Cost:** CB1
+    - **Effect:** If you have four or more units without any CONT, ACT, or AUTO abilities, search your deck for up to one "Thunder Elemental, Barigiran", ride it as [Stand], and shuffle your deck. If you rode, you may turn a "Storm Element, Cycloned" from your G zone face up.
+
+  ### CONT
+
+  - (This card is from all clans and nations.)
+notes: |
+  A V-era reprint (V-SS05, Premium); its stats and text are taken from the image. It doesn't print "This card is from all clans and nations." (a rule of the clan by then); all-clan(self) is kept so the card can be in any clan's deck.
+  Engine gaps: the counter count-units with the filter no-abilities, riding from the deck, and flip-G-up-effect (turn a G zone card face up as an effect) don't exist yet, so the ACT can't be used.
+  The text line "(This card is from all clans and nations.)" is that clan rule, not printed on this card; it pairs the text with all-clan(self).

@@ -370,6 +370,7 @@ export const en = {
   "cost.retireOwn": ({ n }) => (n === "1" ? "Retire 1 of your rear-guards" : `Retire ${n} of your rear-guards`),
   "cost.restOwn": "Rest {n} of your rear-guards",
   "cost.lockOwn": "Lock {n} of your rear-guards",
+  "cost.bindOwn": "Bind {n} of your rear-guards face up",
   "cost.rcToSoul": "Put {n} of your rear-guards into the soul",
   "cost.rcToDeckBottom": "Put {n} of your rear-guards on the bottom of the deck",
   "cost.dropToDeckBottom": ({ n }) => `Put ${cards(n)} from the drop zone on the bottom of the deck`,
