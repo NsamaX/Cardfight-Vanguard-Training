@@ -53,14 +53,21 @@ export function revealing(state: GameState, uids: string[]): { s: GameState; car
 
 // The steps shown for an action that revealed cards: drive checks go one card at a time (revealed on the battle bar, then into the hand before the next one)
 // Other revealed cards (search, reveal from hand) are shown together in the middle of the board on every step
-export function revealSteps(state: GameState, shown: { player: PlayerId; uids: string[]; drive: string[] }): { s: GameState; cards: CardInstance[]; drive: CardInstance[] }[] {
+// Triggers already shown are done (grey) from the first step, and a drive check card that is a trigger shows as one as soon as it is revealed
+export function revealSteps(state: GameState, shown: { player: PlayerId; uids: string[]; drive: string[] }, next: GameState): { s: GameState; cards: CardInstance[]; drive: CardInstance[] }[] {
+  const after = next.battle?.triggers ?? [];
   const rest = shown.uids.filter((u) => !shown.drive.includes(u));
   const drives = shown.drive.length ? shown.drive : [undefined];
   return drives.map((_, k) => {
     const mid = revealing(state, [...rest, ...shown.drive.slice(0, k + 1)]);
     const done = shown.drive.slice(0, k);
     mid.s.players[shown.player].hand.push(...mid.cards.filter((c) => done.includes(c.uid)));
-    return { s: mid.s, cards: mid.cards.filter((c) => rest.includes(c.uid)), drive: mid.cards.filter((c) => c.uid === shown.drive[k]) };
+    const trigs = mid.s.battle && (mid.s.battle.triggers ??= []);
+    for (const t of trigs ?? []) t.done = after.find((a) => a.card.uid === t.card.uid)?.done ?? t.done;
+    const drive = mid.cards.filter((c) => c.uid === shown.drive[k]);
+    const trig = after.find((a) => a.card.uid === shown.drive[k]);
+    if (trigs && trig && drive[0] && !trigs.some((t) => t.card.uid === trig.card.uid)) { trigs.push({ ...trig, card: drive[0] }); drive.length = 0; }
+    return { s: mid.s, cards: mid.cards.filter((c) => rest.includes(c.uid)), drive };
   });
 }
 

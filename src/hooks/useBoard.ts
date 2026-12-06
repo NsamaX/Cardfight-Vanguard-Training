@@ -18,6 +18,7 @@ import { abilitiesStarted, abilityResolving, canBoost, canIntercept, columnOf, f
 const BOT_DELAY_MS = 450;   // pause between bot actions so you can follow along
 const BOT_TRIGGER_MS = 1800;   // the bot's trigger stays on show (lands, turns face up, glows) before the bot gives its effect
 const REVEAL_MS = 800;      // how long revealed cards stay on show before going on
+const GUARD_HOLD_MS = 900;  // guardians stay on GC this long after a battle ends before leaving for the drop zone / G zone
 const ABILITY_MS = 1600;    // how long an ability the other side started stays on show (at least: one still resolving stays until it's done)
 const TICK_MS = 100;
 const SHUFFLE_MS = 900;     // the deck's shuffle animation
@@ -46,6 +47,9 @@ const traceOnline = (() => { try { return globalThis.localStorage?.getItem("debu
 // view: replay viewer (shows the board with the given history; clicks don't affect the game); questions: the question waiting
 // is shown as the player answering sees it (prompt, choice panel, answer buttons), and answering does nothing (the sandbox)
 // online: the other side is a player on another client; there is no undo, since actions already sent can't be taken back
+const guardiansLeave = (s: GameState, st: GameState) =>
+  (["me", "bot"] as const).some((p) => s.players[p].guardian.length > 0 && st.players[p].guardian.length === 0);
+
 export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]; questions?: boolean }, online?: OnlineSeat) {
   const readOnly = !!view;
   const showQuestions = !view || !!view.questions;
@@ -70,6 +74,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
   const [reveal, setReveal] = useState<{ player: PlayerId; cards: CardInstance[]; drive: CardInstance[] }>();   // cards shown in the middle of the board / drive check cards on the battle bar
   const [millN, setMillN] = useState(0);                // "up to n" cards from the deck to the drop: how many pressed so far
   const [choiceMin, setChoiceMin] = useState(false);    // card choice dialog minimized to look at the board
+  const [shownMin, setShownMin] = useState(false);      // the panel of cards off the field (waiting abilities, a question about them) hidden until the board changes
+  useEffect(() => setShownMin(false), [s]);
 
   const [desync, setDesync] = useState(false);
   const [shownAbility, setShownAbility] = useState<ShownAbility>();   // the other side's ability on show in the middle (one at a time)
@@ -239,7 +245,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
       setStaged(true);
       setTimeout(() => { setS(st); setStaged(false); }, MOVE_MS + (n - 1) * DEAL_GAP_MS);   // redraw once the last card reaches the deck
     } else if (shown) {
-      const steps = revealSteps(s, shown);
+      const steps = revealSteps(s, shown, st);
       setStaged(true);
       const play = (i: number) => {
         if (i === steps.length) { setS(st); setReveal(undefined); revealing.current = false; setStaged(false); return; }
@@ -249,6 +255,13 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
         setTimeout(() => play(i + 1), MOVE_MS + REVEAL_MS + (steps[i].drive.length ? FLIP_MS : 0));
       };
       play(0);
+    } else if (guardiansLeave(s, st)) {
+      // The battle ended without revealing cards (no drive check): its guardians stay on show a moment before leaving
+      const hold = structuredClone(s);
+      hold.awaiting = undefined;
+      setS(hold);
+      setStaged(true);
+      setTimeout(() => { setS(st); setFlight({ s: st, moves }); setStaged(false); }, GUARD_HOLD_MS);
     } else { setS(st); setFlight({ s: st, moves }); }
     clearUi();
   }
@@ -617,7 +630,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: { log: LogEntry[]
     choiceTip: fieldChoice?.bonus && choicePicks.length < fieldChoice.max
       ? { text: msg(`tip.${fieldChoice.bonus.stat}`, { v: `${fieldChoice.bonus.value > 0 ? "+" : ""}${fmt(fieldChoice.bonus.value)}` }), kind: fieldChoice.bonus.stat === "critical" ? "cri" : "pow" }
       : undefined,
-    fieldChoice: !!fieldChoice, choiceMin, setChoiceMin,
+    fieldChoice: !!fieldChoice, choiceMin, setChoiceMin, shownMin, setShownMin,
     pileLight: (p: PlayerId, zone: string): Light =>
       healing && p === actor && zone === "damage" ? "can"
       : (striding || mode?.kind === "stride") && p === actor && zone === "gZone" ? (mode?.kind === "stride" && mode.gUid ? "chosen" : "can")

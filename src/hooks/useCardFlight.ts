@@ -70,6 +70,8 @@ function flip(el: HTMLElement) {
 
 // A check card flies face down from the deck and turns face up once it is on the battle bar
 const backLook = () => Object.assign(document.createElement("span"), { className: "back" });
+// A card entering VC/RC from another zone flies upright and only then rests, if it is placed rested
+const rest = (el: HTMLElement) => el.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(90deg)" }], { duration: FLIP_MS, easing: "ease-out" });
 
 // Remember every card's position (by uid) on every state change; cards whose position changed fly to the new place
 // Cards in hand are moved by Hand itself (using these remembered positions as the start for cards entering the hand); cards in dialogs don't count
@@ -81,17 +83,26 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
   const seen = useRef(new Map<string, Spot>()).current;
   const inHand = useRef(new Map<string, HTMLElement>()).current;   // copies of the previous hand cards (the real ones are gone once they leave the hand)
   const faceDown = useRef(new Set<string>()).current;
+  const onField = useRef(new Set<string>()).current;
   useLayoutEffect(() => {
     const main = root.current;
     if (!main) return;
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const prev = new Map(seen), prevHand = new Map(inHand), prevDown = new Set(faceDown);
+    const prev = new Map(seen), prevHand = new Map(inHand), prevDown = new Set(faceDown), prevField = new Set(onField);
     seen.clear();
     inHand.clear();
     faceDown.clear();
+    onField.clear();
     const page = pagePixels();
+    // Came onto VC/RC from another zone: its last move onto the field, or (no moves known) it wasn't on the field before.
+    // A unit retired and called back by one action was on the field before, but still enters from the drop zone
+    const field = (z: string) => z === "VC" || z === "RC";
+    const entered = (uid: string) => {
+      const last = moves?.filter((m) => m.uid === uid && field(m.to)).at(-1);
+      return last ? !field(last.from) : !prevField.has(uid);
+    };
     const toDeck: { el: HTMLElement; from: Spot; now: Spot; look: HTMLElement }[] = [];
-    const flying: { el: HTMLElement; from: Spot; now: Spot; look?: HTMLElement; uid: string; turnUp?: boolean }[] = [];
+    const flying: { el: HTMLElement; from: Spot; now: Spot; look?: HTMLElement; uid: string; landed?: () => void }[] = [];
     for (const el of main.querySelectorAll<HTMLElement>("[data-uid]")) {
       const uid = el.dataset.uid!;
       if (seen.has(uid) || el.closest(".veil")) continue;
@@ -105,13 +116,15 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
       }
       const down = !!el.querySelector(":scope > .back") || el.classList.contains("back");
       if (down) faceDown.add(uid);
+      if (el.closest(".slot")) onField.add(uid);
       const from = prev.get(uid);
       if (!still && prevDown.has(uid) && !down && el.closest(".slot") && from && Math.abs(from.x - now.x) < 1 && Math.abs(from.y - now.y) < 1 && typeof el.animate === "function") flip(el);
       if (still || !from || !(el.classList.contains("card") || el.closest(".deck")) || el.closest(".hand") || typeof el.animate !== "function") continue;
       if (Math.abs(from.x - now.x) < 1 && Math.abs(from.y - now.y) < 1) continue;
       const look = el.closest(".reveal") ? undefined : prevHand.get(uid);   // a revealed card shows its face on the way, even from a hidden hand
       if (look && el.closest(".deck")) toDeck.push({ el, from, now, look });
-      else if (prevDown.has(uid) && !down && el.closest(".bside")) flying.push({ el, from, now, look: backLook(), uid, turnUp: true });
+      else if (prevDown.has(uid) && !down && el.closest(".bside")) flying.push({ el, from, now, look: backLook(), uid, landed: () => flip(el) });
+      else if (entered(uid) && el.classList.contains("rested") && el.closest(".slot")) flying.push({ el, from: { ...from, turned: false }, now: { ...now, turned: false }, look, uid, landed: () => rest(el) });
       else flying.push({ el, from, now, look, uid });
     }
     // Each step starts once the last step in which something flew has landed (cards entering the hand fly in Hand, and count too)
@@ -125,7 +138,7 @@ export function useCardFlight(root: RefObject<HTMLElement | null>, dep: unknown,
       delay.set(m.uid, start);
     });
     const delayOf = (uid: string) => delay.get(uid) ?? 0;
-    for (const f of flying) fly(f.el, f.from, f.now, f.look, delayOf(f.uid), f.turnUp ? () => flip(f.el) : undefined);
+    for (const f of flying) fly(f.el, f.from, f.now, f.look, delayOf(f.uid), f.landed);
     toDeck.sort((a, b) => a.from.x - b.from.x).forEach((f, i) => fly(f.el, f.from, f.now, f.look, i * DEAL_GAP_MS));
   }, [dep]);
   return seen;

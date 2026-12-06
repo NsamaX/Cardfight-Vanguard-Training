@@ -21,7 +21,7 @@ const STEPS_SHOWN = 3;
 export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId }) {
   const { s, choice, choicePicks, toggleChoicePick, fieldChoice, choiceMin, setChoiceMin, log } = board;
   const t = useT();
-  if (board.botTurn || !board.showQuestions) return null;
+  if (board.botTurn || !board.showQuestions || board.shownMin) return null;
   if (!choice) return board.waitingAway.length && !board.menuOpen && s.awaiting?.prompt
     ? <ShownCards board={board} side={side} top={false} prompt={t(s.awaiting.prompt)} uids={board.waitingAway} light="source" /> : null;
   if (choice.kind !== "cards") {
@@ -70,14 +70,16 @@ export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId
 // top: on phones the sheet comes down from the top, over the opponent's field, so our circles stay free to tap.
 // Also the cards of abilities waiting to be used that aren't on the field: tapping one opens its menu (Use / Skip)
 function ShownCards({ board, side, top, prompt, uids, light }: { board: BoardModel; side: PlayerId; top: boolean; prompt: string; uids: string[]; light?: Light }) {
+  const t = useT();
   const res = board.s.resolving, src = res ? findCard(board.s, res.uid) : undefined;
   const cards = uids.map((u) => findCard(board.s, u)!.inst);
   return (
     <section className={`choice-panel over-${side} ${top ? "from-top" : ""}`}>
-      {src && <div className="choice-head">
-        <span className="kind">{res!.ability.kind}</span>
-        <span className="nm">{db[src.inst.key].name}</span>
-      </div>}
+      <div className="choice-head">
+        {src && <span className="kind">{res!.ability.kind}</span>}
+        <span className="nm">{src ? db[src.inst.key].name : ""}</span>
+        <button className="btn" onClick={() => board.setShownMin(true)}>{t("btn.hide")}</button>
+      </div>
       <div className="shown-body">
         <div className="choice-cards">
           {cards.map((c) => (

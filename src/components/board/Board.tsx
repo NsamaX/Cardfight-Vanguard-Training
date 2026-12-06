@@ -357,7 +357,7 @@ export function Board({ initial, started, onStart, settings, decks, deckOpen, on
             {deckOpen ? <div /> : <BattleSide p={s.turnPlayer} s={s} lightOf={board.lightOf} onInspect={board.setInspect} onCheck={board.clickCheck} onGuardian={board.unguard} drive={board.reveal?.drive} />}
             <div className="mid-center">
               {!deckOpen && <BattleNum p={s.turnPlayer} s={s} preview={board.guardPreview} />}
-              {prompt && <PromptText text={prompt} onClick={board.choiceMin ? () => board.setChoiceMin(false) : undefined} />}
+              {prompt && <PromptText text={prompt} onClick={board.choiceMin ? () => board.setChoiceMin(false) : board.shownMin ? () => board.setShownMin(false) : undefined} />}
               {!deckOpen && <BattleNum p={defender} s={s} preview={board.guardPreview} />}
               {deckOpen && !online && <div className="steps"><button className="btn" onClick={onSwapDecks}>{t("btn.swap")}</button></div>}
             </div>
