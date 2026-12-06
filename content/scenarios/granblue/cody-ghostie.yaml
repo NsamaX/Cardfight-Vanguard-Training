@@ -1,0 +1,18 @@
+title: Cody the Ghostie stays in the drop zone when the unit leaving RC has "Ghostie" in its name
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", front_right: "Carl the Ghostie", back_left: "Jackie the Ghostie", back_center: "Fatal Shade" }
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook"]
+  damage: ["Doctor Rouge"]
+  drop: ["Cody the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Witch Doctor of the Rotten Sea, Negrorook", to: front_right }
+  - expect: { has: { me.drop: ["Carl the Ghostie", "Cody the Ghostie"] }, count: { me.damage: 1 } }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { awaits: next-phase, units: { me.back_right: null }, count: { me.damage: 1 } }

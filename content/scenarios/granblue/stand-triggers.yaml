@@ -1,0 +1,22 @@
+title: Blitzing Zombie and Skeleton Lookout revealed in drive checks each give Power+5000 and stand a rear-guard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Ghostie Great King, Obadiah"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Blitzing Zombie", "Skeleton Lookout", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Carl the Ghostie", front_right: "Jackie the Ghostie" }
+  rested: [front_left, front_right]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: trigger-target, powerTo: front_left, extraTo: front_left }
+  - act: { type: trigger-target, powerTo: front_right, extraTo: front_right }
+  - expect: { awaits: next-phase, power: { me.front_left: 13000, me.front_right: 12000 } }
+  # both stood: they can attack
+  - act: { type: attack, attacker: front_right, target: vc }

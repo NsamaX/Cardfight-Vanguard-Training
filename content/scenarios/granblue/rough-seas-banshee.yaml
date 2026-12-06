@@ -1,0 +1,14 @@
+title: Rough Seas Banshee goes to the soul and, with a Granblue vanguard, may draw a card
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Rough Seas Banshee" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Rough Seas Banshee", abilityIndex: 0 }
+  - act: { type: choose, option: "1" }
+  - expect: { awaits: next-phase, count: { me.hand: 1 }, has: { me.soul: ["Rough Seas Banshee"] } }

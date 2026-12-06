@@ -1,0 +1,22 @@
+title: Dewey discarded to call a G guardian binds itself and a heal trigger from the drop zone for Counter Charge 1 or Soul Charge 1
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Dewey the Ghostie"]
+  damageDown: ["Carl the Ghostie"]
+  drop: ["Doctor Rouge", "Carl the Ghostie"]
+  gZone: ["Great Witch Doctor of Banquets, Negrolily"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Great Witch Doctor of Banquets, Negrolily", discardUid: "@Dewey the Ghostie" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.bind: ["Dewey the Ghostie", "Doctor Rouge"] }, lacks: { me.drop: ["Doctor Rouge"] } }
+  - act: { type: choose, option: "CC(1)" }
+  - expect: { logs: [log.cc] }

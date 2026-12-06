@@ -1,0 +1,20 @@
+title: Dead of the Seven Seas, Aurelio, Gorgeous Shade and Gunshot of Sorrow, Nightflare revealed in drive checks each give Power+5000 and draw a card
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Ghostie Great King, Obadiah"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Dead of the Seven Seas, Aurelio", "Witch Doctor of Powdered Bone, Negrobone", "Gorgeous Shade", "Witch Doctor of Powdered Bone, Negrobone", "Gunshot of Sorrow, Nightflare", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  # each trigger's draw takes the next card, so the checks reveal every other card
+  - act: { type: trigger-target, powerTo: vc }
+  - act: { type: trigger-target, powerTo: vc }
+  - act: { type: trigger-target, powerTo: vc }
+  - expect: { power: { me.vc: 41000 }, critical: { me.vc: 1 }, count: { me.hand: 6 } }

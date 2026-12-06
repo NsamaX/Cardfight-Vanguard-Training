@@ -1,0 +1,18 @@
+title: Rick the Ghostie revealed in a drive check gives Power+5000 and heals a damage
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Ghostie Great King, Obadiah"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Rick the Ghostie", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  damage: ["Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: trigger-target, powerTo: vc }
+  - expect: { power: { me.vc: 31000 }, count: { me.damage: 0, me.hand: 3 } }

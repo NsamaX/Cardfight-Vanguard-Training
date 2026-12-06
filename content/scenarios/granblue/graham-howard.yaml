@@ -1,0 +1,19 @@
+title: Graham and Howard put themselves into the soul for Power+3000 to a unit; Graham's is "up to one", Howard's is "one"
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Graham the Ghostie", front_right: "Howard the Ghostie", back_left: "Carl the Ghostie" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Graham the Ghostie", abilityIndex: 0 }
+  - expect: { units: { me.front_left: null }, has: { me.soul: ["Graham the Ghostie"] }, notOffers: ["Graham the Ghostie"] }
+  - act: { type: select-target, uids: [] }
+  - act: { type: activate, cardUid: "@Howard the Ghostie", abilityIndex: 0 }
+  - act: { type: select-target, uids: [] }
+    refused: err.pickCount
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - expect: { awaits: next-phase, power: { me.back_left: 11000, me.vc: 11000 }, has: { me.soul: ["Howard the Ghostie"] } }

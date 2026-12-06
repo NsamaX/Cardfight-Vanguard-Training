@@ -1,0 +1,17 @@
+title: Performing Zombie placed on RC looks at the top ten cards and may put one of them into the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Performing Zombie"]
+  deckTop: ["Carl the Ghostie", "Carl the Ghostie", "Carl the Ghostie", "Carl the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Fatal Shade", "Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Performing Zombie", to: front_left }
+  # the eleventh card isn't among them
+  - expect: { offers: ["Fatal Shade"], notOffers: ["Doctor Rouge"] }
+  - act: { type: select-target, uids: ["@Fatal Shade"] }
+  - expect: { awaits: next-phase, has: { me.drop: ["Fatal Shade"] }, logs: [log.shuffle] }

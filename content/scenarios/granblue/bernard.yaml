@@ -1,0 +1,19 @@
+title: Bernard discarded to call Negronora as a G guardian may discard a grade 1 or less card to draw a card
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Bernard the Ghostie", "Witch Doctor of Powdered Bone, Negrobone", "Vampire Princess of Night Fog, Nightrose"]
+  gZone: ["Diabolist of Solicitation, Negronora"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Diabolist of Solicitation, Negronora", discardUid: "@Bernard the Ghostie" }
+  - act: { type: order-queue, index: 0 }
+  # the only grade 1 or less card in hand is discarded without asking
+  - expect: { has: { me.drop: ["Witch Doctor of Powdered Bone, Negrobone"], me.hand: ["Vampire Princess of Night Fog, Nightrose"] }, count: { me.hand: 2 }, logs: [log.draw] }

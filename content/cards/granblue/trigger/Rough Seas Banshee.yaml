@@ -14,9 +14,8 @@ clan: "Granblue"
 abilities:
   - kind: "ACT"
     zone: "RC"
-    cond: ["vc-clan(Granblue)"]
     cost: ["soul-in(self)"]
-    effect: ["draw(≤1)"]
+    effect: ["draw(≤1, if=vc-clan(Granblue))"]
 text: |
   ### ACT
 

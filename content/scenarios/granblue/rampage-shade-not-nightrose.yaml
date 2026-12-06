@@ -1,0 +1,15 @@
+title: Rampage Shade does nothing when the attacking vanguard has no "Nightrose" in its name
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { back_left: "Rampage Shade" }
+  hand: []
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, units: { me.back_left: "Rampage Shade" }, count: { me.hand: 0 } }

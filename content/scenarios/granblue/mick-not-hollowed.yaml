@@ -1,0 +1,23 @@
+title: Mick called from the drop zone but not hollowed gives no Power and stays on RC
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of the Abyss, Blueheart"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", back_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Mick the Ghostie and Family"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Pirate King of the Abyss, Blueheart", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Mick the Ghostie and Family"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: [] }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { awaits: next-phase, power: { me.back_left: 8000, me.vc: 26000 } }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: "Mick the Ghostie and Family" } }

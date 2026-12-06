@@ -1,0 +1,15 @@
+title: Hades Steersman stays in the drop zone when a grade 2 is placed on VC
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+  hand: ["Witch Doctor of Languor, Negrolazy"]
+  drop: ["Hades Steersman"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: ride, uid: "@Witch Doctor of Languor, Negrolazy" }
+  - expect: { units: { me.back_center: null }, has: { me.drop: ["Hades Steersman"] } }

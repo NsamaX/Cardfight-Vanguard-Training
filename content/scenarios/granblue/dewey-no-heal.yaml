@@ -1,0 +1,19 @@
+title: Dewey discarded with no other heal trigger in the drop zone can't pay its cost and does nothing
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Dewey the Ghostie"]
+  damageDown: ["Carl the Ghostie"]
+  drop: ["Carl the Ghostie"]
+  gZone: ["Great Witch Doctor of Banquets, Negrolily"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Great Witch Doctor of Banquets, Negrolily", discardUid: "@Dewey the Ghostie" }
+  - expect: { awaits: guard, has: { me.drop: ["Dewey the Ghostie"] }, count: { me.bind: 0 } }

@@ -1,0 +1,22 @@
+title: Cody the Ghostie in the drop zone pays CB1 to call itself to an open RC when a unit without "Ghostie" in its name goes to the drop zone from RC
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", front_right: "Carl the Ghostie", back_left: "Jackie the Ghostie", back_center: "Fatal Shade" }
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook"]
+  damage: ["Doctor Rouge"]
+  drop: ["Cody the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Witch Doctor of the Rotten Sea, Negrorook", to: front_left }
+  - act: { type: decline-queue, index: 1 }
+  - act: { type: order-queue, index: 0 }
+  # an open RC only
+  - act: { type: select-target, uids: [], to: front_right }
+    refused: any
+  - act: { type: select-target, uids: [], to: back_right }
+  - expect: { units: { me.back_right: "Cody the Ghostie" }, count: { me.damage: 1 }, lacks: { me.drop: ["Cody the Ghostie"] } }

@@ -1,0 +1,13 @@
+title: Rough Seas Banshee without a Granblue vanguard goes to the soul but draws nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "G-BT14/071TH"
+  rc: { back_left: "Rough Seas Banshee" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Rough Seas Banshee", abilityIndex: 0 }
+  - expect: { awaits: next-phase, count: { me.hand: 0 }, has: { me.soul: ["Rough Seas Banshee"] }, noLogs: [log.draw] }

@@ -1,0 +1,20 @@
+title: Hades Steersman in the drop zone may call itself to the RC behind the vanguard when a grade 3 Granblue is placed on VC
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Languor, Negrolazy"
+  hand: ["Vampire Princess of Night Fog, Nightrose"]
+  drop: ["Hades Steersman"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: ride, uid: "@Vampire Princess of Night Fog, Nightrose" }
+  - act: { type: order-queue, index: 0 }
+  # the same column as the vanguard
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_center: "Hades Steersman" }, lacks: { me.drop: ["Hades Steersman"] } }

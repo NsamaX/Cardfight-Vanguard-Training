@@ -1,0 +1,19 @@
+title: Assault Command, Carignan, Ghoul Cannonball and Jimmy the Ghostie revealed in drive checks each give Power+5000 and Critical+1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Ghostie Great King, Obadiah"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Assault Command, Carignan", "Ghoul Cannonball", "Jimmy the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: trigger-target, powerTo: vc, extraTo: vc }
+  - act: { type: trigger-target, powerTo: vc, extraTo: vc }
+  - act: { type: trigger-target, powerTo: vc, extraTo: vc }
+  - expect: { power: { me.vc: 41000 }, critical: { me.vc: 4 }, count: { me.hand: 3 } }

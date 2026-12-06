@@ -1,0 +1,20 @@
+title: Crusher Francesca, Doctor Rouge and Good Luck Charm Banshee revealed in drive checks each give Power+5000 and heal a damage
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Ghostie Great King, Obadiah"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Crusher Francesca", "Doctor Rouge", "Good Luck Charm Banshee"]
+  damage: ["Carl the Ghostie", "Carl the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: trigger-target, powerTo: vc }
+  - act: { type: trigger-target, powerTo: vc }
+  - act: { type: trigger-target, powerTo: vc }
+  - expect: { power: { me.vc: 41000 }, count: { me.damage: 1, me.hand: 3 } }

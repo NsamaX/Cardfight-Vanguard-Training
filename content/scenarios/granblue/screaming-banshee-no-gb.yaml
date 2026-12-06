@@ -1,0 +1,19 @@
+title: Screaming Banshee without GB1 only hollows itself; another rear-guard isn't asked about and its retirement draws nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Fatal Shade", front_right: "Carl the Ghostie" }
+  hand: ["Screaming Banshee"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Screaming Banshee", to: front_left }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: next-phase, logs: [log.hollow] }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null, me.back_left: "Fatal Shade" }, has: { me.drop: ["Screaming Banshee"] }, count: { me.bind: 0, me.hand: 0 } }

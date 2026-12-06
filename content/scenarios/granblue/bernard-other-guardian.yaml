@@ -1,0 +1,17 @@
+title: Bernard discarded to call a G guardian other than Negronora does nothing
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Bernard the Ghostie", "Witch Doctor of Powdered Bone, Negrobone"]
+  gZone: ["Great Witch Doctor of Banquets, Negrolily"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Great Witch Doctor of Banquets, Negrolily", discardUid: "@Bernard the Ghostie" }
+  - expect: { count: { me.hand: 1 }, noLogs: [log.draw] }

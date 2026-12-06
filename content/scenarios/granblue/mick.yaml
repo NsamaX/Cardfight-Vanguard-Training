@@ -1,0 +1,24 @@
+title: Mick called from the drop zone at GB1 and hollowed gives another unit Power+10000, and goes back to the deck instead of the drop zone when retired
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of the Abyss, Blueheart"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", back_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Mick the Ghostie and Family"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Pirate King of the Abyss, Blueheart", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Mick the Ghostie and Family"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: [] }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - expect: { awaits: next-phase, power: { me.back_left: 18000 }, logs: [log.hollow] }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null }, lacks: { me.drop: ["Mick the Ghostie and Family"] } }

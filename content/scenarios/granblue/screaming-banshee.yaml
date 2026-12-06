@@ -1,0 +1,24 @@
+title: Screaming Banshee at GB1 may hollow itself and another rear-guard with Hollow; retired by Hollow, it may bind itself face up to draw a card
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Fatal Shade", front_right: "Carl the Ghostie" }
+  hand: ["Screaming Banshee"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Screaming Banshee", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  # a rear-guard with Hollow only
+  - expect: { offers: ["Fatal Shade"], notOffers: ["Carl the Ghostie"], logs: [log.hollow] }
+  - act: { type: select-target, uids: ["@Fatal Shade"] }
+  - expect: { awaits: next-phase }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null, me.back_left: null, me.front_right: "Carl the Ghostie" } }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.bind: ["Screaming Banshee"] }, lacks: { me.drop: ["Screaming Banshee"] }, count: { me.hand: 1 }, logs: [log.draw] }

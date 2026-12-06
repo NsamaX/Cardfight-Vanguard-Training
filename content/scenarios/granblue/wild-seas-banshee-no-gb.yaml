@@ -1,0 +1,14 @@
+title: Wild Seas Banshee without GB1 does nothing when the vanguard attacks
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Wild Seas Banshee" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, power: { me.vc: 11000 }, units: { me.back_left: "Wild Seas Banshee" } }

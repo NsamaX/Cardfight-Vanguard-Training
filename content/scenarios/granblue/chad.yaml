@@ -1,0 +1,18 @@
+title: Chad the Ghostie alone pays the stride cost (discarded as a grade 3)
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Chad the Ghostie", "Doctor Rouge"]
+  gZone: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  # a grade 0 without Chad's ability is not enough
+  - act: { type: stride, gUid: "@Ghostie Great King, Obadiah", discardUids: ["@Doctor Rouge"] }
+    refused: any
+  - act: { type: stride, gUid: "@Ghostie Great King, Obadiah", discardUids: ["@Chad the Ghostie"] }
+  - expect: { units: { me.vc: "Ghostie Great King, Obadiah" }, has: { me.drop: ["Chad the Ghostie"], me.hand: ["Doctor Rouge"] } }
