@@ -1,0 +1,16 @@
+title: Ice Floe Swordsman, Nightsnow at LB3 can't use its ACT on VC
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Floe Swordsman, Nightsnow"
+  rc: { front_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Ice Floe Swordsman, Nightsnow", abilityIndex: 0 }
+    refused: err.condUnmet

@@ -1,0 +1,17 @@
+title: Pirate Swordsman, Colombard boosted without Generation Break 1 isn't offered its ability
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Pirate Swordsman, Colombard", back_left: "Parting Shade" }
+  damage: ["Doctor Rouge"]
+  drop: ["Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - expect: { awaits: guard }

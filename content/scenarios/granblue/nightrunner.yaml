@@ -1,0 +1,28 @@
+title: Seven Seas Apprentice, Nightrunner in the drop zone at the start of your main phase, with a Seven Seas vanguard, mills four to call itself as rest, and is retired at end of turn
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  hand: ["Witch Doctor of the Seven Seas, Raisruler"]
+  drop: ["Seven Seas Apprentice, Nightrunner"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Seven Seas Apprentice, Nightrunner" }, count: { me.drop: 4 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+    refused: any
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null }, has: { me.drop: ["Seven Seas Apprentice, Nightrunner"] } }

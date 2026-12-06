@@ -1,0 +1,23 @@
+title: Mighty Rogue, Nightstorm placed on VC pays CB1 and SB1 to search the top five cards for a card with Hollow and put it into hand
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Seven Seas, Raisruler"
+  hand: ["Mighty Rogue, Nightstorm"]
+  soul: ["Parting Shade"]
+  damage: ["Doctor Rouge"]
+  deckTop: ["Ruin Shade", "Skeleton Cannoneer", "Parting Shade", "Headstart Zombie", "Ruin Shade", "Ghoul Dragon, Gast Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Mighty Rogue, Nightstorm" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Parting Shade"] }
+  # cards with Hollow among the top five
+  - expect: { offers: ["Skeleton Cannoneer", "Headstart Zombie"], notOffers: ["Ruin Shade", "Parting Shade", "Ghoul Dragon, Gast Dragon"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Headstart Zombie"] }
+  - expect: { has: { me.hand: ["Headstart Zombie"] }, count: { me.hand: 1 } }

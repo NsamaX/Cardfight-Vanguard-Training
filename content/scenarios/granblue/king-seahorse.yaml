@@ -1,0 +1,20 @@
+title: King Seahorse, when the attack it boosted hits, discards a card to draw a card
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Parting Shade", back_left: "King Seahorse" }
+  hand: ["Ruin Shade"]
+  deckTop: ["Bale the Ghostie", "Bale the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.drop: ["Ruin Shade"], me.hand: ["Bale the Ghostie"] }, count: { me.hand: 1 } }

@@ -1,0 +1,22 @@
+title: King Serpent placed on RC from the drop zone Soul Charges 1 and Counter Charges 1; from hand it doesn't
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  hand: ["King Serpent"]
+  damage: ["Doctor Rouge"]
+  drop: ["King Serpent"]
+  deckTop: ["Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@King Serpent", to: front_right }
+  - expect: { count: { me.soul: 0 }, noLogs: [log.cc] }
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@King Serpent"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { count: { me.soul: 1 }, logs: [log.cb, log.cc] }

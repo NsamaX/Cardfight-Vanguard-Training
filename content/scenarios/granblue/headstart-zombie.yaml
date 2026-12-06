@@ -1,0 +1,18 @@
+title: Headstart Zombie hollowed at GB1 searches the deck for a card to put into the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Headstart Zombie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Headstart Zombie", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { logs: [log.hollow] }
+  - act: { type: select-target, uids: ["@Skeleton Cannoneer"] }
+  - expect: { has: { me.drop: ["Skeleton Cannoneer"] }, count: { me.drop: 1 } }

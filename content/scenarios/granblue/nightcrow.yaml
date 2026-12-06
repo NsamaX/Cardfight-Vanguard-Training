@@ -1,0 +1,19 @@
+title: Seven Seas Helmsman, Nightcrow in the drop zone retires a rear-guard not named Nightcrow to call itself, with a Seven Seas vanguard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { front_left: "Seven Seas Helmsman, Nightcrow", back_left: "Carl the Ghostie", back_right: "Witch Doctor of Powdered Bone, Negrobone" }
+  drop: ["Seven Seas Helmsman, Nightcrow"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Seven Seas Helmsman, Nightcrow#2", abilityIndex: 0 }
+  # not named Nightcrow
+  - expect: { awaits: choice.retireOwn, offers: ["Carl the Ghostie", "Witch Doctor of Powdered Bone, Negrobone"], notOffers: ["Seven Seas Helmsman, Nightcrow"] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.back_left: "Seven Seas Helmsman, Nightcrow", me.front_left: "Seven Seas Helmsman, Nightcrow" }, has: { me.drop: ["Carl the Ghostie"] } }

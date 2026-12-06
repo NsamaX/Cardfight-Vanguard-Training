@@ -1,0 +1,23 @@
+title: Captain Nightkid ridden upon by a Granblue may call itself; on RC it pays CB1 and goes to the soul to put a Granblue from the top ten cards into the drop zone
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Captain Nightkid"
+  hand: ["Witch Doctor of Powdered Bone, Negrobone"]
+  damage: ["Doctor Rouge"]
+  deckTop: ["Light Elemental, Honoly", "Carl the Ghostie", "Carl the Ghostie", "Carl the Ghostie", "Carl the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Witch Doctor of Powdered Bone, Negrobone" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - act: { type: activate, cardUid: "@Captain Nightkid", abilityIndex: 1 }
+  # Granblue among the top ten only
+  - expect: { offers: ["Fatal Shade"], notOffers: ["Light Elemental, Honoly", "Doctor Rouge"], has: { me.soul: ["Captain Nightkid"] } }
+  - act: { type: select-target, uids: ["@Fatal Shade"] }
+  - expect: { has: { me.drop: ["Fatal Shade"] }, logs: [log.shuffle] }

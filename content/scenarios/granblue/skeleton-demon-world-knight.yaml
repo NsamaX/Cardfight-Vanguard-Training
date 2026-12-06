@@ -1,0 +1,21 @@
+title: Skeleton Demon World Knight on VC at the start of the ride phase, against a grade 3 vanguard, may discard a Granblue to ride Ice Prison Necromancer, Cocytus from the drop zone
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Skeleton Demon World Knight"
+  hand: ["Carl the Ghostie", "Lord of the Seven Seas, Nightmist"]
+  drop: ["Ice Prison Necromancer, Cocytus"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  # the bot ends its turn: our stand, draw and ride phase
+  - act: { type: next-phase }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: ["@Ice Prison Necromancer, Cocytus"] }
+  - expect: { units: { me.vc: "Ice Prison Necromancer, Cocytus" }, has: { me.soul: ["Skeleton Demon World Knight"], me.drop: ["Carl the Ghostie"] } }

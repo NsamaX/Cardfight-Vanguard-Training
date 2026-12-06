@@ -1,0 +1,17 @@
+title: John the Ghostie boosting a Granblue may return to hand when the attack hits a vanguard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", back_left: "John the Ghostie" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.back_left: null }, has: { me.hand: ["John the Ghostie"] } }

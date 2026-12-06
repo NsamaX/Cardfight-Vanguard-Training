@@ -1,0 +1,16 @@
+title: Skeleton Swordsman intercepting with a Granblue vanguard gets Shield+5000 for that battle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Skeleton Swordsman" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: [], intercept: [front_left] }
+  - expect: { shield: { me.guardian: 10000 } }

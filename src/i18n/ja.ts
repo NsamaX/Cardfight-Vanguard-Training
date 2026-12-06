@@ -452,6 +452,7 @@ export const ja: Dict = {
   "choice.callPick": "コールするカードを選ぶ（{i}/{max}）",
   "choice.callCircle": "{card}をコールするサークルを選ぶ",
   "choice.stat": "{bonus}を得るユニットを選ぶ（{n}枚まで）",
+  "choice.statExact": "{bonus}を得るユニットを{n}枚選ぶ",
 
   "log.mulligan": "{player}は手札を{n}枚引き直した",
   "log.standUp": "スタンドアップ・ヴァンガード！",

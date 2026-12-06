@@ -1,0 +1,16 @@
+title: Brutal Shade on RC makes the vanguard's LB4 active with three or less damage
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Prison Necromancer, Cocytus"
+  rc: { back_left: "Brutal Shade" }
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, power: { me.vc: 15000 } }

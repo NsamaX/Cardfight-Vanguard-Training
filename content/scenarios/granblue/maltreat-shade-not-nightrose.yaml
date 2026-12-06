@@ -1,0 +1,23 @@
+title: Maltreat Shade without a Nightrose vanguard gets no Power when it attacks, and stays in the drop zone when retired by Hollow
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  hand: ["Maltreat Shade"]
+  damageDown: ["Doctor Rouge"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Maltreat Shade", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 9000 } }
+  - act: { type: end-guard }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { has: { me.drop: ["Maltreat Shade"] } }

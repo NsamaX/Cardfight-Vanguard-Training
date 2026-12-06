@@ -1,0 +1,17 @@
+title: Lord of the Seven Seas, Nightmist ridden upon at three damage does nothing
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  hand: ["Vampire Princess of Night Fog, Nightrose"]
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Bale the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Vampire Princess of Night Fog, Nightrose" }
+  - expect: { power: { me.vc: 11000 }, count: { me.drop: 1 } }

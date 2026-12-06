@@ -1,0 +1,21 @@
+title: Fabian the Ghostie at GB1 gets Power+4000 attacking a vanguard from VC, and nothing attacking a rear-guard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Fabian the Ghostie"
+  rc: { front_left: "Fabian the Ghostie" }
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Carl the Ghostie" }
+play:
+  - act: { type: attack, attacker: front_left, target: front_left }
+  - expect: { awaits: guard, power: { me.front_left: 10000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { power: { me.vc: 14000 } }

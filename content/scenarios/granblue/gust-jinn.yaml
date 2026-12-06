@@ -1,0 +1,18 @@
+title: Gust Jinn placed on GC may discard a Granblue so the attacked Granblue can't be hit in that battle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Gust Jinn", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Gust Jinn"] }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, count: { me.damage: 0, me.hand: 0 }, has: { me.drop: ["Gust Jinn", "Witch Doctor of Powdered Bone, Negrobone"] } }

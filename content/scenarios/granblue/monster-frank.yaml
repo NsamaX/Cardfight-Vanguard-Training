@@ -1,0 +1,14 @@
+title: Monster Frank in the drop zone pays CB3 to ride itself on a grade 2 vanguard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Languor, Negrolazy"
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Monster Frank"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Monster Frank", abilityIndex: 0 }
+  - expect: { units: { me.vc: "Monster Frank" }, has: { me.soul: ["Witch Doctor of Languor, Negrolazy"] }, count: { me.drop: 0 } }

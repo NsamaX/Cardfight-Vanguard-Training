@@ -1,0 +1,18 @@
+title: Lord of the Seven Seas, Nightmist gets Power+2000 on your turn with four Granblue rear-guards, and loses it when one leaves or on the opponent's turn
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { front_left: "Bale the Ghostie", front_right: "Bale the Ghostie", back_left: "Carl the Ghostie", back_right: "Carl the Ghostie" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.vc: 13000 } }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: next-phase }
+  - expect: { power: { me.vc: 11000 } }

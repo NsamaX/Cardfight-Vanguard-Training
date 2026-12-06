@@ -1,0 +1,27 @@
+title: Witch Doctor of the Seven Seas, Raistutor rests to mill one; a Seven Seas card lets it call another card of that grade from the drop zone to an open RC, retired at end of turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Witch Doctor of the Seven Seas, Raistutor" }
+  drop: ["Bale the Ghostie", "Carl the Ghostie", "Sea Strolling Banshee"]
+  deckTop: ["Seven Seas Helmsman, Nightcrow"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Witch Doctor of the Seven Seas, Raistutor", abilityIndex: 0 }
+  # grade 1, not the milled card
+  - expect: { offers: ["Bale the Ghostie", "Sea Strolling Banshee"], notOffers: ["Carl the Ghostie", "Seven Seas Helmsman, Nightcrow"] }
+  - act: { type: select-target, uids: ["@Bale the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Bale the Ghostie" } }
+  - act: { type: activate, cardUid: "@Witch Doctor of the Seven Seas, Raistutor", abilityIndex: 0 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null } }

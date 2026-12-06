@@ -1,0 +1,16 @@
+title: Bale the Ghostie retired in the main phase stays in the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Bale the Ghostie" }
+  hand: ["Ruin Shade"]
+  damageDown: ["Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Ruin Shade", to: front_left }
+  - expect: { awaits: next-phase, has: { me.drop: ["Bale the Ghostie"] } }

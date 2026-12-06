@@ -1,0 +1,20 @@
+title: Lord's Shadow, Sultana boosting the vanguard at GB1 gives it Power+4000; boosting a rear-guard it doesn't
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_center: "Lord's Shadow, Sultana", front_left: "Parting Shade", back_left: "Lord's Shadow, Sultana" }
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - expect: { awaits: guard, power: { me.front_left: 14000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - expect: { power: { me.vc: 21000 } }

@@ -1,0 +1,22 @@
+title: Seven Seas Dragon Undead, Prisoner Dragon calls itself from the drop zone when a Seven Seas vanguard attacks (CB1, retire a grade 2+ rear-guard), Power+2000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { front_left: "Witch Doctor of the Seven Seas, Raisruler", back_left: "Carl the Ghostie", back_right: "Witch Doctor of Powdered Bone, Negrobone" }
+  drop: ["Seven Seas Dragon Undead, Prisoner Dragon"]
+  damage: ["Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  # grade 2 or greater only
+  - expect: { awaits: choice.retireOwn, offers: ["Witch Doctor of the Seven Seas, Raisruler", "Carl the Ghostie"], notOffers: ["Witch Doctor of Powdered Bone, Negrobone"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Witch Doctor of the Seven Seas, Raisruler"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Seven Seas Dragon Undead, Prisoner Dragon" }, power: { me.front_left: 13000 }, has: { me.drop: ["Witch Doctor of the Seven Seas, Raisruler"] } }

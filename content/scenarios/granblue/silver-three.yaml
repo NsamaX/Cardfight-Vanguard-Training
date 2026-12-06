@@ -1,0 +1,16 @@
+title: Sea Navigator, Silver with three other Granblue rear-guards draws nothing when it hits
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Sea Navigator, Silver", back_left: "Dandy Guy, Romario", front_right: "Carl the Ghostie", back_right: "Light Elemental, Honoly", back_center: "Jackie the Ghostie" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { count: { me.hand: 0, bot.damage: 1 }, noLogs: [log.draw] }

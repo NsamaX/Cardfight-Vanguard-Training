@@ -1,0 +1,19 @@
+title: Dragon Undead, Skull Dragon on RC with a Granblue vanguard gets Power+3000 when it attacks and is retired at the end of the turn
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Dragon Undead, Skull Dragon" }
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 13000 } }
+  - act: { type: end-guard }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null }, has: { me.drop: ["Dragon Undead, Skull Dragon"] } }

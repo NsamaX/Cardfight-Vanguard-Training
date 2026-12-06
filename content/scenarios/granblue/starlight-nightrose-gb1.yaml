@@ -1,0 +1,19 @@
+title: Vampire Princess of Starlight, Nightrose at GB1 doesn't trigger when a unit is placed on RC from the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Starlight, Nightrose"
+  rc: { front_left: "Matt the Ghostie" }
+  soul: ["Ruin Shade"]
+  damage: ["Doctor Rouge"]
+  drop: ["Quincy the Ghostie", "Bale the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Quincy the Ghostie", abilityIndex: 0 }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { awaits: next-phase, count: { me.soul: 1 } }

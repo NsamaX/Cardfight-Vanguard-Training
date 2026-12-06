@@ -1,0 +1,16 @@
+title: Fabian the Ghostie without Generation Break 1 gets no Power when it attacks
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Fabian the Ghostie"
+  rc: { front_left: "Fabian the Ghostie" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Carl the Ghostie" }
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, power: { me.vc: 10000 } }

@@ -1,0 +1,19 @@
+title: Basskirk with seven cards in the soul can't use its ACT
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "King of Demonic Seas, Basskirk"
+  soul: ["Carl the Ghostie", "Carl the Ghostie", "Carl the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie"]
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Fatal Shade"]
+  drop: ["Witch Doctor of Powdered Bone, Negrobone", "Light Elemental, Honoly"]
+  deckTop: ["Witch Doctor of the Rotten Sea, Negrorook"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: next-phase }
+  - expect: { power: { me.vc: 12000 }, count: { me.soul: 7 }, has: { me.soul: ["Witch Doctor of the Rotten Sea, Negrorook"] } }
+  - act: { type: activate, cardUid: "@King of Demonic Seas, Basskirk", abilityIndex: 1 }
+    refused: any

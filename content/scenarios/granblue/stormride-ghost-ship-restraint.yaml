@@ -1,0 +1,19 @@
+title: Stormride Ghost Ship can't attack from VC or RC (Restraint)
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Stormride Ghost Ship"
+  rc: { front_left: "Stormride Ghost Ship", back_center: "Jackie the Ghostie", back_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Samurai Spirit"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+    refused: err.restraint
+  - act: { type: attack, attacker: vc, target: vc }
+    refused: err.restraint

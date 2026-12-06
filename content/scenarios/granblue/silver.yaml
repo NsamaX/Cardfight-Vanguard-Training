@@ -1,0 +1,16 @@
+title: Sea Navigator, Silver hitting a vanguard with four other Granblue rear-guards draws a card
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Sea Navigator, Silver", back_left: "Dandy Guy, Romario", front_right: "Carl the Ghostie", back_center: "Jackie the Ghostie", back_right: "Chappie the Ghostie" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { count: { me.hand: 1 }, logs: [log.draw] }

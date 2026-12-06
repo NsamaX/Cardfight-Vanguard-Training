@@ -1,0 +1,23 @@
+title: Ghostie Leader, Demetria, when your rear-guard is retired, calls a lower-grade normal unit with "Ghostie" from the drop zone, then loses that ability for the turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Ghostie Leader, Demetria"
+  rc: { front_left: "Carl the Ghostie" }
+  hand: ["Ruin Shade", "Ruin Shade"]
+  drop: ["Jackie the Ghostie", "Fabian the Ghostie", "Seawall Banshee", "Dewey the Ghostie", "Hesketh the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Ruin Shade", to: front_left }
+  # normal units with "Ghostie", grade less than Carl's 2
+  - expect: { offers: ["Jackie the Ghostie"], notOffers: ["Fabian the Ghostie", "Seawall Banshee", "Dewey the Ghostie", "Hesketh the Ghostie"] }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { units: { me.back_left: "Jackie the Ghostie" } }
+  - act: { type: call, uid: "@Ruin Shade#2", to: back_left }
+  - expect: { awaits: next-phase, has: { me.drop: ["Jackie the Ghostie"] } }

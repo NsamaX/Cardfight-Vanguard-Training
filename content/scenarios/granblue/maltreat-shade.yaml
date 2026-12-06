@@ -1,0 +1,26 @@
+title: Maltreat Shade with a Nightrose vanguard gets Power+2000 for each hollowed unit when it attacks; retired by Hollow at GB1 it goes to the bottom of the deck to Counter Charge 1
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Starlight, Nightrose"
+  hand: ["Maltreat Shade", "Jackie the Ghostie"]
+  damageDown: ["Doctor Rouge"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Maltreat Shade", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: call, uid: "@Jackie the Ghostie", to: back_right }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 13000 } }
+  - act: { type: end-guard }
+  - act: { type: next-phase }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { lacks: { me.drop: ["Maltreat Shade"] }, has: { me.drop: ["Jackie the Ghostie"] }, logs: [log.cc] }

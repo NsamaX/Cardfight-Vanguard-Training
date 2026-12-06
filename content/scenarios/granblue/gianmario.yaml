@@ -1,0 +1,27 @@
+title: Handsomeness, Gianmario called from the drop zone at GB1 gets Power+3000, +3000 more when hollowed, and Counter Charge 1 and Soul Charge 1 when its attack hits a vanguard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  damage: ["Doctor Rouge"]
+  damageDown: ["Doctor Rouge"]
+  drop: ["Handsomeness, Gianmario"]
+  deckTop: ["Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Handsomeness, Gianmario"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: order-queue, index: 0 }
+  # Blackgick +5000, its own +3000 and +3000 hollowed
+  - expect: { power: { me.front_left: 20000 }, logs: [log.hollow] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: select-target, uids: ["@Doctor Rouge"] }
+  - expect: { count: { me.soul: 1 }, logs: [log.cc] }

@@ -1,0 +1,14 @@
+title: Tommy the Ghostie Brothers without a grade 3 in hand isn't offered its ability
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Tommy the Ghostie Brothers", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Tommy the Ghostie Brothers", to: back_left }
+  - expect: { awaits: next-phase, count: { me.hand: 1 } }

@@ -1,0 +1,15 @@
+title: Cocytus Reverse can't attack while a unit of another clan is on the field (Lord)
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Prison Hades Emperor, Cocytus \"Яeverse\""
+  rc: { front_left: "Light Elemental, Honoly" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+    refused: err.lord

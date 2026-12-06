@@ -1,0 +1,24 @@
+title: Skeleton Assault Soldier hollowed is bound face up when retired at end of turn, and from the bind zone calls itself to GC when your unit is attacked
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Skeleton Assault Soldier"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Skeleton Assault Soldier", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null }, has: { me.bind: ["Skeleton Assault Soldier"] }, count: { me.drop: 0 } }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { shield: { me.guardian: 5000 }, count: { me.bind: 0 } }

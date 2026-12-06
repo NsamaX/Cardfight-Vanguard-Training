@@ -1,0 +1,19 @@
+title: Guile Shade doesn't trigger when the attack of a unit without "Nightrose" hits
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { back_left: "Guile Shade" }
+  damage: ["Doctor Rouge"]
+  drop: ["Jackie the Ghostie"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, units: { me.back_left: "Guile Shade" } }

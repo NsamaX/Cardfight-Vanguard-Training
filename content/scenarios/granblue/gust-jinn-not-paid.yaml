@@ -1,0 +1,18 @@
+title: Gust Jinn without paying its cost is only a 0 Shield guardian, and the attack hits
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Gust Jinn", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Gust Jinn"] }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 1, me.hand: 1 } }

@@ -1,0 +1,21 @@
+title: Madness Franky in the drop zone at GB1 pays CB1 and rests a grade 0 rear-guard to call itself to an open RC as hollowed with Power+4000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Matt the Ghostie", back_left: "Guile Shade", back_right: "Bale the Ghostie", back_center: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Madness Franky"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Madness Franky", abilityIndex: 1 }
+  # grade 0 only
+  - expect: { offers: ["Matt the Ghostie", "Guile Shade"], notOffers: ["Bale the Ghostie", "Carl the Ghostie"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Matt the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Madness Franky" }, power: { me.front_right: 10000 }, logs: [log.hollow] }

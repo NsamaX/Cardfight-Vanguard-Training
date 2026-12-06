@@ -1,0 +1,15 @@
+title: Dancing Cutlass placed on RC with a Granblue vanguard may Soul Blast 2 to draw a card
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Dancing Cutlass"]
+  soul: ["Carl the Ghostie", "Jackie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Dancing Cutlass", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: next-phase, count: { me.soul: 0, me.hand: 1 } }

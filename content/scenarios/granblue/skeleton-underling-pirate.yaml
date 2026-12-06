@@ -1,0 +1,20 @@
+title: Skeleton Underling Pirate at GB1 gets Power+2000 when it attacks, and +5000 more while hollowed
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Skeleton Underling Pirate"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Ruin Shade" }
+play:
+  - act: { type: call, uid: "@Skeleton Underling Pirate", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: front_left }
+  - expect: { power: { me.front_left: 14000 } }

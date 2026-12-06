@@ -1,0 +1,21 @@
+title: Quincy the Ghostie in the drop zone at GB1 pays CB1 and puts a grade 0 rear-guard on the bottom of the deck to call itself to an open RC
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Matt the Ghostie", back_left: "Guile Shade", back_right: "Bale the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Quincy the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Quincy the Ghostie", abilityIndex: 0 }
+  # grade 0 only
+  - expect: { offers: ["Matt the Ghostie", "Guile Shade"], notOffers: ["Bale the Ghostie"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Guile Shade"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.back_left: "Quincy the Ghostie" }, lacks: { me.drop: ["Guile Shade"] } }

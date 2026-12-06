@@ -1,0 +1,31 @@
+title: Ghoul Dragon, Gast Dragon in the drop zone pays CB1 and retires a grade 2+ rear-guard to call itself; hollowed, at GB1 attacking a vanguard it mills two for Power+3000 and +5000, and is retired at end of turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", front_right: "Witch Doctor of the Seven Seas, Raisruler", back_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Ghoul Dragon, Gast Dragon"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Ghoul Dragon, Gast Dragon", abilityIndex: 2 }
+  # grade 2 or greater only
+  - expect: { awaits: choice.retireOwn, offers: ["Witch Doctor of the Seven Seas, Raisruler", "Carl the Ghostie"], notOffers: ["Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: select-target, uids: ["@Witch Doctor of the Seven Seas, Raisruler"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.front_right: "Ghoul Dragon, Gast Dragon" }, logs: [log.hollow] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_right: 19000 }, count: { me.drop: 3 } }
+  - act: { type: end-guard }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_right: null } }

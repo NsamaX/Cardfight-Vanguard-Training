@@ -1,0 +1,25 @@
+title: Witch Doctor of Powdered Bone, Negrobone at the end of the battle it boosted a rear-guard, with a Nightrose vanguard at GB1, pays CB1 to retire that unit and call a card with Hollow from the drop zone
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", back_left: "Witch Doctor of Powdered Bone, Negrobone" }
+  damage: ["Doctor Rouge"]
+  drop: ["Ghoul Dragon, Gast Dragon", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  # cards with Hollow only
+  - expect: { offers: ["Ghoul Dragon, Gast Dragon"], notOffers: ["Ruin Shade"], units: { me.front_left: null }, has: { me.drop: ["Carl the Ghostie"] }, logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Ghoul Dragon, Gast Dragon"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Ghoul Dragon, Gast Dragon" } }

@@ -1,0 +1,19 @@
+title: Witch Doctor of Powdered Bone, Negrobone doesn't trigger without a Nightrose vanguard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { front_left: "Carl the Ghostie", back_left: "Witch Doctor of Powdered Bone, Negrobone" }
+  damage: ["Doctor Rouge"]
+  drop: ["Ghoul Dragon, Gast Dragon"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, units: { me.front_left: "Carl the Ghostie" } }

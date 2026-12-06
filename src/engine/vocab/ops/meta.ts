@@ -12,20 +12,22 @@ import { pickUnits } from "../selectors";
 import type { OpSpec } from "../types";
 import { num } from "./resources";
 
-// AUTO-VC[timing → effect] / ACT-VC[cost & cost → effect & effect] / CONT[cond & cond → effect]: the ability inside a grant
+// AUTO-VC[timing → effect] / AUTO-RC[timing : cost & cost → effect] (you may pay the cost) / ACT-VC[cost & cost → effect & effect] /
+// CONT[cond & cond → effect]: the ability inside a grant
 export function grantedAbility(code: string): Ability | undefined {
   const m = code.match(/^(AUTO|ACT|CONT)(?:-([\w/]+))?\[(.*) → (.*)\]$/);
   if (!m) return undefined;
   if (m[1] === "CONT") return { kind: "CONT", zone: m[2], cond: splitTop(m[3], "&"), effect: splitTop(m[4], "&") };
+  const [timing, cost] = m[3].split(" : ");
   return m[1] === "AUTO"
-    ? { kind: "AUTO", zone: m[2], timing: m[3], effect: splitTop(m[4], "&") }
+    ? { kind: "AUTO", zone: m[2], timing, ...(cost ? { cost: splitTop(cost, "&") } : {}), effect: splitTop(m[4], "&") }
     : { kind: "ACT", zone: m[2], cost: splitTop(m[3], "&"), effect: splitTop(m[4], "&") };
 }
 
 export const META_OPS: Record<string, OpSpec> = {
   grant: {
-    forms: ["grant(AUTO-RC[turn-end → draw(1)], {target}, until=turn-end)", "grant(ACT-VC[CB(1) → power(+5000, self)], {target}, until=turn-end)", "grant(CONT[own-turn & self-hollowed → power(+#, self)], self, until=turn-end)", "grant(AUTO[to-drop(self, from=RC) → bind(self)], self)"],
-    text: "Give units an ability until the end of the turn: AUTO-zone[timing → effect & …], ACT-zone[cost & … → effect & …] or CONT[cond & … → effect]; inside a CONT, the unit has it while the CONT's condition holds",
+    forms: ["grant(AUTO-RC[turn-end → draw(1)], {target}, until=turn-end)", "grant(AUTO-RC[attack(own-VC) : soul-in(self) → draw(1)], self, until=turn-end)", "grant(ACT-VC[CB(1) → power(+5000, self)], {target}, until=turn-end)", "grant(CONT[own-turn & self-hollowed → power(+#, self)], self, until=turn-end)", "grant(AUTO[to-drop(self, from=RC) → bind(self)], self)"],
+    text: "Give units an ability until the end of the turn: AUTO-zone[timing → effect & …] (AUTO-zone[timing : cost & … → effect & …] when the player may pay a cost), ACT-zone[cost & … → effect & …] or CONT[cond & … → effect]; inside a CONT, the unit has it while the CONT's condition holds",
     // In a CONT: the units have the ability while the condition holds (marked fromCont, recomputed after every change)
     cont: (ctx) => {
       const ab = grantedAbility(ctx.c.pos[0]);

@@ -1,0 +1,32 @@
+title: Seven Seas Shipmate, Nightalert placed on RC from the drop zone with a grade 3+ Seven Seas vanguard pays CB1 of a Seven Seas card for Power+2000; when the vanguard attacks it may go to the soul to draw a card
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  hand: ["Witch Doctor of the Seven Seas, Raisruler"]
+  damage: ["Doctor Rouge", "Seven Seas Helmsman, Nightcrow", "Seven Seas Helmsman, Nightcrow"]
+  drop: ["Seven Seas Shipmate, Nightalert"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Witch Doctor of the Seven Seas, Raisruler", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  # Raisruler's Counter Blast: the player picks which damage, so the Seven Seas cards can be kept for Nightalert
+  - expect: { offers: ["Doctor Rouge", "Seven Seas Helmsman, Nightcrow"] }
+  - act: { type: select-target, uids: ["@Doctor Rouge"] }
+  - act: { type: select-target, uids: ["@Seven Seas Shipmate, Nightalert"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - act: { type: order-queue, index: 0 }
+  # only "Seven Seas" damage pays: both are the same card, so one is flipped without asking
+  - expect: { count: { me.damage: 3 }, logs: [log.cb] }
+  # Raisruler +5000 and its own +2000
+  - expect: { power: { me.back_left: 14000 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.back_left: null }, has: { me.soul: ["Seven Seas Shipmate, Nightalert"] }, count: { me.hand: 1 } }

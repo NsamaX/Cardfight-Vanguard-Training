@@ -1,0 +1,13 @@
+title: Deadly Swordmaster gets Power-2000 while a rear-guard is not Granblue
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Deadly Swordmaster"
+  rc: { front_left: "Light Elemental, Honoly" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.vc: 9000 } }

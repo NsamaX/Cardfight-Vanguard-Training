@@ -1,0 +1,17 @@
+title: Undying Departed, Grenache ridden upon by a Granblue may call itself to RC (Forerunner)
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Undying Departed, Grenache"
+  hand: ["Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Parting Shade" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_center: "Undying Departed, Grenache" } }

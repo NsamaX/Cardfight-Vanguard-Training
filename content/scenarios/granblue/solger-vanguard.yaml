@@ -1,0 +1,19 @@
+title: Great Skipper, Supreme Solger ridden to VC mills two for Power+2000; its CONT doesn't work on VC
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Seven Seas, Raisruler"
+  hand: ["Great Skipper, Supreme Solger"]
+  drop: ["Headstart Zombie", "Headstart Zombie", "Skeleton Cannoneer", "Skeleton Cannoneer"]
+  deckTop: ["Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Great Skipper, Supreme Solger" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.vc: 13000 }, count: { me.drop: 6 } }

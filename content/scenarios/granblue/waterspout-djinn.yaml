@@ -1,0 +1,22 @@
+title: Waterspout Djinn placed on GC from hand discards a card so the attacked vanguard can't be hit in that battle; with a Waterspout Djinn in the drop zone, CC1
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Waterspout Djinn", "Witch Doctor of Powdered Bone, Negrobone"]
+  damageDown: ["Doctor Rouge"]
+  drop: ["Waterspout Djinn"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Waterspout Djinn"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.drop: ["Witch Doctor of Powdered Bone, Negrobone"] }, logs: [log.cc] }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, count: { me.damage: 1, me.hand: 0 } }

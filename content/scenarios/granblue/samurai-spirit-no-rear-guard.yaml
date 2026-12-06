@@ -1,0 +1,14 @@
+title: Samurai Spirit can't call itself without a rear-guard to retire
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Doctor Rouge"]
+  drop: ["Samurai Spirit"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Samurai Spirit", abilityIndex: 0 }
+    refused: any

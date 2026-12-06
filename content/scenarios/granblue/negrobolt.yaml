@@ -1,0 +1,26 @@
+title: Negrobolt Legions with Ghoul Dragon; Legion and attacking a vanguard it may pay CB1 and retire a rear-guard to call a card from the drop zone; with another unit in its column it gets Power+3000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Dead Sea, Negrobolt"
+  rc: { back_center: "Carl the Ghostie", front_left: "Jackie the Ghostie" }
+  damage: ["Doctor Rouge"]
+  deckTop: ["Dragon Undead, Ghoul Dragon", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  drop: ["Fatal Shade", "Fatal Shade", "Guile Shade", "Guile Shade", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Witch Doctor of the Dead Sea, Negrobolt", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Fatal Shade", "@Fatal Shade#2", "@Guile Shade", "@Guile Shade#2"] }
+  - expect: { power: { me.vc: 20000 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 1 }
+  - expect: { power: { me.vc: 23000 } }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { awaits: guard, units: { me.front_left: "Commodore Blueblood" }, count: { me.damage: 1 } }

@@ -1,0 +1,16 @@
+title: Matt the Ghostie goes to the soul to mill two; one "Ghostie" Soul Charges 1, two Counter Charge 1 as well
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Matt the Ghostie" }
+  damageDown: ["Doctor Rouge"]
+  deckTop: ["Bale the Ghostie", "Jackie the Ghostie", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Matt the Ghostie", abilityIndex: 1 }
+  - expect: { has: { me.drop: ["Bale the Ghostie", "Jackie the Ghostie"], me.soul: ["Matt the Ghostie", "Ruin Shade"] }, count: { me.soul: 2 }, logs: [log.cc] }

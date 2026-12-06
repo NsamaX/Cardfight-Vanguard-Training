@@ -1,0 +1,19 @@
+title: Carl the Ghostie discarded from hand doesn't call itself
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Carl the Ghostie"]
+  damage: ["Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Carl the Ghostie"] }
+  - act: { type: end-guard }
+  - expect: { has: { me.drop: ["Carl the Ghostie"] }, units: { me.back_left: null } }

@@ -1,0 +1,18 @@
+title: Dragon Undead, Ghoul Dragon hitting without a unit called from the drop zone that turn retires nothing
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Dragon Undead, Ghoul Dragon", back_left: "Jackie the Ghostie" }
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Carl the Ghostie" }
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, units: { bot.front_left: "Carl the Ghostie" }, count: { bot.damage: 1 } }

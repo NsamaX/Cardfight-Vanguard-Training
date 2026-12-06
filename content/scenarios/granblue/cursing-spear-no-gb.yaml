@@ -1,0 +1,19 @@
+title: Undead Knight of the Cursing Spear can't use its ACT without Generation Break 1; attacking a rear-guard it gets no Power
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Undead Knight of the Cursing Spear"
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Ruin Shade" }
+play:
+  - act: { type: activate, cardUid: "@Undead Knight of the Cursing Spear", abilityIndex: 0 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: front_left }
+  - expect: { awaits: guard, power: { me.vc: 11000 } }

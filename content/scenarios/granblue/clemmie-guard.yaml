@@ -1,0 +1,20 @@
+title: Clemmie the Ghostie gets no Power on the opponent's turn, and on GC gets Shield+5000 with ten "Ghostie" cards in the drop zone
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Clemmie the Ghostie" }
+  hand: ["Clemmie the Ghostie"]
+  drop: ["Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Carl the Ghostie", "Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.front_left: 9000 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Clemmie the Ghostie#2"] }
+  - expect: { shield: { me.guardian: 10000 } }

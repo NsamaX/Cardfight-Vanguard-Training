@@ -1,0 +1,20 @@
+title: Greedy Mimic attacking a vanguard gets Power+2000; attacking a rear-guard it doesn't
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Greedy Mimic", front_right: "Greedy Mimic" }
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Ruin Shade" }
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 9000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: front_left }
+  - expect: { awaits: guard, power: { me.front_right: 7000 } }

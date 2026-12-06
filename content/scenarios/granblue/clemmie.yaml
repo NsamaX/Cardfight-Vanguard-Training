@@ -1,0 +1,14 @@
+title: Clemmie the Ghostie on RC during your turn gets Power+2000 with five cards in the drop zone, and +5000 more with ten "Ghostie" cards there
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Clemmie the Ghostie" }
+  drop: ["Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Carl the Ghostie", "Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.front_left: 16000 } }

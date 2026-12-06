@@ -17,7 +17,7 @@ abilities:
     timing: "enter(RC, self)"
     cond: ["GB(1)", "vc-name(\"Nightrose\")"]
     cost: ["CB(1)", "SB(1)"]
-    effect: ["call(drop→RC, n≤1, filter=grade≤2 & not-same-name)", "power(+2000, self, until=turn-end)", "grant(AUTO[to-drop(self, from=RC, by=hollow) → choose(CC(1), SC(1))], self, until=turn-end)"]
+    effect: ["call(drop→RC, n≤1, filter=grade≤2 & not-same-name)", "power(+2000, self, until=turn-end)", "grant(AUTO[to-drop(self, from=RC, by=hollow) → CC(1) & SC(1)], self, until=turn-end)"]
 text: |
   ### AUTO
 

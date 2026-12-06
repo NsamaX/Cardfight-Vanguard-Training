@@ -1,0 +1,22 @@
+title: Seawall Banshee hollowed and retired at GB2 with a Nightrose vanguard pays SB1, discards a card and puts another Seawall Banshee from the drop zone on the bottom of the deck to return to hand
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Starlight, Nightrose"
+  hand: ["Seawall Banshee", "Ruin Shade"]
+  soul: ["Carl the Ghostie"]
+  drop: ["Seawall Banshee"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose", "Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Seawall Banshee", to: back_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.hand: ["Seawall Banshee"], me.drop: ["Ruin Shade", "Carl the Ghostie"] }, lacks: { me.drop: ["Seawall Banshee"] }, count: { me.hand: 1, me.soul: 0 } }

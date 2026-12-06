@@ -1,0 +1,19 @@
+title: Chappie the Ghostie placed on GC may put a Granblue from the deck into the drop zone
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Chappie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Chappie the Ghostie"] }
+  # Granblue only (Light Elemental, Honoly is Cray Elemental)
+  - expect: { offers: ["King Serpent"], notOffers: ["Light Elemental, Honoly"] }
+  - act: { type: select-target, uids: ["@King Serpent"] }
+  - expect: { awaits: guard, has: { me.drop: ["King Serpent"] }, logs: [log.shuffle] }

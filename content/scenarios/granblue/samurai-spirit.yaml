@@ -1,0 +1,17 @@
+title: Samurai Spirit in the drop zone pays CB1 and retires a Granblue rear-guard to call itself
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Samurai Spirit"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Samurai Spirit", abilityIndex: 0 }
+  - expect: { has: { me.drop: ["Carl the Ghostie"] }, units: { me.front_left: null } }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Samurai Spirit" }, count: { me.drop: 1 } }

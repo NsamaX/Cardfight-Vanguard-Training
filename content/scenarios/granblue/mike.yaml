@@ -1,0 +1,22 @@
+title: Mike the Shipwright puts another Mike the Shipwright from RC into the soul to add its own Power again, on RC and on VC
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Mike the Shipwright"
+  rc: { front_left: "Mike the Shipwright", back_left: "Mike the Shipwright", back_right: "Mike the Shipwright", front_right: "Ruin Shade" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Mike the Shipwright#2", abilityIndex: 1 }
+  # other Mikes on RC only
+  - expect: { offers: ["Mike the Shipwright"], notOffers: ["Ruin Shade"] }
+  - act: { type: select-target, uids: ["@Mike the Shipwright"] }
+  - expect: { power: { me.front_left: 10000 }, units: { me.back_left: null }, count: { me.soul: 1 } }
+  - act: { type: activate, cardUid: "@Mike the Shipwright", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Mike the Shipwright"] }
+  - expect: { power: { me.vc: 10000 } }
+  - act: { type: activate, cardUid: "@Mike the Shipwright", abilityIndex: 1 }
+  - expect: { power: { me.vc: 20000 }, count: { me.soul: 3 } }

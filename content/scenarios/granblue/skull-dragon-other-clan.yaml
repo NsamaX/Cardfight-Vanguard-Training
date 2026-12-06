@@ -1,0 +1,23 @@
+title: Dragon Undead, Skull Dragon without a Granblue vanguard gets no Power and stays on RC; its drop zone ACT can be paid but calls nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Dragon Undead, Skull Dragon", back_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Dragon Undead, Skull Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Dragon Undead, Skull Dragon#2", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - expect: { awaits: next-phase, units: { me.back_left: null }, has: { me.drop: ["Carl the Ghostie", "Dragon Undead, Skull Dragon"] }, logs: [log.cb] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 10000 } }
+  - act: { type: end-guard }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: "Dragon Undead, Skull Dragon" } }

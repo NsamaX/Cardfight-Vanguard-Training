@@ -1,0 +1,18 @@
+title: Child Frank pays CB1 for Power+1000 until end of turn, as often as it can pay
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Child Frank" }
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Child Frank", abilityIndex: 0 }
+  - act: { type: activate, cardUid: "@Child Frank", abilityIndex: 0 }
+  - expect: { power: { me.front_left: 9000 } }
+  - act: { type: activate, cardUid: "@Child Frank", abilityIndex: 0 }
+    refused: any

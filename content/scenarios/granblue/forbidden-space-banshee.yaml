@@ -1,0 +1,20 @@
+title: Forbidden Space Banshee at GB1 pays CB1 and goes to the soul to put up to three cards with Hollow from the top ten of the deck into the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Forbidden Space Banshee" }
+  damage: ["Doctor Rouge"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+  deckTop: ["Skeleton Cannoneer", "Ruin Shade", "Headstart Zombie", "Ghoul Dragon, Gast Dragon", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Forbidden Space Banshee", abilityIndex: 1 }
+  # only cards with Hollow
+  - expect: { offers: ["Skeleton Cannoneer", "Headstart Zombie", "Ghoul Dragon, Gast Dragon"], notOffers: ["Ruin Shade"], has: { me.soul: ["Forbidden Space Banshee"] }, units: { me.front_left: null }, logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Skeleton Cannoneer", "@Headstart Zombie", "@Ghoul Dragon, Gast Dragon"] }
+  - expect: { has: { me.drop: ["Skeleton Cannoneer", "Headstart Zombie", "Ghoul Dragon, Gast Dragon"] }, count: { me.drop: 3 } }

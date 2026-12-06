@@ -66,6 +66,7 @@ export interface CardInstance {
   rested: boolean;
   faceUp: boolean;
   hollowed: boolean;
+  wasHollowed?: boolean;   // it was hollowed when it last changed zone ("when this hollowed unit is retired")
   mods: { stat: "power" | "critical" | "shield" | "drive" | "intercept"; value: number; source: string; until: "battle-end" | "turn-end" | "cont" }[];   // cont = from a CONT ability, computed again after every change
   usedThisTurn: string[];   // 1/Turn abilities already used (ability key)
   grants?: Ability[];       // abilities granted by other cards (end at end of turn or on zone change)

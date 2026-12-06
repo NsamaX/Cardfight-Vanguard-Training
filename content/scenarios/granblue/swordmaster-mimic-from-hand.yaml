@@ -1,0 +1,16 @@
+title: Swordmaster Mimic called from hand gets no Power
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Swordmaster Mimic"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Swordmaster Mimic", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: next-phase, power: { me.front_left: 7000 } }

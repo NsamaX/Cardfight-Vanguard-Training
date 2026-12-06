@@ -1,0 +1,26 @@
+title: Stormride Ghost Ship can't attack until a Granblue is placed on RC from the drop zone; on VC, boosted by a Granblue, it gets Power+5000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Stormride Ghost Ship"
+  rc: { front_left: "Stormride Ghost Ship", back_center: "Jackie the Ghostie", back_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Samurai Spirit"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  # Restraint on VC and RC until a Granblue comes to RC from the drop zone
+  - act: { type: activate, cardUid: "@Samurai Spirit", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - expect: { awaits: guard, power: { me.vc: 23000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard }

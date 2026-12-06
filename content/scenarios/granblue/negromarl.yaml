@@ -1,0 +1,26 @@
+title: Negromarl placed on VC or RC with a Granblue vanguard may pay CB2 to call a card from the drop zone
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Languor, Negrolazy"
+  hand: ["Witch Doctor of the Abyss, Negromarl", "Witch Doctor of the Abyss, Negromarl"]
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Carl the Ghostie", "Jackie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: ride, uid: "@Witch Doctor of the Abyss, Negromarl" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.vc: "Witch Doctor of the Abyss, Negromarl", me.front_left: "Carl the Ghostie" } }
+  - act: { type: next-phase }
+  - expect: { awaits: next-phase }
+  - act: { type: call, uid: "@Witch Doctor of the Abyss, Negromarl#2", to: front_right }
+  - act: { type: order-queue, index: 0 }
+  # the only card left in the drop zone is picked without asking
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.front_right: "Witch Doctor of the Abyss, Negromarl", me.back_left: "Jackie the Ghostie" }, count: { me.drop: 0 } }

@@ -1,0 +1,15 @@
+title: Lord's Shadow, Sultana boosting the vanguard without Generation Break 1 gives no extra Power
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_center: "Lord's Shadow, Sultana" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - expect: { awaits: guard, power: { me.vc: 17000 } }

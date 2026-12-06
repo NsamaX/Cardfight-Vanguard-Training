@@ -1,0 +1,20 @@
+title: Bale the Ghostie retired from RC during a battle phase with a Nightrose vanguard goes to the bottom of the deck to Counter Charge 1
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Bale the Ghostie" }
+  damageDown: ["Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: front_left }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { lacks: { me.drop: ["Bale the Ghostie"] }, logs: [log.cc] }

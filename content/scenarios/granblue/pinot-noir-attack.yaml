@@ -1,0 +1,16 @@
+title: Pinot Noir attacking a vanguard may retire a rear-guard for Power+5000 in that battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Young Pirate Noble, Pinot Noir"
+  rc: { front_left: "Carl the Ghostie" }
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, power: { me.vc: 16000 }, units: { me.front_left: null } }

@@ -15,9 +15,8 @@ abilities:
     effect: ["call(self→RC)"]
   - kind: "ACT"
     zone: "RC"
-    cond: ["vc-clan(Granblue)"]
     cost: ["CB(1)", "mill(2)", "soul-in(self)"]
-    effect: ["draw(1)"]
+    effect: ["draw(1, if=vc-clan(Granblue))"]
 text: |
   ### AUTO
 

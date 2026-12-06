@@ -1,0 +1,20 @@
+title: Cleaving Shade boosting a Legion vanguard gives it Power+4000 for that battle; without Legion, nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Young Pirate Noble, Pinot Noir"
+  rc: { back_center: "Cleaving Shade" }
+  deckTop: ["Pirate Belle, Pinot Blanc", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  drop: ["Carl the Ghostie", "Carl the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Young Pirate Noble, Pinot Noir", abilityIndex: 0 }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { awaits: guard, power: { me.vc: 30000 } }

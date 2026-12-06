@@ -1,0 +1,19 @@
+title: Seven Seas Apprentice, Nightrunner stays in the drop zone without a Seven Seas vanguard
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Seven Seas, Raisruler"]
+  drop: ["Seven Seas Apprentice, Nightrunner"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { awaits: next-phase, count: { me.drop: 1 } }

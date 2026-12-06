@@ -1,0 +1,20 @@
+title: Fatal Shade retired by Hollow without a Nightrose vanguard stays in the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  hand: ["Fatal Shade"]
+  soul: ["Ruin Shade"]
+  drop: ["Carl the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Fatal Shade", to: back_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { has: { me.drop: ["Fatal Shade"] }, count: { me.soul: 1 } }

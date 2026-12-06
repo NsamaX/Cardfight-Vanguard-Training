@@ -1,0 +1,21 @@
+title: Greed Shade gets Power+3000 attacking with more cards in hand than the opponent, Undead Pirate of the Frigid Night with fewer; neither with as many
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Greed Shade", front_right: "Undead Pirate of the Frigid Night" }
+  hand: ["Carl the Ghostie", "Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  hand: ["Carl the Ghostie", "Carl the Ghostie"]
+play:
+  # two cards each: neither
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 8000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - expect: { awaits: guard, power: { me.front_right: 8000 } }

@@ -1,0 +1,19 @@
+title: Captain Nightmist gets Power+3000 on VC during its turn with a Captain Nightmist in the drop zone, and from the drop zone pays CB1 and retires a grade 1 or greater Granblue rear-guard to call itself
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Captain Nightmist"
+  rc: { front_left: "Chappie the Ghostie", front_right: "Witch Doctor of Powdered Bone, Negrobone" }
+  damage: ["Doctor Rouge"]
+  drop: ["Captain Nightmist"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - expect: { power: { me.vc: 11000 } }
+  - act: { type: activate, cardUid: "@Captain Nightmist#2", abilityIndex: 1 }
+  # the only grade 1 or greater rear-guard (Chappie is grade 0) is retired without asking
+  - expect: { has: { me.drop: ["Witch Doctor of Powdered Bone, Negrobone"] }, units: { me.front_left: "Chappie the Ghostie" } }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Captain Nightmist" }, power: { me.vc: 8000 } }

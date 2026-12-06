@@ -1,0 +1,28 @@
+title: Dragon Undead, Ghoul Dragon, when a unit is placed on RC from the drop zone, gets "when this unit's attack hits a vanguard, retire an opponent's rear-guard" for the turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Dragon Undead, Ghoul Dragon", back_left: "Jackie the Ghostie", back_right: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Samurai Spirit"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Carl the Ghostie", front_right: "Jackie the Ghostie" }
+play:
+  - act: { type: activate, cardUid: "@Samurai Spirit", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_right }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { awaits: choice.retireOpp }
+  # "choose one": skipping is refused
+  - act: { type: select-target, uids: [] }
+    refused: any
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - expect: { units: { bot.front_left: null, bot.front_right: "Jackie the Ghostie" } }

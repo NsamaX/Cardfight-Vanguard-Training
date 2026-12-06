@@ -264,15 +264,15 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       return true;
     },
   },
-  // retire(opp-RC, n≤1) / retire(own, target=boosted) / retire(own, target=called): the target= selector wins over the first argument
+  // retire(opp-RC, n≤1) (up to) / retire(opp-RC, n=1) (choose that many) / retire(own, target=boosted) / retire(own, target=called): the target= selector wins over the first argument
   retire: {
     causes: (c) => [{ move: { from: "RC", to: "drop", by: "retire" }, who: (c.named.target ?? c.pos[0]).startsWith("opp") ? "opp" : "chosen" }],
-    forms: ["retire({target})", "retire(opp-RC, n≤#)", "retire(own, target=boosted)", "retire(own, target=called, at=turn-end)"], text: "Retire units",
+    forms: ["retire({target})", "retire(opp-RC, n≤#)", "retire(opp-RC, n=#)", "retire(own, target=boosted)", "retire(own, target=called, at=turn-end)"], text: "Retire units",
     run: (ctx) => {
       const who = ctx.c.named.target ?? ctx.c.pos[0];
       const opp = who.startsWith("opp");
       const n = ctx.c.pos[1] ?? (ctx.c.named.n ? `n=${ctx.c.named.n}` : undefined);
-      const uids = pickUnits(ctx, { who, n, upTo: true, prompt: () => msg("choice.retireOpp") });
+      const uids = pickUnits(ctx, { who, n, upTo: !n?.startsWith("n="), prompt: () => msg("choice.retireOpp") });
       if (uids === false) return false;
       for (const u of uids) {
         const l = locate(ctx.s, u);

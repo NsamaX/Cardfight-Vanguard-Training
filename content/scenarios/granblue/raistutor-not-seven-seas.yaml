@@ -1,0 +1,16 @@
+title: Witch Doctor of the Seven Seas, Raistutor milling a card without "Seven Seas" calls nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Witch Doctor of the Seven Seas, Raistutor" }
+  drop: ["Bale the Ghostie"]
+  deckTop: ["Sea Strolling Banshee"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Witch Doctor of the Seven Seas, Raistutor", abilityIndex: 0 }
+  - expect: { awaits: next-phase, has: { me.drop: ["Sea Strolling Banshee", "Bale the Ghostie"] }, count: { me.drop: 2 } }

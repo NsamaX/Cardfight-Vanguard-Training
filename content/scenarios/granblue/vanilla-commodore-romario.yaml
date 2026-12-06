@@ -1,0 +1,14 @@
+title: Commodore Blueblood (Power 10000) boosted by Dandy Guy, Romario (Power 8000) attacks with 18000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Commodore Blueblood", back_left: "Dandy Guy, Romario" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - expect: { awaits: guard, power: { me.front_left: 18000 } }

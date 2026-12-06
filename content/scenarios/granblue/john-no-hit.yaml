@@ -1,0 +1,18 @@
+title: John the Ghostie stays on RC when the attack it boosted doesn't hit
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", back_left: "John the Ghostie" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  hand: ["Carl the Ghostie"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: guard, uids: ["@Carl the Ghostie"] }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, units: { me.back_left: "John the Ghostie" }, count: { bot.damage: 0 } }

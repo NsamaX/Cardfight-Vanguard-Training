@@ -1,0 +1,19 @@
+title: Master Swordsman, Nightstorm attacking a vanguard with a Granblue vanguard gets Power+2000; attacking a rear-guard it doesn't
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Master Swordsman, Nightstorm", front_right: "Master Swordsman, Nightstorm" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Carl the Ghostie" }
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 12000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: front_left }
+  - expect: { awaits: guard, power: { me.front_right: 10000 } }

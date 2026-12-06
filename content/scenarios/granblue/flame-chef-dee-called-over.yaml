@@ -1,0 +1,17 @@
+title: Flame Chef, Dee retired by calling another unit over it doesn't trigger
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Flame Chef, Dee" }
+  hand: ["Ruin Shade", "Parting Shade"]
+  damage: ["Doctor Rouge"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Parting Shade", to: back_left }
+  - expect: { awaits: next-phase, has: { me.drop: ["Flame Chef, Dee"] } }

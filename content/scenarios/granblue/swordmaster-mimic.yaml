@@ -1,0 +1,27 @@
+title: Swordmaster Mimic called from the drop zone at GB1 gets Power+3000; hollowed, it gives another unit Power+3000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  rc: { back_left: "Ruin Shade" }
+  damage: ["Doctor Rouge"]
+  drop: ["Swordmaster Mimic"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Swordmaster Mimic"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { logs: [log.hollow] }
+  # another unit: the vanguard or Ruin Shade, not Mimic itself
+  - expect: { offers: ["Sleepless Skipper, Blackgick", "Ruin Shade"], notOffers: ["Swordmaster Mimic"] }
+  - act: { type: select-target, uids: [] }
+    refused: any
+  - act: { type: select-target, uids: ["@Ruin Shade"] }
+  # Blackgick +5000 and its own +3000
+  - expect: { power: { me.front_left: 15000, me.back_left: 12000 } }

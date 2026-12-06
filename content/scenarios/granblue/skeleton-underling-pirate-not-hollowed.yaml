@@ -1,0 +1,17 @@
+title: Skeleton Underling Pirate not hollowed gets only Power+2000 when it attacks at GB1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Skeleton Underling Pirate", front_right: "Skeleton Underling Pirate" }
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 9000 } }

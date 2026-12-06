@@ -1,0 +1,22 @@
+title: Death Seeker, Thanatos hitting a vanguard from RC may pay CB1 and retire itself to call a Granblue other than Thanatos from the drop zone
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Death Seeker, Thanatos", back_left: "Jackie the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Death Seeker, Thanatos", "Carl the Ghostie", "Light Elemental, Honoly"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  # Granblue and not named Thanatos: Carl is the only one, picked without asking
+  - expect: { has: { me.drop: ["Death Seeker, Thanatos", "Death Seeker, Thanatos"] }, units: { me.front_left: null } }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Carl the Ghostie" } }

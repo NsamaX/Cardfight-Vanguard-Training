@@ -1,0 +1,29 @@
+title: Vampire Princess of Starlight, Nightrose at GB2, once per turn when another unit is placed on RC from the drop zone, pays SB1 to call a grade 1 card from the drop zone to an RC in its column
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Starlight, Nightrose"
+  rc: { front_left: "Matt the Ghostie" }
+  soul: ["Ruin Shade"]
+  damage: ["Doctor Rouge"]
+  drop: ["Quincy the Ghostie", "Bale the Ghostie", "Jackie the Ghostie", "Carl the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose", "Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Quincy the Ghostie", abilityIndex: 0 }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  # grade 1 only
+  - expect: { offers: ["Bale the Ghostie", "Jackie the Ghostie"], notOffers: ["Carl the Ghostie"], count: { me.soul: 0 } }
+  - act: { type: select-target, uids: ["@Bale the Ghostie"] }
+  # the RC in the vanguard's column
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: back_center }
+  # Bale came from the drop zone too, but the ability is once per turn
+  - expect: { awaits: next-phase, units: { me.back_center: "Bale the Ghostie" } }

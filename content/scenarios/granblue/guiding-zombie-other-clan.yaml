@@ -1,0 +1,14 @@
+title: Guiding Zombie ridden upon by a card of another clan stays in the soul
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Guiding Zombie"
+  hand: ["Light Elemental, Honoly"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: ride, uid: "@Light Elemental, Honoly" }
+  - expect: { has: { me.soul: ["Guiding Zombie"] }, units: { me.back_center: null } }

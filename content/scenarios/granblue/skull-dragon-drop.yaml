@@ -1,0 +1,20 @@
+title: Dragon Undead, Skull Dragon in the drop zone with a Granblue vanguard pays CB1 and retires a grade 2+ Granblue rear-guard to call itself
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", back_left: "Bale the Ghostie", front_right: "Ruin Shade", back_right: "Light Elemental, Honoly" }
+  damage: ["Doctor Rouge"]
+  drop: ["Dragon Undead, Skull Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Dragon Undead, Skull Dragon", abilityIndex: 1 }
+  # grade 2 or greater Granblue
+  - expect: { offers: ["Carl the Ghostie", "Ruin Shade"], notOffers: ["Bale the Ghostie", "Light Elemental, Honoly"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Dragon Undead, Skull Dragon" }, has: { me.drop: ["Carl the Ghostie"] } }

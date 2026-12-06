@@ -1,0 +1,21 @@
+title: Hesketh the Ghostie milling a card without "Ghostie" stays rested and gets no Power
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Hesketh the Ghostie"]
+  damage: ["Doctor Rouge"]
+  drop: ["Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie"]
+  deckTop: ["Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Hesketh the Ghostie", to: front_left }
+  - act: { type: activate, cardUid: "@Hesketh the Ghostie", abilityIndex: 1 }
+  - expect: { power: { me.front_left: 12000 }, has: { me.drop: ["Ruin Shade"] } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+    refused: any

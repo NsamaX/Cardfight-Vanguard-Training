@@ -1,0 +1,18 @@
+title: Undead Pirate of the Cursed Rifle attacking may discard a card for Power+4000 in that battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Undead Pirate of the Cursed Rifle" }
+  hand: ["Light Elemental, Honoly"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  # any card (not only Granblue): the only one is discarded without asking
+  - expect: { awaits: guard, power: { me.front_left: 10000 }, has: { me.drop: ["Light Elemental, Honoly"] } }

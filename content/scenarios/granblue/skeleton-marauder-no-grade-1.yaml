@@ -1,0 +1,17 @@
+title: Skeleton Marauder can't use its ACT without a standing grade 1 rear-guard to rest
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Matt the Ghostie", back_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Skeleton Marauder"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Skeleton Marauder", abilityIndex: 1 }
+    refused: any

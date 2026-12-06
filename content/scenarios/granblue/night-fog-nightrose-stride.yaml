@@ -1,0 +1,23 @@
+title: Vampire Princess of Night Fog, Nightrose, when your G unit strides, pays CB1 to call up to one card from the drop zone with Power+2000
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Seven Seas Dragon Undead, Prisoner Dragon"]
+  damage: ["Doctor Rouge"]
+  gZone: ["Unfading Ship, Immortal Galleon"]
+  drop: ["Parting Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: stride, gUid: "@Unfading Ship, Immortal Galleon", discardUids: ["@Seven Seas Dragon Undead, Prisoner Dragon"] }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Parting Shade", "Seven Seas Dragon Undead, Prisoner Dragon"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Parting Shade"] }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { power: { me.back_center: 10000 } }

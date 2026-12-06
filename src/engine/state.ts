@@ -13,6 +13,7 @@ export type Out = GameEvent[];
 // Reset state when a card changes zone (by the rules, a card that changes zone is a new card)
 export function reset(inst: CardInstance, faceUp = true): CardInstance {
   inst.rested = false;
+  inst.wasHollowed = inst.hollowed;
   inst.hollowed = false;
   inst.mods = [];
   inst.grants = [];

@@ -1,0 +1,14 @@
+title: Zombie Whale of the Ocean Depths with five cards in the drop zone has Power-3000 on VC and RC
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Zombie Whale of the Ocean Depths"
+  rc: { front_left: "Zombie Whale of the Ocean Depths" }
+  drop: ["Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.vc: 9000, me.front_left: 9000 } }

@@ -1,0 +1,17 @@
+title: Madness Franky can't use its ACT without a grade 0 rear-guard to rest
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Bale the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Madness Franky"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Madness Franky", abilityIndex: 1 }
+    refused: any

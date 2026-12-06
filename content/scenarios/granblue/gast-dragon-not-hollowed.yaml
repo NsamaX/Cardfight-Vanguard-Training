@@ -1,0 +1,22 @@
+title: Ghoul Dragon, Gast Dragon not hollowed gets only Power+3000 when it attacks a vanguard, and nothing when it attacks a rear-guard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Ghoul Dragon, Gast Dragon", front_right: "Ghoul Dragon, Gast Dragon" }
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie" }
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 14000 }, count: { me.drop: 2 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: front_left }
+  - expect: { awaits: guard, power: { me.front_right: 11000 }, count: { me.drop: 2 } }

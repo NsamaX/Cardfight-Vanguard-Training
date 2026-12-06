@@ -1,0 +1,18 @@
+title: Zombie Whale of the Ocean Depths not hollowed gets nothing when it attacks
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Zombie Whale of the Ocean Depths"
+  rc: { front_left: "Zombie Whale of the Ocean Depths" }
+  drop: ["Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.vc: 12000, me.front_left: 12000 } }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 12000 } }

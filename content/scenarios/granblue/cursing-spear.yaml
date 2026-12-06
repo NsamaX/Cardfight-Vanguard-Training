@@ -1,0 +1,25 @@
+title: Undead Knight of the Cursing Spear at GB1 pays CB2 to call up to one card from the drop zone with Power+2000; attacking a vanguard it gets Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Undead Knight of the Cursing Spear"
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Parting Shade", "Ruin Shade"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Undead Knight of the Cursing Spear", abilityIndex: 0 }
+  - expect: { offers: ["Parting Shade", "Ruin Shade"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Parting Shade"] }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { power: { me.back_center: 10000 } }
+  - act: { type: activate, cardUid: "@Undead Knight of the Cursing Spear", abilityIndex: 0 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { power: { me.vc: 13000 } }

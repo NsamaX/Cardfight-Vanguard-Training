@@ -1,0 +1,24 @@
+title: Fabian the Ghostie put into the drop zone from the deck pays CB1 to call itself to an open RC as hollowed; at GB1 attacking a vanguard it gets Power+4000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Ruin Shade" }
+  damage: ["Doctor Rouge"]
+  deckTop: ["Ruin Shade", "Fabian the Ghostie", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Fabian the Ghostie" }, logs: [log.cb, log.hollow] }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - expect: { power: { me.front_right: 14000 } }

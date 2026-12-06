@@ -1,0 +1,24 @@
+title: Sea Rumble Banshee in the drop zone at GB1 pays CB1 and retires a rear-guard to call itself; hollowed, it gets Power+2000 and Counter Charges 1 when Hollow retires it
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { back_left: "Parting Shade", back_right: "Bale the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Sea Rumble Banshee"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Sea Rumble Banshee", abilityIndex: 1 }
+  - expect: { offers: ["Parting Shade", "Bale the Ghostie"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Parting Shade"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 9000 }, logs: [log.hollow] }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { has: { me.drop: ["Sea Rumble Banshee"] }, logs: [log.cc] }

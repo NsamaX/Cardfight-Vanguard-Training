@@ -1,0 +1,15 @@
+title: Mike the Shipwright can't use its ACT without another Mike the Shipwright on RC
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Mike the Shipwright"
+  rc: { front_left: "Ruin Shade" }
+  hand: ["Mike the Shipwright"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Mike the Shipwright", abilityIndex: 1 }
+    refused: any

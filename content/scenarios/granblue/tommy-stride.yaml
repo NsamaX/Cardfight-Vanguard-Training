@@ -1,0 +1,18 @@
+title: Tommy the Ghostie Brothers counts as grade 3 while paying the stride cost
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Tommy the Ghostie Brothers", "Parting Shade"]
+  gZone: ["Unfading Ship, Immortal Galleon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: stride, gUid: "@Unfading Ship, Immortal Galleon", discardUids: ["@Parting Shade"] }
+    refused: any
+  - act: { type: stride, gUid: "@Unfading Ship, Immortal Galleon", discardUids: ["@Tommy the Ghostie Brothers"] }
+  - expect: { units: { me.vc: "Unfading Ship, Immortal Galleon" }, has: { me.drop: ["Tommy the Ghostie Brothers"] } }

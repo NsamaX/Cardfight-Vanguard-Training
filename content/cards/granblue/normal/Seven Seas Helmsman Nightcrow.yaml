@@ -12,9 +12,8 @@ clan: "Granblue"
 abilities:
   - kind: "ACT"
     zone: "drop"
-    cond: ["vc-name(\"Seven Seas\")"]
     cost: ["retire-own(1, filter=not-same-name)"]
-    effect: ["call(self→RC)"]
+    effect: ["call(self→RC, if=vc-name(\"Seven Seas\"))"]
 text: |
   ### ACT
 

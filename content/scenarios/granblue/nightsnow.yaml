@@ -1,0 +1,20 @@
+title: Ice Floe Swordsman, Nightsnow on VC at LB4 pays CB1 and retires a rear-guard to call a card from the drop zone with Power+5000, once per turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Floe Swordsman, Nightsnow"
+  rc: { front_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Ice Floe Swordsman, Nightsnow", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_left: null, me.front_right: "Commodore Blueblood" }, power: { me.front_right: 15000 } }
+  - act: { type: activate, cardUid: "@Ice Floe Swordsman, Nightsnow", abilityIndex: 0 }
+    refused: any

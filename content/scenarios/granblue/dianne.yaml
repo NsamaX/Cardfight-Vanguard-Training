@@ -1,0 +1,23 @@
+title: Demonic Sword Pirate, Dianne in the drop zone, when your G unit strides at GB1, pays CB1 to call itself; hollowed, it gets Power+5000 during your turn
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  hand: ["Seven Seas Dragon Undead, Prisoner Dragon"]
+  damage: ["Doctor Rouge"]
+  gZone: ["Unfading Ship, Immortal Galleon"]
+  drop: ["Demonic Sword Pirate, Dianne"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: stride, gUid: "@Unfading Ship, Immortal Galleon", discardUids: ["@Seven Seas Dragon Undead, Prisoner Dragon"] }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.back_center: "Demonic Sword Pirate, Dianne" }, power: { me.back_center: 10000 }, logs: [log.cb, log.hollow] }

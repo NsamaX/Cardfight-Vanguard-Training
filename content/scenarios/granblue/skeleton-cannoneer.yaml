@@ -1,0 +1,25 @@
+title: Skeleton Cannoneer called from the drop zone at GB1, hollowed, pays CB1 to retire an opponent's rear-guard and draws a card
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Skeleton Cannoneer"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Carl the Ghostie", front_right: "Jackie the Ghostie" }
+play:
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Skeleton Cannoneer"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { logs: [log.hollow] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.retireOpp }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - expect: { units: { bot.front_left: null, bot.front_right: "Jackie the Ghostie" }, count: { me.hand: 1 } }

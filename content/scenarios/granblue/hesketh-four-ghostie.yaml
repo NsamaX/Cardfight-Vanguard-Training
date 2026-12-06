@@ -1,0 +1,17 @@
+title: Hesketh the Ghostie placed on RC with four "Ghostie" cards in the drop zone stays standing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Hesketh the Ghostie"]
+  drop: ["Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Hesketh the Ghostie", to: front_left }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 12000 } }

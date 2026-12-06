@@ -14,7 +14,7 @@ abilities:
     timing: "enter(RC, self, from=drop)"
     cond: ["vc-grade≥3", "vc-name(\"Seven Seas\")"]
     cost: ["CB(1, filter=name(\"Seven Seas\"))"]
-    effect: ["power(+2000, self, until=turn-end)", "grant(AUTO-RC[attack(own-VC) → soul-in(self) & draw(1)], self, until=turn-end)"]
+    effect: ["power(+2000, self, until=turn-end)", "grant(AUTO-RC[attack(own-VC) : soul-in(self) → draw(1)], self, until=turn-end)"]
 text: |
   ### AUTO
 

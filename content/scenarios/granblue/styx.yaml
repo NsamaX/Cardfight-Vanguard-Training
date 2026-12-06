@@ -1,0 +1,28 @@
+title: Seven Seas Private, Styx, when another Seven Seas unit is placed on RC from the drop zone with a grade 3+ Seven Seas vanguard, goes to the soul to call a grade 1+ Seven Seas card from the drop zone, retired at end of turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { back_center: "Seven Seas Private, Styx", back_left: "Bale the Ghostie" }
+  drop: ["Seven Seas Helmsman, Nightcrow", "Seven Seas Dragon Undead, Prisoner Dragon", "Seven Seas Pillager, Nightspinel", "Seven Seas Private, Styx", "Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Seven Seas Helmsman, Nightcrow", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Bale the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  # grade 1 or greater with "Seven Seas"
+  - expect: { offers: ["Seven Seas Dragon Undead, Prisoner Dragon", "Seven Seas Pillager, Nightspinel"], notOffers: ["Seven Seas Private, Styx", "Carl the Ghostie"], has: { me.soul: ["Seven Seas Private, Styx"] } }
+  - act: { type: select-target, uids: [] }
+    refused: any
+  - act: { type: select-target, uids: ["@Seven Seas Dragon Undead, Prisoner Dragon"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Seven Seas Dragon Undead, Prisoner Dragon" } }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null } }

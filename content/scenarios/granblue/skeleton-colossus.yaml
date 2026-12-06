@@ -1,0 +1,23 @@
+title: Skeleton Colossus on VC at the start of the ride phase, against a grade 2 or greater vanguard, may discard a Granblue to ride Skeleton Demon World Knight from the drop zone; then no normal ride
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Skeleton Colossus"
+  hand: ["Carl the Ghostie", "Witch Doctor of Languor, Negrolazy"]
+  drop: ["Skeleton Demon World Knight"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  # the bot ends its turn: our stand, draw and ride phase
+  - act: { type: next-phase }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: ["@Skeleton Demon World Knight"] }
+  - expect: { units: { me.vc: "Skeleton Demon World Knight" }, has: { me.soul: ["Skeleton Colossus"], me.drop: ["Carl the Ghostie"] } }
+  - act: { type: ride, uid: "@Witch Doctor of Languor, Negrolazy" }
+    refused: any

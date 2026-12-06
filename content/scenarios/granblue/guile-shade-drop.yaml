@@ -1,0 +1,26 @@
+title: Guile Shade in the drop zone at GB1 pays SB1 and rests a grade 1+ rear-guard to call itself to an open RC as hollowed
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Matt the Ghostie", back_left: "Bale the Ghostie", back_right: "Carl the Ghostie" }
+  soul: ["Ruin Shade"]
+  drop: ["Guile Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Guile Shade", abilityIndex: 3 }
+  # grade 1 or greater
+  - expect: { offers: ["Bale the Ghostie", "Carl the Ghostie"], notOffers: ["Matt the Ghostie"] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Guile Shade" }, count: { me.soul: 0 }, logs: [log.hollow] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: back_right, target: vc }
+    refused: any

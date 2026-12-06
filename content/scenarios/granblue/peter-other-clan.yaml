@@ -1,0 +1,15 @@
+title: Peter the Ghostie without a Granblue vanguard still pays its cost (two cards to the drop zone, itself to the soul) but draws nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { back_left: "Peter the Ghostie" }
+  damage: ["Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Peter the Ghostie", abilityIndex: 1 }
+  - expect: { count: { me.drop: 2, me.hand: 0 }, has: { me.soul: ["Peter the Ghostie"] }, noLogs: [log.draw] }

@@ -1,0 +1,18 @@
+title: Seven Seas Sage, Plegeton stays in the drop zone without a Seven Seas vanguard
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Mighty Rogue, Nightstorm"]
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Seven Seas Sage, Plegeton"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: next-phase }
+  - expect: { units: { me.vc: "Vampire Princess of Night Fog, Nightrose" }, has: { me.drop: ["Seven Seas Sage, Plegeton"] } }

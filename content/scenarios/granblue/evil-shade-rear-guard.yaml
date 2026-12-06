@@ -1,0 +1,14 @@
+title: Evil Shade boosting a rear-guard does nothing
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", back_left: "Evil Shade" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - expect: { awaits: guard, power: { me.front_left: 14000 }, count: { me.drop: 0 } }

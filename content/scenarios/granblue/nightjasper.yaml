@@ -1,0 +1,20 @@
+title: Seven Seas Crack Soldier, Nightjasper attacking a vanguard mills two; when that attack hits with a Seven Seas vanguard it Counter Charges 1 and Soul Charges 1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { front_left: "Seven Seas Crack Soldier, Nightjasper", back_left: "Bale the Ghostie" }
+  damageDown: ["Doctor Rouge"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.drop: 2 } }
+  - act: { type: end-guard }
+  - expect: { count: { me.soul: 1 }, logs: [log.cc] }

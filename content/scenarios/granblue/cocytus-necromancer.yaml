@@ -1,0 +1,20 @@
+title: Ice Prison Necromancer, Cocytus placed on VC may pay CB2 to call a Granblue from the drop zone
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Languor, Negrolazy"
+  hand: ["Ice Prison Necromancer, Cocytus"]
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Carl the Ghostie", "Light Elemental, Honoly"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Ice Prison Necromancer, Cocytus" }
+  - act: { type: order-queue, index: 0 }
+  # Granblue only: Carl is the only one, picked without asking
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Carl the Ghostie" }, has: { me.drop: ["Light Elemental, Honoly"] } }

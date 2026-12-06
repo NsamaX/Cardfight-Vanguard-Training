@@ -1,0 +1,16 @@
+title: Guile Shade can't use its drop zone ACT without Generation Break 1
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Bale the Ghostie" }
+  soul: ["Ruin Shade"]
+  drop: ["Guile Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Guile Shade", abilityIndex: 3 }
+    refused: any

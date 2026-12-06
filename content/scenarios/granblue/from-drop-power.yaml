@@ -1,0 +1,21 @@
+title: Boatswain, Arman and Dragon Corrode, Corrupt Dragon called from the drop zone get Power+3000 (Corrupt Dragon with a Granblue vanguard)
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of the Abyss, Blueheart"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", back_left: "Jackie the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Boatswain, Arman", "Dragon Corrode, Corrupt Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Pirate King of the Abyss, Blueheart", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Boatswain, Arman"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - act: { type: select-target, uids: ["@Dragon Corrode, Corrupt Dragon"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { power: { me.back_left: 10000, me.front_left: 12000 } }

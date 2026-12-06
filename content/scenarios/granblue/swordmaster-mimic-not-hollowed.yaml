@@ -1,0 +1,20 @@
+title: Swordmaster Mimic called from the drop zone but not hollowed only gets its own Power+3000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  rc: { back_left: "Ruin Shade" }
+  damage: ["Doctor Rouge"]
+  drop: ["Swordmaster Mimic"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Swordmaster Mimic"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { awaits: next-phase, power: { me.front_left: 15000, me.back_left: 9000 } }

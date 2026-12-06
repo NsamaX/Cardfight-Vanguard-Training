@@ -1,0 +1,14 @@
+title: Spirit Exceed can't ride itself without a Knight Spirit on RC
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Languor, Negrolazy"
+  rc: { front_left: "Samurai Spirit", back_left: "Ghoul Cannonball" }
+  drop: ["Spirit Exceed"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Spirit Exceed", abilityIndex: 0 }
+    refused: any

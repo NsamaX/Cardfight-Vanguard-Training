@@ -1,0 +1,23 @@
+title: Sleepless Skipper, Blackgick at GB1 pays CB1 once per turn to call any card from the drop zone with Power+5000, retired at end of turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Seven Seas Dragon Undead, Prisoner Dragon", "Carl the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Seven Seas Dragon Undead, Prisoner Dragon"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { power: { me.front_left: 16000 }, logs: [log.cb] }
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null }, has: { me.drop: ["Seven Seas Dragon Undead, Prisoner Dragon"] } }

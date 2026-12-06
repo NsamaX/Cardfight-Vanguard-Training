@@ -1,0 +1,19 @@
+title: Deadly Spirit in the drop zone pays SB2 and retires a grade 1 or greater Granblue rear-guard to call itself
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Chappie the Ghostie", front_right: "Carl the Ghostie" }
+  soul: ["Jackie the Ghostie", "Jackie the Ghostie"]
+  drop: ["Deadly Spirit"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Deadly Spirit", abilityIndex: 0 }
+  # Chappie is grade 0: Carl is the only one, retired without asking
+  - expect: { count: { me.soul: 0 }, units: { me.front_left: "Chappie the Ghostie", me.front_right: null } }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Deadly Spirit" } }

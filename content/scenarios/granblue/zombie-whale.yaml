@@ -1,0 +1,20 @@
+title: Zombie Whale of the Ocean Depths hollowed at GB1 attacking a vanguard gets Power+1000 for every two cards in the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Zombie Whale of the Ocean Depths"]
+  drop: ["Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  deckTop: ["Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Zombie Whale of the Ocean Depths", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 16000 } }

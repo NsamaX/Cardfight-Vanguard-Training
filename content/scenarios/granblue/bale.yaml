@@ -1,0 +1,19 @@
+title: Bale the Ghostie called from the drop zone at GB1 gets Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  damage: ["Doctor Rouge"]
+  drop: ["Bale the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Bale the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  # Blackgick +5000 and its own +2000
+  - expect: { power: { me.front_left: 14000 } }

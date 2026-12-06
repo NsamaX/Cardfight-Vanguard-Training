@@ -1,0 +1,26 @@
+title: Barbaros with four Granblue rear-guards gets Power+3000 during its turn; its drive check revealing a grade 3 Granblue lets it retire a grade 3 or greater Granblue rear-guard to call a Granblue from the drop zone to an open RC
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Rotten Sea Necromancer, Barbaros"
+  rc: { front_left: "Lord of the Seven Seas, Nightmist", back_left: "Carl the Ghostie", back_center: "Jackie the Ghostie", front_right: "Chappie the Ghostie" }
+  drop: ["Commodore Blueblood", "Light Elemental, Honoly"]
+  deckTop: ["Vampire Princess of Night Fog, Nightrose", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - expect: { power: { me.vc: 13000 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  # the only grade 3 rear-guard is retired without asking; Granblue only
+  - expect: { units: { me.front_left: null }, notOffers: ["Light Elemental, Honoly"] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  # an open RC only
+  - act: { type: select-target, uids: [], to: front_right }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Commodore Blueblood" } }

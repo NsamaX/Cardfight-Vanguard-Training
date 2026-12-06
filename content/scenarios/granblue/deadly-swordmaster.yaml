@@ -1,0 +1,15 @@
+title: Deadly Swordmaster in the drop zone retires a Deadly Spirit and a Deadly Nightmare to ride itself on a grade 2 or greater Granblue vanguard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Languor, Negrolazy"
+  rc: { front_left: "Deadly Spirit", back_left: "Deadly Nightmare" }
+  drop: ["Deadly Swordmaster"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Deadly Swordmaster", abilityIndex: 1 }
+  - expect: { units: { me.vc: "Deadly Swordmaster", me.front_left: null, me.back_left: null }, has: { me.drop: ["Deadly Spirit", "Deadly Nightmare"] }, power: { me.vc: 11000 } }

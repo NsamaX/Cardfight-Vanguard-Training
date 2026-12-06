@@ -1,0 +1,12 @@
+title: Barbaros with three Granblue rear-guards gets no Power
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Rotten Sea Necromancer, Barbaros"
+  rc: { back_left: "Carl the Ghostie", back_center: "Jackie the Ghostie", front_right: "Chappie the Ghostie", front_left: "Light Elemental, Honoly" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - expect: { power: { me.vc: 10000 } }

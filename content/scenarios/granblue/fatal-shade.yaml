@@ -1,0 +1,27 @@
+title: Fatal Shade retired by Hollow at GB1 with a Nightrose vanguard pays SB1 and goes to the bottom of the deck to call a non-grade 1 card from the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Starlight, Nightrose"
+  hand: ["Fatal Shade"]
+  soul: ["Ruin Shade"]
+  drop: ["Carl the Ghostie", "Jackie the Ghostie", "Matt the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Fatal Shade", to: back_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: order-queue, index: 0 }
+  # not grade 1
+  - expect: { offers: ["Carl the Ghostie", "Matt the Ghostie"], notOffers: ["Jackie the Ghostie"], lacks: { me.drop: ["Fatal Shade"] }, count: { me.soul: 0 } }
+  - act: { type: select-target, uids: [] }
+    refused: any
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Carl the Ghostie" } }

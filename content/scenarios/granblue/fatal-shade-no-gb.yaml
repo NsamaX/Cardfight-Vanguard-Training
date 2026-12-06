@@ -1,0 +1,19 @@
+title: Fatal Shade retired by Hollow without Generation Break 1 stays in the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Starlight, Nightrose"
+  hand: ["Fatal Shade"]
+  soul: ["Ruin Shade"]
+  drop: ["Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Fatal Shade", to: back_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { has: { me.drop: ["Fatal Shade"] }, count: { me.soul: 1 } }

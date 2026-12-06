@@ -1,0 +1,19 @@
+title: Witch Doctor of Powdered Bone, Negrobone doesn't trigger after boosting the vanguard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_center: "Witch Doctor of Powdered Bone, Negrobone" }
+  damage: ["Doctor Rouge"]
+  drop: ["Ghoul Dragon, Gast Dragon"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, count: { me.drop: 1 } }

@@ -1,0 +1,17 @@
+title: Guile Shade ridden upon by a Granblue may call itself to RC (Forerunner)
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Guile Shade"
+  hand: ["Bale the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Bale the Ghostie" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_center: "Guile Shade" } }

@@ -1,0 +1,25 @@
+title: Handsomeness, Gianmario called from the drop zone but not hollowed gets only the first Power+3000; its granted ability doesn't work when it hits a rear-guard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  damage: ["Doctor Rouge"]
+  damageDown: ["Doctor Rouge"]
+  drop: ["Handsomeness, Gianmario"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Carl the Ghostie" }
+play:
+  - act: { type: activate, cardUid: "@Sleepless Skipper, Blackgick", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Handsomeness, Gianmario"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { power: { me.front_left: 17000 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: front_left }
+  - act: { type: end-guard }
+  - expect: { units: { bot.front_left: null }, count: { me.soul: 0 }, noLogs: [log.cc] }

@@ -1,0 +1,19 @@
+title: Seven Seas Crack Soldier, Nightjasper hitting without a Seven Seas vanguard doesn't Counter Charge or Soul Charge
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Seven Seas Crack Soldier, Nightjasper", back_left: "Bale the Ghostie" }
+  damageDown: ["Doctor Rouge"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: end-guard }
+  - expect: { count: { me.soul: 0, me.drop: 2 }, noLogs: [log.cc] }

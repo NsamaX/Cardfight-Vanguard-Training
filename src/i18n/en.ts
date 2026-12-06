@@ -455,6 +455,7 @@ export const en = {
   "choice.callPick": "Pick a card to call ({i}/{max})",
   "choice.callCircle": "Pick a circle to call {card} to",
   "choice.stat": ({ bonus, n }) => `Pick units to get ${bonus} (up to ${n})`,
+  "choice.statExact": ({ bonus, n }) => (n === "1" ? `Pick a unit to get ${bonus}` : `Pick ${n} units to get ${bonus}`),
 
   "log.mulligan": ({ player, n }) => `${player} redrew ${cards(n)}`,
   "log.standUp": "Stand up, Vanguard!",

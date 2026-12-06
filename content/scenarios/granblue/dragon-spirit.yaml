@@ -1,0 +1,17 @@
+title: Dragon Spirit boosting Ice Prison Necromancer, Cocytus may Soul Blast 1 for Power+5000 to it in that battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Prison Necromancer, Cocytus"
+  rc: { back_center: "Dragon Spirit" }
+  soul: ["Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, power: { me.vc: 21000 }, count: { me.soul: 0 } }

@@ -1,0 +1,18 @@
+title: Great Skipper, Supreme Solger hollowed with only three cards with Hollow in the drop zone gets nothing from its CONT; without GB1 neither
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Great Skipper, Supreme Solger"]
+  drop: ["Headstart Zombie", "Headstart Zombie", "Skeleton Cannoneer"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Great Skipper, Supreme Solger", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { awaits: next-phase, power: { me.front_left: 11000 } }

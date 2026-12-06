@@ -40,10 +40,12 @@ export const PREDICATES: Record<string, PredicateSpec> = {
   "battle-phase": { forms: ["battle-phase"], text: "During a battle phase (either player's)", test: (sc) => sc.s.phase === "battle" },
   "own-turn": { forms: ["own-turn"], text: "During our turn", test: (sc) => sc.s.turnPlayer === sc.owner },
   // As a cond it's checked when resolving (the unit may be hollowed by another ability that resolves first);
-  // a card that has left the field (Seawall Banshee "when this hollowed unit is retired") keeps what held when it triggered
+  // a card that has left the field (Seawall Banshee "when this hollowed unit is retired") asks whether it was hollowed as it left
   "self-hollowed": {
     forms: ["self-hollowed"], text: "This card is hollowed",
-    test: (sc, _a, phase) => phase === "trigger" || !!sc.source?.hollowed || !Object.values(sc.s.players[sc.owner].circles).some((u) => u?.uid === sc.source?.uid),
+    test: (sc, _a, phase) => !!sc.source && Object.values(sc.s.players[sc.owner].circles).some((u) => u?.uid === sc.source?.uid)
+      ? phase === "trigger" || !!sc.source?.hollowed
+      : !!sc.source?.wasHollowed,
   },
   "vc-name": { forms: ['vc-name("$")'], text: "Our vanguard (or its heart) has this word in its name", test: (sc, a) => vcNames(sc).includes(quoted(a)) },
   "heart-name": { forms: ['heart-name("$")'], text: "Our heart card has this word in its name", test: (sc, a) => { const h = sc.s.players[sc.owner].heart; return !!h && sc.db[h.key].name.includes(quoted(a)); } },

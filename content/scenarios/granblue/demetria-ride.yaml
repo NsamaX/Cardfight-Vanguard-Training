@@ -1,0 +1,23 @@
+title: Ghostie Leader, Demetria placed on VC pays SB2 of Ghosts to reveal cards until a grade 1 and put a grade 1 "Ghostie" into hand, the rest into the drop zone
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Seven Seas, Raisruler"
+  hand: ["Ghostie Leader, Demetria"]
+  soul: ["Carl the Ghostie", "Bale the Ghostie", "Hesketh the Ghostie", "Seven Seas Helmsman, Nightcrow"]
+  deckTop: ["Ruin Shade", "Fabian the Ghostie", "Jackie the Ghostie", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Ghostie Leader, Demetria" }
+  - act: { type: order-queue, index: 0 }
+  # Ghosts only: Raisruler (Demon) and Nightcrow (Vampire) aren't offered
+  - expect: { offers: ["Carl the Ghostie", "Bale the Ghostie"], notOffers: ["Seven Seas Helmsman, Nightcrow", "Witch Doctor of the Seven Seas, Raisruler"] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie", "@Bale the Ghostie"] }
+  - expect: { offers: ["Jackie the Ghostie"] }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  - expect: { has: { me.hand: ["Jackie the Ghostie"], me.drop: ["Ruin Shade", "Fabian the Ghostie"] }, count: { me.hand: 1, me.drop: 4 } }

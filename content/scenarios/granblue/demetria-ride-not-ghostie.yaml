@@ -1,0 +1,18 @@
+title: Ghostie Leader, Demetria revealing a grade 1 without "Ghostie" puts nothing into hand
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Seven Seas, Raisruler"
+  hand: ["Ghostie Leader, Demetria"]
+  soul: ["Carl the Ghostie", "Bale the Ghostie"]
+  deckTop: ["Ruin Shade", "Seven Seas Helmsman, Nightcrow", "Jackie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Ghostie Leader, Demetria" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.drop: ["Ruin Shade", "Seven Seas Helmsman, Nightcrow", "Carl the Ghostie", "Bale the Ghostie"] }, count: { me.hand: 0 } }

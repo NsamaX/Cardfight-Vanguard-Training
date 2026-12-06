@@ -1,0 +1,22 @@
+title: Pirate Swordsman, Colombard not boosted, attacking a rear-guard isn't offered its ability
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Pirate Swordsman, Colombard", back_left: "Parting Shade", front_right: "Pirate Swordsman, Colombard" }
+  damage: ["Doctor Rouge"]
+  drop: ["Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  rc: { front_left: "Ruin Shade" }
+play:
+  - act: { type: attack, attacker: front_right, target: vc }
+  - expect: { awaits: guard }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_left, target: front_left, booster: back_left }
+  - expect: { awaits: guard }

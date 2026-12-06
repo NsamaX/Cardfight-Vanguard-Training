@@ -1,0 +1,16 @@
+title: Witch Doctor of the Seven Seas, Raisruler doesn't trigger without a Seven Seas vanguard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Seven Seas, Raisruler"]
+  damage: ["Doctor Rouge"]
+  drop: ["Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Witch Doctor of the Seven Seas, Raisruler", to: front_left }
+  - expect: { awaits: next-phase }

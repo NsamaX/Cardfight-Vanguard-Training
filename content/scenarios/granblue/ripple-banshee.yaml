@@ -1,0 +1,16 @@
+title: Ripple Banshee placed on RC gives another Granblue Power+2000 (one must be chosen; not a unit of another clan)
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Light Elemental, Honoly" }
+  hand: ["Ripple Banshee"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Ripple Banshee", to: back_center }
+  # the vanguard is the only other Granblue: it gets it without asking
+  - expect: { awaits: next-phase, power: { me.vc: 13000, me.front_left: 6000, me.back_center: 6000 } }

@@ -1,0 +1,15 @@
+title: Seven Seas Helmsman, Nightcrow without a Seven Seas vanguard can still pay its cost, but isn't called
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Carl the Ghostie" }
+  drop: ["Seven Seas Helmsman, Nightcrow"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Seven Seas Helmsman, Nightcrow", abilityIndex: 0 }
+  - expect: { awaits: next-phase, units: { me.back_left: null }, has: { me.drop: ["Carl the Ghostie", "Seven Seas Helmsman, Nightcrow"] } }

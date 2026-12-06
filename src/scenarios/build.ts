@@ -11,6 +11,7 @@
 //     heart: <card>          # vc is a G unit: the card it strode on (its Power is added)
 //     rc: { front_left: <card>, back_center: <card> }
 //     rested: [front_left]
+//     hollowed: [front_left]   # retired at the end of the turn, as Hollow does
 //     hand: [<card>, ...]
 //     soul / drop / bind: [...]
 //     damage: [...]          # face up
@@ -23,6 +24,7 @@
 //   play: [...]              # scenario tests only: actions and what must hold after them (see run.ts)
 import { cardByKey as db, cards } from "../data/cards";
 import { presetDecks } from "../data/decks";
+import { refreshContinuous } from "../engine/cont";
 import { refreshAwaiting } from "../engine/game";
 import { shuffle } from "../engine/rng";
 import { other } from "../engine/rules";
@@ -35,6 +37,7 @@ export interface Side {
   heart?: string;
   rc?: Partial<Record<Exclude<Circle, "vc">, string>>;
   rested?: Circle[];
+  hollowed?: Circle[];
   hand?: string[]; soul?: string[]; drop?: string[]; bind?: string[];
   damage?: string[]; damageDown?: string[];
   deckTop?: string[];
@@ -81,6 +84,10 @@ export function buildStart(sc: Scenario): { start: GameState; decks: Record<Play
       if (!ps.circles[c]) throw new Error(`${p}: rested ${c} has no unit`);
       ps.circles[c]!.rested = true;
     }
+    for (const c of side.hollowed ?? []) {
+      if (!ps.circles[c] || c === "vc") throw new Error(`${p}: hollowed ${c} has no rear-guard`);
+      ps.circles[c]!.hollowed = true;
+    }
     ps.hand = (side.hand ?? []).map((k) => inst(k));
     ps.soul = (side.soul ?? []).map((k) => inst(k));
     ps.drop = (side.drop ?? []).map((k) => inst(k));
@@ -106,6 +113,7 @@ export function buildStart(sc: Scenario): { start: GameState; decks: Record<Play
     if (side.rodeLastTurn) ps.rodeLastTurn = true;
     s.players[p] = ps;
   }
+  refreshContinuous(db, s);
   refreshAwaiting(s);
   return { start: s, decks };
 }

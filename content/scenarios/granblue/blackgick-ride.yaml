@@ -1,0 +1,22 @@
+title: Sleepless Skipper, Blackgick placed on VC pays CB1 and SB1 to call a grade 2 or less card from the drop zone
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Seven Seas, Raisruler"
+  hand: ["Sleepless Skipper, Blackgick"]
+  damage: ["Doctor Rouge"]
+  drop: ["Carl the Ghostie", "Seven Seas Dragon Undead, Prisoner Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Sleepless Skipper, Blackgick" }
+  - act: { type: order-queue, index: 0 }
+  # grade 2 or less only
+  - expect: { offers: ["Carl the Ghostie"], notOffers: ["Seven Seas Dragon Undead, Prisoner Dragon"], count: { me.soul: 0 }, logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Carl the Ghostie" } }

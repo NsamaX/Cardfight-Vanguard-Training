@@ -1,0 +1,17 @@
+title: Seven Seas Dragon Undead, Prisoner Dragon doesn't trigger when the attacking vanguard has no "Seven Seas" in its name
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Witch Doctor of the Seven Seas, Raisruler" }
+  drop: ["Seven Seas Dragon Undead, Prisoner Dragon"]
+  damage: ["Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard }

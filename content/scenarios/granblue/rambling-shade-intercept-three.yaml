@@ -1,0 +1,19 @@
+title: Rambling Shade intercepting with only three cards with Hollow in the drop zone keeps Shield 5000
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Rambling Shade" }
+  drop: ["Headstart Zombie", "Headstart Zombie", "Skeleton Cannoneer"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: [], intercept: [front_left] }
+  - expect: { shield: { me.guardian: 5000 } }

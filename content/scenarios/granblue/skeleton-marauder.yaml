@@ -1,0 +1,21 @@
+title: Skeleton Marauder in the drop zone at GB1 pays CB1 and rests a grade 1 rear-guard to call itself to an open RC as hollowed with Power+4000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Matt the Ghostie", back_left: "Bale the Ghostie", back_right: "Jackie the Ghostie", back_center: "Carl the Ghostie" }
+  damage: ["Doctor Rouge"]
+  drop: ["Skeleton Marauder"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Skeleton Marauder", abilityIndex: 1 }
+  # grade 1 only
+  - expect: { offers: ["Bale the Ghostie", "Jackie the Ghostie"], notOffers: ["Matt the Ghostie", "Carl the Ghostie"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Bale the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Skeleton Marauder" }, power: { me.front_right: 12000 }, logs: [log.hollow] }

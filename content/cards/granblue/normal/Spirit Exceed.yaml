@@ -11,9 +11,8 @@ clan: "Granblue"
 abilities:
   - kind: "ACT"
     zone: "drop"
-    cond: ["vc-grade≥2"]
     cost: ["rc-to-soul(1, filter=name(\"Samurai Spirit\"))", "rc-to-soul(1, filter=name(\"Knight Spirit\"))"]
-    effect: ["ride(self)"]
+    effect: ["ride(self, if=vc-grade≥2)"]
 text: |
   ### ACT
 

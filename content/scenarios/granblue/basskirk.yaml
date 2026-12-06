@@ -1,0 +1,31 @@
+title: Basskirk on VC at the start of the main phase Soul Charges 1 and gets Power+2000; its ACT pays SB8 and CB5 to call up to five Granblue from the drop zone to separate RC
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "King of Demonic Seas, Basskirk"
+  soul: ["Carl the Ghostie", "Carl the Ghostie", "Carl the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Fatal Shade"]
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Fatal Shade"]
+  drop: ["Witch Doctor of Powdered Bone, Negrobone", "Light Elemental, Honoly"]
+  deckTop: ["Witch Doctor of the Rotten Sea, Negrorook"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: next-phase }
+  - expect: { power: { me.vc: 12000 }, count: { me.soul: 8 }, has: { me.soul: ["Witch Doctor of the Rotten Sea, Negrorook"] } }
+  - act: { type: activate, cardUid: "@King of Demonic Seas, Basskirk", abilityIndex: 1 }
+  # Granblue only (Light Elemental, Honoly is Cray Elemental)
+  - expect: { count: { me.soul: 0 }, notOffers: ["Light Elemental, Honoly"] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: select-target, uids: ["@Fatal Shade"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: select-target, uids: [], to: back_center }
+  - act: { type: select-target, uids: ["@Witch Doctor of the Rotten Sea, Negrorook"] }
+  - act: { type: select-target, uids: [], to: back_right }
+  - expect: { units: { me.front_left: "Carl the Ghostie", me.back_right: "Witch Doctor of the Rotten Sea, Negrorook" }, has: { me.drop: ["Light Elemental, Honoly"] } }

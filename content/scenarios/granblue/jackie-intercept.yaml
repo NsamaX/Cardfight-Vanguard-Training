@@ -1,0 +1,21 @@
+title: Jackie the Ghostie hollowed can intercept; not hollowed it can't
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Jackie the Ghostie", front_right: "Jackie the Ghostie" }
+  hollowed: [front_left]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.front_left: 9000, me.front_right: 7000 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: [], intercept: [front_right] }
+    refused: any
+  - act: { type: guard, uids: [], intercept: [front_left] }
+  - expect: { shield: { me.guardian: 5000 } }

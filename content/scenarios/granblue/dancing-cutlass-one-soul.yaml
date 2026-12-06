@@ -1,0 +1,14 @@
+title: Dancing Cutlass with one card in the soul can't pay and isn't offered
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Dancing Cutlass"]
+  soul: ["Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Dancing Cutlass", to: front_left }
+  - expect: { awaits: next-phase, count: { me.soul: 1, me.hand: 0 } }

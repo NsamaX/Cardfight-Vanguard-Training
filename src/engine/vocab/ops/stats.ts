@@ -24,9 +24,10 @@ function valueOf(ctx: Ctx): number {
 // n= is "choose n" (every one a different unit; fewer only when there are fewer); otherwise up to that many
 function targets(ctx: Ctx, bonus?: { stat: Stat; value: number }) {
   const n = ctx.c.pos[2] ?? (ctx.c.named.n ? `n=${ctx.c.named.n}` : undefined);
+  const upTo = !n?.startsWith("n=");
   return pickUnits(ctx, {
-    who: ctx.c.pos[1] ?? "self", n, filter: ctx.c.named.filter, upTo: !n?.startsWith("n="), bonus,
-    prompt: bonus ? (k) => msg("choice.stat", { bonus: statMsg(bonus.stat, bonus.value), n: k }) : undefined,
+    who: ctx.c.pos[1] ?? "self", n, filter: ctx.c.named.filter, upTo, bonus,
+    prompt: bonus ? (k) => msg(upTo ? "choice.stat" : "choice.statExact", { bonus: statMsg(bonus.stat, bonus.value), n: k }) : undefined,
   });
 }
 

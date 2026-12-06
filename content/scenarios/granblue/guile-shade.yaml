@@ -1,0 +1,25 @@
+title: Guile Shade on RC, when the attack of a Nightrose hits a vanguard, pays CB1 and goes to the soul to call a grade 1 card from the drop zone with Power+3000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Starlight, Nightrose"
+  rc: { back_left: "Guile Shade" }
+  damage: ["Doctor Rouge"]
+  drop: ["Jackie the Ghostie", "Bale the Ghostie", "Carl the Ghostie"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  # grade 1 only
+  - expect: { offers: ["Jackie the Ghostie", "Bale the Ghostie"], notOffers: ["Carl the Ghostie"], has: { me.soul: ["Guile Shade"] }, logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Bale the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.back_left: "Bale the Ghostie" }, power: { me.back_left: 10000 } }

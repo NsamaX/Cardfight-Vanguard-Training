@@ -1,0 +1,21 @@
+title: Pirate Swordsman, Colombard boosted and attacking a vanguard at GB1 pays CB1 to call up to one card from the drop zone
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Pirate Swordsman, Colombard", back_left: "Parting Shade" }
+  damage: ["Doctor Rouge"]
+  drop: ["Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Ruin Shade"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Ruin Shade" }, logs: [log.cb] }

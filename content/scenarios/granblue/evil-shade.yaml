@@ -1,0 +1,15 @@
+title: Evil Shade boosting a Granblue vanguard may put the top two deck cards into the drop zone for Power+4000 to it in that battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_center: "Evil Shade", front_left: "Carl the Ghostie", back_left: "Evil Shade" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, power: { me.vc: 21000 }, count: { me.drop: 2 } }

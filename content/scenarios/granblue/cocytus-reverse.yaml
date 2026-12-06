@@ -1,0 +1,23 @@
+title: Cocytus Reverse at LB4 puts the top three deck cards into the drop zone and locks a Granblue rear-guard to call a Granblue from the drop zone with Power+3000; with Ice Prison Necromancer, Cocytus in the soul it gets Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Prison Hades Emperor, Cocytus \"Яeverse\""
+  soul: ["Ice Prison Necromancer, Cocytus"]
+  rc: { front_left: "Carl the Ghostie" }
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Commodore Blueblood", "Light Elemental, Honoly"]
+  deckTop: ["Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.vc: 13000 } }
+  - act: { type: activate, cardUid: "@Ice Prison Hades Emperor, Cocytus \"Яeverse\"", abilityIndex: 0 }
+  # Granblue only
+  - expect: { offers: ["Commodore Blueblood", "Jackie the Ghostie"], notOffers: ["Light Elemental, Honoly"], count: { me.drop: 5 }, logs: [log.lock] }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { power: { me.front_right: 13000 } }

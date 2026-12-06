@@ -1,0 +1,29 @@
+title: Pinot Noir Legions with Pinot Blanc; when it Legions it may put the top three deck cards into the drop zone to call a card from there, and Pinot Gris on RC and Pinot Blanc in the drop zone answer the Legion too
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Young Pirate Noble, Pinot Noir"
+  rc: { back_left: "Fledgling Pirate, Pinot Gris" }
+  damage: ["Doctor Rouge"]
+  deckTop: ["Pirate Belle, Pinot Blanc"]
+  drop: ["Carl the Ghostie", "Carl the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Pirate Belle, Pinot Blanc", "Commodore Blueblood"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Young Pirate Noble, Pinot Noir", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie", "@Carl the Ghostie#2", "@Jackie the Ghostie", "@Jackie the Ghostie#2"] }
+  - expect: { power: { me.vc: 20000 }, count: { me.drop: 2 } }
+  - act: { type: order-queue, index: 2 }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Pirate Belle, Pinot Blanc" }, count: { me.damage: 1 } }
+  - act: { type: order-queue, index: 0 }
+  # the three milled cards are among the choices
+  - expect: { count: { me.drop: 4 } }
+  - act: { type: select-target, uids: ["@Commodore Blueblood"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Chappie the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_left: null, me.back_center: "Chappie the Ghostie", me.front_right: "Commodore Blueblood" }, has: { me.soul: ["Fledgling Pirate, Pinot Gris"] } }

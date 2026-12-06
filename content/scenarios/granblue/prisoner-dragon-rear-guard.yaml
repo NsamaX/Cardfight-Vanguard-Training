@@ -1,0 +1,17 @@
+title: Seven Seas Dragon Undead, Prisoner Dragon doesn't trigger when a rear-guard attacks
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Lord of the Seven Seas, Nightmist"
+  rc: { front_left: "Witch Doctor of the Seven Seas, Raisruler" }
+  drop: ["Seven Seas Dragon Undead, Prisoner Dragon"]
+  damage: ["Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard }

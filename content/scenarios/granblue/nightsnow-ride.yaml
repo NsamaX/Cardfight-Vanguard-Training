@@ -1,0 +1,22 @@
+title: Ice Floe Swordsman, Nightsnow in the drop zone pays CB2 and SB2 to ride itself as stand on a grade 3 vanguard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  soul: ["Carl the Ghostie", "Carl the Ghostie"]
+  rested: [vc]
+  drop: ["Ice Floe Swordsman, Nightsnow"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Ice Floe Swordsman, Nightsnow", abilityIndex: 1 }
+  - expect: { units: { me.vc: "Ice Floe Swordsman, Nightsnow" }, count: { me.soul: 1 }, has: { me.soul: ["Vampire Princess of Night Fog, Nightrose"] } }
+  # the old vanguard was rested: the new one stands and can attack
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard }

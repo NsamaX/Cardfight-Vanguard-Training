@@ -1,0 +1,20 @@
+title: Undying Departed, Grenache retired by Hollow at GB1 Counter Charges 2
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Undying Departed, Grenache"]
+  damageDown: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Undying Departed, Grenache", to: back_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: select-target, uids: ["@Doctor Rouge", "@Doctor Rouge#2"] }
+  - expect: { logs: [log.cc] }

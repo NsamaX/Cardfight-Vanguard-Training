@@ -1,0 +1,28 @@
+title: Seven Seas Sage, Plegeton in the drop zone at the start of your ride phase, with a grade 2+ Seven Seas vanguard, pays CB2 to ride itself as stand, then calls a card from the drop zone that is retired at end of turn
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of the Seven Seas, Raisruler"
+  hand: ["Mighty Rogue, Nightstorm"]
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Seven Seas Sage, Plegeton", "Seven Seas Dragon Undead, Prisoner Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: next-phase }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.vc: "Seven Seas Sage, Plegeton" }, has: { me.soul: ["Witch Doctor of the Seven Seas, Raisruler"] }, logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Seven Seas Dragon Undead, Prisoner Dragon"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Seven Seas Dragon Undead, Prisoner Dragon" } }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null } }

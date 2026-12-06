@@ -1,0 +1,27 @@
+title: Vampire Princess of Starlight, Nightrose, when your G unit strides, pays CB1 to mill up to three and call a card from the drop zone; a card with Hollow gets Power+3000
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Starlight, Nightrose"
+  hand: ["Seven Seas Dragon Undead, Prisoner Dragon"]
+  damage: ["Doctor Rouge"]
+  gZone: ["Ghostie Great King, Obadiah"]
+  drop: ["Skeleton Cannoneer", "Ruin Shade"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: stride, gUid: "@Ghostie Great King, Obadiah", discardUids: ["@Seven Seas Dragon Undead, Prisoner Dragon"] }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { logs: [log.cb] }
+  - act: { type: choose, option: "3" }
+  - expect: { offers: ["Skeleton Cannoneer", "Ruin Shade"], count: { me.drop: 6 } }
+  - act: { type: select-target, uids: ["@Skeleton Cannoneer"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  # a card with Hollow
+  - expect: { units: { me.front_left: "Skeleton Cannoneer" }, power: { me.front_left: 12000 } }

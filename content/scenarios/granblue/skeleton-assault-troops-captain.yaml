@@ -1,0 +1,23 @@
+title: Skeleton Assault Troops Captain ridden upon by a Granblue may call itself; on RC it pays CB1 and goes to the soul to add a grade 3 or greater Granblue from the top five cards to hand
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Skeleton Assault Troops Captain"
+  hand: ["Witch Doctor of Powdered Bone, Negrobone"]
+  damage: ["Doctor Rouge"]
+  deckTop: ["Carl the Ghostie", "Vampire Princess of Night Fog, Nightrose", "Ice Prison Necromancer, Cocytus", "Jackie the Ghostie", "Fatal Shade", "Lord of the Seven Seas, Nightmist"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Witch Doctor of Powdered Bone, Negrobone" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - act: { type: activate, cardUid: "@Skeleton Assault Troops Captain", abilityIndex: 1 }
+  # grade 3 or greater among the top five only
+  - expect: { offers: ["Vampire Princess of Night Fog, Nightrose", "Ice Prison Necromancer, Cocytus"], notOffers: ["Carl the Ghostie", "Lord of the Seven Seas, Nightmist"] }
+  - act: { type: select-target, uids: ["@Ice Prison Necromancer, Cocytus"] }
+  - expect: { has: { me.hand: ["Ice Prison Necromancer, Cocytus"] }, logs: [log.shuffle] }

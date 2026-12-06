@@ -12,9 +12,8 @@ clan: "Granblue"
 abilities:
   - kind: "ACT"
     zone: "drop"
-    cond: ["vc-clan(Granblue)"]
     cost: ["SB(2)", "retire-own(1, filter=grade≥1 & Granblue)"]
-    effect: ["call(self→RC)"]
+    effect: ["call(self→RC, if=vc-clan(Granblue))"]
 text: |
   ### ACT
 

@@ -1,0 +1,18 @@
+title: Guiding Zombie ridden upon by a Granblue may call itself to RC; on RC it goes to the soul to put the top three deck cards into the drop zone
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Guiding Zombie"
+  hand: ["Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: ride, uid: "@Witch Doctor of Powdered Bone, Negrobone" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_center: "Guiding Zombie" }, count: { me.soul: 0 } }
+  - act: { type: activate, cardUid: "@Guiding Zombie", abilityIndex: 1 }
+  - expect: { units: { me.back_center: null }, has: { me.soul: ["Guiding Zombie"] }, count: { me.drop: 3 } }

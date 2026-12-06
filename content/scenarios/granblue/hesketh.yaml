@@ -1,0 +1,24 @@
+title: Hesketh the Ghostie placed on RC gets Power+3000 and is rested with three "Ghostie" cards in the drop zone; its ACT pays CB1 to mill a "Ghostie", stands with Power+3000, once per turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Hesketh the Ghostie"]
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie"]
+  deckTop: ["Jackie the Ghostie", "Jackie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Hesketh the Ghostie", to: front_left }
+  - expect: { power: { me.front_left: 12000 } }
+  - act: { type: activate, cardUid: "@Hesketh the Ghostie", abilityIndex: 1 }
+  - expect: { power: { me.front_left: 15000 }, has: { me.drop: ["Jackie the Ghostie"] }, logs: [log.cb] }
+  - act: { type: activate, cardUid: "@Hesketh the Ghostie", abilityIndex: 1 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard }

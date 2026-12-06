@@ -1,0 +1,19 @@
+title: Tommy the Ghostie Brothers placed on RC from hand reveals a grade 3 from hand to search the deck for a grade 3 Nightrose, then discards a card
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Tommy the Ghostie Brothers", "Mighty Rogue, Nightstorm", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Tommy the Ghostie Brothers", to: back_left }
+  - act: { type: order-queue, index: 0 }
+  # grade 3 with "Nightrose"
+  - expect: { offers: ["Vampire Princess of Night Fog, Nightrose", "Vampire Princess of Starlight, Nightrose"], notOffers: ["Zombie Whale of the Ocean Depths", "Mighty Rogue, Nightstorm"], logs: [log.reveal] }
+  - act: { type: select-target, uids: ["@Vampire Princess of Starlight, Nightrose"] }
+  - act: { type: select-target, uids: ["@Ruin Shade"] }
+  - expect: { has: { me.hand: ["Vampire Princess of Starlight, Nightrose", "Mighty Rogue, Nightstorm"], me.drop: ["Ruin Shade"] }, count: { me.hand: 2 } }

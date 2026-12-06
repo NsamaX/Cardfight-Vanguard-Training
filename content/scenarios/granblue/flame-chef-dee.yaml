@@ -1,0 +1,25 @@
+title: Flame Chef, Dee retired from RC as the cost of your ability, at GB1, pays CB1 and discards a card to draw a card and give a rear-guard Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { back_left: "Flame Chef, Dee", front_left: "Parting Shade" }
+  hand: ["Ruin Shade"]
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Sea Rumble Banshee"]
+  deckTop: ["Bale the Ghostie"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Sea Rumble Banshee", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Flame Chef, Dee"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.hand: ["Bale the Ghostie"], me.drop: ["Ruin Shade"] } }
+  - act: { type: select-target, uids: ["@Parting Shade"] }
+  - expect: { power: { me.front_left: 10000 } }

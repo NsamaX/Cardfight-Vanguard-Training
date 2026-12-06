@@ -1,0 +1,20 @@
+title: Great Skipper, Supreme Solger placed on RC mills two for Power+2000; at GB1 with four cards with Hollow in the drop zone it gets Power+2000, and +2000 more while hollowed
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Great Skipper, Supreme Solger"]
+  drop: ["Headstart Zombie", "Headstart Zombie", "Skeleton Cannoneer", "Skeleton Cannoneer"]
+  deckTop: ["Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Great Skipper, Supreme Solger", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { logs: [log.hollow], power: { me.front_left: 15000 } }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 17000 }, count: { me.drop: 6 } }

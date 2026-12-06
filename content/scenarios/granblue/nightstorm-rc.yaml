@@ -1,0 +1,30 @@
+title: Mighty Rogue, Nightstorm hollowed at GB1, at the end of the battle it attacked a vanguard, pays CB1 to call a card not named Nightstorm from the drop zone to an RC it isn't on
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Mighty Rogue, Nightstorm"]
+  damage: ["Doctor Rouge"]
+  drop: ["Mighty Rogue, Nightstorm", "Parting Shade"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Mighty Rogue, Nightstorm", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  # not named Nightstorm
+  - expect: { offers: ["Parting Shade"], notOffers: ["Mighty Rogue, Nightstorm"], logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Parting Shade"] }
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_right: "Parting Shade" } }

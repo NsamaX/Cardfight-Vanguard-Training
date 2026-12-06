@@ -1,0 +1,24 @@
+title: Vampire Princess of Night Fog, Nightrose at GB2, once per turn when your rear-guard is put into the drop zone, mills three to call that card back
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Bale the Ghostie" }
+  hand: ["Ruin Shade", "Parting Shade"]
+  deckTop: ["Ruin Shade", "Ruin Shade", "Ruin Shade"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose", "Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Ruin Shade", to: front_left }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.drop: 4 } }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.back_left: "Bale the Ghostie" } }
+  # once per turn
+  - act: { type: call, uid: "@Parting Shade", to: back_left }
+  - expect: { awaits: next-phase, has: { me.drop: ["Bale the Ghostie"] } }

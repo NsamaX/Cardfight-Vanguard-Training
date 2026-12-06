@@ -1,0 +1,16 @@
+title: Skeleton Assault Soldier not hollowed goes to the drop zone when retired
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Skeleton Assault Soldier", "Ruin Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: call, uid: "@Skeleton Assault Soldier", to: front_left }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: call, uid: "@Ruin Shade", to: front_left }
+  - expect: { has: { me.drop: ["Skeleton Assault Soldier"] }, count: { me.bind: 0 } }

@@ -1,0 +1,15 @@
+title: Negromarl placed on RC without a Granblue vanguard calls nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Witch Doctor of the Abyss, Negromarl"]
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: call, uid: "@Witch Doctor of the Abyss, Negromarl", to: front_right }
+  - expect: { awaits: next-phase, count: { me.drop: 1 } }

@@ -1,0 +1,14 @@
+title: Monster Frank on a grade 1 vanguard can still pay its CB3, but doesn't ride
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Powdered Bone, Negrobone"
+  damage: ["Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Monster Frank"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Monster Frank", abilityIndex: 0 }
+  - expect: { units: { me.vc: "Witch Doctor of Powdered Bone, Negrobone" }, has: { me.drop: ["Monster Frank"] }, logs: [log.cb] }

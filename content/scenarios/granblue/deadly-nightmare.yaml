@@ -1,0 +1,17 @@
+title: Deadly Nightmare in the drop zone pays SB2 and retires any Granblue rear-guard (grade 0 too) to call itself
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Chappie the Ghostie" }
+  soul: ["Jackie the Ghostie", "Jackie the Ghostie"]
+  drop: ["Deadly Nightmare"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: activate, cardUid: "@Deadly Nightmare", abilityIndex: 0 }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Deadly Nightmare" }, has: { me.drop: ["Chappie the Ghostie"] }, count: { me.soul: 0 } }

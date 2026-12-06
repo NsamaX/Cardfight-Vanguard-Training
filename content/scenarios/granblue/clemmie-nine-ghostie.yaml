@@ -1,0 +1,14 @@
+title: Clemmie the Ghostie with nine "Ghostie" cards in the drop zone gets only Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Clemmie the Ghostie" }
+  drop: ["Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie", "Bale the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Jackie the Ghostie", "Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - expect: { power: { me.front_left: 11000 } }

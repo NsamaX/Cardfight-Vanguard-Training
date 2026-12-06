@@ -1,0 +1,14 @@
+title: Spirit Exceed in the drop zone puts a Samurai Spirit and a Knight Spirit from RC into the soul to ride itself on a grade 2 or greater vanguard
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Witch Doctor of Languor, Negrolazy"
+  rc: { front_left: "Samurai Spirit", back_left: "Knight Spirit" }
+  drop: ["Spirit Exceed"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Spirit Exceed", abilityIndex: 0 }
+  - expect: { units: { me.vc: "Spirit Exceed", me.front_left: null, me.back_left: null }, has: { me.soul: ["Samurai Spirit", "Knight Spirit", "Witch Doctor of Languor, Negrolazy"] } }

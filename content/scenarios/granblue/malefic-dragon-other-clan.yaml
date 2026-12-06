@@ -1,0 +1,15 @@
+title: Dragon Undead, Malefic Dragon on RC without a Granblue vanguard gets no Power
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Dragon Undead, Malefic Dragon" }
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 10000 } }

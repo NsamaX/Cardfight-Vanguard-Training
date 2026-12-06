@@ -1,0 +1,24 @@
+title: Carl the Ghostie put into the drop zone from the deck pays CB1 to call itself to an open RC
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Ruin Shade" }
+  damage: ["Doctor Rouge"]
+  deckTop: ["Ruin Shade", "Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  # open circles only
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.back_left: "Carl the Ghostie" }, logs: [log.cb] }

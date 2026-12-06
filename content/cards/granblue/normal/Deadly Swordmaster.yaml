@@ -15,9 +15,8 @@ abilities:
     effect: ["power(-2000, self)"]
   - kind: "ACT"
     zone: "drop"
-    cond: ["vc-grade≥2", "vc-clan(Granblue)"]
     cost: ["retire-own(1, filter=name(\"Deadly Spirit\"))", "retire-own(1, filter=name(\"Deadly Nightmare\"))"]
-    effect: ["ride(self)"]
+    effect: ["ride(self, if=vc-grade≥2 & vc-clan(Granblue))"]
 text: |
   ### ACT
 

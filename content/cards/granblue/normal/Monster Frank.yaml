@@ -11,9 +11,8 @@ clan: "Granblue"
 abilities:
   - kind: "ACT"
     zone: "drop"
-    cond: ["vc-grade=2"]
     cost: ["CB(3)"]
-    effect: ["ride(self)"]
+    effect: ["ride(self, if=vc-grade=2)"]
 text: |
   ### ACT
 

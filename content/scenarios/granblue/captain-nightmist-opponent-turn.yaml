@@ -1,0 +1,13 @@
+title: Captain Nightmist gets no Power+3000 during the opponent's turn
+seed: 1
+turn: 6
+turnPlayer: bot
+me:
+  deck: Granblue Nightrose
+  vc: "Captain Nightmist"
+  drop: ["Captain Nightmist"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - expect: { power: { me.vc: 8000 } }

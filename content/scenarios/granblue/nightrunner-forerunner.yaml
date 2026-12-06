@@ -1,0 +1,15 @@
+title: Seven Seas Apprentice, Nightrunner ridden upon by a non-Granblue doesn't call itself (Forerunner needs the same clan)
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Granblue Nightrose
+  vc: "Seven Seas Apprentice, Nightrunner"
+  hand: ["Light Elemental, Honoly"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+play:
+  - act: { type: ride, uid: "@Light Elemental, Honoly" }
+  - expect: { has: { me.soul: ["Seven Seas Apprentice, Nightrunner"] }, units: { me.back_center: null } }
