@@ -173,6 +173,7 @@ export const ja: Dict = {
   "btn.guard": "ガード",
   "btn.guardWith": "{n}枚でガード",
   "next.guardDone": "ガード終了",
+  "next.declineConfirm": ({ list }) => `次の能力を使わずに進みますか？\n\n${list}`,
   "ui.waiting": "待機中…",
   "battle.label": "{player}・{card}",
   "card.faceDown": "裏向きのカード",

@@ -281,6 +281,28 @@ describe("board", () => {
     expect(slots(1)[0].classList.contains("source")).toBe(false);   // hollow was skipped
   });
 
+  it("the phase button with an optional ability pending asks before declining it; cancel keeps it waiting", () => {
+    const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
+    const g3 = Object.keys(deck.main).find((k) => db[k].grade === 3 && db[k].type === "normal")!;
+    Object.assign(s, { mulliganDone: ["me", "bot"], turn: 3, turnPlayer: "me", phase: "main", step: "main" });
+    s.players.me.circles = { vc: inst(s, g3) };
+    s.players.me.hand = [inst(s, GUN)];
+    refreshAwaiting(s);
+    render(s);
+    rawClick(handCard("me", db[GUN].name));
+    rawClick(slots(1)[0]);
+    expect(slots(1)[0].classList.contains("source")).toBe(true);
+    const ask = vi.spyOn(globalThis, "confirm").mockReturnValue(false);
+    rawClick(button("Next"));
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask.mock.calls[0][0]).toContain(db[GUN].name);
+    expect(slots(1)[0].classList.contains("source")).toBe(true);
+    ask.mockReturnValue(true);
+    rawClick(button("Next"));
+    expect(slots(1)[0].classList.contains("source")).toBe(false);
+    ask.mockRestore();
+  });
+
   it("a card with two abilities waiting: clicking it opens its menu, one row per ability with what it does", () => {
     const s = createGame(db, { seed: 13, firstPlayer: "me", decks: { me: deck, bot: deck } });
     const MICK = "G-BT06/094EN", name = db[MICK].name;

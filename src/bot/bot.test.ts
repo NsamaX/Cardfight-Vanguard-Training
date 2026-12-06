@@ -96,9 +96,9 @@ describe("no wasted plays (from a real game, seed 621023972)", () => {
       s = apply(db, s, "bot", { type: "attack", attacker: "front_left", target: "vc" }).state;
       return apply(db, s, "me", { type: "end-guard" }).state;
     };
-    const empty = battleEnd([]);                                            // nothing to call: the engine doesn't even offer it
-    expect(empty.awaiting?.kind).not.toBe("order-queue");
-    expect(empty.players.bot.damage.every((d) => d.faceUp)).toBe(true);
+    const empty = battleEnd([]);                                            // nothing to call: offered (the cost may be paid anyway), the bot declines
+    expect(empty.awaiting?.kind).toBe("order-queue");
+    expect((await bot.decide(empty, empty.awaiting!)).type).toBe("decline-queue");
     const s = battleEnd([BONE]);                                            // Negrobone available to call: use it
     expect(s.awaiting?.kind).toBe("order-queue");
     expect((await bot.decide(s, s.awaiting!)).type).toBe("order-queue");

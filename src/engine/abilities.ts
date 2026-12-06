@@ -204,19 +204,6 @@ export function blocked(db: CardDB, s: GameState, entry: QueueEntry): Msg | unde
   // A "you may" with no cost whose first step has nothing to work on (e.g. no card to choose): nothing to decide
   const first = entry.ability.effect[0];
   if (entry.optional && !entry.ability.cost?.length && first && !canDoCode(ctx, first)) return msg("reason.nothingToDo");
-  // A "you may pay" whose every step would do nothing (e.g. call "that card", which has left the drop zone): don't ask for the cost.
-  // Unless the cost itself puts cards into the drop zone (Pinot Noir: mill 3, then call from the drop zone)
-  if (entry.optional && entry.ability.cost?.length && entry.ability.effect.every((code) => !canDoCode(ctx, code) && !costFeeds(entry.ability, code))) return msg("reason.nothingToDo");
-}
-
-// The cost itself puts cards into the drop zone and this step takes any card from there (not "that card")
-function costFeeds(ab: Ability, code: string): boolean {
-  const c = parseCode(code);
-  if (!c.pos[0]?.startsWith("drop") || c.named.filter === "that-card") return false;
-  return (ab.cost ?? []).some((cost) => {
-    const k = parseCode(cost);
-    return !!OPS[k.name]?.causes?.(k, ab).some((x) => x.move?.to === "drop");
-  });
 }
 
 export function startResolving(db: CardDB, s: GameState, entry: QueueEntry, out: Out, activated = false) {

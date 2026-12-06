@@ -176,6 +176,7 @@ export const en = {
   "btn.guard": "Guard",
   "btn.guardWith": ({ n }) => (n === "1" ? "Guard with 1 card" : `Guard with ${n} cards`),
   "next.guardDone": "Done guarding",
+  "next.declineConfirm": ({ list }) => `Skip these abilities and continue?\n\n${list}`,
   "ui.waiting": "Waiting…",
   "battle.label": "{player} · {card}",
   "card.faceDown": "Face-down card",
