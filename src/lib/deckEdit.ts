@@ -90,6 +90,17 @@ export function fromStoredDeck({ g_order, ...deck }: StoredDeck): Deck {
   return { ...deck, g_zone: Object.fromEntries(keys.map((k) => [k, deck.g_zone[k]])) };
 }
 
+// A deck naming cards the library no longer has (removed from the default set, or made by the player when cards could be
+// edited) plays without them: the main deck comes up short, and an empty starting vanguard or cover is picked again
+export function withoutMissing(deck: Deck, has: (key: string) => boolean): Deck {
+  const keep = (zone: Record<string, number>) => Object.fromEntries(Object.entries(zone).filter(([k]) => has(k)));
+  return {
+    ...deck, main: keep(deck.main), g_zone: keep(deck.g_zone),
+    starter: has(deck.starter) ? deck.starter : "",
+    cover: deck.cover && !has(deck.cover) ? undefined : deck.cover,
+  };
+}
+
 export const setStarter = (deck: Deck, key: string): Deck => ({ ...deck, starter: key });
 
 // A card not in a game, for display with CardView

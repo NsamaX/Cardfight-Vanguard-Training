@@ -2,7 +2,7 @@
 
 A web app for practicing Cardfight!! Vanguard (G era): a rules engine that runs every phase and card ability, a bot
 opponent, online play between friends, replays, and deck / sleeve building. Guests play the bundled default set;
-signed-in players (Google) get their own copy of it in Supabase. What the app does for players: [README.md](README.md).
+signed-in players (Google) play the same cards with their own decks in Supabase. What the app does for players: [README.md](README.md).
 
 ## Tech Stack
 

@@ -6,12 +6,13 @@ import type { Replay } from "../replay/types";
 import { fromStoredDeck, toStoredDeck, type StoredDeck } from "./deckEdit";
 import { supabase } from "./supabase";
 
-// Guest: the default set, bot games only; decks can be edited for this browser session (useLibrary). Signed in: the player's own copy of the cards and their decks (default set copied on first sign-in).
+// Everyone plays the default cards. Guest: the default decks, edited for this browser session only (useLibrary), bot games only.
+// Signed in: the player's own decks (default decks copied in by claim_defaults).
 export interface Library {
   cards: Card[];
   decks: Deck[];
-  sleeves: Sleeve[];    // default set, plus the player's own uploads when signed in
-  userId?: string;      // set = signed in, cards and decks are editable
+  sleeves: Sleeve[];    // default set, plus sleeves the player uploaded before uploads were closed
+  userId?: string;      // set = signed in, decks are saved to Supabase
 }
 
 const BUCKET = "card-images";
@@ -33,10 +34,11 @@ function must<T>({ data, error }: { data: T | null; error: { message: string } |
 
 export async function loadLibrary(userId?: string): Promise<Library> {
   if (!supabase) return { cards: [...bundledCards], decks: presetDecks, sleeves: [] };
+  const defaultCards = supabase.from("default_cards").select("key, data, image_path");
   const defaultSleeves = supabase.from("default_sleeves").select("id, image_path").order("id");
   if (!userId) {
     const [c, d, sl] = await Promise.all([
-      supabase.from("default_cards").select("key, data, image_path"),
+      defaultCards,
       supabase.from("default_decks").select("id, name, data").order("id"),
       defaultSleeves,
     ]);
@@ -44,7 +46,7 @@ export async function loadLibrary(userId?: string): Promise<Library> {
   }
   must(await supabase.rpc("claim_defaults"));
   const [c, d, sl, own] = await Promise.all([
-    supabase.from("cards").select("key, data, image_path").eq("owner", userId),
+    defaultCards,
     supabase.from("decks").select("id, name, data").eq("owner", userId).order("name"),
     defaultSleeves,
     supabase.from("sleeves").select("name, image_path").eq("owner", userId).order("created_at"),

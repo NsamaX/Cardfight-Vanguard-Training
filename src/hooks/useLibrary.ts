@@ -6,6 +6,7 @@ import type { Deck } from "../engine/types";
 import { useT } from "../i18n/react";
 import * as cloud from "../lib/library";
 import type { Library } from "../lib/library";
+import { withoutMissing } from "../lib/deckEdit";
 
 // The player's cards, decks, and sleeves plus the deck edits the deck screens make.
 // Edits update local state right away; signed-in players' edits are also written to Supabase, guests' decks to sessionStorage.
@@ -54,7 +55,8 @@ export function useLibrary(ready: boolean, userId: string | undefined, onLoaded:
     cloud.loadLibrary(userId).then((fetched) => {
       if (!live) return;
       const guestDecks = userId ? undefined : loadGuestDecks();
-      const l = guestDecks?.length ? { ...fetched, decks: guestDecks } : fetched;
+      const known = new Set(fetched.cards.map((c) => c.key));
+      const l = { ...fetched, decks: (guestDecks?.length ? guestDecks : fetched.decks).map((d) => withoutMissing(d, (k) => known.has(k))) };
       if (!l.decks.length) throw new Error("library has no decks");
       setCards(l.cards);
       setLib(l);

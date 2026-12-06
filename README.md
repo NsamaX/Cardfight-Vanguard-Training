@@ -13,7 +13,7 @@ A web app for practicing Cardfight!! Vanguard (G era). Play a full game against 
 - **Bot Opponent**: Counts the triggers left in the deck, reads lethal across the turn, and guards by expected cost.
 - **Online Play**: Share a 6-digit room code with a friend; play again in the same room, and pick up where you left off after a reload.
 - **Replays**: Step through any game, change the speed, and continue playing from any step.
-- **Decks and Sleeves**: Build decks with the deck-building caps checked as you go, and pick sleeves for the main deck and the G zone. Signed-in players get their own copy of the default cards and decks; guests can build decks too, but their decks and saved replays last only until the browser is closed.
+- **Decks and Sleeves**: Build decks with the deck-building caps checked as you go, and pick sleeves for the main deck and the G zone. Signed-in players get their own copy of the default decks, saved to their account; guests can build decks too, but their decks and saved replays last only until the browser is closed.
 - **Cards**: Granblue (169 cards) and Genesis, plus a few cards of other clans.
 - **Any Screen**: The board is laid out for laptops, tablets (upright or sideways) and phones.
 - **Languages**: English and Japanese.

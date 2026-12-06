@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { presetDecks } from "../data/decks";
 import { cardByKey as db, cards, fitsClan } from "../data/cards";
 import { isSentinel } from "../engine/rules";
-import { addCard, deckClan, fromStoredDeck, moveG, newDeck, removeCard, toStoredDeck } from "./deckEdit";
+import { addCard, deckClan, fromStoredDeck, moveG, newDeck, removeCard, toStoredDeck, withoutMissing } from "./deckEdit";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 
@@ -100,5 +100,21 @@ describe("stored deck: G zone order", () => {
   it("a deck stored without g_order keeps the order it has; cards g_order misses go last", () => {
     expect(Object.keys(fromStoredDeck(deck).g_zone)).toEqual(["b", "a", "c"]);
     expect(Object.keys(fromStoredDeck({ ...deck, g_order: ["c", "x"] }).g_zone)).toEqual(["c", "b", "a"]);
+  });
+});
+
+describe("withoutMissing", () => {
+  const d = { ...newDeck("d"), starter: "s", cover: "x", main: { s: 1, x: 4, a: 45 }, g_zone: { g: 1, y: 1 } };
+
+  it("drops cards the library doesn't have, and a starter or cover among them", () => {
+    const out = withoutMissing(d, (k) => !["s", "x", "y"].includes(k));
+    expect(out.main).toEqual({ a: 45 });
+    expect(out.g_zone).toEqual({ g: 1 });
+    expect(out.starter).toBe("");
+    expect(out.cover).toBeUndefined();
+  });
+
+  it("keeps a deck whose cards are all there as it is", () => {
+    expect(withoutMissing(d, () => true)).toEqual(d);
   });
 });
