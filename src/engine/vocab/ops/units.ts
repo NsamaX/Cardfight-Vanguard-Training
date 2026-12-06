@@ -127,7 +127,7 @@ function runCall(ctx: Ctx): boolean {
         r.local.card = picked;
       } else {
         const opts = pool();
-        if (!opts.length) return true;
+        if (!opts.length || !circleOptions(ctx, ctx.c.named.to).length) return true;
         return askCards(ctx, msg("choice.callPick", { i: count + 1, max }), opts, count < min ? 1 : 0, 1);
       }
     }
@@ -403,7 +403,10 @@ export const UNIT_OPS: Record<string, OpSpec> = {
     },
     run: (ctx) => {
       if (ctx.c.pos[0] === "called") {
-        for (const d of ctx.r.done.called ?? []) { const i = locate(ctx.s, d.uid); if (i?.zone === "circle") i.inst.hollowed = true; }
+        for (const d of ctx.r.done.called ?? []) {
+          const i = locate(ctx.s, d.uid);
+          if (i?.zone === "circle" && !i.inst.hollowed) { i.inst.hollowed = true; say(ctx, "log.hollow", { card: ctx.db[i.inst.key].name }, d.uid); }
+        }
         return true;
       }
       if (ctx.c.pos[0] === "other-own-RC") {

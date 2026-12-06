@@ -1,0 +1,17 @@
+title: Immortal Galleon at GB7 calls nothing
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook", "Witch Doctor of Powdered Bone, Negrobone"]
+  drop: ["Carl the Ghostie", "Jackie the Ghostie"]
+  gZone: ["Unfading Ship, Immortal Galleon"]
+  gFaceUp: ["Ghostie Great King, Obadiah", "Ghostie Great King, Obadiah", "Ghostie Great King, Obadiah", "Ghostie Great King, Obadiah", "Ghostie Great King, Obadiah", "Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Unfading Ship, Immortal Galleon", discardUids: ["@Witch Doctor of the Rotten Sea, Negrorook", "@Witch Doctor of Powdered Bone, Negrobone"] }
+  - expect: { awaits: next-phase, noLogs: [log.call] }

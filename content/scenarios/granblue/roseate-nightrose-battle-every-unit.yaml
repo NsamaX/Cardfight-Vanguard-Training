@@ -1,0 +1,16 @@
+title: Roseate Twilight Nightrose with more Nightrose cards in the drop zone than units gives Power+5000 to every unit once
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of the Roseate Twilight, Nightrose"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", front_right: "Jackie the Ghostie" }
+  drop: ["Vampire Princess of Night Fog, Nightrose", "Vampire Princess of Night Fog, Nightrose", "Vampire Princess of Night Fog, Nightrose", "Vampire Princess of Night Fog, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: next-phase }
+  # nothing to choose: every unit gets it, once
+  - expect: { awaits: next-phase, power: { me.vc: 31000, me.front_left: 13000, me.front_right: 12000 } }

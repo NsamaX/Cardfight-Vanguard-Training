@@ -1,0 +1,19 @@
+title: Negronora does nothing without Generation Break 1 (no face up G zone card)
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Doctor Rouge"]
+  soul: ["Witch Doctor of Languor, Negrolazy"]
+  drop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Languor, Negrolazy", "Witch Doctor of Powdered Bone, Negrobone"]
+  gZone: ["Diabolist of Solicitation, Negronora", "Diabolist of Tombs, Negromode"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Diabolist of Solicitation, Negronora", discardUid: "@Doctor Rouge" }
+  - expect: { awaits: guard, count: { me.guardian: 1, me.soul: 1 } }

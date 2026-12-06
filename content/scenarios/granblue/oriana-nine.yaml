@@ -1,0 +1,21 @@
+title: Oriana gives no Critical-1 with only nine cards in the drop zone
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Doctor Rouge"]
+  drop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]   # nine with the Heal discarded for the G guardian
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+  gZone: ["Diabolist Princess Singing Under the Moonlight, Oriana"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Diabolist Princess Singing Under the Moonlight, Oriana", discardUid: "@Doctor Rouge" }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { critical: { bot.vc: 1 }, logs: [log.cb] }

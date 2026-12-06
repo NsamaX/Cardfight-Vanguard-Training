@@ -1,0 +1,19 @@
+title: Deep Corpse Dragon on the guardian circle puts the top two of the deck into the drop zone for Shield+5000
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Doctor Rouge"]
+  gZone: ["Eclipse Dragonhulk, Deep Corpse Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Eclipse Dragonhulk, Deep Corpse Dragon", discardUid: "@Doctor Rouge" }
+  - expect: { awaits: order-queue, count: { me.drop: 1 } }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, shield: { me.guardian: 20000 }, count: { me.drop: 3 } }

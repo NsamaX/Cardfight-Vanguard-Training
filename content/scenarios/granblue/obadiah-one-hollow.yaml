@@ -1,0 +1,17 @@
+title: Obadiah calls nothing when only one Hollow card was searched into the drop zone
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook", "Witch Doctor of Powdered Bone, Negrobone"]
+  deckTop: ["Jackie the Ghostie", "Fatal Shade", "Carl the Ghostie"]
+  gZone: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Ghostie Great King, Obadiah", discardUids: ["@Witch Doctor of the Rotten Sea, Negrorook", "@Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie", "@Carl the Ghostie"] }
+  - expect: { units: { me.back_center: null }, has: { me.drop: ["Jackie the Ghostie", "Carl the Ghostie"] }, noLogs: [log.call], awaits: next-phase }

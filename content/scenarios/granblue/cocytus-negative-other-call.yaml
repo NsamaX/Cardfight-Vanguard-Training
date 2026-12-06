@@ -1,0 +1,19 @@
+title: Cocytus Negative calling a card without "Cocytus" in its name calls nothing more and gives no Power
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Prison Hades Deity, Cocytus Negative"
+  heart: "Ice Prison Hades Emperor, Cocytus \"Яeverse\""
+  damage: ["Fatal Shade", "Fatal Shade"]
+  drop: ["Ice Prison Necromancer, Cocytus", "Jackie the Ghostie", "Carl the Ghostie"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Doctor Rouge", "Fatal Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Ice Prison Hades Deity, Cocytus Negative", abilityIndex: 1 }
+  - expect: { count: { me.drop: 6, me.damage: 2 }, offers: ["Ice Prison Necromancer, Cocytus", "Carl the Ghostie"] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Carl the Ghostie", me.front_right: null }, power: { me.front_left: 8000 }, count: { me.drop: 5 } }

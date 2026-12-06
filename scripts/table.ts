@@ -71,7 +71,7 @@ export function table(db: CardDB, names: Record<PlayerId, string>, opts: TableOp
     if (c?.kind === "cards") out.push(`  pick ${c.min}-${c.max} of: ${c.options.map((u) => { const l = everyCard(s).find((i) => i?.uid === u); return `${l ? name(l.key) : "?"} [${u}]`; }).join("; ")}  → {"type":"select-target","uids":[...]}`);
     if (c?.kind === "circle") out.push(`  circle of: ${c.options.join(", ")}  → {"type":"select-target","uids":[],"to":"..."}`);
     if (c?.kind === "yesno" || c?.kind === "option") out.push(`  options: ${(c.kind === "yesno" ? ["yes", "no"] : c.options).join(", ")}  → {"type":"choose","option":"..."}`);
-    if (a.kind === "order-queue") out.push(`  queue: ${s.queue.filter((e) => e.owner === a.player).map((e, i) => `${i}: ${e.label}${about(s, e)}${e.optional ? " (optional)" : ""}`).join("; ")}  → {"type":"order-queue","index":n} / {"type":"decline-queue","index":n}`);
+    if (a.kind === "order-queue") out.push(`  queue: ${s.queue.filter((e) => e.owner === a.player).map((e, i) => `${i}: ${e.label}${about(s, e)}${e.optional ? " (optional)" : ""}${e.blocked ? " (blocked: not offered yet)" : ""}`).join("; ")}  → {"type":"order-queue","index":n} / {"type":"decline-queue","index":n}`);
     if (a.kind === "next-phase" && s.phase === "main") {
       const acts = usableActs(db, s);
       if (acts.length) out.push(`  ACT: ${acts.map((x) => `${x.label} {"type":"activate","cardUid":"${x.uid}","abilityIndex":${x.index}}`).join("; ")}`);

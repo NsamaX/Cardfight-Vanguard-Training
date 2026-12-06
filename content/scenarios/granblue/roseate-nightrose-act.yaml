@@ -1,0 +1,28 @@
+title: Roseate Twilight Nightrose pays CB1 and flips one of its own name to call up to (face-up G cards + 1) cards from the drop zone as hollowed; with three or more called it gets Critical+1
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of the Roseate Twilight, Nightrose"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Doctor Rouge"]
+  drop: ["Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Guile Shade"]
+  gZone: ["Pirate King of the Roseate Twilight, Nightrose"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Pirate King of the Roseate Twilight, Nightrose", abilityIndex: 2 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - act: { type: select-target, uids: ["@Fatal Shade"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  # two face-up G cards after the flip: three calls at most
+  - expect: { awaits: next-phase, critical: { me.vc: 2 }, count: { me.damage: 1, me.drop: 1 }, logs: [log.hollow] }
+  # hollowed: retired at the end of the turn
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null, me.back_left: null, me.front_right: null } }

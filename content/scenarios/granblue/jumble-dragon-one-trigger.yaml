@@ -1,0 +1,17 @@
+title: Jumble Dragon choosing three (one trigger among them) gets Power+10000 and calls nothing
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook", "Witch Doctor of Powdered Bone, Negrobone"]
+  deckTop: ["Witch Doctor of Languor, Negrolazy", "Doctor Rouge", "Carl the Ghostie", "Rough Seas Banshee", "Witch Doctor of Languor, Negrolazy"]
+  gZone: ["Eclipse Dragonhulk, Jumble Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Eclipse Dragonhulk, Jumble Dragon", discardUids: ["@Witch Doctor of the Rotten Sea, Negrorook", "@Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: choose, option: "3" }
+  - expect: { power: { me.vc: 36000 }, count: { me.drop: 5 }, lacks: { me.drop: ["Rough Seas Banshee"] } }

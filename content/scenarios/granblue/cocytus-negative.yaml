@@ -1,0 +1,28 @@
+title: Cocytus Negative with a Cocytus heart calls a card from the drop zone; when that is a Cocytus, a grade 1 or less card too, with Power+4000
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Prison Hades Deity, Cocytus Negative"
+  heart: "Ice Prison Hades Emperor, Cocytus \"Яeverse\""
+  damage: ["Fatal Shade", "Fatal Shade"]
+  drop: ["Ice Prison Necromancer, Cocytus", "Jackie the Ghostie", "Carl the Ghostie"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Doctor Rouge", "Fatal Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Ice Prison Hades Deity, Cocytus Negative", abilityIndex: 1 }
+  - expect: { count: { me.drop: 6, me.damage: 2 }, offers: ["Ice Prison Necromancer, Cocytus", "Carl the Ghostie"] }
+  - act: { type: select-target, uids: ["@Ice Prison Necromancer, Cocytus"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  # then a grade 1 or less card only
+  - expect: { offers: ["Jackie the Ghostie", "Doctor Rouge"], notOffers: ["Carl the Ghostie"] }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { units: { me.front_left: "Ice Prison Necromancer, Cocytus", me.front_right: "Jackie the Ghostie" }, power: { me.front_right: 11000 } }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { awaits: next-phase }
+  # 1/turn
+  - act: { type: activate, cardUid: "@Ice Prison Hades Deity, Cocytus Negative", abilityIndex: 1 }
+    refused: err.condUnmet

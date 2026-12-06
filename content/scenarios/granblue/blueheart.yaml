@@ -1,0 +1,26 @@
+title: Blueheart pays CB1 to call up to two cards from the drop zone to separate RC that have a unit (the units there are retired)
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of the Abyss, Blueheart"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", back_left: "Witch Doctor of the Rotten Sea, Negrorook" }
+  damage: ["Doctor Rouge"]
+  drop: ["Carl the Ghostie", "Jackie the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Pirate King of the Abyss, Blueheart", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  # an empty RC
+  - act: { type: select-target, uids: [], to: front_right }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  # a separate RC
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.front_left: "Carl the Ghostie", me.back_left: "Jackie the Ghostie" }, has: { me.drop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook"] } }

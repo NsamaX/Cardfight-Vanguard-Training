@@ -1,0 +1,30 @@
+title: Negrolily (CB1, retire a rear-guard) calls up to one Ghostie normal unit from the drop zone to an open RC and gets Shield+10000
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Witch Doctor of Powdered Bone, Negrobone", front_right: "Witch Doctor of Languor, Negrolazy" }
+  hand: ["Doctor Rouge"]
+  drop: ["Carl the Ghostie", "Witch Doctor of Powdered Bone, Negrobone"]
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+  gZone: ["Great Witch Doctor of Banquets, Negrolily"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Great Witch Doctor of Banquets, Negrolily", discardUid: "@Doctor Rouge" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.retireOwn, logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+  # only the Ghostie is offered; occupied front_right isn't open
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_right }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { awaits: guard, units: { me.front_left: "Carl the Ghostie" }, shield: { me.guardian: 25000 } }

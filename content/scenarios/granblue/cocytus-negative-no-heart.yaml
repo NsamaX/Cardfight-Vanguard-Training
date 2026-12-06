@@ -1,0 +1,16 @@
+title: Cocytus Negative without a Cocytus heart pays its cost but calls nothing
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Ice Prison Hades Deity, Cocytus Negative"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Fatal Shade", "Fatal Shade"]
+  drop: ["Ice Prison Necromancer, Cocytus", "Jackie the Ghostie"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Doctor Rouge", "Fatal Shade"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Ice Prison Hades Deity, Cocytus Negative", abilityIndex: 1 }
+  - expect: { awaits: next-phase, count: { me.drop: 5 }, units: { me.front_left: null, me.front_right: null, me.back_left: null, me.back_center: null, me.back_right: null }, noLogs: [log.call] }

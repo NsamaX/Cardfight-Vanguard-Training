@@ -1,0 +1,28 @@
+title: Negronora (GB1, SB1, flip a G guardian) calls two drop zone cards of different grades to the guardian circle, never just one
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Doctor Rouge"]
+  soul: ["Witch Doctor of Languor, Negrolazy"]
+  drop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Languor, Negrolazy", "Witch Doctor of Powdered Bone, Negrobone"]
+  gZone: ["Diabolist of Solicitation, Negronora", "Diabolist of Tombs, Negromode"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Diabolist of Solicitation, Negronora", discardUid: "@Doctor Rouge" }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0, me.guardian: 1 } }
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone", "@Witch Doctor of Powdered Bone, Negrobone#2"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone", "@Witch Doctor of Languor, Negrolazy"] }
+  - expect: { count: { me.guardian: 3 }, has: { me.guardian: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Languor, Negrolazy"] } }

@@ -1,0 +1,30 @@
+title: Goauche placed on VC pays CB1, SB1 and flips one of its own name to put up to five soul cards into the drop zone, call as many from the drop zone to separate RC, each with Power+1000 per face-up G card
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook", "Witch Doctor of Powdered Bone, Negrobone"]
+  soul: ["Carl the Ghostie", "Jackie the Ghostie", "Doctor Rouge"]
+  damage: ["Doctor Rouge"]
+  gZone: ["Tempest-calling Pirate King, Goauche", "Tempest-calling Pirate King, Goauche"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Tempest-calling Pirate King, Goauche", discardUids: ["@Witch Doctor of the Rotten Sea, Negrorook", "@Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Doctor Rouge"] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie", "@Jackie the Ghostie"] }
+  - expect: { count: { me.soul: 0, me.damage: 1 } }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Witch Doctor of the Rotten Sea, Negrorook"] }
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_right }
+  # two face-up G cards after the flip: +2000; as many calls as soul cards put into the drop zone
+  - expect: { power: { me.front_left: 10000, me.front_right: 11000 }, units: { me.back_left: null, me.back_center: null, me.back_right: null } }

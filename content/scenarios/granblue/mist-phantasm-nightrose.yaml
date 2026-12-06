@@ -1,0 +1,28 @@
+title: Mist Phantasm Nightrose with GB2 (itself and one face-up G card) attacking a vanguard pays CB2 and flips one of its own name face up to call up to two cards from the drop zone to RC in different rows
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Mist Phantasm Pirate King, Nightrose"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Fatal Shade", "Fatal Shade", "Fatal Shade"]
+  drop: ["Carl the Ghostie", "Jackie the Ghostie"]
+  gZone: ["Mist Phantasm Pirate King, Nightrose", "Ghostie Great King, Obadiah"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.damage: 3 } }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  # a different row
+  - act: { type: select-target, uids: [], to: front_right }
+    refused: any
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.front_left: "Carl the Ghostie", me.back_left: "Jackie the Ghostie" }, count: { me.drop: 0 } }

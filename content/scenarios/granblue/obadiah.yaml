@@ -1,0 +1,24 @@
+title: Obadiah searches up to three cards into the drop zone; with two or more Hollow cards among them, it may call a Ghostie normal unit from the drop zone to the RC behind it
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook", "Witch Doctor of Powdered Bone, Negrobone"]
+  deckTop: ["Jackie the Ghostie", "Fatal Shade", "Carl the Ghostie"]
+  gZone: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Ghostie Great King, Obadiah", discardUids: ["@Witch Doctor of the Rotten Sea, Negrorook", "@Witch Doctor of Powdered Bone, Negrobone"] }
+  - expect: { awaits: choice.searchDrop }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie", "@Fatal Shade", "@Carl the Ghostie"] }
+  # a Ghostie normal unit only (Fatal Shade isn't one), and only behind the vanguard
+  - expect: { offers: ["Jackie the Ghostie", "Carl the Ghostie"], notOffers: ["Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_center: "Carl the Ghostie" } }

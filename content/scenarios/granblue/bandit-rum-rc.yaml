@@ -1,0 +1,18 @@
+title: Bandit Rum attacking a rear-guard calls nothing (its ability is for hitting a vanguard)
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of Secret Schemes, Bandit Rum"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  drop: ["Carl the Ghostie"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Jackie the Ghostie" }
+play:
+  - act: { type: attack, attacker: vc, target: front_left }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, units: { bot.front_left: null }, count: { me.drop: 1 } }

@@ -1,0 +1,31 @@
+title: "Negrosonger after its battle (CB1, flip a Negrosonger, discard 1): looks at the top four, puts up to one into the drop zone, calls one card from the drop zone with Power+5000 per face up G zone card"
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Diabolist of Corpse, Negrosonger"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  gZone: ["Diabolist of Corpse, Negrosonger"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+  hand: ["Witch Doctor of Powdered Bone, Negrobone"]
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+  deckTop: ["Witch Doctor of Languor, Negrolazy", "Witch Doctor of Languor, Negrolazy", "Witch Doctor of Languor, Negrolazy", "Carl the Ghostie", "Witch Doctor of the Rotten Sea, Negrorook", "Freddy the Ghostie", "Bale the Ghostie", "Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  deckTop: ["Witch Doctor of Languor, Negrolazy"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+  # the top four after the three drive checks; the fifth (Doctor Rouge) isn't offered
+  - expect: { awaits: choice.searchDrop, logs: [log.cb], offers: ["Carl the Ghostie", "Witch Doctor of the Rotten Sea, Negrorook", "Freddy the Ghostie", "Bale the Ghostie"], notOffers: ["Doctor Rouge"] }
+  - act: { type: select-target, uids: ["@Witch Doctor of the Rotten Sea, Negrorook"] }
+  - expect: { has: { me.drop: ["Witch Doctor of the Rotten Sea, Negrorook"] } }
+  - act: { type: select-target, uids: ["@Witch Doctor of the Rotten Sea, Negrorook"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  # two face up G zone cards (Roseate Twilight and the flipped Negrosonger): +10000
+  - expect: { units: { me.front_left: "Witch Doctor of the Rotten Sea, Negrorook" }, power: { me.front_left: 19000 } }

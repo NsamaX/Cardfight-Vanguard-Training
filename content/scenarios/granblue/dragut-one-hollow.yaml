@@ -1,0 +1,26 @@
+title: Dragut calling one unit with Hollow and one without makes the opponent retire one rear-guard; with one left, no draw
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of Redemption, Dragut"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", back_left: "Jackie the Ghostie" }
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook"]
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Fatal Shade", "Guile Shade", "Carl the Ghostie"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", front_right: "Jackie the Ghostie" }
+play:
+  - act: { type: activate, cardUid: "@Pirate King of Redemption, Dragut", abilityIndex: 1 }
+  - expect: { count: { me.hand: 0, me.damage: 2 }, has: { me.drop: ["Witch Doctor of the Rotten Sea, Negrorook"] } }
+  - act: { type: select-target, uids: ["@Fatal Shade"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_right }
+  - expect: { awaits: choice.oppRetires, count: { bot.drop: 0 } }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  - expect: { units: { bot.front_left: "Carl the Ghostie", bot.front_right: null }, count: { me.hand: 0 }, noLogs: [log.draw] }

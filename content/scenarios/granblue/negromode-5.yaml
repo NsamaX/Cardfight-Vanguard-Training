@@ -1,0 +1,20 @@
+title: Negromode (SB1) gets Shield+5000 with five to nine cards in the drop zone
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Doctor Rouge"]
+  soul: ["Witch Doctor of Languor, Negrolazy"]
+  drop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]   # one more with the Heal discarded for the G guardian
+  gZone: ["Diabolist of Tombs, Negromode"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Diabolist of Tombs, Negromode", discardUid: "@Doctor Rouge" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, shield: { me.guardian: 20000 }, count: { me.soul: 0 } }

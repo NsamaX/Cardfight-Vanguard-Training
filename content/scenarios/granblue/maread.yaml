@@ -1,0 +1,33 @@
+title: Maread's ACT calls normal units from the drop zone (as many as face up Mareads, grades adding up to 4 or less) and adds their original Power to itself
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Granblue Nightrose
+  vc: "Demon Sea Queen, Maread"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  gZone: ["Demon Sea Queen, Maread"]
+  gFaceUp: ["Demon Sea Queen, Maread"]
+  hand: ["Witch Doctor of Powdered Bone, Negrobone"]
+  drop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Languor, Negrolazy", "Vampire Princess of Night Fog, Nightrose", "Dewey the Ghostie"]
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - expect: { power: { me.vc: 26000 } }
+  - act: { type: activate, cardUid: "@Demon Sea Queen, Maread", abilityIndex: 1 }
+  # costs paid without asking (one face-up damage, one face-down G card, one card in hand); two face-up Mareads: up to 2 calls
+  - expect: { awaits: choice.callPick, logs: [log.cb], count: { me.hand: 0 } }
+  - act: { type: select-target, uids: ["@Dewey the Ghostie"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Vampire Princess of Night Fog, Nightrose"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  # grade 3 already chosen: a grade 2 would make 5
+  - act: { type: select-target, uids: ["@Witch Doctor of Languor, Negrolazy"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { power: { me.vc: 44000 }, units: { me.front_left: "Vampire Princess of Night Fog, Nightrose", me.front_right: "Witch Doctor of Powdered Bone, Negrobone" } }
+  - act: { type: activate, cardUid: "@Demon Sea Queen, Maread", abilityIndex: 1 }
+    refused: any

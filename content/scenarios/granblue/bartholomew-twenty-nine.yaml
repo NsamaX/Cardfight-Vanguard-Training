@@ -1,0 +1,18 @@
+title: With twenty-nine cards in the drop zone, the opponent may guard with one card against Bartholomew
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of Everlasting Darkness, Bartholomew"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  drop: ["Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge", "Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge", "Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge", "Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge", "Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Fatal Shade", "Jackie the Ghostie", "Carl the Ghostie"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard }
+  - act: { type: guard, uids: ["@Fatal Shade"] }
+  - expect: { count: { bot.guardian: 1 } }

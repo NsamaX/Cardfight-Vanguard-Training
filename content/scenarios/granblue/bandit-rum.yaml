@@ -1,0 +1,22 @@
+title: Bandit Rum's "when this unit's attack hits" ability activates even when the attack is guarded, calling up to one card from the drop zone with Power+2000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of Secret Schemes, Bandit Rum"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  drop: ["Carl the Ghostie"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Light Elemental, Honoly", "Light Elemental, Honoly"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Light Elemental, Honoly", "@Light Elemental, Honoly#2"] }
+  - act: { type: end-guard }
+  - expect: { count: { bot.damage: 0 } }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Carl the Ghostie" }, power: { me.front_left: 10000 } }

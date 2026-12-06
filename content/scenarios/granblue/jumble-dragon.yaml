@@ -1,0 +1,23 @@
+title: Jumble Dragon puts up to four from the deck into the drop zone, gets Power+5000 per normal unit among them, and with two or more triggers may call one card from the drop zone
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook", "Witch Doctor of Powdered Bone, Negrobone"]
+  deckTop: ["Witch Doctor of Languor, Negrolazy", "Doctor Rouge", "Carl the Ghostie", "Rough Seas Banshee", "Witch Doctor of Languor, Negrolazy"]
+  gZone: ["Eclipse Dragonhulk, Jumble Dragon"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Eclipse Dragonhulk, Jumble Dragon", discardUids: ["@Witch Doctor of the Rotten Sea, Negrorook", "@Witch Doctor of Powdered Bone, Negrobone"] }
+  - expect: { awaits: choice.millUpTo, power: { me.vc: 26000 } }
+  - act: { type: choose, option: "4" }
+  # two normal units (Negrolazy, Carl) and two triggers milled
+  - expect: { power: { me.vc: 36000 }, has: { me.drop: ["Witch Doctor of Languor, Negrolazy", "Doctor Rouge", "Carl the Ghostie", "Rough Seas Banshee"] } }
+  - expect: { awaits: choice.callPick }
+  - act: { type: select-target, uids: ["@Witch Doctor of the Rotten Sea, Negrorook"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Witch Doctor of the Rotten Sea, Negrorook" } }   # other cards' abilities wait now (the heart, Carl, Negrorook)

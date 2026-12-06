@@ -1,0 +1,23 @@
+title: Nightzeolla at LB4, at the end of the battle it attacked a vanguard, pays CB1 (a Seven Seas card) and discards two Seven Seas cards to go to the G zone face up and ride a grade 3 Seven Seas from the drop zone as rest
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Seven Seas Dignitary, Nightzeolla"
+  heart: "Lord of the Seven Seas, Nightmist"
+  hand: ["Seven Seas Pillager, Nightspinel", "Seven Seas Shipmate, Nightalert", "Carl the Ghostie"]
+  damage: ["Seven Seas Apprentice, Nightrunner", "Doctor Rouge", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Seven Seas Sage, Plegeton", "Vampire Princess of Night Fog, Nightrose"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  gZone: []
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Seven Seas Sage, Plegeton"], notOffers: ["Vampire Princess of Night Fog, Nightrose"], has: { me.drop: ["Seven Seas Pillager, Nightspinel", "Seven Seas Shipmate, Nightalert"], me.hand: ["Carl the Ghostie"], me.gZone: ["Seven Seas Dignitary, Nightzeolla"] } }
+  - act: { type: select-target, uids: ["@Seven Seas Sage, Plegeton"] }
+  - expect: { units: { me.vc: "Seven Seas Sage, Plegeton" }, count: { me.damage: 4 } }

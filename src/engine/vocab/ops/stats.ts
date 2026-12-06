@@ -20,11 +20,12 @@ function valueOf(ctx: Ctx): number {
   return +m[1] * (m[2] ? amount(ctx, m[2]) : 1) * (ctx.c.named.per ? amount(ctx, ctx.c.named.per) : 1);
 }
 
-// The units a stat change goes to: the second argument is the selector; how many from the third argument or n=
+// The units a stat change goes to: the second argument is the selector; how many from the third argument or n=.
+// n= is "choose n" (every one a different unit; fewer only when there are fewer); otherwise up to that many
 function targets(ctx: Ctx, bonus?: { stat: Stat; value: number }) {
   const n = ctx.c.pos[2] ?? (ctx.c.named.n ? `n=${ctx.c.named.n}` : undefined);
   return pickUnits(ctx, {
-    who: ctx.c.pos[1] ?? "self", n, filter: ctx.c.named.filter, upTo: true, bonus,
+    who: ctx.c.pos[1] ?? "self", n, filter: ctx.c.named.filter, upTo: !n?.startsWith("n="), bonus,
     prompt: bonus ? (k) => msg("choice.stat", { bonus: statMsg(bonus.stat, bonus.value), n: k }) : undefined,
   });
 }

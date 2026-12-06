@@ -1,0 +1,21 @@
+title: Roseate Twilight Nightrose at the start of the battle phase gives Power+5000 to one unit for each card with "Nightrose" in its name in the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of the Roseate Twilight, Nightrose"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", front_right: "Jackie the Ghostie" }
+  drop: ["Vampire Princess of Night Fog, Nightrose", "Vampire Princess of Night Fog, Nightrose", "Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: next-phase }
+  # one different unit for each of the two Nightrose cards: not fewer, and not the same unit twice
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+    refused: err.pickCount
+  - act: { type: select-target, uids: ["@Carl the Ghostie", "@Carl the Ghostie"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Pirate King of the Roseate Twilight, Nightrose", "@Carl the Ghostie"] }
+  - expect: { power: { me.vc: 31000, me.front_left: 13000, me.front_right: 7000 } }

@@ -1,0 +1,29 @@
+title: Bad Bounty at the end of the battle it attacked pays CB1 and discards three cards to go to the G zone face up and ride a grade 3 card from the drop zone as stand
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Wight Legion Sailing Ship, Bad Bounty"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Carl the Ghostie", "Jackie the Ghostie", "Doctor Rouge"]
+  damage: ["Doctor Rouge"]
+  drop: ["Seven Seas Sage, Plegeton", "Fatal Shade"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  gZone: []
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Jackie the Ghostie" }
+play:
+  - act: { type: attack, attacker: vc, target: front_left }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie", "@Jackie the Ghostie", "@Doctor Rouge"] }
+  # grade 3 only
+  - expect: { offers: ["Seven Seas Sage, Plegeton"], notOffers: ["Fatal Shade", "Carl the Ghostie"], has: { me.gZone: ["Wight Legion Sailing Ship, Bad Bounty"] }, count: { me.hand: 3 } }
+  - act: { type: select-target, uids: ["@Seven Seas Sage, Plegeton"] }
+  - expect: { units: { me.vc: "Seven Seas Sage, Plegeton" } }
+  - act: { type: select-target, uids: [] }
+  # stand: it can attack again
+  - act: { type: attack, attacker: vc, target: vc }

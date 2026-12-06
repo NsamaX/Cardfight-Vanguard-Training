@@ -1,0 +1,24 @@
+title: Dragut at GB2 calls as many cards from the drop zone as it has rear-guards; for each called unit with Hollow the opponent retires a rear-guard, and with none left it draws
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of Redemption, Dragut"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", back_left: "Jackie the Ghostie" }
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook"]
+  damage: ["Doctor Rouge", "Doctor Rouge"]
+  drop: ["Fatal Shade", "Guile Shade", "Mick the Ghostie and Family"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  rc: { front_left: "Carl the Ghostie", front_right: "Jackie the Ghostie" }
+play:
+  - act: { type: activate, cardUid: "@Pirate King of Redemption, Dragut", abilityIndex: 1 }
+  - expect: { count: { me.hand: 0, me.damage: 2 }, has: { me.drop: ["Witch Doctor of the Rotten Sea, Negrorook"] } }
+  - act: { type: select-target, uids: ["@Fatal Shade"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: select-target, uids: ["@Guile Shade"] }
+  - act: { type: select-target, uids: [], to: back_right }
+  - expect: { units: { bot.front_left: null, bot.front_right: null }, count: { bot.drop: 2, me.hand: 1 }, logs: [log.draw] }

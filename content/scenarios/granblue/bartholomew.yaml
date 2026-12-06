@@ -1,0 +1,25 @@
+title: Bartholomew attacking pays CB1 to call up to three cards with different names from the drop zone, each with Power+5000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of Everlasting Darkness, Bartholomew"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Fatal Shade", "Fatal Shade"]
+  drop: ["Carl the Ghostie", "Carl the Ghostie", "Jackie the Ghostie", "Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  # a second Carl has the same name
+  - expect: { offers: ["Jackie the Ghostie", "Doctor Rouge"], notOffers: ["Carl the Ghostie"] }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - act: { type: select-target, uids: ["@Doctor Rouge"] }
+  - act: { type: select-target, uids: [], to: back_right }
+  - expect: { power: { me.front_left: 13000, me.back_left: 12000, me.back_right: 10000 }, count: { me.drop: 1 } }

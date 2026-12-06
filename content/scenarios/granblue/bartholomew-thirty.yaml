@@ -1,0 +1,20 @@
+title: With thirty cards in the drop zone, Bartholomew makes the opponent call three or more cards from hand to GC at once
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Pirate King of Everlasting Darkness, Bartholomew"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  drop: ["Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge", "Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge", "Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge", "Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge", "Carl the Ghostie", "Jackie the Ghostie", "Fatal Shade", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of the Rotten Sea, Negrorook", "Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Fatal Shade", "Jackie the Ghostie", "Carl the Ghostie"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard }
+  - act: { type: guard, uids: ["@Fatal Shade"] }
+    refused: err.guardMin
+  - act: { type: guard, uids: ["@Fatal Shade", "@Jackie the Ghostie", "@Carl the Ghostie"] }
+  - expect: { count: { bot.guardian: 3 } }

@@ -1,0 +1,16 @@
+title: Nightmist without a Seven Seas heart can't use its ACT
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Loved by the Seven Seas, Nightmist"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Fatal Shade", "Fatal Shade"]
+  drop: ["Carl the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Loved by the Seven Seas, Nightmist", abilityIndex: 1 }
+    refused: err.condUnmet
+  - expect: { count: { me.damage: 2 } }

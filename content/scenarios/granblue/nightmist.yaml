@@ -1,0 +1,26 @@
+title: Nightmist with a Seven Seas heart calls up to two cards from the drop zone to separate RC; they are retired at the end of the turn
+seed: 1
+turn: 5
+me:
+  deck: Granblue Nightrose
+  vc: "Loved by the Seven Seas, Nightmist"
+  heart: "Lord of the Seven Seas, Nightmist"
+  damage: ["Fatal Shade", "Fatal Shade"]
+  drop: ["Carl the Ghostie", "Jackie the Ghostie", "Doctor Rouge"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Loved by the Seven Seas, Nightmist", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Jackie the Ghostie"] }
+  # a separate RC
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: back_left }
+  - act: { type: decline-queue, index: 0 }
+  - expect: { awaits: next-phase, units: { me.front_left: "Carl the Ghostie", me.back_left: "Jackie the Ghostie" }, count: { me.drop: 1 } }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { units: { me.front_left: null, me.back_left: null }, has: { me.drop: ["Carl the Ghostie", "Jackie the Ghostie"] } }

@@ -1,0 +1,22 @@
+title: Nightzeolla at LB3 does nothing at the end of its battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Seven Seas Dignitary, Nightzeolla"
+  heart: "Lord of the Seven Seas, Nightmist"
+  hand: ["Seven Seas Pillager, Nightspinel", "Seven Seas Shipmate, Nightalert", "Carl the Ghostie"]
+  damage: ["Seven Seas Apprentice, Nightrunner", "Doctor Rouge", "Doctor Rouge"]
+  drop: ["Seven Seas Sage, Plegeton", "Vampire Princess of Night Fog, Nightrose"]
+  deckTop: ["Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone", "Witch Doctor of Powdered Bone, Negrobone"]
+  gZone: []
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { units: { me.vc: "Seven Seas Dignitary, Nightzeolla" }, has: { me.hand: ["Seven Seas Pillager, Nightspinel", "Seven Seas Shipmate, Nightalert"] }, count: { me.damage: 3 } }
+  - act: { type: order-queue, index: 0 }
+    refused: any

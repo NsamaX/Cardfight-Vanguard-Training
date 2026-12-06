@@ -1,0 +1,22 @@
+title: Goauche putting no soul card into the drop zone calls nothing
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+  hand: ["Witch Doctor of the Rotten Sea, Negrorook", "Witch Doctor of Powdered Bone, Negrobone"]
+  soul: ["Carl the Ghostie", "Jackie the Ghostie", "Doctor Rouge"]
+  damage: ["Doctor Rouge"]
+  gZone: ["Tempest-calling Pirate King, Goauche", "Tempest-calling Pirate King, Goauche"]
+  gFaceUp: ["Ghostie Great King, Obadiah"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: stride, gUid: "@Tempest-calling Pirate King, Goauche", discardUids: ["@Witch Doctor of the Rotten Sea, Negrorook", "@Witch Doctor of Powdered Bone, Negrobone"] }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Doctor Rouge"] }
+  - act: { type: select-target, uids: [] }
+  - expect: { awaits: next-phase, count: { me.soul: 2 }, noLogs: [log.call] }

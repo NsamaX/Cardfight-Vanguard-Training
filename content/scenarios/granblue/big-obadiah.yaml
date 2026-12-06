@@ -1,0 +1,28 @@
+title: Big Obadiah's ACT (CB1, flip a G zone card) searches up to five cards into the drop zone, then calls up to two per face up G zone card with Power+5000
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Granblue Nightrose
+  vc: "Ghostie Great Emperor, Big Obadiah"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  gZone: ["Pirate King of the Roseate Twilight, Nightrose"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose"]
+  damage: ["Witch Doctor of Powdered Bone, Negrobone"]
+  deckTop: ["Witch Doctor of Languor, Negrolazy", "Carl the Ghostie", "Freddy the Ghostie"]
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: activate, cardUid: "@Ghostie Great Emperor, Big Obadiah", abilityIndex: 1 }
+  - expect: { awaits: choice.searchDrop, logs: [log.cb] }
+  - act: { type: select-target, uids: ["@Witch Doctor of Languor, Negrolazy", "@Carl the Ghostie", "@Freddy the Ghostie"] }
+  - expect: { count: { me.drop: 3 } }
+  # two face up G zone cards: up to four calls; three here
+  - act: { type: select-target, uids: ["@Witch Doctor of Languor, Negrolazy"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Carl the Ghostie"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: select-target, uids: ["@Freddy the Ghostie"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { power: { me.front_left: 14000, me.front_right: 13000, me.back_left: 11000 }, count: { me.drop: 0 } }

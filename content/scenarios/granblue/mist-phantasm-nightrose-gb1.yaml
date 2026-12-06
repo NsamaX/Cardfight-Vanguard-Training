@@ -1,0 +1,18 @@
+title: Mist Phantasm Nightrose at GB1 (no face-up G card) does nothing when it attacks
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Granblue Nightrose
+  vc: "Mist Phantasm Pirate King, Nightrose"
+  heart: "Vampire Princess of Night Fog, Nightrose"
+  damage: ["Fatal Shade", "Fatal Shade", "Fatal Shade"]
+  drop: ["Carl the Ghostie", "Jackie the Ghostie"]
+  gZone: ["Mist Phantasm Pirate King, Nightrose", "Ghostie Great King, Obadiah"]
+  gFaceUp: []
+bot:
+  deck: Granblue Nightrose
+  vc: "Vampire Princess of Night Fog, Nightrose"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, count: { me.damage: 3 }, noLogs: [log.call] }

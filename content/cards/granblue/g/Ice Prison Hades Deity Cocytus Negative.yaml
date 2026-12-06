@@ -15,9 +15,9 @@ abilities:
     effect: ["stride(self)"]
   - kind: "ACT"
     zone: "VC"
-    cond: ["1/turn", "heart-name(\"Cocytus\")"]
+    cond: ["1/turn"]
     cost: ["CB(1)", "mill(3)"]
-    effect: ["call(drop→RC, n=1)", "call(drop→RC, n=1, filter=grade≤1, if=called(name(\"Cocytus\"))≥1)", "power(+4000, called, filter=grade≤1, until=turn-end, if=called(name(\"Cocytus\"))≥1)"]
+    effect: ["call(drop→RC, n=1, if=heart-name(\"Cocytus\"))", "call(drop→RC, n=1, filter=grade≤1, if=called(name(\"Cocytus\"))≥1)", "power(+4000, called, filter=grade≤1, until=turn-end, if=called(name(\"Cocytus\"))≥1)"]
 text: |
   ### STRIDE
 
