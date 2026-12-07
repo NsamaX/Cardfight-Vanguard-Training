@@ -362,7 +362,7 @@ export const CARD_OPS: Record<string, OpSpec> = {
   },
   // look-top(1, top-or-bottom): look at the top card, keep it on top or put it on the bottom
   "look-top": {
-    forms: ["look-top(1, top-or-bottom)", "look-top(1, top-or-soul)", "look-top(#, order)", "look-top(#, keep-top)"], text: "Look at the top card of the deck and put it on the top or the bottom (top-or-soul: on the top or into the soul); order: look at the top n and put them back in the order the player picks (first picked = top); keep-top: the player keeps up to n of them on top in the order picked and the rest go to the bottom",
+    forms: ["look-top(1, top-or-bottom)", "look-top(1, top-or-soul)", "look-top(#, order)", "look-top(#, keep-top)"], text: "Look at the top card of the deck and put it on the top or the bottom (top-or-soul: on the top or into the soul); order: look at the top n and put them back in the order the player picks (first picked = top); keep-top: the player keeps up to n of them on top in the order picked and the rest go to the bottom in the order picked",
     run: (ctx) => {
       if (ctx.c.pos[1] === "order") return lookOrder(ctx);
       if (ctx.c.pos[1] === "keep-top") {
@@ -373,10 +373,27 @@ export const CARD_OPS: Record<string, OpSpec> = {
           if (!r.answer?.uids) return askCards(ctx, msg("choice.keepTop", { n: top.length }), top, 0, top.length);
           const kept = r.answer.uids;
           r.answer = undefined;
-          toBottom(ctx, top.map((i) => i.uid).filter((u) => !kept.includes(u)));
+          r.local.rest = top.map((i) => i.uid).filter((u) => !kept.includes(u)).join(",");
           r.local.looked = kept.join(",");
-          if (!kept.length) return true;
         }
+        // The rest go to the bottom in the order the player picks (first picked = nearest the top)
+        if (r.local.rest !== undefined) {
+          const rest = String(r.local.rest).split(",").filter(Boolean);
+          const placed = String(r.local.bottomed ?? "").split(",").filter(Boolean);
+          for (;;) {
+            const left = rest.filter((u) => !placed.includes(u));
+            if (left.length > 1 && !r.answer?.uids) {
+              return askCards(ctx, msg("choice.deckBottomOrder", { i: placed.length + 1, n: rest.length }), left.map((u) => ps.deck.find((d) => d.uid === u)!), 1, 1);
+            }
+            placed.push(...(left.length > 1 ? r.answer!.uids! : left));
+            r.answer = undefined;
+            r.local.bottomed = placed.join(",");
+            if (left.length <= 1) break;
+          }
+          toBottom(ctx, placed);
+          r.local.rest = undefined;
+        }
+        if (!r.local.looked) return true;
         return lookOrder(ctx);
       }
       const ps = me(ctx), top = ps.deck[0];

@@ -1,4 +1,4 @@
-title: Ultimate Regalia of Crimson, Muspell's ACT (turn a G card face up) Soul Blasts any number of cards, gives that many rear-guards Power+4000, and at three or more draws a card or Counter Charges 1
+title: Ultimate Regalia of Crimson, Muspell's ACT (turn a G card face up) Soul Blasts any number of cards, chooses a rear-guard for each card (the same one may be chosen again) to get Power+4000, and at three or more draws a card or Counter Charges 1
 seed: 1
 turn: 5
 phase: main
@@ -15,8 +15,11 @@ play:
   - act: { type: activate, cardUid: "@Ultimate Regalia of Crimson, Muspell", abilityIndex: 1 }
   - expect: { awaits: choice.soulToDrop }
   - act: { type: select-target, uids: ["@Dreaming Dragon", "@Dreaming Dragon#2", "@Dreaming Dragon#3"] }
-  - expect: { awaits: choice.statExact, count: { me.soul: 1, me.drop: 3 } }
-  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Witch of Frogs, Melissa", "@Battle Maiden, Kotonoha"] }
+  - expect: { awaits: choice.statEach, count: { me.soul: 1, me.drop: 3 } }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { awaits: choice.statEach, offers: ["Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: ["@Witch of Frogs, Melissa"] }
   - expect: { awaits: choice.effect }
   - act: { type: choose, option: "draw(1)" }
-  - expect: { count: { me.hand: 1 }, power: { me.front_left: 13000, me.back_left: 11000, me.back_right: 9000 } }
+  - expect: { count: { me.hand: 1 }, power: { me.front_left: 17000, me.back_left: 11000, me.back_right: 9000 } }

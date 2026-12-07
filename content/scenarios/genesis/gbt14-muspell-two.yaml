@@ -14,7 +14,8 @@ bot:
 play:
   - act: { type: activate, cardUid: "@Ultimate Regalia of Crimson, Muspell", abilityIndex: 1 }
   - act: { type: select-target, uids: ["@Dreaming Dragon", "@Dreaming Dragon#2"] }
-  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Battle Maiden, Kotonoha"] }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: ["@Battle Maiden, Kotonoha"] }
   - expect: { count: { me.hand: 0, me.soul: 1 }, power: { me.front_left: 13000, me.back_left: 7000 } }
   - act: { type: activate, cardUid: "@Ultimate Regalia of Crimson, Muspell", abilityIndex: 1 }
     refused: any

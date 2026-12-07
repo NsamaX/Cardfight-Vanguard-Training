@@ -13,6 +13,8 @@
 //         count: { me.hand: 2, bot.damage: 1 }   # zones: hand deck drop soul damage bind gZone guardian
 //         has: { me.drop: ["Witch Doctor of Powdered Bone, Negrobone"] }
 //         lacks: { me.drop: ["Seven Seas Pillager, Nightspinel"] }
+//         deckTop: { me: ["Witch of Frogs, Melissa"] }      # the top of the deck, first = top
+//         deckBottom: { me: ["Battle Maiden, Kotonoha"] }   # the bottom of the deck, last = the very bottom
 //         offers: ["Carl the Ghostie"]      # the cards the question waiting lets the player pick include these
 //         notOffers: ["Doctor Rouge"]       # ... and not these
 //         logs: [log.keepTop]     # message keys in the game log since the previous expect
@@ -36,6 +38,8 @@ export interface Expect {
   count?: Record<Where, number>;
   has?: Record<Where, string[]>;
   lacks?: Record<Where, string[]>;
+  deckTop?: Partial<Record<PlayerId, string[]>>;
+  deckBottom?: Partial<Record<PlayerId, string[]>>;
   offers?: string[];
   notOffers?: string[];
   logs?: string[];
@@ -127,6 +131,14 @@ export function check(s: GameState, e: Expect, logs: GameEvent[]): string[] {
   }
   for (const [w, names] of Object.entries(e.lacks ?? {})) {
     for (const n of names) if (pile(s, w).some((c) => c.key === cardOf(n))) out.push(`${w} has ${n}, expected not`);
+  }
+  for (const [p, names] of Object.entries(e.deckTop ?? {}) as [PlayerId, string[]][]) {
+    const got = s.players[p].deck.slice(0, names.length).map((c) => c.key);
+    if (got.join() !== names.map(cardOf).join()) out.push(`${p} deck top is ${got.map((k) => db[k]?.name).join(", ")}, expected ${names.join(", ")}`);
+  }
+  for (const [p, names] of Object.entries(e.deckBottom ?? {}) as [PlayerId, string[]][]) {
+    const got = s.players[p].deck.slice(-names.length).map((c) => c.key);
+    if (got.join() !== names.map(cardOf).join()) out.push(`${p} deck bottom is ${got.map((k) => db[k]?.name).join(", ")}, expected ${names.join(", ")}`);
   }
   if (e.offers || e.notOffers) {
     const c = s.awaiting?.choice;

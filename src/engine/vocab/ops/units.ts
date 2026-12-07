@@ -489,16 +489,24 @@ export const UNIT_OPS: Record<string, OpSpec> = {
     },
   },
   // retire-recall(that): retire the opponent's rear-guard the timing was about; the opponent looks at their top card and calls it
-  // to that circle (Jagdanarruga)
+  // to a rear-guard circle they choose (Jagdanarruga)
   "retire-recall": {
     causes: () => [{ move: { from: "RC", to: "drop", by: "retire" }, who: "opp" }, { move: { from: "deck", to: "RC" }, who: "opp" }],
-    forms: ["retire-recall(that)"], text: "Retire that opponent's rear-guard; the opponent calls the top card of their deck to that circle",
+    forms: ["retire-recall(that)"], text: "Retire that opponent's rear-guard; the opponent looks at the top card of their deck and calls it to a (RC) they choose",
     run: (ctx) => {
-      const l = locate(ctx.s, thatCards(ctx)[0] ?? "");
-      if (l?.zone !== "circle" || l.circle === "vc" || l.player === ctx.owner) return true;
-      retireUnit(ctx.db, ctx.s, l.player, l.circle!, ctx.out, msg("reason.effect", { label: ctx.r.label }));
-      const top = ctx.s.players[l.player].deck[0];
-      if (top) { const { inst, from } = takeForCircle(ctx.s, top.uid); placeOnRC(ctx.db, ctx.s, l.player, inst, l.circle!, from, ctx.out); }
+      const r = ctx.r, opp = other(ctx.owner);
+      if (r.local.recalled === undefined) {
+        const l = locate(ctx.s, thatCards(ctx)[0] ?? "");
+        if (l?.zone !== "circle" || l.circle === "vc" || l.player === ctx.owner) return true;
+        retireUnit(ctx.db, ctx.s, l.player, l.circle!, ctx.out, msg("reason.effect", { label: ctx.r.label }));
+        r.local.recalled = ctx.s.players[opp].deck[0]?.uid ?? "";
+      }
+      const top = ctx.s.players[opp].deck.find((d) => d.uid === r.local.recalled);
+      const circles = RC.filter((c) => !ctx.s.players[opp].locked?.[c]);
+      if (!top || !circles.length) return true;
+      if (!r.answer?.to) return ask(ctx, { kind: "circle", prompt: msg("choice.callCircle", { card: ctx.db[top.key].name }), side: opp, options: circles, cards: [top.uid], forced: true, by: opp });
+      const { inst, from } = takeForCircle(ctx.s, top.uid);
+      placeOnRC(ctx.db, ctx.s, opp, inst, r.answer.to, from, ctx.out);
       return true;
     },
   },
@@ -568,7 +576,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   stand: {
     forms: ["stand({target})", "stand(own, filter={filter})", "stand(own-RC, filter={filter})", "stand(own, filter={filter}, at=battle-end)"], text: "Stand units",
     run: (ctx) => {
-      const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter, prompt: (n) => msg("choice.stand", { n }) });
+      const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter, prompt: (n) => msg(ctx.c.pos[0].includes("≤") ? "choice.standUpTo" : "choice.stand", { n }) });
       if (uids === false) return false;
       const units = uids.map((u) => locate(ctx.s, u)!.inst);
       // stood: the chosen units; woke: those of them that were rested ("if you [Stand] it")

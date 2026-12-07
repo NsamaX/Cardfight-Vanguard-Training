@@ -1,4 +1,4 @@
-title: Soul-offering Heavenly Dragon, Jagdanarruga may Soul Blast 3 when the opponent calls a unit from hand to RC to retire it; the opponent calls the top card of their deck there
+title: Soul-offering Heavenly Dragon, Jagdanarruga may Soul Blast 3 when the opponent calls a unit from hand to RC to retire it; the opponent looks at the top card of their deck and calls it to a (RC) they choose
 seed: 1
 turn: 6
 turnPlayer: bot
@@ -16,4 +16,6 @@ bot:
 play:
   - act: { type: call, uid: "@Witch of Frogs, Melissa", to: front_left }
   - act: { type: order-queue, index: 0 }
-  - expect: { units: { bot.front_left: "Regalia of Fate, Norn" }, has: { bot.drop: ["Witch of Frogs, Melissa"] }, count: { me.soul: 0 } }
+  - expect: { awaits: choice.callCircle, has: { bot.drop: ["Witch of Frogs, Melissa"] }, count: { me.soul: 0 } }
+  - act: { type: select-target, uids: [], to: back_right }
+  - expect: { units: { bot.back_right: "Regalia of Fate, Norn", bot.front_left: null } }

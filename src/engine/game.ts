@@ -118,7 +118,7 @@ function requirePhase(s: GameState, p: PlayerId, phase: GameState["phase"], step
 
 // ---------- Answer an ability's question ----------
 
-const chooser = (r: Resolving) => (r.choice?.kind === "cards" && r.choice.by) || r.owner;
+const chooser = (r: Resolving) => ((r.choice?.kind === "cards" || r.choice?.kind === "circle") && r.choice.by) || r.owner;
 
 function currentChoice(s: GameState, p: PlayerId): Choice {
   const r = s.resolving;

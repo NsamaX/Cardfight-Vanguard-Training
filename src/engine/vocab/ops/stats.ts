@@ -48,16 +48,32 @@ const statOp = (stat: Stat, forms: string[], text: string): OpSpec => ({
   run: (ctx) => {
     const value = valueOf(ctx);
     if (!value) return true;
+    const until = (ctx.c.named.until ?? "turn-end") as "battle-end" | "turn-end";
+    const give = (uids: string[]) => {
+      for (const u of uids) {
+        const at = locate(ctx.s, u);
+        if (!at || (at.zone !== "circle" && at.zone !== "guardian")) continue;
+        at.inst.mods.push({ stat, value, source: ctx.r.label, until });
+        say(ctx, "log.stat", { card: ctx.db[at.inst.key].name, bonus: statMsg(stat, value) }, u);
+        record(ctx, "powered", [at.inst]);
+      }
+    };
+    // each=<counter>: one unit chosen that many times, the same unit may be chosen again ("for each card, choose one")
+    if (ctx.c.named.each) {
+      const times = amount(ctx, ctx.c.named.each);
+      for (let i = Number(ctx.r.local.each ?? 0); i < times; i++) {
+        const uids = pickUnits(ctx, { who: ctx.c.pos[1] ?? "self", n: "n=1", filter: ctx.c.named.filter, bonus: { stat, value },
+          prompt: () => msg("choice.statEach", { bonus: statMsg(stat, value), i: i + 1, n: times }) });
+        if (uids === false) return false;
+        give(uids);
+        ctx.r.answer = undefined;
+        ctx.r.local.each = i + 1;
+      }
+      return true;
+    }
     const uids = targets(ctx, { stat, value });
     if (uids === false) return false;
-    const until = (ctx.c.named.until ?? "turn-end") as "battle-end" | "turn-end";
-    for (const u of uids) {
-      const at = locate(ctx.s, u);
-      if (!at || (at.zone !== "circle" && at.zone !== "guardian")) continue;
-      at.inst.mods.push({ stat, value, source: ctx.r.label, until });
-      say(ctx, "log.stat", { card: ctx.db[at.inst.key].name, bonus: statMsg(stat, value) }, u);
-      record(ctx, "powered", [at.inst]);
-    }
+    give(uids);
     return true;
   },
 });
@@ -68,7 +84,7 @@ export const STAT_OPS: Record<string, OpSpec> = {
     "power(+#, self, until=turn-end)", "power(+#, own-VC, until=turn-end)", "power(+#, other-own, n≤#, filter={filter}, until=turn-end)",
     "power(+#, front-row ≤#, filter={filter})", "power(+#, called, until=turn-end)", "power(+# per souled, own-VC & self, until=turn-end)",
     "power(+# per # drop, self, until=battle-end)", "power(+#, own-units, n=count-in-drop(filter), until=turn-end)",
-    "power(+# per count-in-soul(filter), own-RC)", "power(-#, self)", "power(+#, own-rear-guard, n=dropped, until=turn-end)", "power(+# per dropped, own-RC, until=turn-end)",
+    "power(+# per count-in-soul(filter), own-RC)", "power(-#, self)", "power(+#, own-rear-guard, each=dropped, until=turn-end)", "power(+# per dropped, own-RC, until=turn-end)",
   ], "Change Power (until= battle-end or turn-end)"),
   shield: statOp("shield", ["shield(+#, {target}, {until})", "shield(+#, self, until=battle-end)", "shield(+#, self, per=returned, until=battle-end)"], "Change Shield"),
   critical: statOp("critical", ["critical(+#, self)", "critical(+#, {target}, {until})", "critical(-#, {target}, {until})"], "Change Critical"),

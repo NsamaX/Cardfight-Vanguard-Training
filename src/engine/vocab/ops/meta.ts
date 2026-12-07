@@ -13,6 +13,7 @@ import { canPayCode, runCode } from "../index";
 import { pickUnits } from "../selectors";
 import type { Ctx, OpSpec } from "../types";
 import { num } from "./resources";
+import { costWords } from "../costWords";
 
 // AUTO-VC[timing → effect] / AUTO-RC[timing : cost & cost → effect] (you may pay the cost) / AUTO-VC[timing if 1/turn → effect]
 // (if may: "you may" with no cost)
@@ -71,7 +72,7 @@ export const META_OPS: Record<string, OpSpec> = {
       const r = ctx.r;
       if (r.local.payStep === undefined) {
         if (!costs.every((code) => canPayCode(ctx, code))) return true;
-        if (!r.answer?.option) return ask(ctx, { kind: "yesno", prompt: msg("choice.mayPay", { label: r.label }), cards: [r.uid] });
+        if (!r.answer?.option) return ask(ctx, { kind: "yesno", prompt: msg("choice.mayPay", { label: r.label, cost: costWords(costs) }), cards: [r.uid] });
         const yes = r.answer.option === "yes";
         r.answer = undefined;
         if (!yes) return true;

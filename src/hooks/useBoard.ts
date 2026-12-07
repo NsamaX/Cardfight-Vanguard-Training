@@ -7,7 +7,7 @@ import { locate, playerMsg } from "../engine/state";
 import { msg, type Msg } from "../i18n/msg";
 import { fmt } from "../lib/format";
 import { BEHIND, FRONT, RuleError, SAME_COLUMN, isSentinel, other, powerOf, shieldOf } from "../engine/rules";
-import { attackBan, guardianDiscardFilter, strideCostGrade, strideCostOk, strideSoulBlastOk, strideable } from "../engine/cont";
+import { activeConts, attackBan, guardianDiscardFilter, strideCostGrade, strideCostOk, strideSoulBlastOk, strideable } from "../engine/cont";
 import { cardMatches } from "../engine/vocab/filters";
 import type { Action, CardInstance, Circle, GameState, PlayerId, QueueEntry } from "../engine/types";
 import type { RecordedAction } from "../replay/types";
@@ -432,6 +432,10 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
     if (choice || (ordering && !skippable) || offered.some((e) => e.uid === inst.uid)) return;
     if (guarding && mode?.kind !== "gguard") {
       const picks = mode?.kind === "guard" ? mode.picks : [], intercept = mode?.kind === "guard" ? mode.intercept : [];
+      // A card an effect bans from guarding (Yggdrasil, Fenrir, Aphross) says why at once instead of when the guard is sent
+      const ban = s.battle?.guardGradeBan;
+      if (!picks.includes(inst.uid) && ban !== undefined && db[inst.key].grade >= ban) { setError(msg("err.guardGradeBan", { grade: ban })); return; }
+      if (!picks.includes(inst.uid) && s.players[p].noSentinelGuard && isSentinel(db[inst.key])) { setError(msg("err.noSentinelGuard")); return; }
       const next = picks.includes(inst.uid) ? picks.filter((u) => u !== inst.uid) : picks.concat(inst.uid);
       setMode(next.length || intercept.length ? { kind: "guard", picks: next, intercept } : null);
       return;
@@ -641,7 +645,9 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
       const fromHand = picked.every((c) => s.players[actor!].hand.some((h) => h.uid === c.uid));
       const gCard = gUid && db[findCard(s, gUid)!.inst.key];
       if (gCard && (fromHand ? strideCostOk(db, s, actor!, gCard, picked) : strideSoulBlastOk(db, s, actor!, gCard, picked))) buttons.unshift({ label: msg("btn.stride"), onClick: () => act({ type: "stride", gUid, discardUids }) });
-      return { prompt: msg("q.stride", { g: g ?? msg("q.pickGUnit"), n: gs }), buttons };
+      // A card that lets the stride be paid with a Soul Blast instead (Amaruda) says so: soul cards are picked from the soul pile
+      const sb = activeConts(db, s, actor!, "stride-cost-sb")[0]?.code.pos[0];
+      return { prompt: msg(sb ? "q.strideOrSoul" : "q.stride", { g: g ?? msg("q.pickGUnit"), n: gs, sb: sb ?? "" }), buttons };
     }
     // Guard: pick hand cards or a G guardian, then confirm
     if (guarding && mode?.kind === "gguard") {

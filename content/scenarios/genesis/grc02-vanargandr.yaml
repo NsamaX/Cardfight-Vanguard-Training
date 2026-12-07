@@ -1,4 +1,4 @@
-title: Mythical Destroyer Beast, Vanargandr at GB2 attacking a vanguard may Soul Blast 6 and turn a face-down Vanargandr face up; at the start of the drive step he looks at the top four, keeps any on top in the order picked, the rest go to the bottom
+title: Mythical Destroyer Beast, Vanargandr at GB2 attacking a vanguard may Soul Blast 6 and turn a face-down Vanargandr face up; at the start of the drive step he looks at the top four, keeps any on top in the order picked, the rest go to the bottom in the order picked
 seed: 1
 turn: 5
 phase: battle
@@ -20,6 +20,11 @@ play:
   - act: { type: end-guard }
   - expect: { awaits: choice.keepTop }
   - act: { type: select-target, uids: ["@Regalia of Offering, Offer Angel", "@Regalia of Thoughts, Feeling Angel"] }
+  - expect: { awaits: choice.deckBottomOrder, offers: ["Battle Maiden, Kotonoha", "Witch of Frogs, Melissa"] }
+  - act: { type: select-target, uids: ["@Witch of Frogs, Melissa"] }
   - expect: { awaits: choice.deckTopOrder }
   - act: { type: select-target, uids: ["@Regalia of Thoughts, Feeling Angel"] }
-  - expect: { logs: [log.lookTopOrder] }
+  - expect:
+      logs: [log.lookTopOrder]
+      deckTop: { me: ["Regalia of Offering, Offer Angel"] }
+      deckBottom: { me: ["Witch of Frogs, Melissa", "Battle Maiden, Kotonoha"] }

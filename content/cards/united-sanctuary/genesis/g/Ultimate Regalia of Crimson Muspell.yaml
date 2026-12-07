@@ -17,7 +17,7 @@ abilities:
     zone: "VC"
     cond: ["1/turn"]
     cost: ["flip-G-up(1)"]
-    effect: ["soul-to-drop(any)", "power(+4000, own-rear-guard, n=dropped, until=turn-end)", "choose(draw(1), CC(1), if=dropped≥3)"]
+    effect: ["soul-to-drop(any)", "power(+4000, own-rear-guard, each=dropped, until=turn-end)", "choose(draw(1), CC(1), if=dropped≥3)"]
 text: |
   ### STRIDE
 
