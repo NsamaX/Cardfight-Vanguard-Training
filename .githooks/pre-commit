@@ -1,3 +1,11 @@
 #!/bin/sh
-# Every commit passes the gate (typecheck, tests, scenarios, skill check); CI runs the same on GitHub
-npm run gate --silent
+# Every commit passes the gate (typecheck, tests, scenarios, skill check); CI runs the same on GitHub.
+# Silent when it passes; the whole output when it fails.
+log=$(mktemp)
+if ! npm run gate --silent >"$log" 2>&1; then
+  cat "$log"
+  rm -f "$log"
+  echo "pre-commit: npm run gate failed, commit stopped"
+  exit 1
+fi
+rm -f "$log"

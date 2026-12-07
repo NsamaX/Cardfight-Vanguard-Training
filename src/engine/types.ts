@@ -1,7 +1,7 @@
 // The game's core data structures; every part (UI, bot, tutorial, replay) talks through these types
 import type { Msg } from "../i18n/msg";
 
-// ---------- Cards (read from content/cards/*/*/*.yaml) ----------
+// ---------- Cards (read from content/cards/**/*.yaml) ----------
 
 export type AbilityKind = "AUTO" | "ACT" | "CONT" | "STRIDE" | "ULTIMATE STRIDE" | "G GUARDIAN";
 export type CardType = "normal" | "trigger" | "g-unit" | "g-guardian";

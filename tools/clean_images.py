@@ -24,12 +24,12 @@ SLEEVE_SIZE = (440, 640)   # same as the first sleeve set; if the ratio differs,
 SLEEVES = {
 }
 
-# Folder in .temp/ → clan folder: every image in it (any depth) is saved as content/images/<clan>/<card code>.png,
+# Folder in .temp/ → image folder (the card files' folder, e.g. magallanica/granblue): every image in it (any depth) is saved as content/images/<folder>/<card code>.png,
 # the code read from the file name ("G-BT08-S29EN-SP.webp" -> "G-BT08_S29EN"), so it needs no card file yet
 FOLDERS = {
     "cards/cray-elemental": "cray-elemental",
-    "cards/united-sanctuary/genesis": "genesis",
-    "new": "granblue",
+    "cards/united-sanctuary/genesis": "united-sanctuary/genesis",
+    "new": "magallanica/granblue",
 }
 
 # Raw file name → card corners (top-left, top-right, bottom-right, bottom-left) for photos and scans the automatic crop misses;
@@ -55,17 +55,17 @@ SOURCES = {
 
 
 def card_ids():
-    """Card name -> (first id, clan folder); card files sit in content/cards/<clan>/<type>/"""
+    """Card name -> (first id, image folder): the card file's folder under content/cards without the type folder
+    (content/cards/magallanica/granblue/g/x.yaml -> magallanica/granblue)"""
     ids = {}
-    for f in glob.glob(os.path.join(ROOT, "content", "cards", "*", "*", "*.yaml")):
+    cards = os.path.join(ROOT, "content", "cards")
+    for f in glob.glob(os.path.join(cards, "**", "*.yaml"), recursive=True):
         fm = yaml.safe_load(open(f, encoding="utf-8"))
-        ids[fm["name"]] = (fm["ids"][0], clan_dir(fm["clan"]))
+        folder = os.path.relpath(os.path.dirname(f), cards)
+        if os.path.basename(folder) in ("g", "normal", "trigger"):
+            folder = os.path.dirname(folder)
+        ids[fm["name"]] = (fm["ids"][0], folder)
     return ids
-
-
-def clan_dir(clan):
-    """'Cray Elemental' -> 'cray-elemental'"""
-    return clan.lower().replace(" ", "-")
 
 
 def file_code(card_id):

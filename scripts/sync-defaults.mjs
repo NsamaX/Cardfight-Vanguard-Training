@@ -5,7 +5,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
 import { existsSync, globSync, readFileSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, dirname, extname, join, relative } from "node:path";
 import sharp from "sharp";
 import { parse } from "yaml";
 import { imageName, toCard } from "../src/data/cardFile.ts";
@@ -20,11 +20,12 @@ const load = (pattern) => globSync(pattern, { cwd: root }).sort().map((p) => ({ 
 const check = ({ error }, what) => { if (error) throw new Error(`${what}: ${error.message}`); };
 
 const cards = [];
-// Card files and images sit in a folder per clan, e.g. content/images/granblue/; the bucket keeps them flat under defaults/
-const clanDir = (clan) => clan.toLowerCase().replaceAll(" ", "-");
-for (const { data } of load("content/cards/*/*/*.yaml")) {
+// A card's image sits in the folder of its card file without the type folder (content/cards/magallanica/granblue/g/x.yaml →
+// content/images/magallanica/granblue/); the bucket keeps them flat under defaults/
+const imageDir = (path) => dirname(relative("content/cards", path)).replace(/[\\/](g|normal|trigger)$/, "");
+for (const { path, data } of load("content/cards/**/*.yaml")) {
   const card = toCard(data);
-  const file = join(root, "content/images", clanDir(card.clan), imageName(card.key));
+  const file = join(root, "content/images", imageDir(path), imageName(card.key));
   let image_path = null;
   if (existsSync(file)) {
     // Every player downloads these from the bucket: WebP is about a seventh of the PNG with the card text still sharp.

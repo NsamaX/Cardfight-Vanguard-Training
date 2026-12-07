@@ -1,6 +1,7 @@
 # Cards
 
-Format: copy an existing card file of the same type; `npm test` and `npm run check-cards` reject a wrong shape, an
+Folders: `content/cards/<nation>/<clan>/<g|normal|trigger>/` (a clan without a nation: `content/cards/<clan>/…`); its image
+in the same folder under `content/images/` without the type folder. Format: copy an existing card file of the same type; `npm test` and `npm run check-cards` reject a wrong shape, an
 unknown code, or text and codes with different numbers. `content/banlist.yaml`: cards that can't be put in a deck.
 
 ## Reading a card (settled rules)
@@ -10,7 +11,7 @@ unknown code, or text and codes with different numbers. `content/banlist.yaml`: 
 - `name`, `race`, `clan`, `text` in English, verbatim from an English image. A Japanese-only card: the printed number
   (`PR/0663`), the English name from `wiki_text.py` if it has one, the text translated with library terms, `notes` says so.
 - A reprint from another era (D-PV01, V-SS…): the image's stats and text, `notes` says which reprint.
-- A clan field holding a nation (`United Sanctuary`): kept as printed, the card in `content/cards/<nation>/g/`, the nation
+- A clan field holding a nation (`United Sanctuary`): kept as printed, the card directly in `content/cards/<nation>/`, the nation
   mapped in `content/nations.yaml`.
 - A card with an Imaginary Gift ability: on the ban list, `abilities: []`, text and stats kept.
 - The same name and word-for-word text as a library card (another printing): add the number to that file's `ids`.

@@ -2,7 +2,7 @@
 // with a hash of the card's file at that time. A card is done when every layer is checked and the hash still matches; a card
 // file changed since (stats, text, abilities) counts as not done again.
 //   npm run audit-status                                 every clan with a ledger
-//   npm run audit-status -- <clan>                       one clan (its folder in content/cards), with the cards not done
+//   npm run audit-status -- <clan>                       one clan (its folder under content/cards), with the cards not done
 //   npm run audit-status -- mark <clan> <layers> <card>...   record layers (e.g. a,b) for cards (code or exact name) today
 // Layers: a image → file, b text → code, c plays as written (scenario tests), d its questions are easy to answer (UI)
 import { createHash } from "node:crypto";
@@ -19,8 +19,10 @@ type Ledger = Record<string, Entry>;
 interface CardFile { key: string; name: string; hash: string }
 
 function cardFiles(clan: string): CardFile[] {
-  const files = globSync(`content/cards/${clan}/*/*.yaml`, { cwd: ROOT });
-  if (!files.length) throw new Error(`No cards in content/cards/${clan}/`);
+  // The clan's folder anywhere under content/cards (a nation's clans sit in the nation's folder): its cards are in its
+  // type folders, or directly in it (a nation's own cards)
+  const files = globSync(`content/cards/**/${clan}/{*.yaml,g/*.yaml,normal/*.yaml,trigger/*.yaml}`, { cwd: ROOT });
+  if (!files.length) throw new Error(`No cards in a content/cards/**/${clan}/ folder`);
   return files.map((f) => {
     const text = readFileSync(join(ROOT, f), "utf8");
     const data = parse(text) as { ids: string[]; name: string; notes?: unknown };

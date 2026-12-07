@@ -5,41 +5,41 @@
 name: Granblue Nightrose
 format: G
 starter: G-TD08/014EN          # Undying Departed, Grenache (counted in main)
-cover: G-TD08/004EN           # Vampire Princess of Night Fog, Nightrose
+cover: G-TD08/004EN            # Vampire Princess of Night Fog, Nightrose
 
-main:                           # 50 cards
+main:                          # 50 cards
   # Grade 0
-  G-TD08/014EN: 1               # Grenache
-  BT02/026EN: 2                 # Chappie the Ghostie
+  G-TD08/014EN: 1              # Grenache
+  BT02/026EN: 2                # Chappie the Ghostie
   # 16 triggers
-  G-TD08/018EN: 4                  # Rough Seas Banshee (Critical)
-  D-PV01/047EN: 4               # Rampage Shade (Critical)
-  D-PV01/071EN: 4                  # Dewey the Ghostie (Heal)
-  G-BT06/094EN: 4                  # Mick the Ghostie and Family (Stand)
+  G-TD08/018EN: 4              # Rough Seas Banshee (Critical)
+  D-PV01/047EN: 4              # Rampage Shade (Critical)
+  D-PV01/071EN: 4              # Dewey the Ghostie (Heal)
+  G-BT06/094EN: 4              # Mick the Ghostie and Family (Stand)
   # Grade 1
-  G-BT06/040EN: 4               # Negrobone
+  G-BT06/040EN: 4              # Negrobone
   V-SS10/050EN: 4              # Tommy the Ghostie Brothers
-  G-BT06/020EN: 3               # Waterspout Djinn (Sentinel)
-  BT02/014EN: 1                 # Gust Jinn
-  D-PV01/028EN: 1               # Light Elemental, Honoly
+  G-BT06/020EN: 3              # Waterspout Djinn (Sentinel)
+  BT02/014EN: 1                # Gust Jinn
+  G-RC01/042EN: 1              # Sea Strolling Banshee
   # Grade 2
-  G-BT06/019EN: 3               # Negrolazy
-  G-BT06/087EN: 2               # Skeleton Cannoneer
-  G-CHB03/026EN: 2                  # King Serpent
-  G-TD08/007EN: 2               # Negrorook
+  G-BT06/019EN: 3              # Negrolazy
+  G-BT06/087EN: 2              # Skeleton Cannoneer
+  G-CHB03/026EN: 2             # King Serpent
+  G-TD08/007EN: 2              # Negrorook
   # Grade 3
   G-TD08/004EN: 4              # Nightrose (Night Fog)
-  G-CHB03/006EN: 2              # Nightrose (Starlight)
-  V-SS09/129EN: 2               # Nightstorm
-  PR/0373EN: 1                   # Zombie Whale of the Ocean Depths
+  G-CHB03/006EN: 2             # Nightrose (Starlight)
+  V-SS09/129EN: 2              # Nightstorm
+  PR/0373EN: 1                 # Zombie Whale of the Ocean Depths
 
-g_zone:                         # 14 cards (max 16)
-  PR/0415EN: 4                  # Nightrose (G)
-  V-SS10/032EN: 1               # Obadiah
-  G-FC04/019EN: 1               # Immortal Galleon
-  G-RC02/006EN: 1               # Megiddo
-  G-FC03/049EN: 1               # Sebreeze
-  V-SS10/038EN: 2               # Negrolily
-  V-SS10/036EN: 2               # Negronora
-  G-FC03/043EN: 1               # Deep Corpse Dragon
-  PR/0255EN: 1                  # Agleam
+g_zone:                        # 14 cards (max 16)
+  PR/0415EN: 4                 # Nightrose (G)
+  V-SS10/032EN: 1              # Obadiah
+  G-FC04/019EN: 1              # Immortal Galleon
+  G-RC02/006EN: 1              # Megiddo
+  G-FC03/049EN: 1              # Sebreeze
+  V-SS10/038EN: 2              # Negrolily
+  V-SS10/036EN: 2              # Negronora
+  G-FC03/043EN: 1              # Deep Corpse Dragon
+  PR/0255EN: 1                 # Agleam
