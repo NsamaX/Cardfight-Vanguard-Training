@@ -643,7 +643,7 @@ describe("board", () => {
     }
   });
 
-  it("playing the bot: the bot's hand is face down, no buttons on the bot's turn, and the bot mulligans by itself before your turn", async () => {
+  it("playing the bot: the bot's hand is face down, you pick your mulligan while the bot picks its own, and yours is played after the bot's", async () => {
     vi.useFakeTimers();
     try {
       const s = createGame(db, { seed: 9, firstPlayer: "bot", decks: { me: deck, bot: deck } });
@@ -652,11 +652,11 @@ describe("board", () => {
       const botHand = [...host.querySelectorAll(".hand.bot .card")];
       expect(botHand).toHaveLength(5);
       expect(botHand.every((c) => c.getAttribute("title") === "Face-down card")).toBe(true);
-      expect(button("Confirm")).toBeUndefined();
       expect(host.textContent).toContain("Bot is thinking");
+      act(() => button("Confirm")!.click());
+      expect(button("Confirm")).toBeUndefined();
       await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
-      expect(host.querySelector(".log")!.textContent).toContain("Bot redrew");
-      expect(button("Confirm")).toBeTruthy();
+      expect(host.querySelector(".ph.on .name")!.textContent).not.toBe("START");   // both mulligans played: the bot's turn 1 began
     } finally {
       vi.useRealTimers();
     }

@@ -97,6 +97,10 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
   const actor = s.awaiting?.player;
   const remote: PlayerId | undefined = bot ? "bot" : online && other(online.seat);   // the side someone else plays
   const botTurn = !!remote && actor === remote && !s.winner;
+  // Both sides pick their mulligan at the same time; one confirmed before its turn waits here and is played once the other side has
+  const [queuedMull, setQueuedMull] = useState<string[]>();
+  const mullSide = remote ? other(remote) : actor;
+  const mulliganing = !readOnly && s.phase === "setup" && !!s.awaiting && !!mullSide && !s.mulliganDone.includes(mullSide) && !queuedMull;
   const choice = s.awaiting?.choice;
   const ordering = s.awaiting?.kind === "order-queue";
   const trig = choice || ordering ? undefined : s.battle?.pendingTrigger;
@@ -139,13 +143,12 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
   }, [initial]);
   useEffect(() => { view?.onBusy?.(staged); }, [staged]);
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 2600); return () => clearTimeout(t); }, [error]);
-  // The mulligan selection mode exists only while waiting for the mulligan (one side at a time)
+  // The mulligan selection mode exists only until our mulligan is confirmed
   useEffect(() => {
-    const mulliganing = s.awaiting?.kind === "mulligan";
     if (mulliganing && !mode) setMode({ kind: "mulligan", picks: [] });
     if (!mulliganing && mode?.kind === "mulligan") setMode(null);
     if (trig && mode?.kind !== "trigger") setMode({ kind: "trigger" });
-  }, [s, mode, trig]);
+  }, [s, mode, trig, mulliganing]);
 
   // Click a card anywhere: show its details; a card with a waiting ability or an ACT to use opens its menu of abilities
   // (Use opens the ability's first question; Cancel there closes it and the ability keeps waiting)
@@ -359,6 +362,14 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
     return () => { alive = false; clearTimeout(t); };
   }, [s, bot, botTurn, holding, !!shownAbility]);
 
+  useEffect(() => {
+    if (!queuedMull) return;
+    if (s.phase !== "setup") { setQueuedMull(undefined); return; }
+    if (actor !== mullSide || staged || holding) return;
+    setQueuedMull(undefined);
+    act({ type: "mulligan", returnUids: queuedMull });
+  }, [s, queuedMull, staged, holding]);
+
   // Undo/redo one action at a time (state and log go back together)
   // Playing the bot: skip the points where the bot decides, stopping on the player's turn
   function travel(back: boolean) {
@@ -403,6 +414,10 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
   function clickHand(p: PlayerId, inst: CardInstance) {
     if (p === remote) return;   // the opponent's hand is face down, can't be viewed
     setInspect(inst.uid);
+    if (mode?.kind === "mulligan") {
+      if (p === mullSide) setMode({ ...mode, picks: mode.picks.includes(inst.uid) ? mode.picks.filter((u) => u !== inst.uid) : mode.picks.concat(inst.uid) });
+      return;
+    }
     if (botTurn) return;
     if (actor && p !== actor) { setError(msg("err.turnOf", { player: playerMsg(actor) })); return; }
     if (choice || (ordering && !skippable) || offered.some((e) => e.uid === inst.uid)) return;
@@ -412,7 +427,7 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
       setMode(next.length || intercept.length ? { kind: "guard", picks: next, intercept } : null);
       return;
     }
-    if (mode?.kind === "mulligan" || mode?.kind === "stride") {
+    if (mode?.kind === "stride") {
       const picks = mode.picks.includes(inst.uid) ? mode.picks.filter((u) => u !== inst.uid) : mode.picks.concat(inst.uid);
       setMode({ ...mode, picks });
       return;
@@ -719,8 +734,8 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
     setHover,
     isTarget: (p: PlayerId, c: Circle) => (mode?.kind !== "trigger" || trigArmed) && isTarget({ s, db, actor, choice, sel, mode }, p, c),
     // Mulligan at game start (once per player): choosing no cards = keep the hand
-    mulligan: !botTurn && !readOnly && s.awaiting?.kind === "mulligan" && mode?.kind === "mulligan"
-      ? { picks: mode.picks.length, confirm: () => act({ type: "mulligan", returnUids: mode.picks }) }
+    mulligan: mulliganing && mode?.kind === "mulligan"
+      ? { picks: mode.picks.length, confirm: () => (actor === mullSide ? act({ type: "mulligan", returnUids: mode.picks }) : setQueuedMull(mode.picks)) }
       : undefined,
     deselect: sel ? () => setSel(null) : undefined,
     actUids: acts.map((a) => a.uid),

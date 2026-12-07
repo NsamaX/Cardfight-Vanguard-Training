@@ -57,13 +57,12 @@ describe("online match", () => {
     expect(titles("bot", "me")).toEqual(guestHand);
     expect(titles("bot", "bot").every((t) => t === "Face-down card")).toBe(true);
 
-    // The host mulligans first; the guest only waits
+    // Both pick their mulligan at the same time: the guest confirms first and waits; the game starts once the host confirms too
+    act(() => button("bot", "Confirm")!.click());
     expect(button("bot", "Confirm")).toBeUndefined();
     expect(client("bot").textContent).toContain("Host's move");
+    expect(client("bot").querySelector(".ph.on .name")!.textContent).toBe("START");
     act(() => button("me", "Confirm")!.click());
-    expect(button("me", "Confirm")).toBeUndefined();
-    expect(client("me").textContent).toContain("Guest's move");
-    act(() => button("bot", "Confirm")!.click());
 
     for (const seat of ["me", "bot"] as const) expect(client(seat).querySelector(".ph.on .name")!.textContent).toBe("RIDE");
     expect(button("me", "Skip")).toBeTruthy();       // the host's turn: only the host has the step button
