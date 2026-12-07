@@ -1,0 +1,15 @@
+title: Regalia of Amulets, Expel Angel can't pay her ACT with another Expel Angel among the three; with no face-up Regalia G card she gets Power+3000 but doesn't draw
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Amulets, Expel Angel" }
+  drop: ["Regalia of Ideas, Genil", "Regalia of Fate, Norn", "Regalia of Amulets, Expel Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Regalia of Amulets, Expel Angel", abilityIndex: 0 }
+    refused: any

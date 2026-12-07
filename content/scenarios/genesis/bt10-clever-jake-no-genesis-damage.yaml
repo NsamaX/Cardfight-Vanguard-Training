@@ -1,0 +1,15 @@
+title: Clever Jake can't pay his cost with only a non-Genesis face-up damage card
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Clever Jake" }
+  damage: ["Commodore Blueblood"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 8000 }, awaits: guard }

@@ -1,0 +1,20 @@
+ids: ["BT10/062EN C"]
+name: "Myth Guard, Antares"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Battleroid"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(VC, own, filter=grade-3 & Genesis)"
+    effect: ["power(+10000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When your grade 3 <<Genesis>> is placed on (VC)
+    - **Effect:** This unit gets Power+10000 until end of turn.

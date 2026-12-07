@@ -1,0 +1,22 @@
+title: Deity of Dreams, Neiros placed on VC may Counter Blast 1 to Soul Charge 3; at GB1 its Soul Blast 6 gives Power+5000/Critical+1, once per turn
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Deity of Dreams, Neiros"]
+  soul: ["Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Deity of Dreams, Neiros" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 6 } }
+  - act: { type: activate, cardUid: "@Deity of Dreams, Neiros", abilityIndex: 0 }
+  - expect: { power: { me.vc: 16000 }, critical: { me.vc: 2 }, count: { me.soul: 0 } }
+  - act: { type: activate, cardUid: "@Deity of Dreams, Neiros", abilityIndex: 0 }
+    refused: any

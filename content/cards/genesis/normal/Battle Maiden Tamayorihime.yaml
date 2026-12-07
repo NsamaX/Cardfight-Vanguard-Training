@@ -1,0 +1,26 @@
+ids: ["BT10/032EN R"]
+name: "Battle Maiden, Tamayorihime"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(boosted, target=VC, filter=Genesis)"
+    cost: ["CB(2)"]
+    effect: ["SC(3)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - **Zone:** RC | **Timing:** When an attack hits a vanguard during the battle that this unit boosted a <<Genesis>> | **Cost:** CB2
+    - **Effect:** You may pay the cost. If you do, SC3.

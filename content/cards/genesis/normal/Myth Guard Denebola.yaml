@@ -1,0 +1,22 @@
+ids: ["BT14/069EN C"]
+name: "Myth Guard, Denebola"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Battleroid"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "to-drop(own, from=soul, filter=name-is(\"Myth Guard, Denebola\"))"
+    cond: ["vc-clan(\"Genesis\")"]
+    effect: ["power(+3000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When your "Myth Guard, Denebola" is put into the drop zone from your soul
+    - **Effect:** If you have a <<Genesis>> vanguard, this unit gets Power+3000 until end of turn.

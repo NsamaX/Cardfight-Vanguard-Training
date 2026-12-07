@@ -1,0 +1,15 @@
+title: Regalia of Thoughts, Feeling Angel's ACT (put her into the soul) gives one of our units Power+3000
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Regalia of Thoughts, Feeling Angel", front_left: "Regalia of Ideas, Genil" }
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Regalia of Thoughts, Feeling Angel", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { count: { me.soul: 1 }, power: { me.front_left: 12000 } }

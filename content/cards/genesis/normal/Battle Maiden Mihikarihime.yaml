@@ -1,0 +1,12 @@
+ids: ["TD13/008EN"]
+name: "Battle Maiden, Mihikarihime"
+format: [G]
+type: normal
+grade: 1
+power: 8000
+shield: 5000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities: []

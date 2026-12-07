@@ -1,0 +1,32 @@
+ids: ["BT10/067EN C"]
+name: "Bowstring of Heaven and Earth, Artemis"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["count-in-soul(name-is(\"Aiming for the Stars, Artemis\"))≥1"]
+    effect: ["power(+1000, self)"]
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=grade-2 & Genesis & not-name(\"Twilight Hunter, Artemis\"))"
+    cond: ["count-in-soul(name-is(\"Aiming for the Stars, Artemis\"))≥1"]
+    effect: ["ride(deck→VC, n≤1, filter=name-is(\"Twilight Hunter, Artemis\"), look=top-7)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When a grade 2 <<Genesis>> not named "Twilight Hunter, Artemis" rides this unit
+    - **Effect:** If you have a card named "Aiming for the Stars, Artemis" in your soul, look at up to seven cards from the top of your deck, search for up to one card named "Twilight Hunter, Artemis" from among them, ride it, and shuffle your deck.
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** If you have a card named "Aiming for the Stars, Artemis" in your soul, this unit gets Power+1000.
+notes: |
+  "Up to seven cards": the engine looks at seven (the most the card allows).

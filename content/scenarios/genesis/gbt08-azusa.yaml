@@ -1,0 +1,20 @@
+title: Battle Maiden, Azusa called to RC uses Revelation; at GB1 the card it put into the soul gives her Power+1000 and +2000 more, and Battle Maiden, Kotonoha on RC gets Power+1000 and +1000 more
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Azusa"]
+  rc: { front_left: "Battle Maiden, Kotonoha", back_left: "Regalia of Ideas, Genil" }
+  deckTop: ["Regalia of Fate, Norn"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Azusa", to: front_right }
+  - expect: { awaits: choice.revelation }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.soul: ["Regalia of Fate, Norn"] }, power: { me.front_right: 13000, me.front_left: 11000 }, awaits: next-phase }

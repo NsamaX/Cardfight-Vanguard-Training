@@ -1,0 +1,29 @@
+ids: ["EB12/016EN R"]
+name: "Regalia of Prayers, Pray Angel"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cond: ["vc-legion"]
+    cost: ["soul-in(self)"]
+    effect: ["SC(3)", "power(+5000, own-VC, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** Put this unit into your soul
+    - **Effect:** If your vanguard is Legion, SC3, choose one of your vanguards, and that unit gets Power+5000 until end of turn.

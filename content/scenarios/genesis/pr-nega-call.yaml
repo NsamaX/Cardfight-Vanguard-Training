@@ -1,0 +1,20 @@
+title: Onmyo Regalia, Nega-keiopojisis placed on RC may Counter Blast 1 to put three Regalia from the drop zone into the soul, and with ten or more in the soul puts the top card of the deck into the damage zone
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Onmyo Regalia, Nega-keiopojisis"]
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  drop: ["Regalia of Ideas, Genil", "Regalia of Fate, Norn", "Regalia of Frost, Jotun", "Regalia of Poem, Bragi", "Battle Maiden, Kotonoha"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Battle Maiden, Kotonoha"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Onmyo Regalia, Nega-keiopojisis", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Regalia of Fate, Norn", "@Regalia of Frost, Jotun"] }
+  - expect: { count: { me.soul: 10, me.damage: 2, me.drop: 2 } }

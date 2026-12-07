@@ -1,16 +1,22 @@
 // Card-driven rules the skill check (npm run check-skills) doesn't cover yet: Intercept from an effect, granted CONT abilities,
 // the guard minimum, "when the attack hits" without a hit
 import { describe, expect, it } from "vitest";
-import { cardByKey as db } from "../data/cards";
+import { cardByKey } from "../data/cards";
 import { presetDecks } from "../data/decks";
 import { refreshContinuous } from "./cont";
 import { apply, createGame, refreshAwaiting } from "./game";
-import { powerOf } from "./rules";
+import { powerOf, type CardDB } from "./rules";
 import type { Action, CardInstance, Circle, GameState, PlayerId } from "./types";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
-const BANDIT_RUM = "D-PV01/020EN", DIANNE = "PR/0276EN", JACKIE = "G-CHB03/051EN", BARTHOLOMEW = "V-SS10/034EN";
+const BANDIT_RUM = "TEST/RUM", DIANNE = "PR/0276EN", JACKIE = "G-CHB03/051EN", BARTHOLOMEW = "V-SS10/034EN";
 const COCYTUS = "BT06/003EN", SPIRIT = "BT06/029EN", NIGHTMARE = "BT06/031EN";
+
+// A G unit with attack-hit-always and a "when this unit's attack hits" AUTO (Bandit Rum's codes; the card itself is banned)
+const db: CardDB = { ...cardByKey, [BANDIT_RUM]: { ...cardByKey["D-PV01/020EN"], key: BANDIT_RUM, abilities: [
+  { kind: "AUTO", zone: "VC", timing: "attack-hit(self, target=VC)", effect: ["call(drop→RC, n≤1)", "power(+2000, called, until=turn-end)"] },
+  { kind: "CONT", zone: "VC", effect: ["attack-hit-always(self)"] },
+] } };
 
 let s: GameState;
 const act = (p: PlayerId, a: Action) => { s = apply(db, s, p, a).state; };

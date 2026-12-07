@@ -1,0 +1,16 @@
+title: Witch of Cats, Cumin placed on RC with a Genesis vanguard may Soul Charge 1
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Witch of Cats, Cumin"]
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+play:
+  - act: { type: call, uid: "@Witch of Cats, Cumin", to: front_left }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 1 } }

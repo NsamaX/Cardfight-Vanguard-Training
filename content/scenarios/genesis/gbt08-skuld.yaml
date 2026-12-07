@@ -1,0 +1,19 @@
+title: Next-era Regalia, Skuld at the end of our turn, with a Regalia vanguard and three cards put from the soul into the drop zone this turn, may put three Regalia normal units from the drop zone on the deck bottom to draw and Soul Charge 1
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Next-era Regalia, Skuld" }
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  drop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Regalia of Fate, Norn"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 2, me.soul: 1, me.drop: 3 }, lacks: { me.drop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Regalia of Fate, Norn"] } }

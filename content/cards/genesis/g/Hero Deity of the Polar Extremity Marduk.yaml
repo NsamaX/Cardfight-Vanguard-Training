@@ -1,0 +1,31 @@
+ids: ["V-SS05/007EN RRR"]
+name: "Hero Deity of the Polar Extremity, Marduk"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "G zone"
+    timing: "attack(own-VC)"
+    cond: ["vc-grade=3"]
+    cost: ["CB(1)", "SB(6)"]
+    effect: ["stride-from-G(self, inherit=heart-triggers)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** G zone | **Timing:** When your vanguard attacks | **Cost:** CB1 & SB6
+    - **Effect:** If your vanguard is grade 3, you may pay the cost. If you do, stride this card on your (VC) as [Rest] from face down, and it gets the Power and Critical one of your heart cards had got from trigger effects this turn until end of turn. Change the attacking unit for this battle to this unit.

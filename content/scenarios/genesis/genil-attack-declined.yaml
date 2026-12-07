@@ -4,11 +4,11 @@ turn: 5
 phase: battle
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { front_left: "Regalia of Ideas, Genil" }
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: attack, attacker: front_left, target: vc }
   - act: { type: decline-queue, index: 0 }

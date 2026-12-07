@@ -2,7 +2,7 @@
 // Every function returns an Action intended to be legal; if it isn't, the caller uses fallbacks() instead
 import { gGuardianBlocked, usableActs } from "../engine/game";
 import { actAt } from "../engine/abilities";
-import { attackBan, attackTaxes, guardMin, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
+import { attackBan, attackTaxes, targetBan, guardMin, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { parseCode } from "../engine/code";
 import { findSet, setOk } from "../engine/vocab/filters";
 import {
@@ -244,7 +244,7 @@ export function attackOptions(db: CardDB, s: GameState, p: PlayerId): Extract<Ac
     const bu = ps.circles[b];
     const booster = bu && !bu.rested && canBoost(db[bu.key]) ? b : undefined;
     // An attack a CONT taxes (Honoly) is left out when the tax can't be paid
-    for (const t of FRONT) if (opp.circles[t] && attackTaxes(db, s, a, t).every((c) => payRuleCost(db, s, p, c, "", [], true))) out.push({ type: "attack", attacker: a, target: t, booster });
+    for (const t of FRONT) if (opp.circles[t] && !targetBan(db, s, p, a, t) && attackTaxes(db, s, a, t).every((c) => payRuleCost(db, s, p, c, "", [], true))) out.push({ type: "attack", attacker: a, target: t, booster });
   }
   return out;
 }
@@ -398,12 +398,15 @@ function expectedHitCost(db: CardDB, s: GameState, p: PlayerId, kNeed: number): 
   return total;
 }
 
+// Yggdrasil: the attacker's effect forbids calling cards of this grade or greater from hand to GC this battle
+const guardBanned = (s: GameState, grade: number) => s.battle?.guardGradeBan !== undefined && grade >= s.battle.guardGradeBan;
+
 function guardItems(db: CardDB, s: GameState, p: PlayerId): GuardItem[] {
   const ps = s.players[p];
   const items: GuardItem[] = [];
   for (const h of ps.hand) {
     const card = db[h.key];
-    if (isG(card) || isSentinel(card)) continue;
+    if (isG(card) || isSentinel(card) || guardBanned(s, card.grade)) continue;
     const shield = shieldIn(db, h);
     if (shield > 0) items.push({ uid: h.uid, shield, cost: keepValue(db, s, p, h) });
   }
@@ -510,7 +513,7 @@ export function guardPlans(db: CardDB, s: GameState, p: PlayerId): GuardPlan[] {
   const items = guardItems(db, s, p);
   const d = ps.damage.length;
   const later = laterAttacks(db, s, p);
-  const sentinels = ps.hand.filter((h) => !isHidden(h) && isSentinel(db[h.key]));
+  const sentinels = ps.noSentinelGuard ? [] : ps.hand.filter((h) => !isHidden(h) && isSentinel(db[h.key]) && !guardBanned(s, db[h.key].grade));
   // After using this set (used) and sitting at damage dAfter, can we still guard the remaining lethal attacks?
   const short = (used: Set<string>, usedG: boolean, dAfter: number) => {
     const lethal = later.filter((x) => dAfter + x.crit >= 6).map((x) => x.need).sort((a, b) => b - a);
@@ -535,7 +538,7 @@ export function guardPlans(db: CardDB, s: GameState, p: PlayerId): GuardPlan[] {
   }
   // Sentinel: guaranteed no hit, needs another card to discard
   const others = ps.hand.filter((h) => !isG(db[h.key]));
-  for (const sen of distinctByKey(ps.hand.filter((h) => !isHidden(h) && isSentinel(db[h.key])))) {
+  for (const sen of distinctByKey(sentinels)) {
     const card = db[sen.key];
     const ab = card.abilities.find((x) => x.effect.some((e) => e.startsWith("no-hit")));
     if (!ab) continue;

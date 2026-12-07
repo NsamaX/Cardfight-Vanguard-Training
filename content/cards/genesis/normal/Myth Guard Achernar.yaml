@@ -1,0 +1,22 @@
+ids: ["BT14/072EN C"]
+name: "Myth Guard, Achernar"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Battleroid"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "to-drop(own, from=soul, filter=name-is(\"Myth Guard, Achernar\"))"
+    cond: ["vc-clan(\"Genesis\")"]
+    effect: ["power(+3000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When your "Myth Guard, Achernar" is put into the drop zone from your soul
+    - **Effect:** If you have a <<Genesis>> vanguard, this unit gets Power+3000 until end of turn.

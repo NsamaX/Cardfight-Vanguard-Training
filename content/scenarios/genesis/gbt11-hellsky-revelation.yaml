@@ -1,0 +1,19 @@
+title: Mythical Hellsky Beast, Fenrir at GB2 changes our rear-guards' Revelation - look at two cards, up to one into the soul, the rest back on top (no rear-guard is rested)
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Mythical Hellsky Beast, Fenrir"
+  heart: "Mythic Beast, Fenrir"
+  hand: ["Battle Maiden, Kotonoha"]
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_right }
+  - expect: { awaits: choice.lookSoul }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - expect: { has: { me.soul: ["Regalia of Poem, Bragi"] }, power: { me.front_right: 11000 }, noLogs: [log.rest] }

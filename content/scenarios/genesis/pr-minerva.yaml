@@ -1,0 +1,25 @@
+title: Omniscience Regalia, Minerva at LB4 at the end of her attack may pay CB1, SB3 and discard three Genesis to stand with Power+5000; Angelica in the soul gives her Power+2000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn"]
+  vc: "Omniscience Regalia, Minerva"
+  hand: ["Battle Maiden, Kotonoha", "Battle Maiden, Kotonoha", "Battle Maiden, Kotonoha"]
+  soul: ["G-BT14/020EN", "Dreaming Dragon", "Dreaming Dragon"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn"]
+play:
+  - expect: { power: { me.vc: 13000 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Battle Maiden, Kotonoha", "@Battle Maiden, Kotonoha#2", "@Battle Maiden, Kotonoha#3"] }
+  - expect: { power: { me.vc: 16000 }, count: { me.hand: 2, me.soul: 0 }, logs: [log.stand] }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase }

@@ -4,12 +4,12 @@ turn: 5
 phase: battle
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { back_left: "Dreaming Dragon" }
   drop: ["Regalia of Poem, Bragi"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: next-phase }
   - expect: { units: { me.back_left: "Dreaming Dragon" }, count: { me.drop: 1 } }

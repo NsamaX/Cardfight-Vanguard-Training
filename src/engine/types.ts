@@ -16,6 +16,7 @@ export interface Ability {
   optional?: boolean;  // AUTO that can be declined even without a cost (cards created in the app)
   follows?: boolean;   // builds on the ability before it (e.g. needs what that one did); display only: indented under it
   fromCont?: boolean;  // granted by a CONT (computed again after every change, see cont.ts)
+  untilBattleEnd?: boolean;   // granted until the end of the battle (grant(…, until=battle-end))
 }
 
 export interface Card {
@@ -80,7 +81,7 @@ export interface CardInstance {
 // lost-all: lost all abilities; lb-change / cost-zero: ref names the vanguard ability changed, as "<uid>:<ability key>").
 // until: cont = from a CONT ability, computed again after every change; field = as long as the unit stays where it is
 export interface Mod {
-  stat: "power" | "critical" | "shield" | "drive" | "intercept" | "no-hit" | "resist" | "lost-all" | "lb-change" | "cost-zero";
+  stat: "power" | "critical" | "shield" | "drive" | "intercept" | "boost" | "no-hit" | "resist" | "lost-all" | "lb-change" | "cost-zero";
   value: number;
   source: string;
   until: "battle-end" | "turn-end" | "cont" | "field";
@@ -104,6 +105,9 @@ export interface PlayerState {
   removed: CardInstance[];   // removed from the game (e.g. the G assist cost)
   rodeLastTurn?: boolean;    // a unit was ridden on this player's VC during their preceding turn (Sebreeze)
   ultimateStrode?: boolean;  // the G unit on VC came by ultimate stride: the whole G zone is removed when it returns (rules 6.6.3.5)
+  soulDroppedThisTurn?: number;   // cards put into the drop zone from the soul this turn (soul-dropped-this-turn)
+  noSentinelGuard?: boolean;   // can't call sentinels from hand to GC for the rest of this turn (Aphross)
+  souledThisTurn?: number;   // cards put into the soul by an ability this turn (souled-this-turn)
   damagedThisTurn?: number;  // cards put into the damage zone this turn (damaged-this-turn)
   effects?: { code: string; lastTurn: number }[];   // effects the player has (not a unit), e.g. Honoly's attack tax; they end after turn lastTurn
 }
@@ -119,8 +123,8 @@ export interface MoveEvent {
   key: string;
   from: Zone;
   to: Zone;
-  by?: "retire" | "hollow" | "draw" | "drive-check" | "damage-check" | "heal";   // how: retired (hollow = by the Hollow keyword), drawn, a check, healed
-  as?: "g-guardian-cost" | "g-assist";   // discarded to pay this cost / removed from hand by G assist
+  by?: "retire" | "hollow" | "draw" | "drive-check" | "damage-check" | "heal" | "revelation";   // how: retired (hollow = by the Hollow keyword), drawn, a check, healed, the Revelation keyword
+  as?: "g-guardian-cost" | "g-assist" | "stride-cost";   // discarded to pay this cost / removed from hand by G assist
   cause?: PlayerId;                // moved by an ability (its effect or cost) of this player; unset = by the rules (battle, calling over a unit, …)
   causeKey?: string;               // the card whose ability moved it
   grants: Ability[];               // abilities the card had been granted on the board (it may still trigger them as it leaves)
@@ -138,8 +142,10 @@ export type TriggerEvent =
   | { kind: "turn-end"; player: PlayerId }   // the end phase, after the G unit returns (player = the turn player)
   | { kind: "battle-end"; player: PlayerId; attackerUid: string; attackerCircle: Circle; boosterUid?: string; target: Circle }
   | { kind: "phase-start"; player: PlayerId; phase: "turn" | "ride" | "main" | "battle" }   // turn: the beginning of the turn, before the stand phase
+  | { kind: "rest"; player: PlayerId; uid: string; key: string; cause: PlayerId; causeUid: string; revelation?: boolean }   // a unit was [Rest]ed by an effect of this player's card (causeUid)
   | { kind: "shuffle"; player: PlayerId }   // the player shuffled their deck by their own card's effect
-  | { kind: "guard-step"; player: PlayerId };   // the guard step begins; player = the one being attacked
+  | { kind: "guard-step"; player: PlayerId }
+  | { kind: "drive-step"; player: PlayerId };   // the drive step begins; player = the attacker   // the guard step begins; player = the one being attacked
 
 // Abilities waiting in the check timing queue
 export interface QueueEntry {
@@ -224,6 +230,7 @@ export interface Battle {
   checkCard?: CardInstance;         // the card revealed for a check (not yet in hand/damage)
   pendingTrigger?: { owner: PlayerId; kind: "critical" | "heal" | "stand" | "draw"; during: "drive" | "damage"; power: number };
   noHit?: boolean;
+  guardGradeBan?: number;           // the defender can't call units of this grade or greater from hand to GC this battle (Yggdrasil)
   checkReplaced?: boolean;          // the next damage check is replaced (Bufoo binds itself instead)
   replaceAsked?: number;            // damageLeft when the defender was last offered to replace a damage check
   triggers?: { card: CardInstance; during: "drive" | "damage"; done: boolean }[];   // triggers revealed in this battle (shown on the battle bar)

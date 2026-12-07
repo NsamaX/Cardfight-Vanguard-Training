@@ -1,0 +1,16 @@
+title: Wisdom Keeper, Metis at LB4 ridden by a Genesis may Counter Blast 1 to draw, Soul Charge 3 and give the vanguard Power+10000; attacking a vanguard it Soul Charges 1 and gets Power+1000
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Wisdom Keeper, Metis"
+  hand: ["Regalia of Wisdom and Courage, Brynhildr"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Regalia of Wisdom and Courage, Brynhildr" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 1, me.soul: 4 }, power: { me.vc: 21000 } }

@@ -5,7 +5,7 @@ phase: battle
 me:
   deck: Genesis Regalia
   vc: "Ultimate Regalia of Almighty, Minerva"
-  heart: "Regalia of Wisdom, Angelica"
+  heart: "G-BT14/020EN"
   rc: { front_left: "Regalia of Fate, Norn", front_right: "Dreaming Dragon" }
   hand: ["Regalia of Poem, Bragi"]
   soul: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
@@ -13,7 +13,7 @@ me:
   deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: attack, attacker: front_left, target: vc }
   - act: { type: end-guard }

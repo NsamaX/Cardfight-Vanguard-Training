@@ -1,0 +1,23 @@
+ids: ["BT10/014EN RR"]
+name: "Broom Witch, Callaway"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack-hit(self)"
+    cond: ["vc-clan(\"Genesis\")"]
+    cost: ["CB(2)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit's attack hits | **Cost:** CB2
+    - **Effect:** If you have a <<Genesis>> vanguard, you may pay the cost. If you do, draw a card.

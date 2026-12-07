@@ -1,0 +1,14 @@
+title: Witch of Cats, Cumin placed on RC without a Genesis vanguard does nothing
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Commodore Blueblood"
+  hand: ["Witch of Cats, Cumin"]
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+play:
+  - act: { type: call, uid: "@Witch of Cats, Cumin", to: front_left }
+  - expect: { count: { me.soul: 0 }, awaits: next-phase }

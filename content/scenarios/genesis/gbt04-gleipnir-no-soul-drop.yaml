@@ -1,0 +1,20 @@
+title: Unappeasable Biter, Gleipnir Soul Charges 3 but draws nothing when no card went from the soul to the drop zone this turn; not boosted, it offers nothing
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Unappeasable Biter, Gleipnir", back_left: "Witch of Frogs, Melissa", front_right: "Unappeasable Biter, Gleipnir" }
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, count: { me.soul: 3, me.hand: 0 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - expect: { awaits: guard, count: { me.soul: 3 } }

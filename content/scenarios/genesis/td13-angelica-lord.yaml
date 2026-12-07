@@ -1,0 +1,14 @@
+title: Regalia of Wisdom, Angelica (TD13) can't attack while we have a unit of another clan (Lord)
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "TD13/001EN"
+  rc: { front_left: "Commodore Blueblood" }
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+    refused: any

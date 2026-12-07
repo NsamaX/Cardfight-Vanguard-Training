@@ -1,0 +1,35 @@
+ids: ["PR/0104EN"]
+name: "Goddess of Law, Justitia"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["LB(4)", "1/turn"]
+    cost: ["SB(6)"]
+    effect: ["power(+5000, own-rear-guard ≤3, filter=Genesis, until=turn-end)"]
+  - kind: "ACT"
+    zone: "VC"
+    cost: ["CB(1)"]
+    effect: ["unlock(own, n=1)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Lord)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Cost:** SB6
+    - **Effect:** Choose up to three of your <<Genesis>> rear-guards, and those units get Power+5000 until end of turn. This ability cannot be used for the rest of that turn.
+  - **Zone:** VC | **Cost:** CB1
+    - **Effect:** Choose one of your locked cards, and unlock it.
+
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** Lord (If you have a unit without a same clan as this unit, this unit cannot attack)

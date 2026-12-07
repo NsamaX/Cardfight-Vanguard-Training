@@ -1,0 +1,25 @@
+title: Cosmic Regalia, CEO Yggdrasil as a Legion attacking a vanguard may Soul Blast 6 for Critical+1, and the opponent can't call grade 1 or greater units from hand to GC that battle; another unit in the middle column gives Power+3000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Cosmic Regalia, CEO Yggdrasil"
+  mate: "Regalia of Fate, Norn"
+  rc: { back_center: "Battle Maiden, Sahohime" }
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  hand: ["Battle Maiden, Sahohime", "Witch of Strawberries, Framboise", "Lemon Witch, Limonccino"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, power: { me.vc: 23000 }, critical: { me.vc: 2 }, count: { me.soul: 0 }, logs: [log.guardGradeBan] }
+  - act: { type: guard, uids: ["@Battle Maiden, Sahohime"] }
+    refused: err.guardGradeBan
+  - act: { type: guard, uids: ["@Witch of Strawberries, Framboise"] }
+    refused: err.guardGradeBan
+  - act: { type: guard, uids: ["@Lemon Witch, Limonccino"] }
+  - expect: { count: { bot.guardian: 1 } }

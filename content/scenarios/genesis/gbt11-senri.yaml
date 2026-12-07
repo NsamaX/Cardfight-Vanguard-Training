@@ -1,0 +1,20 @@
+title: Battle Maiden, Senri at GB1, when another rear-guard is rested by our card's effect, looks at the top card and puts it on the top or bottom; on the bottom she gets Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Kotonoha"]
+  rc: { front_left: "Battle Maiden, Senri", back_left: "Witch of Frogs, Melissa" }
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_right }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Witch of Frogs, Melissa"] }
+  - expect: { awaits: choice.lookTopOrBottom }
+  - act: { type: choose, option: "bottom" }
+  - expect: { power: { me.front_left: 11000 } }

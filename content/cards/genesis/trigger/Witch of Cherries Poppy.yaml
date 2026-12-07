@@ -1,0 +1,14 @@
+ids: ["G-BT04/079EN C"]
+name: "Witch of Cherries, Poppy"
+format: [G]
+type: trigger
+trigger: draw
+grade: 0
+power: 5000
+shield: 5000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Human"
+clan: "Genesis"
+abilities: []

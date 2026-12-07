@@ -1,0 +1,13 @@
+title: Myth Guard, Orion and Myth Guard, Sirius get Power+3000 during their own turn while the other is in the soul
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Myth Guard, Procyon"
+  rc: { front_left: "Myth Guard, Orion", back_left: "Myth Guard, Sirius" }
+  soul: ["Myth Guard, Orion", "Myth Guard, Sirius"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - expect: { power: { me.front_left: 11000, me.back_left: 9000 } }

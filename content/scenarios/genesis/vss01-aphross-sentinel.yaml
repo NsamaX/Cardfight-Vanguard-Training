@@ -1,0 +1,26 @@
+title: Complete Beauty, Amaruda Aphross at the end of her attack may Soul Blast 15 to stand a rear-guard, and the opponent can't call sentinels from hand for the rest of the turn
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Complete Beauty, Amaruda Aphross"
+  heart: "Regalia of Fate, Norn"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  rested: [front_left]
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Regalia of Frost, Jotun"]
+  deckTop: ["Regalia of Fate, Norn"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0 }, logs: [log.stand, log.noSentinelGuard] }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: guard, uids: ["@Regalia of Frost, Jotun"] }
+    refused: err.noSentinelGuard

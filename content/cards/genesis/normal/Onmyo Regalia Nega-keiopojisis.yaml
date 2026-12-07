@@ -1,0 +1,29 @@
+ids: ["PR/0180EN"]
+name: "Onmyo Regalia, Nega-keiopojisis"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    cost: ["SB(6)"]
+    effect: ["power(+10000, self, until=turn-end)", "critical(+1, self, until=turn-end)", "deck-to-damage(1, if=soul≤2)"]
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    cost: ["CB(1)"]
+    effect: ["to-soul(drop, n=3, filter=name(\"Regalia\"))", "deck-to-damage(1, if=soul≥10)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC | **Cost:** SB6
+    - **Effect:** This unit gets Power+10000/Critical+1 until end of turn, and if the number of cards in your soul is two or less, put the top card of your deck into your damage zone.
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, choose three cards with "Regalia" in its card name from your drop zone, and put them into your soul. Then, if the number of cards in your soul is ten or more, put the top card of your deck into your damage zone.

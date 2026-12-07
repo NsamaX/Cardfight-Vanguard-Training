@@ -1,0 +1,31 @@
+ids: ["EB12/010EN R"]
+name: "Myth Guard, Procyon"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Battleroid"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["LB(4)"]
+    cost: ["SB(6)"]
+    effect: ["stand(own-RC, filter=name(\"Myth Guard\"))"]
+  - kind: "ACT"
+    zone: "VC"
+    cost: ["CB(3)"]
+    effect: ["search(deck→soul, n≤6, filter=name(\"Myth Guard\") & different-names)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Timing:** When this unit attacks a vanguard | **Cost:** SB6
+    - **Effect:** You may pay the cost. If you do, [Stand] all of your rear-guards with "Myth Guard" in its card name.
+
+  ### ACT
+
+  - **Zone:** VC | **Cost:** CB3
+    - **Effect:** Search your deck for up to six cards with different card name with "Myth Guard" in its card name, put them into your soul, and shuffle your deck.

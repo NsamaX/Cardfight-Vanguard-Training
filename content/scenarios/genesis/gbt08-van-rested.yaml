@@ -1,0 +1,19 @@
+title: Fetter Creator, Van rested by our Revelation gives one of our units Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Kotonoha"]
+  rc: { back_left: "Fetter Creator, Van" }
+  deckTop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_left }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Fetter Creator, Van"] }
+  - expect: { awaits: choice.stat }
+  - act: { type: select-target, uids: ["@Battle Maiden, Kotonoha"] }
+  - expect: { power: { me.front_left: 13000 }, awaits: next-phase }

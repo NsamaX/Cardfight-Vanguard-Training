@@ -1,0 +1,21 @@
+title: Witch of Quill Pens, Oneon put from the soul into the drop zone with a Witch vanguard may Counter Blast 1 to call herself to RC with Power+2000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "White Snake Witch, Mint"
+  mate: "Black Snake Witch, Chicory"
+  soul: ["Witch of Quill Pens, Oneon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.callSelf }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Witch of Quill Pens, Oneon" }, power: { me.front_left: 14000 } }

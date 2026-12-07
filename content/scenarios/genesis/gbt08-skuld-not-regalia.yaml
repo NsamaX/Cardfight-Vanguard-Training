@@ -1,0 +1,20 @@
+title: Next-era Regalia, Skuld doesn't activate without a Regalia vanguard, even after three cards went from the soul to the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Ice Crest Goddess, Svava"
+  rc: { back_left: "Next-era Regalia, Skuld" }
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  drop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Regalia of Fate, Norn"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Ice Crest Goddess, Svava", abilityIndex: 1 }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { count: { me.hand: 1, me.drop: 6 } }
+  - act: { type: order-queue, index: 0 }
+    refused: any

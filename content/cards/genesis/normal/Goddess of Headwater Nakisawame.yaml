@@ -1,0 +1,29 @@
+ids: ["G-BT11/058EN C"]
+name: "Goddess of Headwater, Nakisawame"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cond: ["GB(1)"]
+    cost: ["soul-in(self)"]
+    effect: ["stand(other-own-RC)", "draw(1, if=woke≥1)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+
+  ### ACT
+
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Cost:** Put this unit into your soul
+    - **Effect:** Choose up to one of your rear-guards, [Stand] it, and if you [Stand] it, draw a card.

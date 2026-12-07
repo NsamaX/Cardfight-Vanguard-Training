@@ -1,0 +1,16 @@
+title: Myth Guard, Fomalhaut gets nothing when its drive check reveals a non-Genesis, so it doesn't hit an 11000 vanguard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Myth Guard, Fomalhaut"
+  deckTop: ["Commodore Blueblood", "Commodore Blueblood"]
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { count: { bot.damage: 0 } }

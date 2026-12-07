@@ -1,0 +1,28 @@
+ids: ["G-BT11/053EN C"]
+name: "Multitask Angel"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "rested(self, by=other-own-effect)"
+    cond: ["GB(1)"]
+    cost: ["CB(1)"]
+    effect: ["stand(self)", "skill(boost, self)"]
+text: |
+  ### AUTO
+
+  - Revelation (RC)
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When this unit is [Rest] due to the effect of your other card | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, [Stand] this unit, and it gets "Boost" until end of turn.

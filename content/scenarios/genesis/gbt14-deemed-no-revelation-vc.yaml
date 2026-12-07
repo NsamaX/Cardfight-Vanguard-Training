@@ -1,0 +1,19 @@
+title: Deemed Angel and Tinkling Angel do nothing when rested by Revelation without a Revelation vanguard
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Kotonoha"]
+  rc: { back_left: "Deemed Angel" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_left }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Deemed Angel"] }
+  - expect: { count: { me.hand: 0, me.soul: 1 }, awaits: next-phase }

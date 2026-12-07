@@ -1,0 +1,28 @@
+ids: ["D-PS01/030EN RR"]
+name: "Sky Enforcing Light Dragon, Aanavarta"
+format: [G]
+type: g-guardian
+grade: 4
+shield: 15000
+critical: 1
+race: "Cosmo Dragon"
+clan: "Genesis"
+abilities:
+  - kind: "G GUARDIAN"
+    timing: "step(guard, opp)"
+    cost: ["discard(1, filter=heal)"]
+    effect: ["call(G→GC, self)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self)"
+    cost: ["soul-from(hand+RC, n=1)"]
+    effect: ["shield(+10000, self, until=battle-end)", "may-pay(PAY[soul-from(hand+RC, n=2) → critical(-2, opp-unit, until=turn-end)])"]
+text: |
+  ### G GUARDIAN
+
+  - **Timing:** Opponent Turn's Guard Step | **Cost:** Choose a card with [Heal] from your hand, and discard it
+    - **Effect:** Call this card to your (GC) from face down.
+
+  ### AUTO
+
+  - **Timing:** When this unit is put on (GC) | **Cost:** Put a card from your hand or rear-guards into your soul
+    - **Effect:** This unit gets Shield+10000 until end of that battle. Then, [put a total of two cards from your hand and rear-guards into your soul], choose one of your opponent's units, and it gets Critical-2 until end of turn.

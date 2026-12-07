@@ -1,0 +1,22 @@
+ids: ["G-BT04/068EN C"]
+name: "Goddess of the Hearth, Hestia"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack-hit(self, target=VC)"
+    cond: ["GB(1)"]
+    cost: ["CB(1)"]
+    effect: ["SC(3)", "draw(1, if=count-in-soul(name-is(\"Goddess of the Hearth, Hestia\"))≥1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When this unit's attack hits a vanguard | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, SC3. Then, if you have a card named "Goddess of the Hearth, Hestia" in your soul, draw a card.

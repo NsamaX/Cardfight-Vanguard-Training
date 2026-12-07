@@ -1,8 +1,8 @@
 // G-era phase and battle mechanics + the hook into the ability system (abilities.ts)
 // apply() takes state + an action and returns a new state + events; never modifies the old state, and randomizes only via the seed
-import { actAt, blocked, condOk, declineEntry, emit, nextMoment, releaseDelayed, settle, startResolving, worksFromDrop, type ResumeHandlers } from "./abilities";
+import { actAt, blocked, condOk, declineEntry, emit, nextMoment, releaseDelayed, settle, startResolving, worksFromPile, type ResumeHandlers } from "./abilities";
 import { collectMoves, drawCard, moveCard, moved, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, unlockAll, type CardMove } from "./zones";
-import { activeConts, attackBan, attackTaxes, contEffect, guardMin, guardianDiscardFilter, hasCont, immuneTo, isUltimate, payRuleCost, placeBanned, refreshContinuous, strideCostOk, strideable, triggerPowerReplacement } from "./cont";
+import { activeConts, attackBan, attackTaxes, targetBan, contEffect, guardMin, guardianDiscardFilter, hasCont, immuneTo, isUltimate, payRuleCost, placeBanned, refreshContinuous, strideCostOk, strideSoulBlastOk, strideable, triggerPowerReplacement } from "./cont";
 import { parseCode, quoted } from "./code";
 import { cardMatches } from "./vocab/filters";
 import { cloneState } from "./clone";
@@ -10,7 +10,7 @@ import { shuffle } from "./rng";
 import { msg, type Msg } from "../i18n/msg";
 import {
   BEHIND, FRONT, PLAYERS, RC, SAME_COLUMN, RuleError, attackPowerOf, bothVanguardsGrade3, canBoost, canIntercept, circleMsg, criticalOf, driveOf, isG, other, powerOf, shieldOf,
-  lostAll,
+  isSentinel, lostAll,
   triggerPower,
   vcGrade,
   type CardDB,
@@ -175,13 +175,13 @@ function activate(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { ty
   requirePhase(s, p, "main");
   const at = locate(s, a.cardUid);
   const fromG = at?.zone === "gZone" && !at.inst.faceUp;
-  const fromDrop = at?.zone === "drop";
-  if (!at || at.player !== p || (at.zone !== "circle" && !fromG && !fromDrop)) throw new RuleError("err.actOwnField");
+  const pile = at?.zone === "drop" || at?.zone === "soul" ? at.zone : undefined;
+  if (!at || at.player !== p || (at.zone !== "circle" && !fromG && !pile)) throw new RuleError("err.actOwnField");
   if (lostAll(at.inst)) throw new RuleError("err.notAct");
   const { key, ab } = actAt(db, at.inst, a.abilityIndex);
   if (ab?.kind !== "ACT") throw new RuleError("err.notAct");
   const zone = ab.zone ?? "";
-  const zoneOk = fromG ? zone === "G zone" : fromDrop ? worksFromDrop(ab)
+  const zoneOk = fromG ? zone === "G zone" : pile ? worksFromPile(ab, pile)
     : !zone || zone.split("/").some((z) => (z === "VC" ? at.circle === "vc" : z === "RC" ? at.circle !== "vc" : false));
   if (!zoneOk) throw new RuleError("err.actZone", { zone });
   if (!condOk(db, s, p, at.inst, key, ab, "resolve")) throw new RuleError("err.condUnmet");
@@ -195,13 +195,14 @@ function activate(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { ty
 export function usableActs(db: CardDB, s: GameState): { uid: string; index: number; label: string; cost: string[] }[] {
   const p = s.turnPlayer;
   if (s.phase !== "main" || s.awaiting?.kind !== "next-phase") return [];
-  // Units' ACT, ACT of face-down G zone cards that work from the G zone (e.g. Sebreeze), and ACT of drop zone cards that work from there
+  // Units' ACT, ACT of face-down G zone cards that work from the G zone (e.g. Sebreeze), and ACT of drop zone / soul cards that work from there
   const fromG = s.players[p].gZone.filter((g) => !g.faceUp && db[g.key].abilities.some((ab) => ab.kind === "ACT" && ab.zone === "G zone"));
-  const fromDrop = s.players[p].drop.filter((d) => db[d.key].abilities.some((ab) => ab.kind === "ACT" && worksFromDrop(ab)));
-  return [...Object.values(s.players[p].circles), ...fromG, ...fromDrop].flatMap((inst) => !inst || lostAll(inst) ? [] : [...db[inst.key].abilities, ...(inst.grants ?? [])].flatMap((ab, index) => {
+  const fromDrop = s.players[p].drop.filter((d) => db[d.key].abilities.some((ab) => ab.kind === "ACT" && worksFromPile(ab, "drop")));
+  const fromSoul = s.players[p].soul.filter((d) => db[d.key].abilities.some((ab) => ab.kind === "ACT" && worksFromPile(ab, "soul")));
+  return [...Object.values(s.players[p].circles), ...fromG, ...fromDrop, ...fromSoul].flatMap((inst) => !inst || lostAll(inst) ? [] : [...db[inst.key].abilities, ...(inst.grants ?? [])].flatMap((ab, index) => {
     if (ab.kind !== "ACT") return [];
     if (fromG.includes(inst) !== (ab.zone === "G zone")) return [];
-    if (fromDrop.includes(inst) !== worksFromDrop(ab)) return [];
+    if (fromDrop.includes(inst) !== worksFromPile(ab, "drop") || fromSoul.includes(inst) !== worksFromPile(ab, "soul")) return [];
     const label = `${name(db, inst)} [ACT]`;
     if (blocked(db, s, { owner: p, uid: inst.uid, key: actAt(db, inst, index).key, ability: ab, label, optional: true })) return [];
     return [{ uid: inst.uid, index, label, cost: ab.cost ?? [] }];
@@ -237,7 +238,7 @@ function startTurn(db: CardDB, s: GameState, out: Out) {
   s.strodeThisTurn = false;
   s.battlesThisTurn = 0;
   s.vcAttacksThisTurn = 0;
-  for (const q of PLAYERS) s.players[q].damagedThisTurn = 0;
+  for (const q of PLAYERS) { s.players[q].damagedThisTurn = 0; s.players[q].soulDroppedThisTurn = 0; s.players[q].souledThisTurn = 0; s.players[q].noSentinelGuard = false; }
   ev(out, "turn-start", p, msg("log.turnStart", { turn: s.turn, player: playerMsg(p) }));
   s.phase = "stand";
   emit(db, s, { kind: "phase-start", player: p, phase: "turn" });
@@ -377,13 +378,15 @@ function stride(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type
   if (!bothVanguardsGrade3(db, s)) throw new RuleError("err.strideGrade3");
   const g = ps.gZone.find((c) => c.uid === a.gUid);
   if (!g || !strideable(db, g)) throw new RuleError("err.strideNeedG");
+  // The cost: hand cards to discard, or (Amaruda) soul cards to Soul Blast
+  const fromSoul = a.discardUids.length > 0 && a.discardUids.every((uid) => ps.soul.some((c) => c.uid === uid));
   const discards = a.discardUids.map((uid) => {
-    const c = ps.hand.find((h) => h.uid === uid);
+    const c = (fromSoul ? ps.soul : ps.hand).find((h) => h.uid === uid);
     if (!c) throw new RuleError("err.discardFromHand");
     return c;
   });
-  if (!strideCostOk(db, s, p, db[g.key], discards)) throw new RuleError(isUltimate(db[g.key]) ? "err.ultimateCost" : "err.strideCost");
-  for (const c of discards) moveCard(db, s, c.uid, "drop");
+  if (fromSoul ? !strideSoulBlastOk(db, s, p, db[g.key], discards) : !strideCostOk(db, s, p, db[g.key], discards)) throw new RuleError(isUltimate(db[g.key]) ? "err.ultimateCost" : "err.strideCost");
+  for (const c of discards) moveCard(db, s, c.uid, "drop", fromSoul ? {} : { as: "stride-cost" });
   s.strodeThisTurn = true;
   const flip = db[g.key].abilities.find((x) => x.kind === "ULTIMATE STRIDE")?.effect.map(parseCode).find((c) => c.name === "flip-stride");
   if (flip) flipStride(db, s, p, g.uid, quoted(flip.pos[1]), out);
@@ -453,13 +456,14 @@ function attack(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type
   const ban = attackBan(db, s, p, a.attacker);
   if (ban) throw new RuleError(ban, { card: name(db, atk) });
   if (!FRONT.includes(a.target) || !opp.circles[a.target]) throw new RuleError("err.targetFront");
+  if (targetBan(db, s, p, a.attacker, a.target)) throw new RuleError("err.cantAttackVC", { card: name(db, atk) });
   if (a.target !== "vc" && hasCont(db, s, other(p), "no-attack-rear-guards")) throw new RuleError("err.rearGuardsCantBeAttacked");
   if (a.attacker === "vc" && a.target !== "vc" && mustAttackVC(db, s)) throw new RuleError("err.mustAttackVC");
   let booster: CardInstance | undefined;
   if (a.booster) {
     booster = ps.circles[a.booster];
     if (BEHIND[a.attacker] !== a.booster || !booster) throw new RuleError("err.boostBehind");
-    if (booster.rested || !canBoost(db[booster.key])) throw new RuleError("err.boostGrade");
+    if (booster.rested || !canBoost(db[booster.key], booster)) throw new RuleError("err.boostGrade");
   }
   s.battlesThisTurn = (s.battlesThisTurn ?? 0) + 1;
   if (a.attacker === "vc") s.vcAttacksThisTurn = (s.vcAttacksThisTurn ?? 0) + 1;
@@ -499,6 +503,9 @@ function guard(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type:
   if (a.uids.length > 0 && a.uids.length < min) throw new RuleError("err.guardMin", { n: min });
   // Gororo: can't be called to GC while we have no guardian
   if (!ps.guardian.length && a.uids.some((u) => needsGuardian(db, s, p, u))) throw new RuleError("err.needGuardian");
+  if (ps.noSentinelGuard && a.uids.some((u) => { const h = ps.hand.find((c) => c.uid === u); return !!h && isSentinel(db[h.key]); })) throw new RuleError("err.noSentinelGuard");
+  const ban = s.battle!.guardGradeBan;
+  if (ban !== undefined && a.uids.some((u) => { const h = ps.hand.find((c) => c.uid === u); return !!h && db[h.key].grade >= ban; })) throw new RuleError("err.guardGradeBan", { grade: ban });
   for (const uid of a.uids) {
     const inst = ps.hand.find((c) => c.uid === uid);
     if (!inst) throw new RuleError("err.notInHand");
@@ -553,6 +560,8 @@ function endGuard(db: CardDB, s: GameState, p: PlayerId, _a: Action, out: Out) {
   if (b.attacker === "vc" && atk) {
     s.step = "drive";
     b.drivesLeft = driveOf(db, atk);
+    emit(db, s, { kind: "drive-step", player: s.turnPlayer });
+    if (waitForAbilities(s)) return;
   } else s.step = "damage";
   continueBattle(db, s, out);
 }
@@ -684,7 +693,10 @@ function closeBattle(db: CardDB, s: GameState, _out: Out) {
 
 function finishClose(_db: CardDB, s: GameState, out: Out) {
   for (const p of PLAYERS) {
-    for (const inst of fieldUnits(s.players[p])) inst.mods = inst.mods.filter((m) => m.until !== "battle-end");
+    for (const inst of fieldUnits(s.players[p])) {
+      inst.mods = inst.mods.filter((m) => m.until !== "battle-end");
+      if (inst.grants?.some((g) => g.untilBattleEnd)) inst.grants = inst.grants.filter((g) => !g.untilBattleEnd);
+    }
   }
   s.battle = undefined;
   s.step = "attack";

@@ -1,0 +1,21 @@
+title: Dark Wolf that Hunts Deities, Fenrir without a face up Fenrir in the G zone doesn't Counter Charge
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Dark Wolf that Hunts Deities, Fenrir"]
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+  deckTop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Dark Wolf that Hunts Deities, Fenrir", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - act: { type: choose, option: "top" }
+  - expect: { logs: [log.keepTop], noLogs: [log.cc] }

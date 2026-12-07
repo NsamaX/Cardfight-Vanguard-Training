@@ -3,7 +3,7 @@ seed: 1
 turn: 5
 me:
   deck: Granblue Nightrose
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { back_left: "Peter the Ghostie" }
   damage: ["Doctor Rouge"]
 bot:

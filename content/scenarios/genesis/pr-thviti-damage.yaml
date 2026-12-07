@@ -1,0 +1,19 @@
+title: Stake Fetter, Thviti revealed by a damage check draws a card
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Kotonoha"
+  deckTop: ["Stake Fetter, Thviti"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: trigger-target }
+  - act: { type: trigger-target, powerTo: vc }
+  - expect: { has: { me.damage: ["Stake Fetter, Thviti"] }, count: { me.hand: 1 }, logs: [log.draw] }

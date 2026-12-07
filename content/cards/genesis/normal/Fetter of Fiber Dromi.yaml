@@ -1,0 +1,12 @@
+ids: ["G-BT04/072EN C"]
+name: "Fetter of Fiber, Dromi"
+format: [G]
+type: normal
+grade: 1
+power: 8000
+shield: 5000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities: []

@@ -1,0 +1,27 @@
+ids: ["G-BT11/052EN C"]
+name: "Battle Maiden, Senri"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "rested(other-own-RC, by=own-effect)"
+    cond: ["1/turn", "GB(1)"]
+    effect: ["look-top(1, top-or-bottom)", "power(+2000, self, until=turn-end, if=put-bottom)"]
+text: |
+  ### AUTO
+
+  - Revelation (RC)
+  - **Zone:** RC | **Condition:** 1/Turn, GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When your other rear-guard is [Rest] due to the effect of your card
+    - **Effect:** Look at the top card of your deck, put it on the top or bottom of your deck, and if you put it on the bottom of your deck, this unit gets Power+2000 until end of turn.

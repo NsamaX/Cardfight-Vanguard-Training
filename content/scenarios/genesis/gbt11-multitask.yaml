@@ -1,0 +1,25 @@
+title: Multitask Angel at GB1, rested by another card's effect, may Counter Blast 1 to stand and get Boost until end of turn
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Kotonoha"]
+  rc: { back_left: "Multitask Angel", front_left: "Regalia of Ideas, Genil" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Regalia of Fate, Norn"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_right }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Multitask Angel"] }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.damage: 1 }, logs: [log.stand] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - expect: { power: { me.front_left: 17000 } }

@@ -1,0 +1,20 @@
+title: Goddess of Karmic Wind, Ningal's Revelation puts a card into the soul, so she may then attack a vanguard
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Goddess of Karmic Wind, Ningal"]
+  rc: { back_right: "Witch of Frogs, Melissa" }
+  deckTop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Goddess of Karmic Wind, Ningal", to: front_left }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Witch of Frogs, Melissa"] }
+  - expect: { count: { me.soul: 1 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }

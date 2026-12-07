@@ -1,0 +1,21 @@
+title: Battle Maiden, Touka boosting a rear-guard with Revelation whose attack hits the vanguard may Counter Blast 1 and put a drop zone card on the deck bottom to return that rear-guard to hand
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Battle Maiden, Kotonoha", back_left: "Battle Maiden, Touka" }
+  damage: ["Reflector Angel"]
+  drop: ["Reflector Angel"]
+  deckTop: ["Regalia of Ideas, Genil"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.front_left: null }, has: { me.hand: ["Battle Maiden, Kotonoha"] }, count: { me.drop: 0, bot.damage: 1 } }

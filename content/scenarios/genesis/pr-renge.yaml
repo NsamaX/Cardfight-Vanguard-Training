@@ -1,0 +1,19 @@
+title: Battle Maiden, Renge placed on RC gives another of our Revelation units Power+2000 (her own Revelation is declined)
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Renge"]
+  rc: { front_left: "Battle Maiden, Kotonoha", back_left: "Regalia of Ideas, Genil" }
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Renge", to: front_right }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 1 }
+  - expect: { awaits: choice.revelation }
+  - act: { type: choose, option: "no" }
+  - expect: { power: { me.front_left: 11000, me.back_left: 9000 } }

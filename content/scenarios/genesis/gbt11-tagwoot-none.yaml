@@ -1,0 +1,19 @@
+title: Goddess of Twill, Tagwoot gets no Shield when no card was put into the soul
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  hand: ["Ringing Rabbit"]
+  drop: ["Regalia of Poem, Bragi"]
+  gZone: ["Goddess of Twill, Tagwoot"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Goddess of Twill, Tagwoot", discardUid: "@Ringing Rabbit" }
+  - expect: { count: { me.soul: 0 }, shield: { me.guardian: 15000 }, awaits: guard }

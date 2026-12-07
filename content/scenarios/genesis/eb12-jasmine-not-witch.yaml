@@ -1,0 +1,14 @@
+title: Witch of Golden Eagles, Jasmine offers nothing without a "Witch" vanguard
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Witch of Golden Eagles, Jasmine"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Witch of Golden Eagles, Jasmine", to: front_left }
+  - expect: { awaits: next-phase, count: { me.soul: 0 }, power: { me.front_left: 9000 } }

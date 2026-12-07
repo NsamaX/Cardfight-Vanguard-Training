@@ -1,0 +1,15 @@
+title: Shackle Fetter, Gelgja without a Fenrir vanguard only stands a rear-guard with Power+3000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  rested: [front_left]
+  soul: ["Shackle Fetter, Gelgja"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Shackle Fetter, Gelgja", abilityIndex: 1 }
+  - expect: { count: { me.soul: 0 }, power: { me.front_left: 12000 }, awaits: next-phase }

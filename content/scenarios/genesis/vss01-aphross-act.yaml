@@ -1,0 +1,21 @@
+title: Complete Beauty, Amaruda Aphross's ACT (CB1, turn a G card face up) gives a rear-guard Power+10000/Critical+1, and with four or fewer cards in the soul draws two and Soul Charges 5
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Complete Beauty, Amaruda Aphross"
+  heart: "Regalia of Fate, Norn"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Dreaming Dragon", "Dreaming Dragon"]
+  damage: ["Reflector Angel"]
+  gZone: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Complete Beauty, Amaruda Aphross", abilityIndex: 2 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { power: { me.front_left: 19000 }, critical: { me.front_left: 2 }, count: { me.hand: 2, me.soul: 7 } }
+  - act: { type: activate, cardUid: "@Complete Beauty, Amaruda Aphross", abilityIndex: 2 }
+    refused: any

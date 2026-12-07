@@ -1,0 +1,18 @@
+title: Secret Elsie placed on GC while a rear-guard is attacked does nothing
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  hand: ["Secret Elsie"]
+  soul: ["Battle Maiden, Sahohime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: front_left }
+  - act: { type: guard, uids: ["@Secret Elsie"] }
+  - expect: { count: { me.soul: 1, me.guardian: 1 }, awaits: guard }

@@ -1,0 +1,29 @@
+ids: ["G-BT08/059EN C"]
+name: "Shackle Fetter, Gelgja"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "ACT"
+    zone: "soul"
+    cost: ["to-deck-bottom(self)"]
+    effect: ["stand(own-rear-guard)", "power(+3000, stood, until=turn-end)", "SC(2, if=vc-name(\"Fenrir\"))", "power(+3000, own-unit, until=turn-end, if=vc-name(\"Fenrir\"))"]
+text: |
+  ### AUTO
+
+  - Revelation (RC)
+
+  ### ACT
+
+  - **Zone:** Soul | **Cost:** Put this card on the bottom of your deck
+    - **Effect:** Choose one of your rear-guards, [Stand] it, and it gets Power+3000 until end of turn. If you have a vanguard with "Fenrir" in its card name, SC2, choose one of your units, and it gets Power+3000 until end of turn.

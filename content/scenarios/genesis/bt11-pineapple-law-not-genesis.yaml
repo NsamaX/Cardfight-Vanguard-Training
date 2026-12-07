@@ -1,0 +1,15 @@
+title: Pineapple Law does nothing without a Genesis vanguard
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Commodore Blueblood"
+  hand: ["Pineapple Law"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Pineapple Law", to: front_left }
+  - expect: { count: { me.damage: 1 }, awaits: next-phase }

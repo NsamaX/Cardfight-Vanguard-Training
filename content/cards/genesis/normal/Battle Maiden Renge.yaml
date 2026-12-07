@@ -1,0 +1,25 @@
+ids: ["MB/070"]
+name: "Battle Maiden, Renge"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    effect: ["power(+2000, other-own, n=1, filter=has-revelation, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - Revelation (RC) (When this unit is placed on the specified circle, look at the top card of your deck, and you may put that card into your soul. If you do, [Rest] one of your [Stand] rear-guards)
+  - **Timing:** When this unit is placed on (RC)
+    - **Effect:** Choose one of your other units with the revelation ability, and it gets Power+2000 until end of turn.

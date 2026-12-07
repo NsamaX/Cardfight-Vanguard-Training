@@ -1,0 +1,21 @@
+title: Unappeasable Biter, Gleipnir at GB1 attacking a vanguard while boosted may Counter Blast 1 to Soul Charge 3, and draws a card if a card went from the soul to the drop zone this turn
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Reflector Angel"]
+  rc: { front_left: "Unappeasable Biter, Gleipnir", back_left: "Witch of Frogs, Melissa" }
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - expect: { count: { me.hand: 2, me.soul: 0 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, count: { me.soul: 3, me.hand: 3 } }

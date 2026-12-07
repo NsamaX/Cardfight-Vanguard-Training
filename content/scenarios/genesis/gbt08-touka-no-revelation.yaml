@@ -1,0 +1,19 @@
+title: Battle Maiden, Touka boosting a rear-guard without Revelation doesn't activate when its attack hits
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil", back_left: "Battle Maiden, Touka" }
+  damage: ["Reflector Angel"]
+  drop: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: end-guard }
+  - expect: { units: { me.front_left: "Regalia of Ideas, Genil" }, count: { bot.damage: 1 }, awaits: next-phase }

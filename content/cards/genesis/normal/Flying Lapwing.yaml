@@ -1,0 +1,22 @@
+ids: ["G-BT04/071EN C"]
+name: "Flying Lapwing"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Ghost"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    cond: ["GB(1)"]
+    cost: ["CB(1)"]
+    effect: ["SC(3)", "draw(1, if=count-in-soul(name-is(\"Flying Lapwing\"))≥1)", "CC(1, if=count-in-soul(name-is(\"Flying Lapwing\"))≥1)"]
+text: |
+  ### AUTO
+
+  - **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When this unit is placed on (RC) | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, SC3. Then, if you have a card named "Flying Lapwing" in your soul, draw a card, and CC1.

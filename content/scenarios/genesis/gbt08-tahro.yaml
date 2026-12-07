@@ -1,0 +1,20 @@
+title: Goddess of Sound Sleep, Tahro put from the soul into the drop zone at GB1 may go to the deck bottom to stand one of our rear-guards
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  rested: [front_left]
+  soul: ["Goddess of Sound Sleep, Tahro", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { lacks: { me.drop: ["Goddess of Sound Sleep, Tahro"] }, count: { me.drop: 2 }, awaits: next-phase }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }

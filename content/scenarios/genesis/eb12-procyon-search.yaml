@@ -1,0 +1,18 @@
+title: Myth Guard, Procyon pays Counter Blast 3 to put up to six "Myth Guard" cards with different names from the deck into the soul
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Myth Guard, Procyon"
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Myth Guard, Orion", "Myth Guard, Orion", "Myth Guard, Sirius", "Myth Guard, Achernar"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Myth Guard, Procyon", abilityIndex: 1 }
+  - expect: { offers: ["Myth Guard, Orion", "Myth Guard, Sirius", "Myth Guard, Achernar"], notOffers: ["Reflector Angel"] }
+  - act: { type: select-target, uids: ["@Myth Guard, Orion", "@Myth Guard, Orion#2"] }
+    refused: err.differentNames
+  - act: { type: select-target, uids: ["@Myth Guard, Orion", "@Myth Guard, Sirius", "@Myth Guard, Achernar"] }
+  - expect: { count: { me.soul: 3 }, has: { me.soul: ["Myth Guard, Orion", "Myth Guard, Sirius", "Myth Guard, Achernar"] } }

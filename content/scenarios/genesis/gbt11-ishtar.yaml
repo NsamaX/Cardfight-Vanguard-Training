@@ -1,0 +1,25 @@
+title: Goddess of Investigation, Ishtar's drive check revealing a grade 1 or greater card may Soul Blast 3 and turn a G zone card face up; up to as many units as face up Ishtar get Power+3000, and as the card has Revelation, those rear-guards stand
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Investigation, Ishtar"
+  heart: "Regalia of Fate, Norn"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  rested: [front_left]
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  gZone: ["Goddess of Investigation, Ishtar"]
+  gFaceUp: ["Goddess of Investigation, Ishtar"]
+  deckTop: ["Battle Maiden, Kotonoha", "Witch of Frogs, Melissa", "Witch of Frogs, Melissa"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.stat }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Goddess of Investigation, Ishtar"] }
+  - expect: { power: { me.front_left: 12000 }, count: { me.soul: 0 }, logs: [log.stand] }

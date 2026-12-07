@@ -1,0 +1,22 @@
+ids: ["G-BT04/074EN C"]
+name: "Mythic Beast, Hati"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "to-drop(own, from=soul)"
+    cond: ["GB(1)"]
+    effect: ["power(+1000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When your card is put into the drop zone from your soul
+    - **Effect:** This unit gets Power+1000 until end of turn.

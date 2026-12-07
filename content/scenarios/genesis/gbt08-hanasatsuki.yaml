@@ -1,0 +1,21 @@
+title: Sky-dome Battle Maiden, Hanasatsuki called to GC chooses one of our rear-guards and gets Shield+10000 when a card with that name is in our soul
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil", front_right: "Regalia of Poem, Bragi" }
+  hand: ["Ringing Rabbit"]
+  soul: ["Regalia of Poem, Bragi"]
+  gZone: ["Sky-dome Battle Maiden, Hanasatsuki"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Sky-dome Battle Maiden, Hanasatsuki", discardUid: "@Ringing Rabbit" }
+  - expect: { awaits: choice.chooseUnit }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - expect: { shield: { me.guardian: 25000 }, awaits: guard }

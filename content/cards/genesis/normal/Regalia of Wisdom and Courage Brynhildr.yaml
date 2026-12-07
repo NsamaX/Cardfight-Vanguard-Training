@@ -1,0 +1,30 @@
+ids: ["EB12/003EN RRR"]
+name: "Regalia of Wisdom and Courage, Brynhildr"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["LB(5)"]
+    cost: ["CB(4)", "SB(6)"]
+    effect: ["retire(opp-RC, n≤3)", "draw(retired)"]
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["count-in-soul(name(\"Regalia of Wisdom, Angelica\"))≥1"]
+    effect: ["power(+2000, self)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC | **Condition:** LB5 (This ability is active if you have five or more damage) | **Cost:** CB4, SB6
+    - **Effect:** Choose up to three of your opponent's rear-guards, retire them, and draw a card for each unit retired.
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** If you have a card named "Regalia of Wisdom, Angelica" in your soul, this unit gets Power+2000.

@@ -1,0 +1,24 @@
+title: Apple Witch, Cider guarding from hand gives our Regalia vanguard "Genesis guardians go to the soul" until the end of that battle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+  hand: ["Apple Witch, Cider", "Battle Maiden, Izunahime", "Battle Maiden, Mihikarihime"]
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+  rc: { front_left: "Witch of Wolves, Saffron" }
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Apple Witch, Cider", "@Battle Maiden, Izunahime"] }
+  - act: { type: end-guard }
+  - expect: { has: { me.soul: ["Apple Witch, Cider", "Battle Maiden, Izunahime"] }, count: { me.drop: 0 } }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: guard, uids: ["@Battle Maiden, Mihikarihime"] }
+  - act: { type: end-guard }
+  - expect: { has: { me.drop: ["Battle Maiden, Mihikarihime"] }, count: { me.soul: 2 } }

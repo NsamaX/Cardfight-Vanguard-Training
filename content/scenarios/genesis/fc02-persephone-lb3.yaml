@@ -1,0 +1,14 @@
+title: Goddess of Four Seasons, Persephone's ACT can't be used at three damage
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Four Seasons, Persephone"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Goddess of Four Seasons, Persephone", abilityIndex: 0 }
+    refused: any

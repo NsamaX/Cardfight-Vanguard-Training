@@ -1,0 +1,22 @@
+title: Goddess of Twill, Tagwoot called to GC chooses a rear-guard, puts up to three drop zone cards of the same name into the soul, and with one or more put gets Shield+10000
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil", front_right: "Regalia of Poem, Bragi" }
+  hand: ["Ringing Rabbit"]
+  drop: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Fate, Norn"]
+  gZone: ["Goddess of Twill, Tagwoot"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Goddess of Twill, Tagwoot", discardUid: "@Ringing Rabbit" }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - expect: { offers: ["Regalia of Poem, Bragi"], notOffers: ["Regalia of Fate, Norn"] }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi", "@Regalia of Poem, Bragi#2"] }
+  - expect: { count: { me.soul: 2 }, shield: { me.guardian: 25000 }, awaits: guard }

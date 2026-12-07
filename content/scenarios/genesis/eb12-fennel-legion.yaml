@@ -1,0 +1,14 @@
+title: Witch of Eagles, Fennel Legions with Witch of Golden Eagles, Jasmine by returning four cards from the drop zone to the deck
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Eagles, Fennel"
+  drop: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Witch of Golden Eagles, Jasmine"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Witch of Eagles, Fennel", abilityIndex: 0 }
+  - expect: { logs: [log.legion], count: { me.drop: 0 }, power: { me.vc: 20000 } }

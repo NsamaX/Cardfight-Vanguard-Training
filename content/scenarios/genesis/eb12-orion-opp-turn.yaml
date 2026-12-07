@@ -1,0 +1,14 @@
+title: Myth Guard, Orion gets no Power during the opponent's turn, nor during its own without Sirius in the soul
+seed: 1
+turn: 6
+turnPlayer: bot
+me:
+  deck: Genesis Regalia
+  vc: "Myth Guard, Procyon"
+  rc: { front_left: "Myth Guard, Orion", back_left: "Myth Guard, Sirius" }
+  soul: ["Myth Guard, Sirius"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - expect: { power: { me.front_left: 8000, me.back_left: 6000 } }

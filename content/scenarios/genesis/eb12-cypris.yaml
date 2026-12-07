@@ -1,0 +1,19 @@
+title: Regalia of Love, Cypris as a Legion attacking a vanguard gets Power+5000; on RC attacking a vanguard it gets Power+2000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Love, Cypris"
+  mate: "Regalia of Beauty, Venus"
+  rc: { front_left: "Regalia of Love, Cypris" }
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, power: { me.vc: 25000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 12000 } }

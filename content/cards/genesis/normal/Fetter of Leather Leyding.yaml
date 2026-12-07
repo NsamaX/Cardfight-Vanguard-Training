@@ -1,0 +1,29 @@
+ids: ["G-BT04/077EN C"]
+name: "Fetter of Leather, Leyding"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cond: ["GB(1)"]
+    cost: ["soul-in(self)"]
+    effect: ["grant(AUTO-VC[to-drop(own, from=soul, filter=not-name(\"Fetter of Leather, Leyding\")) if 1/turn → call(drop→RC, n=1, filter=that-card)], own-VC, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+
+  ### ACT
+
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Cost:** Put this unit into your soul
+    - **Effect:** Choose one of your vanguards, until end of turn, it gets "AUTO (VC) 1/Turn: When your card not named "Fetter of Leather, Leyding" is put into the drop zone from your soul, call that card to (RC).".

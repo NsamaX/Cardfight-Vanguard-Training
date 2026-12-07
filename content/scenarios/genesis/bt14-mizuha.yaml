@@ -1,0 +1,16 @@
+title: Battle Maiden, Mizuha attacking gets Power+3000, and at LB4 may Soul Blast 3 for Power+5000 and Critical+1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mizuha"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.vc: 18000 }, critical: { me.vc: 2 }, count: { me.soul: 0 } }

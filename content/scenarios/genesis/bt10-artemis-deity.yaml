@@ -1,0 +1,20 @@
+title: Battle Deity of the Night, Artemis at LB4 attacking may Soul Blast 3 to draw two, put a hand card into the soul and get Power+5000; Twilight Hunter in the soul gives Power+1000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Battle Deity of the Night, Artemis"
+  soul: ["Twilight Hunter, Artemis", "Reflector Angel", "Reflector Angel"]
+  hand: ["Battle Maiden, Izunahime"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Cyber Tiger", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - expect: { power: { me.vc: 11000 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Battle Maiden, Izunahime"] }
+  - expect: { power: { me.vc: 15000 }, count: { me.hand: 2, me.soul: 1 }, has: { me.soul: ["Battle Maiden, Izunahime"] } }

@@ -1,0 +1,12 @@
+ids: ["TD13/004EN"]
+name: "Battle Maiden, Izunahime"
+format: [G]
+type: normal
+grade: 2
+power: 10000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities: []

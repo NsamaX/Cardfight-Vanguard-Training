@@ -1,0 +1,17 @@
+title: Regalia of Brewing, Bennu called from hand looks at the top two, puts one into the soul and the other into the drop zone
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Regalia of Brewing, Bennu"]
+  deckTop: ["Regalia of Fate, Norn", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Regalia of Brewing, Bennu", to: back_left }
+  - expect: { awaits: choice.lookSoul }
+  - act: { type: select-target, uids: ["@Dreaming Dragon"] }
+  - expect: { soul: { me: ["Dreaming Dragon"] }, drop: { me: ["Regalia of Fate, Norn"] } }

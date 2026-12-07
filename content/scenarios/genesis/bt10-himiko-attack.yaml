@@ -1,0 +1,13 @@
+title: Oracle Queen, Himiko attacking a vanguard Soul Charges 1 and gets Power+1000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Oracle Queen, Himiko"
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { count: { me.soul: 1 }, power: { me.vc: 12000 } }

@@ -1,0 +1,15 @@
+title: Sacred Flame Ultimate Regalia, Demeter's AUTO needs a heart card with "Regalia" in its name
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Sacred Flame Ultimate Regalia, Demeter"
+  heart: "Witch of Pure Star, Anis"
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { count: { me.soul: 0 }, awaits: guard }

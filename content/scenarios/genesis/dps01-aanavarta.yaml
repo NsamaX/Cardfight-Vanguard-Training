@@ -1,0 +1,25 @@
+title: Sky Enforcing Light Dragon, Aanavarta called to GC may put a hand or rear-guard card into the soul for Shield+10000, then may put two more in to give an opponent's unit Critical-2
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["D-PV01/058EN", "Battle Maiden, Kotonoha", "Regalia of Fate, Norn"]
+  rc: { back_left: "Witch of Frogs, Melissa" }
+  gZone: ["Sky Enforcing Light Dragon, Aanavarta"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Sky Enforcing Light Dragon, Aanavarta", discardUid: "@Regalia of Service, Eir" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Battle Maiden, Kotonoha"] }
+  - expect: { shield: { me.guardian: 25000 }, awaits: choice.mayPay }
+  - act: { type: choose, option: "yes" }
+  - expect: { awaits: choice.stat, count: { me.hand: 0, me.soul: 3 }, units: { me.back_left: null } }
+  - act: { type: select-target, uids: ["@Ultimate Regalia of Almighty, Minerva"] }
+  - expect: { critical: { bot.vc: -1 } }

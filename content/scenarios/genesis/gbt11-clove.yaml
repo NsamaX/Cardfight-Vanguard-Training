@@ -1,0 +1,18 @@
+title: Witch Queen of Holy Water, Clove attacking a vanguard with a Witch heart may Soul Blast 6 so our Witch units get Power+5000 during our turn; with two heart cards she also gets Critical+1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch Queen of Holy Water, Clove"
+  heart: "Witch of Pure Star, Anis"
+  mate: "Witch of Aster, Star"
+  rc: { front_left: "Witch of Frogs, Melissa", front_right: "Regalia of Ideas, Genil" }
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0 }, power: { me.front_left: 12000, me.front_right: 9000 }, critical: { me.vc: 2 }, awaits: guard }

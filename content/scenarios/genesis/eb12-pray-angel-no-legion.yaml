@@ -1,0 +1,18 @@
+title: Regalia of Prayers, Pray Angel's ACT can't be used without a Legion vanguard; as a starter it moves to RC when a Genesis rides it
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Prayers, Pray Angel"
+  hand: ["Witch of Frogs, Melissa"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Witch of Frogs, Melissa" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_center: "Regalia of Prayers, Pray Angel" } }
+  - act: { type: activate, cardUid: "@Regalia of Prayers, Pray Angel", abilityIndex: 1 }
+    refused: any

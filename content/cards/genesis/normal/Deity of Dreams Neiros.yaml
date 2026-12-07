@@ -1,0 +1,30 @@
+ids: ["G-BT04/069EN C"]
+name: "Deity of Dreams, Neiros"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn", "GB(1)"]
+    cost: ["SB(6)"]
+    effect: ["power(+5000, self, until=turn-end)", "critical(+1, self, until=turn-end)"]
+  - kind: "AUTO"
+    timing: "enter(VC, self)"
+    cost: ["CB(1)"]
+    effect: ["SC(3)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn, GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Cost:** SB6
+    - **Effect:** This unit gets Power+5000/Critical+1 until end of turn.
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC) | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, SC3.

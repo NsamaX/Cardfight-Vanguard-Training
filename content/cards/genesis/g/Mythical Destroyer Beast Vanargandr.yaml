@@ -1,0 +1,31 @@
+ids: ["G-BT04/006EN RRR"]
+name: "Mythical Destroyer Beast, Vanargandr"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["GB(2)"]
+    cost: ["SB(6)", "flip-G-up(1, filter=same-name)"]
+    effect: ["grant(AUTO-VC[step(drive, own) → look-top(4, keep-top)], self, until=turn-end)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step (Released when both players' vanguards are grade 3 or greater!) | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** GB2 (This ability is active if you have two or more face up G units in total on your (VC) or G zone) | **Timing:** When this unit attacks a vanguard | **Cost:** SB6 & choose a face down card named "Mythical Destroyer Beast, Vanargandr" from your G zone, and turn it face up
+    - **Effect:** You may pay the cost. If you do, until end of turn, this unit gets "AUTO (VC): At the beginning of your drive step, look at four cards from the top of your deck, search for up to four cards from among them, put them on the top of your deck in any order, and put the rest on the bottom of your deck in any order.".

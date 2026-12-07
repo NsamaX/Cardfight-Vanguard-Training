@@ -1,0 +1,16 @@
+title: Regalia of Reflection, Mirror Angel doesn't make an LB5 ability active
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom and Courage, Brynhildr"
+  rc: { back_left: "Regalia of Reflection, Mirror Angel" }
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  rc: { front_left: "Battle Maiden, Sahohime" }
+play:
+  - act: { type: activate, cardUid: "@Regalia of Wisdom and Courage, Brynhildr", abilityIndex: 0 }
+    refused: any

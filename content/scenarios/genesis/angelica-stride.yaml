@@ -1,18 +1,18 @@
-title: Regalia of Wisdom, Angelica on VC, when a Regalia G unit strides, pays CB1 to look at four, one to hand, one to the soul, the rest to the drop zone
+title: G-BT14/020EN on VC, when a Regalia G unit strides, pays CB1 to look at four, one to hand, one to the soul, the rest to the drop zone
 seed: 1
 turn: 5
 phase: stride
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
-  hand: ["Regalia of Wisdom, Angelica"]
+  vc: "G-BT14/020EN"
+  hand: ["G-BT14/020EN"]
   damage: ["Regalia of Poem, Bragi"]
   deckTop: ["Regalia of Fate, Norn", "Dreaming Dragon", "Regalia of Ideas, Genil", "Midday Regalia, Hemera"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
-  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@G-BT14/020EN#2"] }
   - act: { type: order-queue, index: 0 }
   - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
   - act: { type: select-target, uids: ["@Dreaming Dragon"] }

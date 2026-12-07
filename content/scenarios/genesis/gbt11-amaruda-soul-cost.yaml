@@ -1,0 +1,15 @@
+title: The Soul Blast stride cost needs Prime Beauty, Amaruda on VC and exactly three Revelation cards
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  soul: ["Battle Maiden, Kotonoha", "Battle Maiden, Kotonoha", "Battle Maiden, Kotonoha"]
+  gZone: ["Witch Queen of Congratulation, Nasturtium"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: stride, gUid: "@Witch Queen of Congratulation, Nasturtium", discardUids: ["@Battle Maiden, Kotonoha", "@Battle Maiden, Kotonoha#2", "@Battle Maiden, Kotonoha#3"] }
+    refused: err.strideCost

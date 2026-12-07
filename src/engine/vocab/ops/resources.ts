@@ -1,9 +1,11 @@
 // Counter Blast / Charge, Soul Blast / Charge, the G zone, and binding: the resources abilities pay with or refill
 import { msg } from "../../../i18n/msg";
 import { intoUnitSoul, moveCard } from "../../zones";
-import type { PlayerState } from "../../types";
+import { shuffle } from "../../rng";
+import { other } from "../../rules";
+import type { CardInstance, PlayerState } from "../../types";
 import { amount } from "../counters";
-import { askCards, matching, record, say, sourceAt } from "../ctx";
+import { ask, askCards, matching, record, say, sourceAt } from "../ctx";
 import type { Ctx, OpSpec } from "../types";
 
 export const num = (t?: string) => parseInt((t ?? "1").replace(/[^\d]/g, ""), 10) || 0;
@@ -35,9 +37,10 @@ export const RESOURCE_OPS: Record<string, OpSpec> = {
     },
   },
   CC: {
-    forms: ["CC(#)"], text: "Counter Charge: turn face-down damage face up (the player picks which when there are more)",
+    forms: ["CC(#)", "CC(#, per=hearts)"], text: "Counter Charge: turn face-down damage face up (the player picks which when there are more; per= a counter multiplies it)",
     run: (ctx) => {
-      const down = me(ctx).damage.filter((d) => !d.faceUp), n = Math.min(amount(ctx, ctx.c.pos[0]), down.length);
+      const per = ctx.c.named.per ? amount(ctx, ctx.c.named.per) : 1;
+      const down = me(ctx).damage.filter((d) => !d.faceUp), n = Math.min(amount(ctx, ctx.c.pos[0]) * per, down.length);
       if (!n) return true;
       if (down.length > n && !ctx.r.answer?.uids) return askCards(ctx, msg("choice.cc", { n }), down, n, n);
       const picked = down.length > n ? down.filter((d) => ctx.r.answer!.uids!.includes(d.uid)) : down;
@@ -67,11 +70,17 @@ export const RESOURCE_OPS: Record<string, OpSpec> = {
   },
   SC: {
     causes: () => [{ move: { from: "deck", to: "soul" }, who: "chosen" }],
-    forms: ["SC(#)"], text: "Soul Charge: put cards from the top of the deck into the soul",
+    forms: ["SC(#)", "SC(≤#)", "SC(#, per=hearts)"], text: "Soul Charge: put cards from the top of the deck into the soul (≤n: the player chooses up to n; per= a counter multiplies it)",
     run: (ctx) => {
-      const charged = me(ctx).deck.slice(0, num(ctx.c.pos[0])).map((i) => moveCard(ctx.db, ctx.s, i.uid, "soul"));
+      let n = num(ctx.c.pos[0]) * (ctx.c.named.per ? amount(ctx, ctx.c.named.per) : 1);
+      if (ctx.c.pos[0].includes("≤")) {
+        if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.scUpTo", { n }), options: Array.from({ length: n + 1 }, (_, i) => String(n - i)) });
+        n = Number(ctx.r.answer.option);
+        if (!n) return true;
+      }
+      const charged = me(ctx).deck.slice(0, n).map((i) => moveCard(ctx.db, ctx.s, i.uid, "soul"));
       record(ctx, "charged", charged);
-      say(ctx, "log.sc", { n: num(ctx.c.pos[0]) });
+      say(ctx, "log.sc", { n });
       return true;
     },
   },
@@ -178,6 +187,30 @@ export const RESOURCE_OPS: Record<string, OpSpec> = {
     forms: ["remove-self"], text: "Remove this unit from the game (a cost)",
     canPay: (ctx) => !!rearGuard(ctx),
     run: (ctx) => { const u = rearGuard(ctx); if (u) { moveCard(ctx.db, ctx.s, u.uid, "removed"); say(ctx, "log.removed", { card: ctx.db[u.key].name }, u.uid); } return true; },
+  },
+  // bind-opp-hand(2, random): cards chosen at random from the opponent's hand are bound face down (Medusa); remembered as "bound"
+  "bind-opp-hand": {
+    causes: () => [{ move: { from: "hand", to: "bind" }, who: "opp" }],
+    forms: ["bind-opp-hand(#, random)"], text: "Bind cards chosen at random from the opponent's hand face down (counter bound)",
+    run: (ctx) => {
+      const opp = ctx.s.players[other(ctx.owner)];
+      let picked: CardInstance[];
+      [picked, ctx.s.rngState] = shuffle(opp.hand, ctx.s.rngState);
+      const bound = picked.slice(0, num(ctx.c.pos[0])).map((i) => { const inst = moveCard(ctx.db, ctx.s, i.uid, "bind"); inst.faceUp = false; return inst; });
+      say(ctx, "log.bindOppHand", { n: bound.length });
+      record(ctx, "bound", bound);
+      return true;
+    },
+  },
+  // bound-to-opp-hand: the cards an earlier step bound (still in the bind zone) go to their owner's hand (with at=turn-end)
+  "bound-to-opp-hand": {
+    causes: () => [{ move: { from: "bind", to: "hand" }, who: "opp" }],
+    forms: ["bound-to-opp-hand(at=turn-end)"], text: "The opponent puts the cards bound by this effect into their hand",
+    run: (ctx) => {
+      const opp = ctx.s.players[other(ctx.owner)];
+      for (const d of ctx.r.done.bound ?? []) if (opp.bind.some((b) => b.uid === d.uid)) moveCard(ctx.db, ctx.s, d.uid, "hand");
+      return true;
+    },
   },
   bind: {
     forms: ["bind(self)", "bind(self + 1 heal-trigger from drop)"], text: "Bind cards face up (this card, and another Heal trigger from the drop zone)",

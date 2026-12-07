@@ -1,0 +1,17 @@
+title: Cluster Hamster, when the Genesis with LB4 it boosted hits a vanguard, may go into the soul to draw a card
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Izunahime"
+  rc: { front_left: "Witch of Wolves, Saffron", back_left: "Cluster Hamster" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 1 }, has: { me.soul: ["Cluster Hamster"] }, units: { me.back_left: null } }

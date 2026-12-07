@@ -1,0 +1,29 @@
+ids: ["D-PV01/034EN RR"]
+name: "Stake Fetter, Thviti"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 4000
+shield: 15000
+critical: 1
+skill: boost
+trigger_power: 10000
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(own-VC, filter=grade≥3 & name(\"Fenrir\"))"
+    cost: ["soul-in(self)"]
+    effect: ["draw(1)", "power(+5000, own-VC, until=battle-end)"]
+  - kind: "AUTO"
+    timing: "move(self, to=damage, by=damage-check)"
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When your grade 3 or greater vanguard with "Fenrir" in its card name attacks | **Cost:** Put this unit into your soul
+    - **Effect:** Draw a card, choose one of your vanguards, and it gets Power+5000 until end of that battle.
+  - **Timing:** When this card is revealed for a damage check
+    - **Effect:** Draw a card.

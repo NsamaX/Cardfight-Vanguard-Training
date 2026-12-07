@@ -1,0 +1,20 @@
+title: Witch of Strawberries, Framboise placed on GC may discard a card so the attacked unit can't be hit that battle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Witch of Strawberries, Framboise", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Witch of Strawberries, Framboise"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 0, me.drop: 1 }, logs: [log.noHitEffect] }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 0 } }

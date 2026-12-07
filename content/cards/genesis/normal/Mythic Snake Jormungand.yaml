@@ -1,0 +1,22 @@
+ids: ["G-BT04/033EN R"]
+name: "Mythic Snake, Jormungand"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "to-drop(own, from=soul)"
+    cond: ["GB(1)"]
+    effect: ["power(+1000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When your card is put into the drop zone from your soul
+    - **Effect:** This unit gets Power+1000 until end of turn.

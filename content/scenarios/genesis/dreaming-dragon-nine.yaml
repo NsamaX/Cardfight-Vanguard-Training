@@ -4,13 +4,13 @@ turn: 5
 phase: battle
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { back_left: "Dreaming Dragon" }
   drop: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Ideas, Genil"]
   gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: next-phase }
   - act: { type: order-queue, index: 0 }

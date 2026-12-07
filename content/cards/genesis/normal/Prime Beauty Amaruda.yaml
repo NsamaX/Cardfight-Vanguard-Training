@@ -1,0 +1,37 @@
+ids: ["G-BT11/005EN RRR"]
+name: "Prime Beauty, Amaruda"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "enter(VC/RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "CONT"
+    zone: "VC"
+    effect: ["stride-cost-sb(3, filter=has-revelation)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "stride(own)"
+    cost: ["CB(1)"]
+    effect: ["SC(2)", "draw(1, if=soul-charged(has-revelation)≥1)", "power(+4000, own-units, n≤2, until=turn-end, if=soul-charged(has-revelation)≥1)"]
+text: |
+  ### AUTO
+
+  - Revelation (VC/RC)
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** You may pay "SB3 (cards with the revelation ability)" as the cost for STRIDE.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When your G unit STRIDES | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, SC2. If a card with the revelation ability was Soul Charged by this effect, draw a card, choose up to two of your units, and they get Power+4000 until end of turn.

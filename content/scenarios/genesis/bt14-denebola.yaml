@@ -1,0 +1,17 @@
+title: Myth Guard, Denebola on RC gets Power+3000 when another Myth Guard, Denebola goes from the soul to the drop zone; Achernar the same for Achernar
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Good Luck, Fortuna"
+  rc: { front_left: "Myth Guard, Denebola", back_left: "Myth Guard, Achernar", back_right: "Myth Guard, Achernar" }
+  soul: ["Myth Guard, Denebola", "Myth Guard, Achernar", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Goddess of Good Luck, Fortuna", abilityIndex: 1 }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 12000, me.back_left: 10000, me.back_right: 10000 } }

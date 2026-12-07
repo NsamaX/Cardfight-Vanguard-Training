@@ -1,0 +1,15 @@
+title: Battle Maiden, Amenohoakari boosting a grade 3 Genesis may Soul Charge 1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { back_center: "Battle Maiden, Amenohoakari" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 1 } }

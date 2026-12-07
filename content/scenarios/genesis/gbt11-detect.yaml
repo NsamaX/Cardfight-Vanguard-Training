@@ -1,0 +1,21 @@
+title: Detect Angel at GB1 gets Power+4000 once per turn when another rear-guard is rested by our card's effect
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Kotonoha", "Battle Maiden, Azusa"]
+  rc: { front_left: "Detect Angel", back_left: "Witch of Frogs, Melissa", back_right: "Regalia of Ideas, Genil" }
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_right }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Witch of Frogs, Melissa"] }
+  - expect: { power: { me.front_left: 11000 } }
+  - act: { type: call, uid: "@Battle Maiden, Azusa", to: front_right }
+  - act: { type: choose, option: "yes" }
+  - expect: { power: { me.front_left: 11000 } }

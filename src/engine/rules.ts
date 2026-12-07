@@ -26,7 +26,7 @@ export const other = (p: PlayerId): PlayerId => (p === "me" ? "bot" : "me");
 export const isG = (c: Card) => c.type === "g-unit" || c.type === "g-guardian";
 export const hasHollow = (c: Card) => c.abilities.some((a) => a.effect.includes("hollow(self)"));
 export const isSentinel = (c: Card) => c.abilities.some((a) => a.effect.includes("keyword(Sentinel)"));
-export const canBoost = (c: Card) => c.skill === "boost";
+export const canBoost = (c: Card, inst?: CardInstance) => c.skill === "boost" || !!inst?.mods.some((m) => m.stat === "boost");
 // The Intercept skill: printed on the card, or given by an effect (Jackie the Ghostie while hollowed)
 export const canIntercept = (c: Card, inst?: CardInstance) => c.skill === "intercept" || !!inst?.mods.some((m) => m.stat === "intercept");
 export const triggerPower = (c: Card) => c.triggerPower ?? 0;

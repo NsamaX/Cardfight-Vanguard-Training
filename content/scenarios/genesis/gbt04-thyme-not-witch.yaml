@@ -1,0 +1,13 @@
+title: Witch of Melons, Thyme does nothing without a "Witch" vanguard
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Witch of Melons, Thyme"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Witch of Melons, Thyme", to: front_left }
+  - expect: { awaits: next-phase, count: { me.soul: 0, me.drop: 0 } }

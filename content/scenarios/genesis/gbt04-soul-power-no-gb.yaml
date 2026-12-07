@@ -1,0 +1,15 @@
+title: Mythic Snake, Jormungand and Mythic Beast, Hati get nothing without a face up G unit
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Reflector Angel"]
+  rc: { front_left: "Mythic Snake, Jormungand", back_left: "Mythic Beast, Hati" }
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - expect: { power: { me.front_left: 9000, me.back_left: 7000 } }

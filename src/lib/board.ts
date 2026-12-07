@@ -188,7 +188,7 @@ export function isTarget({ s, db, actor, choice, sel, mode }: TargetContext, p: 
 }
 
 // Can boost: a standing grade 0-1
-export const canBoost = (db: CardDB, inst: CardInstance) => !inst.rested && cardBoosts(db[inst.key]);
+export const canBoost = (db: CardDB, inst: CardInstance) => !inst.rested && cardBoosts(db[inst.key], inst);
 
 export function battleSummary(db: CardDB, s: GameState) {
   const b = s.battle;

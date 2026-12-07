@@ -1,0 +1,16 @@
+title: Deity of Smithing, Hephaestus at GB1 boosting Soul Charges 1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil", back_left: "Deity of Smithing, Hephaestus" }
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: order-queue, index: 1 }
+  - expect: { count: { me.soul: 1 } }

@@ -1,0 +1,19 @@
+title: Goddess of Self-sacrifice, Kushinada guarding may discard a Genesis so the attacked Genesis can't be hit
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Goddess of Self-sacrifice, Kushinada", "Battle Maiden, Izunahime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Battle Maiden, Izunahime" }
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: guard, uids: ["@Goddess of Self-sacrifice, Kushinada"] }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 0 }, has: { me.drop: ["Battle Maiden, Izunahime"] } }

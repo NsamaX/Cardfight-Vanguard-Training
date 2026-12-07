@@ -1,0 +1,16 @@
+title: Angelic Wiseman attacking with a Genesis vanguard may Soul Blast 3 for Power+4000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Angelic Wiseman" }
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 14000 }, count: { me.soul: 0 } }

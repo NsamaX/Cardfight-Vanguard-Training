@@ -1,0 +1,13 @@
+title: Witch's Familiar, Shiroma goes from RC to the top of the deck, shuffles it, and with a "Witch" vanguard draws a card and puts one of the top three into the soul, the rest into the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Eagles, Fennel"
+  rc: { back_left: "Witch's Familiar, Shiroma" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Witch's Familiar, Shiroma", abilityIndex: 0 }
+  - expect: { count: { me.hand: 1 }, awaits: select-target }

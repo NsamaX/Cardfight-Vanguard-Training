@@ -1,0 +1,15 @@
+title: Witch of Golden Eagles, Jasmine placed on RC with a "Witch" vanguard may Counter Blast 1 to Soul Charge 3 and get Power+3000 until end of turn
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Eagles, Fennel"
+  hand: ["Witch of Golden Eagles, Jasmine"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Witch of Golden Eagles, Jasmine", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 3 }, power: { me.front_left: 12000 } }

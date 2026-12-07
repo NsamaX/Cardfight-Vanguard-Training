@@ -1,0 +1,21 @@
+ids: ["G-BT04/075EN C"]
+name: "Witch of Melons, Thyme"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    cond: ["vc-name(\"Witch\")"]
+    effect: ["look(3, soul=n≤1, rest=drop)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC)
+    - **Effect:** If you have a vanguard with "Witch" in its card name, look at three cards from the top of your deck, search for a card from among them, put it into your soul, and put the rest into your drop zone.

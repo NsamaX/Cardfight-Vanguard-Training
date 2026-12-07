@@ -1,0 +1,18 @@
+title: Goddess of Settlement, Pallas Athena Soul Blasting two cards gives rear-guards Power+4000 but no bonus to herself
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Settlement, Pallas Athena"
+  heart: "Regalia of Fate, Norn"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: select-target, uids: ["@Dreaming Dragon", "@Dreaming Dragon#2"] }
+  - expect: { power: { me.front_left: 13000, me.vc: 24000 }, critical: { me.vc: 1 } }

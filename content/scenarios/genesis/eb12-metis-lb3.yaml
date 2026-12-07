@@ -1,0 +1,15 @@
+title: Wisdom Keeper, Metis below LB4 offers nothing when a Genesis rides it
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Wisdom Keeper, Metis"
+  hand: ["Regalia of Wisdom and Courage, Brynhildr"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Regalia of Wisdom and Courage, Brynhildr" }
+  - expect: { awaits: next-phase, count: { me.hand: 0, me.soul: 1 } }

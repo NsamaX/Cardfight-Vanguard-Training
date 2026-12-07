@@ -1,0 +1,38 @@
+ids: ["TD13/001EN"]
+name: "Regalia of Wisdom, Angelica"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=Genesis)"
+    cond: ["LB(4)"]
+    cost: ["SB(3)"]
+    effect: ["draw(2)", "power(+10000, own-VC, until=turn-end)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    effect: ["SC(1)", "power(+1000, self, until=battle-end)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Lord)"]
+text: |
+  ### AUTO
+
+  - **Condition:** LB4 (This ability is active if you have four or more damage) | **Timing:** When a <<Genesis>> rides this unit | **Cost:** SB3
+    - **Effect:** You may pay the cost. If you do, draw two cards, choose your vanguard, and that unit gets Power+10000 until end of turn.
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard
+    - **Effect:** SC1, and this unit gets Power+1000 until end of that battle.
+
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** Lord (If you have a unit without a same clan as this unit, this unit cannot attack)
+notes: |
+  Not the same card as G-BT14/020EN, which has the same name: scenarios name each by its code.
+  The cost icons were settled with the wiki (Soul Blast (3), Soul Charge (1)).

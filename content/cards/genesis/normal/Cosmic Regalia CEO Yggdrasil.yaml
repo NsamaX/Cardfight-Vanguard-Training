@@ -1,0 +1,37 @@
+ids: ["EB12/001EN RRR"]
+name: "Cosmic Regalia, CEO Yggdrasil"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    effect: ["legion(20000, name(\"Regalia of Fate, Norn\"))"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["self-legion"]
+    cost: ["SB(6)"]
+    effect: ["critical(+1, self, until=battle-end)", "no-guard-from-hand(opp, grade≥1, until=battle-end)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["middle-column-other-unit"]
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC
+    - **Effect:** Legion 20000 "Regalia of Fate, Norn" (If your opponent's vanguard is grade 3 or greater, this unit may return four cards from your drop zone into your deck once, search your deck for the specified card, and Legion)
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard | **Cost:** SB6
+    - **Effect:** If this unit is Legion, you may pay the cost. If you do, until end of that battle, this unit gets Critical+1, and your opponent cannot call grade 1 or greater units from hand to (GC).
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard
+    - **Effect:** If you have another unit in your middle column, this unit gets Power+3000 until end of that battle.

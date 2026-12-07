@@ -1,0 +1,15 @@
+title: Witch of Aster, Star without a Witch vanguard only Soul Charges 2
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Witch of Aster, Star"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Witch of Aster, Star", to: front_right }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 2 }, power: { me.front_right: 9000 }, awaits: next-phase }

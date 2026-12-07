@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cards } from "../data/cards";
+import { BANLIST } from "../data/decks";
 import type { Ability, Card } from "../engine/types";
 import { numberMismatches } from "./numbers";
 
@@ -20,7 +21,7 @@ describe("text and code numbers", () => {
     expect(numberMismatches(card('Your vanguard\'s "LB4" is active.', act([], ["lb-always(own-VC)"])))).toEqual([]);
   });
 
-  it("every bundled card's text and codes give the same numbers", () => {
-    expect(cards.flatMap(numberMismatches)).toEqual([]);
+  it("every bundled card's text and codes give the same numbers (banned cards have no codes)", () => {
+    expect(cards.filter((c) => !BANLIST.has(c.key)).flatMap(numberMismatches)).toEqual([]);
   });
 });

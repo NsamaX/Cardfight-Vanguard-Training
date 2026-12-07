@@ -1,0 +1,22 @@
+ids: ["BT11/056EN C"]
+name: "Pineapple Law"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Ghost"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(VC/RC, self)"
+    cond: ["vc-clan(\"Genesis\")"]
+    cost: ["CB(1)"]
+    effect: ["deck-to-damage(1)", "damage-to-deck(1, at=turn-end)", "shuffle(deck)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC) or (RC) | **Cost:** CB1
+    - **Effect:** If you have a <<Genesis>> vanguard, you may pay the cost. If you do, put the top card of your deck into your damage zone, and at the end of that turn, choose a card from your damage zone, return it to your deck, and shuffle your deck.

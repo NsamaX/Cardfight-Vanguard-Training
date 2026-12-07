@@ -1,0 +1,15 @@
+title: Stake Fetter, Thviti on RC when our grade 3 Fenrir vanguard attacks may go into the soul to draw and give the vanguard Power+5000 for the battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Mythic Beast, Fenrir"
+  rc: { back_left: "Stake Fetter, Thviti" }
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 1, me.soul: 1 } }

@@ -1,0 +1,16 @@
+title: Mythical Hellsky Beast, Fenrir below GB2 leaves Revelation as printed
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Mythical Hellsky Beast, Fenrir"
+  heart: "Mythic Beast, Fenrir"
+  hand: ["Battle Maiden, Kotonoha"]
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_right }
+  - expect: { awaits: choice.revelation }

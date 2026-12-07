@@ -1,0 +1,29 @@
+ids: ["G-BT08/028EN R"]
+name: "Ice Crest Goddess, Svava"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "enter(VC/RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "ACT"
+    zone: "VC/RC"
+    cond: ["1/turn", "GB(1)"]
+    cost: ["SB(3, filter=normal-unit)"]
+    effect: ["power(+5000, self, until=turn-end)", "draw(1, if=self-on-VC)"]
+text: |
+  ### AUTO
+
+  - Revelation (VC/RC)
+
+  ### ACT
+
+  - **Zone:** VC/RC | **Condition:** 1/Turn, GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Cost:** SB3 (normal units)
+    - **Effect:** This unit gets Power+5000 until end of turn. If this unit is on (VC), draw a card.

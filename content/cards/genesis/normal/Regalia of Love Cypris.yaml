@@ -1,0 +1,35 @@
+ids: ["EB12/017EN C"]
+name: "Regalia of Love, Cypris"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    effect: ["legion(20000, name(\"Regalia of Beauty, Venus\"))"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["self-legion"]
+    effect: ["power(+5000, self, until=battle-end)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self, target=VC)"
+    effect: ["power(+2000, self, until=battle-end)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC
+    - **Effect:** Legion 20000 "Regalia of Beauty, Venus" (If your opponent's vanguard is grade 3 or greater, this unit may return four cards from your drop zone into your deck once, search your deck for the specified card, and Legion)
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard
+    - **Effect:** If this unit is Legion, this unit gets Power+5000 until end of that battle.
+  - **Zone:** RC | **Timing:** When this unit attacks a vanguard
+    - **Effect:** This unit gets Power+2000 until end of that battle.

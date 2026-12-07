@@ -1,0 +1,23 @@
+ids: ["G-BT11/062EN C"]
+name: "Drip Witch, Rosemary"
+format: [G]
+type: trigger
+trigger: stand
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "to-drop(self, from=soul)"
+    cond: ["own-turn", "vc-name(\"Witch\")"]
+    effect: ["SC(1)", "power(+2000, own-unit, filter=name(\"Witch\"), until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this card is put from your soul into your drop zone during your turn
+    - **Effect:** If you have a vanguard with "Witch" in its card name, SC1, choose one of your units with "Witch" in its card name, and it gets Power+2000 until end of turn.

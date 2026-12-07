@@ -5,11 +5,11 @@ phase: main
 me:
   deck: Genesis Regalia
   vc: "Ultimate Regalia of Almighty, Minerva"
-  heart: "Regalia of Wisdom, Angelica"
+  heart: "G-BT14/020EN"
   soul: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Dreaming Dragon"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: activate, cardUid: "@Ultimate Regalia of Almighty, Minerva", abilityIndex: 1 }
     refused: any

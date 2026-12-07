@@ -13,14 +13,14 @@ main:                           # 50 cards
   # Grade 0
   G-BT14/071EN: 1               # Daylight Angel (Forerunner)
   # 16 triggers
-  EB12/029EN: 3                 # Clear Angel (Critical)
+  PR/0347EN: 3                  # Clear Angel (Critical)
   G-BT14/040EN: 4               # Kukurihime (Critical)
   G-BT04/082EN: 1               # Dreaming Dragon (Stand)
   EB12/035EN: 4                 # Achlis (Stand)
-  G-BT14/022EN: 4               # Eir (Heal)
+  D-PV01/058EN: 4               # Eir (Heal)
   # Grade 1
   G-BT14/039EN: 4               # Flap Angel
-  G-BT14/021EN: 4               # Jotun (Sentinel)
+  VPW/006: 4                    # Jotun (Sentinel)
   # Grade 2
   EB12/006EN: 4                 # Hemera
   G-BT14/067EN: 4               # Genil

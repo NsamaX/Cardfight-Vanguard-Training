@@ -1,0 +1,18 @@
+title: Midnight Regalia, Nyx as a Legion with Hemera gets Power+5000/Critical+1 when a Hemera goes from the soul to the drop zone, once per turn; its Soul Blast 3 draws with three or fewer cards in hand, once per turn
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  mate: "Midday Regalia, Hemera"
+  hand: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  soul: ["Midday Regalia, Hemera", "Midday Regalia, Hemera", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - act: { type: select-target, uids: ["@Midday Regalia, Hemera", "@Midday Regalia, Hemera#2", "@Reflector Angel"] }
+  - expect: { count: { me.hand: 4, me.soul: 3 }, power: { me.vc: 25000 }, critical: { me.vc: 2 } }
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+    refused: any

@@ -1,0 +1,17 @@
+title: Cosmic Regalia, CEO Yggdrasil without Legion offers no Soul Blast when it attacks, and without another unit in the middle column gets no Power
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Cosmic Regalia, CEO Yggdrasil"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  hand: ["Battle Maiden, Sahohime"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, power: { me.vc: 11000 }, critical: { me.vc: 1 }, count: { me.soul: 6 } }
+  - act: { type: guard, uids: ["@Battle Maiden, Sahohime"] }
+  - expect: { count: { bot.guardian: 1 } }

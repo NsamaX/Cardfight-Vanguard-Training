@@ -1,0 +1,17 @@
+title: Goddess of Trees, Jupiter and Goddess of Union, Yuno attacking with a "Regalia" vanguard get Power+3000 that battle; Black Snake Witch, Chicory doesn't
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Goddess of Trees, Jupiter", front_right: "Black Snake Witch, Chicory", back_left: "Goddess of Union, Yuno" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard, power: { me.front_left: 12000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - expect: { awaits: guard, power: { me.front_right: 9000 } }

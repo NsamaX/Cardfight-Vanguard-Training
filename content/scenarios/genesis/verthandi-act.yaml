@@ -10,7 +10,7 @@ me:
   deckTop: ["Regalia of Fate, Norn", "Midday Regalia, Hemera", "Regalia of Abundance, Freyja", "Regalia of Frost, Jotun"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: activate, cardUid: "@Regalia of the Present Age, Verthandi", abilityIndex: 0 }
   - act: { type: select-target, uids: ["@Regalia of the Present Age, Verthandi"] }

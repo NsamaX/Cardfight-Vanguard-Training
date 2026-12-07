@@ -48,6 +48,9 @@ export const SELECTORS: Record<string, SelectorSpec> = {
   "own-rear-guard": { forms: ["own-rear-guard"], text: "One of our rear-guards (choose)", choose: "n=1", pool: (ctx) => rcUnits(ctx) },
   "other-own-RC": { forms: ["other-own-RC"], text: "Our rear-guards other than this card (choose)", choose: "n≤1", pool: (ctx) => rcUnits(ctx).filter((u) => u.uid !== ctx.r.uid) },
   "front-row": { forms: ["front-row ≤#"], text: "Units in our front row (choose)", choose: "n≤3", pool: (ctx) => (["vc", "front_left", "front_right"] as Circle[]).map((c) => own(ctx).circles[c]).filter((i): i is CardInstance => !!i) },
+  "own-front-RC": { forms: ["own-front-RC"], text: "All our rear-guards in the front row", pool: (ctx) => (["front_left", "front_right"] as Circle[]).map((c) => own(ctx).circles[c]).filter((i): i is CardInstance => !!i) },
+  "opp-front-RC": { forms: ["opp-front-RC"], text: "All the opponent's rear-guards in the front row", pool: (ctx) => (["front_left", "front_right"] as Circle[]).map((c) => ctx.s.players[other(ctx.owner)].circles[c]).filter((i): i is CardInstance => !!i) },
+  "opp-unit": { forms: ["opp-unit"], text: "One of the opponent's units (choose)", choose: "n=1", pool: (ctx) => fieldUnits(ctx.s.players[other(ctx.owner)]) },
   "opp-RC": { forms: ["opp-RC, n≤#"], text: "The opponent's rear-guards (choose)", choose: "n≤1", pool: (ctx) => rcUnits(ctx, other(ctx.owner)) },
   attacker: {
     forms: ["attacker"], text: "The opponent's unit attacking us (during their battle)",
@@ -56,10 +59,12 @@ export const SELECTORS: Record<string, SelectorSpec> = {
   "own-attacked": { forms: ["own-attacked"], text: "Our unit being attacked", pool: (ctx) => [attackedOwn(ctx)].filter((i): i is CardInstance => !!i) },
   "own-VC-attacked": { forms: ["own-VC-attacked"], text: "Our vanguard, if it's being attacked", pool: (ctx) => { const u = attackedOwn(ctx); return u && u === own(ctx).circles.vc ? [u] : []; } },
   boosted: {
-    forms: ["boosted"], text: "The unit this card boosted (when it boosts, or at the end of that battle)",
-    pool: (ctx) => { const e = ctx.r.event; return e?.kind === "battle-end" ? onField(ctx, [e.attackerUid]) : e?.kind === "boost" ? onField(ctx, [e.boostedUid]) : []; },
+    forms: ["boosted"], text: "The unit this card boosted (when it boosts, when that attack hits, or at the end of that battle)",
+    pool: (ctx) => { const e = ctx.r.event; return e?.kind === "battle-end" ? onField(ctx, [e.attackerUid]) : e?.kind === "boost" ? onField(ctx, [e.boostedUid]) : e?.kind === "attack-hit" ? onField(ctx, [e.uid]) : []; },
   },
   called: { forms: ["called"], text: "The units this ability called", pool: doneOnField("called") },
+  powered: { forms: ["powered"], text: "The units an earlier step of this ability gave a stat change (power, shield, critical)", pool: doneOnField("powered") },
+  "powered-RC": { forms: ["powered-RC"], text: "The rear-guards an earlier step of this ability gave a stat change", pool: (ctx) => doneOnField("powered")(ctx).filter((u) => own(ctx).circles.vc?.uid !== u.uid) },
   chosen: { forms: ["chosen"], text: "The units an earlier step of this ability chose", pool: doneOnField("chosen") },
   "opp-same-column": {
     forms: ["opp-same-column"], text: "The opponent's rear-guards in this unit's column",
@@ -100,7 +105,9 @@ export function pickUnits(ctx: Ctx, p: Pick): string[] | false {
     const all = terms.flatMap(([t]) => SELECTORS[t]?.pool(ctx) ?? []);
     return [...new Set(matching(ctx, all, p.filter ?? "").filter((u) => affectable(ctx, u)).map((i) => i.uid))];
   }
-  if (ctx.r.answer?.uids) return ctx.r.answer.uids;
+  // "choose units, and those units and this unit get …": the terms that need no choice (self) join the chosen units
+  const fixed = terms.filter((t) => t !== chosen).flatMap(([t]) => SELECTORS[t]?.pool(ctx) ?? []).filter((u) => affectable(ctx, u)).map((i) => i.uid);
+  if (ctx.r.answer?.uids) return [...new Set([...ctx.r.answer.uids, ...fixed])];
   const spec = SELECTORS[chosen[0]];
   // Units of the other player chosen by this effect: Resist (cant-be-chosen) keeps them out; Connell's decoy must be chosen first
   const theirs = (u: CardInstance) => ownerOf(ctx, u) !== ctx.owner;
@@ -109,7 +116,7 @@ export function pickUnits(ctx: Ctx, p: Pick): string[] | false {
   const { min, max } = range(ctx, p.n ?? chosen[1], spec.choose!);
   if (decoys.length && Math.min(max, opts.length) <= decoys.length) opts = decoys;
   const top = Math.min(max, opts.length);
-  if (!top) return [];
+  if (!top) return fixed;
   const prompt = p.prompt?.(top) ?? msg("choice.grant", { n: top });
   askCards(ctx, prompt, opts, p.upTo ? 0 : Math.min(min, top), top, { bonus: p.bonus, by: p.by ? other(ctx.owner) : undefined });
   return false;

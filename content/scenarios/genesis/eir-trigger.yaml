@@ -5,7 +5,7 @@ turnPlayer: bot
 phase: battle
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   hand: ["Regalia of Service, Eir"]
   damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
   damageDown: ["Regalia of Fate, Norn"]

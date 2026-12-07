@@ -1,0 +1,29 @@
+ids: ["G-BT04/007EN RRR"]
+name: "Mythic Beast, Fenrir"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["GB(2)"]
+    cost: ["SB(3)"]
+    effect: ["critical(+1, self, until=battle-end)", "no-guard-from-hand(opp, grade≥1, until=battle-end)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "stride(own)"
+    cond: ["own-turn"]
+    effect: ["SC(3)", "grant(AUTO-VC[to-drop(own, from=soul) if 1/turn : CB(1) → call(drop→RC, n=1, filter=that-card)], own-VC, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** GB2 (This ability is active if you have two or more face up G units in total on your (VC) or G zone) | **Timing:** When this unit attacks a vanguard | **Cost:** SB3
+    - **Effect:** You may pay the cost. If you do, until end of that battle, this unit gets Critical+1, and your opponent cannot call grade 1 or greater units from hand to (GC).
+  - **Zone:** VC | **Timing:** During your turn, when your G unit STRIDE
+    - **Effect:** SC3, choose one of your vanguards, and until end of turn, it gets "AUTO (VC) 1/Turn: [CB1] When your card is put into the drop zone from your soul, you may pay the cost. If you do, call that card to (RC).".

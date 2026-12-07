@@ -1,0 +1,39 @@
+ids: ["G-BT11/015EN RR"]
+name: "Goddess of Fort, Kibitsuhime"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 0
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "CONT"
+    effect: ["keyword(Sentinel)"]
+  - kind: "AUTO"
+    zone: "GC"
+    timing: "enter(GC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=hand)"
+    cost: ["discard(1)"]
+    effect: ["no-hit(own-attacked, until=battle-end)"]
+  - kind: "AUTO"
+    timing: "move(self, from=GC, to=drop)"
+    cond: ["count-in-soul(name-is(\"Goddess of Fort, Kibitsuhime\"))≥1"]
+    optional: true
+    effect: ["SC(2)"]
+text: |
+  ### CONT
+
+  - Sentinel
+
+  ### AUTO
+
+  - Revelation (GC)
+  - **Timing:** When this unit is placed on (GC) from hand | **Cost:** Choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, choose one of your units that is being attacked, and it cannot be hit until end of that battle.
+  - **Timing:** When this unit is retired from (GC)
+    - **Effect:** If you have a "Goddess of Fort, Kibitsuhime" in your soul, you may SC2.

@@ -1,0 +1,19 @@
+title: Goddess of the Hearth, Hestia on RC hitting a vanguard Soul Charges 3 but draws nothing without a Hestia in the soul
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Goddess of the Hearth, Hestia" }
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 3, me.hand: 0 } }

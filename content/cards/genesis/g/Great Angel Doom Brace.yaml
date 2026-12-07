@@ -1,0 +1,30 @@
+ids: ["G-RC01/018EN RR"]
+name: "Great Angel, Doom Brace"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["SB(3)"]
+    effect: ["power(+5000, own-rear-guard ≤2, until=turn-end)", "SC(3, if=soul≤2)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** SB3
+    - **Effect:** Choose up to two of your rear-guards, they get Power+5000 until end of turn, and if the number of cards in your soul is two or less, SC3.

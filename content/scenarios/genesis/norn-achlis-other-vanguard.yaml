@@ -10,7 +10,7 @@ me:
   soul: ["Regalia of Fate, Norn"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: ride, uid: "@Sleepless Skipper, Blackgick" }
   - act: { type: order-queue, index: 0 }

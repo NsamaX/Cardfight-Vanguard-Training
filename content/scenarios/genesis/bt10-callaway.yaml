@@ -1,0 +1,18 @@
+title: Broom Witch, Callaway's hit with a Genesis vanguard may Counter Blast 2 to draw a card
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Broom Witch, Callaway" }
+  damage: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 1 } }

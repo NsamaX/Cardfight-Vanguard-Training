@@ -1,0 +1,23 @@
+ids: ["EB12/034EN C"]
+name: "Regalia of Foredoom, Lot Angel"
+format: [G]
+type: trigger
+trigger: draw
+grade: 0
+power: 4000
+shield: 5000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(GC, self)"
+    optional: true
+    effect: ["SC(1)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC)
+    - **Effect:** You may SC1.

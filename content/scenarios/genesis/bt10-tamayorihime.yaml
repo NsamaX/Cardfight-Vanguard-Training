@@ -1,0 +1,19 @@
+title: Battle Maiden, Tamayorihime is called by Forerunner, and when the Genesis she boosted hits may Counter Blast 2 to Soul Charge 3
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Tamayorihime"
+  hand: ["Battle Maiden, Mihikarihime"]
+  rc: { front_left: "Battle Maiden, Izunahime" }
+  damage: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: ride, uid: "@Battle Maiden, Mihikarihime" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.back_left: "Battle Maiden, Tamayorihime" } }

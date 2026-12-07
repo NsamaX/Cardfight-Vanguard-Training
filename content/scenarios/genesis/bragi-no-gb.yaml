@@ -4,12 +4,12 @@ turn: 5
 phase: main
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   hand: ["Regalia of Poem, Bragi"]
   drop: ["Regalia of Fate, Norn"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: call, uid: "@Regalia of Poem, Bragi", to: front_left }
   - expect: { awaits: next-phase, power: { me.front_left: 9000 }, count: { me.soul: 0 } }

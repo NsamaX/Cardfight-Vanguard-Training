@@ -1,0 +1,16 @@
+title: Battle Maiden, Shitateruhime intercepting without a Genesis vanguard keeps Shield 5000
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Commodore Blueblood"
+  rc: { front_left: "Battle Maiden, Shitateruhime" }
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: [], intercept: [front_left] }
+  - expect: { shield: { me.guardian: 5000 } }

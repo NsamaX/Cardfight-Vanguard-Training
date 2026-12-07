@@ -1,0 +1,38 @@
+ids: ["D-PS01/006EN RRR"]
+name: "Soul-offering Heavenly Dragon, Jagdanarruga"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Cosmo Dragon"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self)"
+    cond: ["1/turn"]
+    cost: ["flip-G-up(1)"]
+    effect: ["to-soul(drop, n≤5, filter=different-grades)", "power(+10000, self, until=turn-end)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "enter(RC, opp, from=not-deck)"
+    cost: ["SB(3)"]
+    effect: ["retire-recall(that)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Timing:** When this unit attacks | **Cost:** Turn a card from your G zone face up
+    - **Effect:** Choose any number of cards with different grades from your drop, put them into your soul, and this unit gets Power+10000 until end of turn.
+  - **Zone:** VC | **Timing:** When your opponent's unit is put on (RC) other than from their deck | **Cost:** SB3
+    - **Effect:** Retire that unit, your opponent looks at the top card of their deck, and calls it to (RC).

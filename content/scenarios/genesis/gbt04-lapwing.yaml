@@ -1,0 +1,17 @@
+title: Flying Lapwing at GB1 placed on RC may Counter Blast 1 to Soul Charge 3, then with a Flying Lapwing in the soul draws a card and Counter Charges 1
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Flying Lapwing"]
+  soul: ["Flying Lapwing"]
+  damage: ["Reflector Angel", "Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Flying Lapwing", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 4, me.hand: 1 }, logs: [log.cc] }

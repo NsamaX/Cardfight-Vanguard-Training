@@ -1,0 +1,23 @@
+title: Dark Wolf that Hunts Deities, Fenrir placed on RC may Counter Blast 1 and Soul Blast 3 to look at three cards, one to hand, one to soul, the rest on the top or bottom, and with a face up Fenrir in the G zone Counter Charge 1
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Dark Wolf that Hunts Deities, Fenrir"]
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Mythical Hellsky Beast, Fenrir"]
+  deckTop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Dark Wolf that Hunts Deities, Fenrir", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.lookHand }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - expect: { awaits: choice.lookTopOrBottom }
+  - act: { type: choose, option: "bottom" }
+  - expect: { has: { me.hand: ["Regalia of Ideas, Genil"], me.soul: ["Regalia of Poem, Bragi"] }, count: { me.soul: 1, me.drop: 3 }, logs: [log.toBottom, log.cc] }

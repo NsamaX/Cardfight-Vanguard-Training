@@ -1,0 +1,22 @@
+title: Witch of Eagles, Fennel placed on VC may Counter Blast 1 to Soul Charge 3; without a Legion this turn its battle-end search isn't offered
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Golden Eagles, Jasmine"
+  hand: ["Witch of Eagles, Fennel"]
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: ride, uid: "@Witch of Eagles, Fennel" }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 7 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: next-phase, count: { me.soul: 7 } }

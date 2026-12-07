@@ -1,0 +1,16 @@
+title: Clever Jake attacking with a Genesis vanguard may Counter Blast a Genesis for Power+4000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Clever Jake" }
+  damage: ["Commodore Blueblood", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 12000 }, has: { me.damage: ["Reflector Angel"] } }

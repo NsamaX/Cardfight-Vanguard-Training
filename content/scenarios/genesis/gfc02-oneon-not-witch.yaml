@@ -1,0 +1,17 @@
+title: Witch of Quill Pens, Oneon Soul Blasted without a Witch vanguard stays in the drop zone
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Crimson, Muspell"
+  soul: ["Witch of Quill Pens, Oneon"]
+  gZone: ["Ultimate Regalia of Almighty, Minerva"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Ultimate Regalia of Crimson, Muspell", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Witch of Quill Pens, Oneon"] }
+  - expect: { has: { me.drop: ["Witch of Quill Pens, Oneon"] }, awaits: next-phase }

@@ -1,0 +1,15 @@
+title: Regalia of Well-wishes, Preach Angel boosting a Legion vanguard gives it Power+4000 that battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  mate: "Midday Regalia, Hemera"
+  rc: { back_center: "Regalia of Well-wishes, Preach Angel" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc, booster: back_center }
+  - expect: { awaits: guard, power: { me.vc: 30000 } }

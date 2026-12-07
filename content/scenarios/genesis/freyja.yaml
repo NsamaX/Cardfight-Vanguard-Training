@@ -4,13 +4,13 @@ turn: 5
 phase: main
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   hand: ["Regalia of Abundance, Freyja"]
   damage: ["Regalia of Poem, Bragi"]
   drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi", "Mirror Regalia, Achlis", "Dreaming Dragon"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: call, uid: "@Regalia of Abundance, Freyja", to: front_left }
   - act: { type: order-queue, index: 0 }

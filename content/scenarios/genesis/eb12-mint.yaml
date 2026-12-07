@@ -1,0 +1,19 @@
+title: White Snake Witch, Mint as a Legion attacking a vanguard may Soul Blast 6 for Power+10000 and gives front row "Witch" rear-guards Power+5000 until end of turn
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "White Snake Witch, Mint"
+  mate: "Black Snake Witch, Chicory"
+  rc: { front_left: "Witch of Peaches, Bellini", front_right: "Goddess of Union, Yuno", back_left: "Witch of Frogs, Melissa" }
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0 }, power: { me.front_left: 12000, me.front_right: 7000, me.back_left: 7000 } }
+  - act: { type: end-guard }
+  - expect: { power: { me.front_left: 12000 } }

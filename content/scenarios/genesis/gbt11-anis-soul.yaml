@@ -1,0 +1,21 @@
+title: Witch of Pure Star, Anis as a Legion vanguard, when a Witch card goes from the soul to the drop zone, may Counter Blast 1 to call that card to RC and draw (once per turn)
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Pure Star, Anis"
+  mate: "Witch of Aster, Star"
+  rc: { front_left: "Ice Crest Goddess, Svava" }
+  soul: ["Witch of Frogs, Melissa", "Witch of Frogs, Melissa", "Witch of Frogs, Melissa"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Ice Crest Goddess, Svava", abilityIndex: 1 }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Witch of Frogs, Melissa"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - expect: { units: { me.back_left: "Witch of Frogs, Melissa" }, count: { me.hand: 1, me.drop: 2 } }

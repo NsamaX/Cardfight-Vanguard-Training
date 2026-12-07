@@ -4,7 +4,7 @@ turn: 5
 phase: battle
 me:
   deck: Granblue Nightrose
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { front_left: "Ruin Shade" }
 bot:
   deck: Granblue Nightrose

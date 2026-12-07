@@ -1,0 +1,25 @@
+title: Mythic Beast, Fenrir, when your G unit strides on it, Soul Charges 3 and gives the vanguard, once that turn, Counter Blast 1 to call a card that went from the soul to the drop zone
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Mythic Beast, Fenrir"
+  hand: ["Mythic Beast, Fenrir"]
+  soul: ["Midday Regalia, Hemera", "Midday Regalia, Hemera", "Midday Regalia, Hemera"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Myth Guard, Orion", "Myth Guard, Orion", "Myth Guard, Orion"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Mythic Beast, Fenrir#2"] }
+  - expect: { count: { me.soul: 6 }, logs: [log.grant] }
+  - act: { type: activate, cardUid: "@Ultimate Regalia of Almighty, Minerva", abilityIndex: 1 }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Midday Regalia, Hemera"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  # Hemera's own ability (placed on RC): put nothing into the soul
+  - act: { type: select-target, uids: [] }
+  - expect: { awaits: next-phase, units: { me.front_left: "Midday Regalia, Hemera" }, count: { me.drop: 3 } }

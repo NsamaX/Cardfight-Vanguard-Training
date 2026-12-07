@@ -1,0 +1,23 @@
+ids: ["G-BT11/056EN C"]
+name: "Myth Guard, Markab"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Battleroid"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(boosted)"
+    cond: ["GB(1)"]
+    cost: ["discard(1)"]
+    effect: ["draw(1)", "to-soul(drop, n≤1, filter=normal-unit)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When an attack hits during the battle that this unit boosted | **Cost:** Choose a card from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, draw a card, choose up to one normal unit from your drop zone, and put it into your soul.

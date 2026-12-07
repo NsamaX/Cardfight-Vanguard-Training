@@ -1,0 +1,17 @@
+title: Mythical Hellsky Beast, Fenrir's ACT choosing to draw gives no Power
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Mythical Hellsky Beast, Fenrir"
+  heart: "Mythic Beast, Fenrir"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Mythical Hellsky Beast, Fenrir", abilityIndex: 1 }
+  - act: { type: choose, option: "draw(1)" }
+  - expect: { count: { me.soul: 0, me.hand: 1 }, power: { me.front_left: 9000, me.vc: 26000 } }

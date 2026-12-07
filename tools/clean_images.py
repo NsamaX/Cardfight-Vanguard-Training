@@ -28,6 +28,7 @@ SLEEVES = {
 # the code read from the file name ("G-BT08-S29EN-SP.webp" -> "G-BT08_S29EN"), so it needs no card file yet
 FOLDERS = {
     "cards/cray-elemental": "cray-elemental",
+    "cards/united-sanctuary/genesis": "genesis",
     "new": "granblue",
 }
 

@@ -1,0 +1,31 @@
+ids: ["G-BT14/072EN C"]
+name: "Tinkling Angel"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "rested(self, by=other-revelation)"
+    cond: ["1/turn", "vc-is(has-revelation)"]
+    effect: ["stand(self)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - Revelation (RC) (When this unit is placed on the specified circle, look at the top card of your deck, and you may put that card into your soul. If you do, [Rest] one of your [Stand] rear-guards)
+  - **Zone:** RC | **Condition:** 1/Turn | **Timing:** When this unit is [Rest]ed due to the effect of the revelation ability of your other unit
+    - **Effect:** If you have a vanguard with the revelation ability, [Stand] this unit.

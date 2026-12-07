@@ -1,0 +1,22 @@
+ids: ["BT14/068EN C"]
+name: "Witch of Grapes, Grappa"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "to-drop(self, from=soul)"
+    cond: ["vc-clan(\"Genesis\")"]
+    optional: true
+    effect: ["SC(2)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this card is put into the drop zone from your soul
+    - **Effect:** If you have a <<Genesis>> vanguard, you may SC2.

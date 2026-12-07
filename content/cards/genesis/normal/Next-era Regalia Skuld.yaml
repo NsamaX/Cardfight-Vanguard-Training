@@ -1,0 +1,23 @@
+ids: ["G-BT08/060EN C"]
+name: "Next-era Regalia, Skuld"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "turn-end"
+    cond: ["own-turn", "vc-name(\"Regalia\")", "soul-dropped-this-turn≥3"]
+    cost: ["drop-to-deck-bottom(3, filter=normal-unit & name(\"Regalia\"))"]
+    effect: ["draw(1)", "SC(1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** At the end of your turn | **Cost:** Choose three normal units with "Regalia" in its card name from your drop zone, and put them on the bottom of your deck in any order
+    - **Effect:** If you have a vanguard with "Regalia" in its card name, and if three or more of your cards were put into your drop zone from your soul during that turn, you may pay the cost. If you do, draw a card, and SC1.

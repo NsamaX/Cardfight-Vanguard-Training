@@ -1,0 +1,22 @@
+ids: ["EB12/014EN R"]
+name: "Goddess of Trees, Jupiter"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self)"
+    cond: ["vc-name(\"Regalia\")"]
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit attacks
+    - **Effect:** If you have a vanguard with "Regalia" in its card name, this unit gets Power+3000 until end of that battle.

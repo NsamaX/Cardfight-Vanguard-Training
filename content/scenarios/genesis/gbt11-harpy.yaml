@@ -1,0 +1,14 @@
+title: Transport Harpy's ACT (put it into the soul) gives one of our units Power+3000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Transport Harpy", front_left: "Regalia of Ideas, Genil" }
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Transport Harpy", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { power: { me.front_left: 12000 }, count: { me.soul: 1 } }

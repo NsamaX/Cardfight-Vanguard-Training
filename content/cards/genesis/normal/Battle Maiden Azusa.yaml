@@ -1,0 +1,26 @@
+ids: ["G-BT08/056EN C"]
+name: "Battle Maiden, Azusa"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "enter(VC/RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "to-soul(own)"
+    cond: ["GB(1)", "own-turn"]
+    effect: ["power(+1000, self, until=turn-end)", "power(+2000, self, until=turn-end, if=that-by-revelation)"]
+text: |
+  ### AUTO
+
+  - Revelation (VC/RC)
+  - **Zone:** VC/RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When your card is put into your soul during your turn
+    - **Effect:** This unit gets Power+1000 until end of turn. Then, if it was put into your soul due to the effect of your revelation ability, this unit gets Power+2000 until end of turn.

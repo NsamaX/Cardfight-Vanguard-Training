@@ -1,0 +1,17 @@
+title: Flying Lapwing Soul Charges 3 but draws and Counter Charges nothing without a Flying Lapwing in the soul; without a face up G unit it offers nothing
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Flying Lapwing", "Flying Lapwing"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Flying Lapwing", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 3, me.hand: 1 }, noLogs: [log.cc] }

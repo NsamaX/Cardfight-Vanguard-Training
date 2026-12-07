@@ -1,0 +1,14 @@
+title: White Snake Witch, Mint's Soul Charge can't be used when the middle column unit has no "Witch" in its name
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "White Snake Witch, Mint"
+  rc: { back_center: "Goddess of Union, Yuno" }
+  damage: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@White Snake Witch, Mint", abilityIndex: 2 }
+    refused: any

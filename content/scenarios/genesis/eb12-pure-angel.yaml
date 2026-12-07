@@ -1,0 +1,23 @@
+title: Purification Regalia, Pure Angel placed on RC may Counter Blast 1 to give a "Regalia" vanguard Power+5000 and, until end of turn, a Soul Blast 3 draw when its attack hits a vanguard
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Purification Regalia, Pure Angel"]
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Sahohime"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: call, uid: "@Purification Regalia, Pure Angel", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.vc: 16000 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0, me.hand: 3 } }

@@ -1,0 +1,12 @@
+ids: ["TD13/013EN"]
+name: "Reflector Angel"
+format: [G]
+type: normal
+grade: 0
+power: 6000
+shield: 10000
+critical: 1
+skill: boost
+race: "Angel"
+clan: "Genesis"
+abilities: []

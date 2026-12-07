@@ -1,0 +1,20 @@
+title: Secret Elsie placed on GC from hand while our vanguard is attacked puts any number of soul cards into the drop zone and calls as many cards from the top of the deck to GC
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Secret Elsie"]
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  deckTop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Secret Elsie"] }
+  - expect: { awaits: choice.soulToDrop }
+  - act: { type: select-target, uids: ["@Battle Maiden, Sahohime", "@Battle Maiden, Sahohime#2"] }
+  - expect: { count: { me.soul: 0, me.drop: 2, me.guardian: 3 }, has: { me.guardian: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi"] } }

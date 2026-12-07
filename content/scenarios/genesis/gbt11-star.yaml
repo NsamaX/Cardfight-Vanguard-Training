@@ -1,0 +1,18 @@
+title: Witch of Aster, Star placed on RC may Counter Blast 1 to Soul Charge 2; with a grade 3 or greater Witch vanguard, up to two other units and Star get Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Pure Star, Anis"
+  hand: ["Witch of Aster, Star"]
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Witch of Aster, Star", to: front_right }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.stat }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Witch of Pure Star, Anis"] }
+  - expect: { count: { me.soul: 2 }, power: { me.front_right: 11000, me.front_left: 11000, me.vc: 13000 } }

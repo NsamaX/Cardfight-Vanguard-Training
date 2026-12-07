@@ -1,0 +1,19 @@
+title: Witch of Great Talent, Laurier discarded to call Witch Queen of Accomplishment, Laurier may go into the soul
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Witch of Great Talent, Laurier"]
+  gZone: ["Witch Queen of Accomplishment, Laurier"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Witch Queen of Accomplishment, Laurier", discardUid: "@Witch of Great Talent, Laurier" }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { soul: { me: ["Witch of Great Talent, Laurier"] }, count: { me.drop: 0 } }

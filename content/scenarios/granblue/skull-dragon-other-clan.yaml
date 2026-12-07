@@ -3,7 +3,7 @@ seed: 1
 turn: 5
 me:
   deck: Granblue Nightrose
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { front_left: "Dragon Undead, Skull Dragon", back_left: "Carl the Ghostie" }
   damage: ["Doctor Rouge"]
   drop: ["Dragon Undead, Skull Dragon"]

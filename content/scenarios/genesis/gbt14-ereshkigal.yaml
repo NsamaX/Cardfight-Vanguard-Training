@@ -1,0 +1,20 @@
+title: Goddess of the Abyss, Ereshkigal's ACT at GB1 (Soul Blast 3) stands up to two units, and as she was one of them, puts the bottom card of the deck into the hand
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Goddess of the Abyss, Ereshkigal", front_right: "Regalia of Ideas, Genil" }
+  rested: [front_left, front_right]
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Goddess of the Abyss, Ereshkigal", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Goddess of the Abyss, Ereshkigal", "@Regalia of Ideas, Genil"] }
+  - expect: { count: { me.hand: 1, me.soul: 0 }, logs: [log.stand, log.bottomToHand] }
+  - act: { type: activate, cardUid: "@Goddess of the Abyss, Ereshkigal", abilityIndex: 1 }
+    refused: any

@@ -1,0 +1,21 @@
+ids: ["TD13/007EN"]
+name: "Battle Maiden, Shitateruhime"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=RC)"
+    cond: ["vc-clan(\"Genesis\")"]
+    effect: ["shield(+5000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit intercepts
+    - **Effect:** If you have a <<Genesis>> vanguard, this unit gets Shield+5000 until end of that battle.

@@ -1,0 +1,14 @@
+title: Witch of Owls, Paprika gets nothing without a Genesis unit with LB4
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Izunahime"
+  rc: { front_left: "Witch of Owls, Paprika" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 8000 } }

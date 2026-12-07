@@ -1,0 +1,15 @@
+title: Battle Maiden, Mizuha with three damage gets only Power+3000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mizuha"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { power: { me.vc: 13000 }, critical: { me.vc: 1 }, awaits: guard }

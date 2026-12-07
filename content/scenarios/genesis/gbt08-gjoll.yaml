@@ -1,0 +1,22 @@
+title: Boulder Fetter, Gjoll called to RC with a Fenrir vanguard at GB1 may Counter Blast 1 for Power+4000 and an AUTO that may Soul Blast 3 to draw when it attacks
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Mythic Beast, Fenrir"
+  hand: ["Boulder Fetter, Gjoll"]
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Boulder Fetter, Gjoll", to: front_left }
+  - act: { type: order-queue, index: 1 }
+  - expect: { power: { me.front_left: 13000 }, awaits: choice.revelation }
+  - act: { type: choose, option: "no" }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0, me.hand: 1 }, awaits: guard }

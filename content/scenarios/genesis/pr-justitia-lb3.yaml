@@ -1,0 +1,16 @@
+title: Goddess of Law, Justitia's Power ACT needs LB4
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Law, Justitia"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Goddess of Law, Justitia", abilityIndex: 0 }
+    refused: any

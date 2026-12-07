@@ -1,0 +1,22 @@
+title: Drip Witch, Rosemary put from the soul into the drop zone during our turn with a Witch vanguard Soul Charges 1 and gives a Witch unit Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Pure Star, Anis"
+  hand: ["Dark Wolf that Hunts Deities, Fenrir"]
+  soul: ["Drip Witch, Rosemary", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Regalia of Fate, Norn", "Battle Maiden, Senri"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Dark Wolf that Hunts Deities, Fenrir", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - act: { type: choose, option: "top" }
+  - expect: { has: { me.drop: ["Drip Witch, Rosemary"] } }
+  - act: { type: select-target, uids: ["@Witch of Pure Star, Anis"] }
+  - expect: { count: { me.soul: 2 }, power: { me.vc: 13000 } }

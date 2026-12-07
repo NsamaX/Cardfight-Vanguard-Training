@@ -1,0 +1,23 @@
+ids: ["G-BT04/081EN C"]
+name: "Witch's Familiar, Shiroma"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["to-deck-top(self)"]
+    effect: ["shuffle(deck)", "draw(1, if=vc-name(\"Witch\"))", "look(3, soul=n≤1, rest=drop, if=vc-name(\"Witch\"))"]
+text: |
+  ### ACT
+
+  - **Zone:** RC | **Cost:** Put this unit on the top of your deck
+    - **Effect:** Shuffle your deck. If you have a vanguard with "Witch" in its card name, draw a card, look at three cards from the top of your deck, search for a card from among them, put it into your soul, and put the rest into your drop zone.

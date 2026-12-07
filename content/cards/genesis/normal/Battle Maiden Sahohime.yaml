@@ -1,0 +1,23 @@
+ids: ["TD13/005EN"]
+name: "Battle Maiden, Sahohime"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack-hit(self, target=VC)"
+    cond: ["vc-clan(\"Genesis\")"]
+    cost: ["CB(1)"]
+    effect: ["SC(3)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit's attack hits a vanguard | **Cost:** CB1
+    - **Effect:** If you have a <<Genesis>> vanguard, you may pay the cost. If you do, SC3.

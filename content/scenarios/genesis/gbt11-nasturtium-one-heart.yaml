@@ -1,0 +1,16 @@
+title: Witch Queen of Congratulation, Nasturtium with one Witch heart card doesn't get Power+10000/Critical+1
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch Queen of Congratulation, Nasturtium"
+  heart: "Witch of Pure Star, Anis"
+  rc: { front_left: "Witch of Frogs, Melissa" }
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Witch Queen of Congratulation, Nasturtium", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Witch Queen of Congratulation, Nasturtium"] }
+  - expect: { power: { me.vc: 31000 }, critical: { me.vc: 1 } }

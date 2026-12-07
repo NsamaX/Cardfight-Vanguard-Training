@@ -1,0 +1,15 @@
+title: Onmyo Regalia, Nega-keiopojisis's ACT (Soul Blast 6) gives her Power+10000/Critical+1, and with two or fewer cards left in the soul puts the top card of the deck into the damage zone
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Onmyo Regalia, Nega-keiopojisis"
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  deckTop: ["Battle Maiden, Kotonoha"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Onmyo Regalia, Nega-keiopojisis", abilityIndex: 0 }
+  - expect: { power: { me.vc: 21000 }, critical: { me.vc: 2 }, damage: { me: ["Battle Maiden, Kotonoha"] }, count: { me.soul: 1 } }

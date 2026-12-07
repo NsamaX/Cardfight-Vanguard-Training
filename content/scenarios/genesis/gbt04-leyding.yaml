@@ -1,0 +1,21 @@
+title: Fetter of Leather, Leyding at GB1 goes from RC to the soul so the vanguard, once that turn, calls a card not named Leyding that goes from the soul to the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Reflector Angel"]
+  rc: { back_left: "Fetter of Leather, Leyding" }
+  soul: ["Myth Guard, Orion", "Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Fetter of Leather, Leyding", abilityIndex: 1 }
+  - expect: { count: { me.soul: 3 }, logs: [log.grant] }
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - expect: { notOffers: ["Fetter of Leather, Leyding"], offers: ["Myth Guard, Orion", "Reflector Angel"] }
+  - act: { type: select-target, uids: ["@Myth Guard, Orion"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - expect: { units: { me.front_left: "Myth Guard, Orion" }, count: { me.drop: 2 } }

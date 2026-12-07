@@ -5,12 +5,12 @@ phase: stride
 me:
   deck: Genesis Regalia
   vc: "Sleepless Skipper, Blackgick"
-  hand: ["Regalia of Wisdom, Angelica"]
+  hand: ["G-BT14/020EN"]
   damage: ["Regalia of Poem, Bragi"]
   drop: ["Regalia of Fate, Norn"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
-  - act: { type: stride, gUid: "@Prehistoric Regalia, Urth", discardUids: ["@Regalia of Wisdom, Angelica"] }
+  - act: { type: stride, gUid: "@Prehistoric Regalia, Urth", discardUids: ["@G-BT14/020EN"] }
   - expect: { awaits: next-phase, count: { me.soul: 0, me.drop: 2 } }

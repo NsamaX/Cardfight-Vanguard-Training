@@ -1,0 +1,48 @@
+ids: ["V-SS01/012EN RRR"]
+name: "Complete Beauty, Amaruda Aphross"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "enter(VC, self)"
+    effect: ["revelation(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["CB(1)", "flip-G-up(1)"]
+    effect: ["power(+10000, own-rear-guard, until=turn-end)", "critical(+1, powered, until=turn-end)", "draw(2, if=soul≤4)", "SC(5, if=soul≤4)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "battle-end(self, did=attack)"
+    cost: ["SB(15)"]
+    effect: ["stand(own-rear-guard)", "no-guard-from-hand(opp, filter=sentinel, until=turn-end)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - Revelation (VC)
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** CB1 & turn a card from your G zone face up
+    - **Effect:** Until end of turn, one of your rear-guards gets Power+10000/Critical+1. If your soul has four or less cards, draw two cards, and SC5.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** At the end of the battle it attacked | **Cost:** SB15
+    - **Effect:** [Stand] one of your rear-guards, and until end of turn, your opponent cannot call sentinels from hand.

@@ -1,0 +1,16 @@
+title: Goddess of Settlement, Pallas Athena with only seven face-up G units (GB7) doesn't Soul Blast when she attacks
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Settlement, Pallas Athena"
+  heart: "Regalia of Fate, Norn"
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { count: { me.soul: 3 }, awaits: guard }

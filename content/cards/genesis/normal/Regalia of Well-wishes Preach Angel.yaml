@@ -1,0 +1,22 @@
+ids: ["EB12/026EN C"]
+name: "Regalia of Well-wishes, Preach Angel"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "boost(self, target=VC)"
+    cond: ["vc-legion"]
+    effect: ["power(+4000, boosted, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit boosts a vanguard
+    - **Effect:** If your vanguard is Legion, the boosted unit gets Power+4000 until end of that battle.

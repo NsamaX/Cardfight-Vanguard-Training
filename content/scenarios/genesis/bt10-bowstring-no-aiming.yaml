@@ -1,0 +1,15 @@
+title: Bowstring of Heaven and Earth, Artemis does nothing without Aiming for the Stars in the soul
+seed: 1
+turn: 4
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Bowstring of Heaven and Earth, Artemis"
+  hand: ["Battle Maiden, Izunahime"]
+  deckTop: ["Twilight Hunter, Artemis"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Battle Maiden, Izunahime" }
+  - expect: { units: { me.vc: "Battle Maiden, Izunahime" } }

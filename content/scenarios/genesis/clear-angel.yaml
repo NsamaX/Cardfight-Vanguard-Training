@@ -4,11 +4,11 @@ turn: 5
 phase: battle
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   deckTop: ["Regalia of Far-sight, Clear Angel", "Regalia of Poem, Bragi"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: attack, attacker: vc, target: vc }
   - act: { type: end-guard }

@@ -1,0 +1,20 @@
+ids: ["G-BT11/014EN RR"]
+name: "Dark Wolf that Hunts Deities, Fenrir"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(VC/RC, self)"
+    cost: ["CB(1)", "SB(3)"]
+    effect: ["look(3, hand=1, soul=1)", "look-top(1, top-or-bottom)", "CC(1, if=G-faceup(name(\"Fenrir\"))≥1)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC) or (RC) | **Cost:** CB1 & SB3
+    - **Effect:** You may pay the cost. If you do, look at three cards from the top of your deck, put one card from among them into your hand, put one card from among them into your soul, put the rest on the top or bottom of your deck, and if you have a face up card in your G zone with "Fenrir" in its card name, CC1.

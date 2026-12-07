@@ -3,9 +3,11 @@
 import { quoted, splitTop } from "../code";
 import { RC, generationBreak, hasHollow } from "../rules";
 import { COUNTERS, counterRef, knownCounter } from "./counters";
+import { cardMatches } from "./filters";
 import type { PredicateSpec, Scope } from "./types";
 
 const opp = (sc: Scope) => (sc.owner === "me" ? "bot" : "me");
+const rcs = (sc: Scope, p: "me" | "bot") => RC.filter((c) => !!sc.s.players[p].circles[c]).length;
 
 const vcNames = (sc: Scope) => {
   const ps = sc.s.players[sc.owner];
@@ -15,12 +17,12 @@ const vcNames = (sc: Scope) => {
 };
 
 // Brutal Shade on our RC: our vanguard's Limit Break is active at any damage (CONT lb-always(own-VC))
-const lbAlways = (sc: Scope) => {
+const lbAlways = (sc: Scope, n: number) => {
   const ps = sc.s.players[sc.owner];
   if (!sc.source || ps.circles.vc?.uid !== sc.source.uid) return false;
   return RC.some((c) => {
     const u = ps.circles[c];
-    return !!u && sc.db[u.key].abilities.some((ab) => ab.kind === "CONT" && ab.zone?.split("/").includes("RC") && ab.effect.includes("lb-always(own-VC)")
+    return !!u && sc.db[u.key].abilities.some((ab) => ab.kind === "CONT" && ab.zone?.split("/").includes("RC") && (ab.effect.includes("lb-always(own-VC)") || ab.effect.includes(`lb-always(own-VC, n=${n})`))
       && condsHold({ ...sc, source: u }, ab.cond, "resolve"));
   });
 };
@@ -38,18 +40,39 @@ export const PREDICATES: Record<string, PredicateSpec> = {
   GB: { forms: ["GB(#)"], text: "Generation Break n or more", test: (sc, n) => generationBreak(sc.db, sc.s.players[sc.owner]) >= +n },
   LB: {
     forms: ["LB(#)"], text: "Limit Break: n or more cards in our damage zone (or lb-always for our vanguard; lb-change lowers n for one vanguard ability)",
-    test: (sc, n) => sc.s.players[sc.owner].damage.length >= Math.min(+n, lbChanged(sc) ?? +n) || lbAlways(sc),
+    test: (sc, n) => sc.s.players[sc.owner].damage.length >= Math.min(+n, lbChanged(sc) ?? +n) || lbAlways(sc, +n),
   },
   "1/turn": { forms: ["1/turn"], text: "Once per turn", test: (sc) => !sc.source || !sc.key || !sc.source.usedThisTurn.includes(sc.key) },
+  "1/battle": { forms: ["1/battle"], text: "Once per battle (\"can't be used for the rest of that battle\")", test: (sc) => !sc.source || !sc.key || !sc.source.usedThisTurn.includes(`${sc.key}@${sc.s.battlesThisTurn ?? 0}`) },
+  "self-attacked": {
+    forms: ["self-attacked"], text: "During a battle in which this unit is attacked",
+    test: (sc) => { const b = sc.s.battle; return !!b && !!sc.source && sc.s.turnPlayer !== sc.owner && sc.s.players[sc.owner].circles[b.target]?.uid === sc.source.uid; },
+  },
   "hand>opp-hand": { forms: ["hand>opp-hand"], text: "We have more cards in hand than the opponent", test: (sc) => sc.s.players[sc.owner].hand.length > sc.s.players[opp(sc)].hand.length },
+  "rc>opp-rc": { forms: ["rc>opp-rc"], text: "We have more rear-guards than the opponent", test: (sc) => rcs(sc, sc.owner) > rcs(sc, opp(sc)) },
   "hand<opp-hand": { forms: ["hand<opp-hand"], text: "We have fewer cards in hand than the opponent", test: (sc) => sc.s.players[sc.owner].hand.length < sc.s.players[opp(sc)].hand.length },
   "own-non-clan": {
     forms: ["own-non-clan(Granblue)"], text: "We have a vanguard or rear-guard not of this clan",
     test: (sc, a) => Object.values(sc.s.players[sc.owner].circles).some((u) => !!u && sc.db[u.key].clan !== (quoted(a) || a)),
   },
-  "middle-column-other-unit": { forms: ["middle-column-other-unit"], text: "We have another unit in the middle column (on the back center RC)", test: (sc) => !!sc.s.players[sc.owner].circles.back_center },
+  "middle-column-other-unit": {
+    forms: ["middle-column-other-unit", "middle-column-other-unit({filter})"], text: "We have another unit (matching the filter) in the middle column (on the back center RC)",
+    test: (sc, a) => { const u = sc.s.players[sc.owner].circles.back_center; return !!u && (!a || cardMatches(sc.db[u.key], a, { db: sc.db })); },
+  },
   "not-self-hollowed": { forms: ["not-self-hollowed"], text: "This unit is not hollowed", test: (sc) => !sc.source?.hollowed },
   "battle-phase": { forms: ["battle-phase"], text: "During a battle phase (either player's)", test: (sc) => sc.s.phase === "battle" },
+  "vc-is": { forms: ["vc-is({filter})"], text: "Our vanguard matches the filter, e.g. vc-is(has-revelation)", test: (sc, a) => { const vc = sc.s.players[sc.owner].circles.vc; return !!vc && cardMatches(sc.db[vc.key], a, { db: sc.db }); } },
+  "that-is": { forms: ["that-is({filter})"], text: "The card the timing was about matches the filter, e.g. the card a drive check revealed", test: (sc, a) => { const e = sc.r?.event; return !!e && "key" in e && cardMatches(sc.db[e.key], a, { db: sc.db }); } },
+  "self-woke": { forms: ["self-woke"], text: "An earlier step of this ability stood this unit from rest", test: (sc) => !!sc.source && !!sc.r?.done.woke?.some((d) => d.uid === sc.source!.uid) },
+  "put-bottom": { forms: ["put-bottom"], text: "An earlier step put the looked-at card on the bottom of the deck (look-top(1, top-or-bottom))", test: (sc) => !!sc.r?.done.bottomed?.length },
+  picked: { forms: ["picked(#)"], text: "The player picked this effect (1 = the first) in an earlier choose(…)", test: (sc, n) => !!sc.r?.done[`picked${n}`]?.length },
+  "that-by-revelation": { forms: ["that-by-revelation"], text: "The card the timing was about was moved by a Revelation ability", test: (sc) => sc.r?.event?.kind === "move" && sc.r.event.by === "revelation" },
+  "own-VC-attacked": { forms: ["own-VC-attacked"], text: "During a battle in which our vanguard is attacked", test: (sc) => !!sc.s.battle && sc.s.turnPlayer !== sc.owner && sc.s.battle.target === "vc" },
+  "self-on-VC": { forms: ["self-on-VC"], text: "This unit is our vanguard", test: (sc) => !!sc.source && sc.s.players[sc.owner].circles.vc?.uid === sc.source.uid },
+  "soul-has-chosen-name": {
+    forms: ["soul-has-chosen-name"], text: "Our soul has a card with the same card name as a unit an earlier step chose (choose-unit)",
+    test: (sc) => { const names = (sc.r?.done.chosen ?? []).map((d) => sc.db[d.key].name); return sc.s.players[sc.owner].soul.some((c) => names.includes(sc.db[c.key].name)); },
+  },
   "own-turn": { forms: ["own-turn"], text: "During our turn", test: (sc) => sc.s.turnPlayer === sc.owner },
   "opp-turn": { forms: ["opp-turn"], text: "During the opponent's turn", test: (sc) => sc.s.turnPlayer !== sc.owner },
   "opp-vc-attacking": { forms: ["opp-vc-attacking"], text: "During a battle in which the opponent's vanguard attacked", test: (sc) => !!sc.s.battle && sc.s.turnPlayer !== sc.owner && sc.s.battle.attacker === "vc" },
@@ -63,11 +86,15 @@ export const PREDICATES: Record<string, PredicateSpec> = {
       : !!sc.source?.wasHollowed,
   },
   "vc-name": { forms: ['vc-name("$")'], text: "Our vanguard (or its heart) has this word in its name", test: (sc, a) => vcNames(sc).includes(quoted(a)) },
-  "heart-name": { forms: ['heart-name("$")'], text: "Our heart card has this word in its name", test: (sc, a) => { const h = sc.s.players[sc.owner].heart; return !!h && sc.db[h.key].name.includes(quoted(a)); } },
+  "heart-name": {
+    forms: ['heart-name("$")'], text: "One of our heart cards has this word in its name (the heart's Legion mate is a heart card too)",
+    test: (sc, a) => { const ps = sc.s.players[sc.owner]; return !!ps.heart && [ps.heart, ps.mate].some((h) => !!h && sc.db[h.key].name.includes(quoted(a))); },
+  },
   "vc-clan": { forms: ['vc-clan("$")'], text: "Our vanguard is of this clan", test: (sc, a) => { const vc = sc.s.players[sc.owner].circles.vc; return !!vc && sc.db[vc.key].clan === (quoted(a) || a); } },
   "souled-name": { forms: ['souled-name("$")'], text: "This ability put a card with this word in its name into the soul", test: (sc, a) => (sc.r?.done.souled ?? []).some((d) => sc.db[d.key].name.includes(quoted(a))) },
   "name-in-drop": { forms: ['name-in-drop("$")'], text: "A card with this word in its name is in our drop zone", test: (sc, a) => sc.s.players[sc.owner].drop.some((i) => sc.db[i.key].name.includes(quoted(a))) },
   "self-legion": { forms: ["self-legion"], text: "This unit is our vanguard and is Legion", test: (sc) => { const ps = sc.s.players[sc.owner]; return !!ps.mate && !!sc.source && ps.circles.vc?.uid === sc.source.uid; } },
+  "legioned-this-turn": { forms: ["legioned-this-turn"], text: "We Legioned this turn", test: (sc) => sc.s.players[sc.owner].legionTurn === sc.s.turn },
   "vc-legion": { forms: ["vc-legion"], text: "Our vanguard is Legion", test: (sc) => !!sc.s.players[sc.owner].mate },
   "self-boosted": { forms: ["self-boosted"], text: "This unit is attacking and is boosted", test: (sc) => { const b = sc.s.battle; return !!b?.boosterUid && !!sc.source && sc.s.players[sc.owner].circles[b.attacker]?.uid === sc.source.uid; } },
   rode: { forms: ["rode"], text: "This ability rode a card", test: (sc) => !!sc.r?.done.rode?.length },

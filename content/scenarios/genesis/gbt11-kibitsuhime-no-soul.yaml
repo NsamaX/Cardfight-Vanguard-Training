@@ -1,0 +1,20 @@
+title: Goddess of Fort, Kibitsuhime retired from GC without a Kibitsuhime in the soul doesn't Soul Charge
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Goddess of Fort, Kibitsuhime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Goddess of Fort, Kibitsuhime"] }
+  - expect: { awaits: choice.revelation }
+  - act: { type: choose, option: "no" }
+  - act: { type: end-guard }
+  - expect: { count: { me.soul: 0, me.drop: 1 }, noLogs: [log.sc] }

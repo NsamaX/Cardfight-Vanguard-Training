@@ -1,0 +1,40 @@
+ids: ["EB12/002EN RRR"]
+name: "White Snake Witch, Mint"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    effect: ["legion(20000, name(\"Black Snake Witch, Chicory\"))"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["self-legion"]
+    cost: ["SB(6)"]
+    effect: ["power(+10000, self, until=turn-end)", "grant(CONT-VC[power(+5000, own-front-RC, filter=name(\"Witch\"))], self, until=turn-end)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["middle-column-other-unit(name(\"Witch\"))", "1/turn"]
+    cost: ["CB(1)"]
+    effect: ["SC(3)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC
+    - **Effect:** Legion 20000 "Black Snake Witch, Chicory" (If your opponent's vanguard is grade 3 or greater, this unit may return four cards from your drop zone into your deck once, search your deck for the specified card, and Legion)
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard | **Cost:** SB6
+    - **Effect:** If this unit is Legion, you may pay the cost. If you do, until end of turn, this unit gets Power+10000 and "CONT (VC): All of your rear-guards with "Witch" in its card name in your front row get Power+5000.".
+
+  ### ACT
+
+  - **Zone:** VC | **Cost:** CB1
+    - **Effect:** If you have another unit with "Witch" in its card name in your middle column, SC3. This ability cannot be used for the rest of that turn.

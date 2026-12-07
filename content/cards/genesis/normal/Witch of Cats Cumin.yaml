@@ -1,0 +1,22 @@
+ids: ["TD13/011EN"]
+name: "Witch of Cats, Cumin"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(VC/RC, self)"
+    cond: ["vc-clan(\"Genesis\")"]
+    optional: true
+    effect: ["SC(1)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC) or (RC)
+    - **Effect:** If you have a <<Genesis>> vanguard, you may SC1.

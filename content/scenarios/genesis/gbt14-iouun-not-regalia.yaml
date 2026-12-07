@@ -1,0 +1,15 @@
+title: Regalia of Activity, Iouun discarded for a stride onto a G unit without "Regalia" in its name stays in the drop zone
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Regalia of Activity, Iouun"]
+  gZone: ["Witch Queen of Congratulation, Nasturtium"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: stride, gUid: "@Witch Queen of Congratulation, Nasturtium", discardUids: ["@Regalia of Activity, Iouun"] }
+  - expect: { count: { me.drop: 1 } }

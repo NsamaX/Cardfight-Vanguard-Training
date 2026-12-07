@@ -8,7 +8,7 @@ me:
   rc: { front_left: "Regalia of Ideas, Genil", back_center: "Regalia of Hypocenter, Kukurihime" }
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: activate, cardUid: "@Regalia of Hypocenter, Kukurihime", abilityIndex: 0 }
   - expect: { awaits: next-phase, power: { me.front_left: 9000, me.vc: 9000 }, count: { me.hand: 0, me.soul: 1 } }

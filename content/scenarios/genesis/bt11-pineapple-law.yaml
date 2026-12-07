@@ -1,0 +1,22 @@
+title: Pineapple Law called with a Genesis vanguard may Counter Blast 1 to put the deck's top card into the damage zone, and returns a damage card to the deck at the end of the turn
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Pineapple Law"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Cyber Tiger"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Pineapple Law", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.damage: 2 }, has: { me.damage: ["Cyber Tiger"] } }
+  - act: { type: next-phase }
+  - act: { type: next-phase }
+  - expect: { awaits: choice.damageToDeck }
+  - act: { type: select-target, uids: ["@Reflector Angel"] }
+  - expect: { count: { me.damage: 1 }, has: { me.damage: ["Cyber Tiger"] } }

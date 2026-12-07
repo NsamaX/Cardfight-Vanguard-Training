@@ -139,7 +139,7 @@ function place(b: Builder, card: Card, ab: Ability, t: Code, f: Fillers): CardIn
   const self = t.pos.includes("self");
   const zone = ab.zone ?? "";
   let where: string;
-  if (ab.kind === "ACT") where = zone === "G zone" ? "gZone" : zone === "drop" ? "drop" : zone === "VC" || isGUnit ? "vc" : "front_left";
+  if (ab.kind === "ACT") where = zone === "G zone" ? "gZone" : zone === "drop" || zone === "soul" ? zone : zone === "VC" || isGUnit ? "vc" : "front_left";
   else if (self && t.name === "enter" && card.type === "g-guardian") where = t.pos[0] === "GC" ? "gZone" : "none";
   else if (self && t.name === "enter" && isGUnit) where = t.pos[0] === "VC" ? "gZone" : "none";
   else if (self && t.name === "enter" && t.pos[0] === "GC" && t.named.from === "RC") where = "front_left";
@@ -177,11 +177,12 @@ function place(b: Builder, card: Card, ab: Ability, t: Code, f: Fillers): CardIn
     return b.put(OWNER, where as Circle, card.key);
   }
   void f;
+  if (where === "guardian") { const g = b.inst(card.key); b.ps(OWNER).guardian.push(g); return g; }
   return b.add(OWNER, where as "hand" | "drop" | "bind" | "soul", card.key)[0];
 }
 
 function fromZone(z?: string): string | undefined {
-  return z === "RC" ? "front_left" : z === "VC" ? "vc" : z === "hand" || z === "drop" || z === "soul" || z === "bind" ? z : z === "deck" ? "deck" : undefined;
+  return z === "RC" ? "front_left" : z === "VC" ? "vc" : z === "hand" || z === "drop" || z === "soul" || z === "bind" ? z : z === "deck" ? "deck" : z === "GC" ? "guardian" : undefined;
 }
 
 // ---------- Cards the ability's filters ask for ----------
@@ -296,7 +297,13 @@ function setTerm(b: Builder, card: Card, c: CardInstance, term: string, hold: bo
       if (hold) b.put(OWNER, "back_right", opF.g1);
       return;
     }
-    case "middle-column-other-unit": if (hold) { if (!ps.circles.back_center) b.put(OWNER, "back_center", f.g1); } else delete ps.circles.back_center; return;
+    case "middle-column-other-unit": {
+      // with a filter (Mint: a "Witch" unit), a real card that matches when it holds, a filler that doesn't when it fails
+      const pick = arg ? realMatches(b.db, card, `${arg} & normal-unit`).find((x) => x.grade <= 2)?.key : f.g1;
+      if (!pick) return `no card for middle-column-other-unit(${arg})`;
+      if (hold) b.put(OWNER, "back_center", pick); else if (arg) b.put(OWNER, "back_center", f.g1); else delete ps.circles.back_center;
+      return;
+    }
     case "not-self-hollowed": c.hollowed = !hold; return;
     case "self-hollowed": if (!hold) c.hollowed = false; else c.hollowed = true; return;
     case "vc-name": case "heart-name": {
@@ -321,6 +328,13 @@ function setTerm(b: Builder, card: Card, c: CardInstance, term: string, hold: bo
       }
       return;
     }
+    case "vc-is": {
+      if (onVc) return cardMatches(b.db[c.key], arg, { db: b.db }) === hold ? undefined : "vc-is can't change: the checked card is the vanguard";
+      const pick = hold ? realMatches(b.db, card, `${arg} & normal-unit`).sort((a, z) => z.grade - a.grade)[0]?.key : f.g3;
+      if (!pick) return `no card for vc-is(${arg})`;
+      ps.circles.vc = b.inst(pick);
+      return;
+    }
     case "vc-clan": {
       if (onVc) return (b.db[c.key].clan === (quoted(arg) || arg)) === hold ? undefined : "vc-clan can't change: the checked card is the vanguard";
       const clan = hold ? quoted(arg) || arg : "Filler Clan";
@@ -340,6 +354,7 @@ function setTerm(b: Builder, card: Card, c: CardInstance, term: string, hold: bo
       if (hold) ps.mate = b.inst(f.g3); else ps.mate = undefined;
       return;
     case "opp-no-ride-last-turn": opp.rodeLastTurn = hold ? undefined : true; return;
+    case "legioned-this-turn": ps.legionTurn = hold ? b.s.turn : undefined; if (hold && !ps.mate) ps.mate = b.inst(f.g3); return;
     case "self-boosted": return;
     case "opp-turn": b.s.turnPlayer = hold ? OPP : OWNER; return;
     case "self-faceup": c.faceUp = hold; return;
@@ -470,7 +485,7 @@ type Change = (db: CardDB, s: GameState, out: Out) => void;
 function inject(uid: string, to: Zone, circle: Circle | undefined, extra: Partial<MoveEvent> = {}): Change {
   return (db, s) => {
     const at = locate(s, uid)!;
-    const from: Zone = at.zone === "circle" ? (at.circle === "vc" ? "VC" : "RC") : at.zone === "gZone" ? "G" : at.zone as Zone;
+    const from: Zone = at.zone === "circle" ? (at.circle === "vc" ? "VC" : "RC") : at.zone === "gZone" ? "G" : at.zone === "guardian" ? "GC" : at.zone as Zone;
     const p = at.player;
     pull(s, uid);
     const inst = reset(at.inst, to !== "deck");
@@ -540,6 +555,15 @@ function timing(b: Builder, card: Card, ab: Ability, t: Code, c: CardInstance, f
         steps.push({ player: OPP, action: { type: "ride", uid: rider.uid } });
         return;
       }
+      if (zone === "RC" && t.pos[1] === "opp") {
+        // The opponent calls a unit from hand on their turn
+        const of = fillersFor(b.db, "Filler Clan", "Filler", "B");
+        s.turnPlayer = OPP; s.firstPlayer = OPP;
+        setPhase("main");
+        const called = b.add(OPP, "hand", of.g1)[0];
+        steps.push({ player: OPP, action: { type: "call", uid: called.uid, to: "front_left" } });
+        return;
+      }
       if (zone === "VC") {
         setPhase("ride", "ride"); s.rodeThisTurn = false;
         const rider = self ? c : b.add(OWNER, "hand", someCard(t.named.filter))[0];
@@ -585,13 +609,22 @@ function timing(b: Builder, card: Card, ab: Ability, t: Code, c: CardInstance, f
       else if (!mine) mover = b.ps(OPP).circles.front_left!;
       else if (from === "RC") { mover = b.put(OWNER, ps.circles.front_left && ps.circles.front_left.uid !== c.uid ? "front_left" : "back_right", someCard(t.named.filter)); }
       else if (from === "VC") return "a vanguard leaving VC";
-      else mover = b.add(OWNER, (from === "G" ? "gZone" : from) as "hand", someCard(t.named.filter))[0];
+      // same-name-as-VC(-unit): a copy of the vanguard
+      else mover = b.add(OWNER, (from === "G" ? "gZone" : from) as "hand", /^same-name-as-VC/.test(t.named.filter ?? "") && ps.circles.vc ? ps.circles.vc.key : someCard(t.named.filter))[0];
       if (!mine && from !== "RC") return `opp move from ${from}`;
       const own = by === ("own-effect-or-cost" as string) ? { cause: OWNER, by: undefined } : {};
       if (by && /\(/.test(by)) return `move by=${by}`;
       const as = t.named.as as MoveEvent["as"] | undefined;
       if (by === "hollow") mover.hollowed = true;
       steps.push({ change: inject(mover.uid, to, undefined, { by: by === ("own-effect-or-cost" as string) ? undefined : by, as, ...own }), what: `move ${b.db[mover.key].name} ${from}→${to}${by ? ` by ${by}` : ""}` });
+      return;
+    }
+    // rested(self | other-own-RC, by=…): a unit is [Rest]ed by an effect of one of our cards (the vanguard's, so never this card's; by=other-revelation: its Revelation)
+    case "rested": {
+      setPhase("main");
+      const unit = self ? c : b.put(OWNER, ps.circles.front_right && ps.circles.front_right.uid !== c.uid ? "back_right" : "front_right", someCard());
+      const cause = ps.circles.vc?.uid ?? unit.uid;
+      steps.push({ change: (db, st) => { const at = locate(st, unit.uid); if (!at) return; at.inst.rested = true; emit(db, st, { kind: "rest", player: OWNER, uid: unit.uid, key: unit.key, cause: OWNER, causeUid: cause, ...(t.named.by === "other-revelation" ? { revelation: true } : {}) }); }, what: `rest ${b.db[unit.key].name} by an effect` });
       return;
     }
     case "stride": {
@@ -607,7 +640,10 @@ function timing(b: Builder, card: Card, ab: Ability, t: Code, c: CardInstance, f
     case "ridden-upon": {
       setPhase("ride", "ride"); s.rodeThisTurn = false;
       const g = b.db[c.key].grade;
-      const rider = b.add(OWNER, "hand", [f.g0, f.g1, f.g2, f.g3][Math.min(3, g + 1)])[0];
+      // by= a card filter: a real card that matches and may ride it (grade g + 1, or g)
+      const by = t.named.by && t.named.by !== "same-clan"
+        ? realMatches(b.db, card, t.named.by).filter((x) => x.type === "normal" && (x.grade === g + 1 || x.grade === g)).sort((x, z) => z.grade - x.grade)[0]?.key : undefined;
+      const rider = b.add(OWNER, "hand", by ?? [f.g0, f.g1, f.g2, f.g3][Math.min(3, g + 1)])[0];
       steps.push({ player: OWNER, action: { type: "ride", uid: rider.uid } });
       return;
     }

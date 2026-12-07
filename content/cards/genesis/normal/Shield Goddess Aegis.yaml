@@ -1,0 +1,28 @@
+ids: ["BT14/013EN RR"]
+name: "Shield Goddess, Aegis"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 0
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "CONT"
+    effect: ["keyword(Sentinel)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=hand)"
+    cond: ["vc-clan(\"Genesis\")"]
+    cost: ["CB(1)"]
+    effect: ["call(deck→GC, n=5, filter=Genesis, rest, else=drop)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC) from hand | **Cost:** CB1
+    - **Effect:** If you have a <<Genesis>> vanguard, you may pay the cost. If you do, reveal five cards from the top of your deck. Call all <<Genesis>> to (GC) at [Rest] from among them, and put the rest into your drop zone.
+
+  ### CONT
+
+  - Sentinel

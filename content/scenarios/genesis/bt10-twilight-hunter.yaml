@@ -1,0 +1,18 @@
+title: Twilight Hunter, Artemis on VC hitting a vanguard Soul Charges 2, and 2 more with Bowstring of Heaven and Earth in the soul (which gives Power+1000)
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Twilight Hunter, Artemis"
+  soul: ["Bowstring of Heaven and Earth, Artemis"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - expect: { power: { me.vc: 10000 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { count: { me.soul: 5 } }

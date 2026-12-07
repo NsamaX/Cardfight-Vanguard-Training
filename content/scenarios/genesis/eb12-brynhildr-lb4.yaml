@@ -1,0 +1,16 @@
+title: Regalia of Wisdom and Courage, Brynhildr's retire can't be used at four damage, and without Angelica in the soul it has no extra Power
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom and Courage, Brynhildr"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  rc: { front_left: "Battle Maiden, Sahohime" }
+play:
+  - expect: { power: { me.vc: 11000 } }
+  - act: { type: activate, cardUid: "@Regalia of Wisdom and Courage, Brynhildr", abilityIndex: 0 }
+    refused: any

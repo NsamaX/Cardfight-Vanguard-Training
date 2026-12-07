@@ -1,0 +1,17 @@
+title: Great Angel, Doom Brace with three or more cards left in the soul after the cost doesn't Soul Charge
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Great Angel, Doom Brace"
+  heart: "Regalia of Fate, Norn"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Great Angel, Doom Brace", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { power: { me.front_left: 14000 }, count: { me.soul: 3 } }

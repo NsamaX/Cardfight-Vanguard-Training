@@ -1,0 +1,17 @@
+title: Witch Queen of Holy Water, Clove with one heart card gives the Power but not Critical+1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch Queen of Holy Water, Clove"
+  heart: "Witch of Pure Star, Anis"
+  rc: { front_left: "Witch of Frogs, Melissa" }
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 12000 }, critical: { me.vc: 1 }, awaits: guard }

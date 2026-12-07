@@ -1,0 +1,16 @@
+title: Regalia of Wisdom, Angelica (TD13) does nothing when ridden with only three damage
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "TD13/001EN"
+  hand: ["Witch of Wolves, Saffron"]
+  soul: ["Battle Maiden, Izunahime", "Battle Maiden, Izunahime", "Battle Maiden, Izunahime"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+play:
+  - act: { type: ride, uid: "@Witch of Wolves, Saffron" }
+  - expect: { count: { me.hand: 0, me.soul: 4 }, power: { me.vc: 10000 } }

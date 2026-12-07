@@ -90,6 +90,43 @@ function damageChecks(ctx: Ctx, victim: PlayerId, n: number): boolean {
 }
 
 export const DAMAGE_OPS: Record<string, OpSpec> = {
+  // deck-to-damage(1): the top card of the deck goes into the damage zone (not a damage check: no trigger)
+  "deck-to-damage": {
+    causes: () => [{ move: { from: "deck", to: "damage" }, who: "chosen" }],
+    forms: ["deck-to-damage(#)"], text: "Put cards from the top of the deck into the damage zone face up (not a damage check)",
+    run: (ctx) => {
+      const ps = ctx.s.players[ctx.owner];
+      for (let i = 0; i < amount(ctx, ctx.c.pos[0]); i++) {
+        const top = ps.deck[0];
+        if (!top) return true;
+        moveCard(ctx.db, ctx.s, top.uid, "damage");
+        say(ctx, "log.deckToDamage", { card: ctx.db[top.key].name }, top.uid);
+        if (ps.damage.length >= 6) { win(ctx.s, other(ctx.owner), ctx.out, msg("win.damage6", { player: playerMsg(ctx.owner) })); return true; }
+      }
+      return true;
+    },
+  },
+  // damage-to-deck(1): choose a damage zone card and return it to the deck (shuffle with a separate shuffle(deck))
+  "damage-to-deck": {
+    causes: () => [{ move: { from: "damage", to: "deck" }, who: "chosen" }],
+    forms: ["damage-to-deck(#)"], text: "Choose cards from the damage zone and return them to the deck (shuffle with shuffle(deck))",
+    run: (ctx) => {
+      const ps = ctx.s.players[ctx.owner], n = Math.min(amount(ctx, ctx.c.pos[0]), ps.damage.length);
+      if (!n) return true;
+      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.damageToDeck"), ps.damage, n, n);
+      for (const u of ctx.r.answer.uids) { const inst = moveCard(ctx.db, ctx.s, u, "deck"); say(ctx, "log.toDeck", { card: ctx.db[inst.key].name }, u); }
+      return true;
+    },
+  },
+  // drive-again(1): the attacking vanguard performs that many more drive checks this battle (resolved during the drive step)
+  "drive-again": {
+    forms: ["drive-again(#)"], text: "Perform additional drive checks (during the drive step)",
+    run: (ctx) => {
+      const b = ctx.s.battle;
+      if (b) { b.drivesLeft += amount(ctx, ctx.c.pos[0]); say(ctx, "log.extraDrive"); }
+      return true;
+    },
+  },
   "damage-own-VC": {
     forms: ["damage-own-VC(#)"], text: "Deal damage to our own vanguard (a damage check for each, with triggers)",
     run: (ctx) => damageChecks(ctx, ctx.owner, amount(ctx, ctx.c.pos[0])),

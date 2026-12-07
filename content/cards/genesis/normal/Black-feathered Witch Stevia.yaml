@@ -1,0 +1,28 @@
+ids: ["G-BT11/057EN C"]
+name: "Black-feathered Witch, Stevia"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["CB(1)", "soul-in(self)"]
+    effect: ["look(3, soul=1, rest=drop, if=vc-name(\"Witch\"))", "power(+5000, own-unit, filter=name(\"Witch\"), until=turn-end, if=vc-name(\"Witch\"))"]
+text: |
+  ### AUTO
+
+  - Forerunner
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** CB1 & put this unit into your soul
+    - **Effect:** If you have a vanguard with "Witch" in its card name, look at three cards from the top of your deck, put one card into your soul from among them, put the rest into your drop zone, choose one of your units with "Witch" in its card name, and it gets Power+5000 until end of turn.

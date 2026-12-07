@@ -1,0 +1,20 @@
+ids: ["G-BT14/070EN C"]
+name: "Regalia of Brewing, Bennu"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(VC/RC, self, from=hand)"
+    effect: ["look(2, soul=1, rest=drop)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC) or (RC) from hand
+    - **Effect:** Look at two cards from the top of your deck, put one card from among them into your soul, and put one card from among them into your drop zone.

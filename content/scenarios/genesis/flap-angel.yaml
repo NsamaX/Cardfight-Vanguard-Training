@@ -5,10 +5,10 @@ phase: main
 me:
   deck: Genesis Regalia
   vc: "Regalia of Ideas, Genil"
-  hand: ["Regalia of Benevolent Wind, Flap Angel", "Regalia of Wisdom, Angelica", "Dreaming Dragon"]
+  hand: ["Regalia of Benevolent Wind, Flap Angel", "G-BT14/020EN", "Dreaming Dragon"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: call, uid: "@Regalia of Benevolent Wind, Flap Angel", to: back_left }
   - act: { type: order-queue, index: 0 }

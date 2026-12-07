@@ -1,0 +1,23 @@
+title: Twilight Regalia, Hesperis Soul Blasted gives our vanguard "when its attack hits a vanguard, retire an opponent's rear-guard" until end of turn
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Law, Justitia"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Twilight Regalia, Hesperis", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Battle Maiden, Kotonoha", front_right: "Regalia of Fate, Norn" }
+play:
+  - act: { type: activate, cardUid: "@Goddess of Law, Justitia", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: choice.retireOpp }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
+  - expect: { units: { bot.front_right: null, bot.front_left: "Battle Maiden, Kotonoha" } }

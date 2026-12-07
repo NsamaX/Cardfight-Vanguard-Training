@@ -1,0 +1,20 @@
+title: Sunlight Goddess, Yatagarasu attacked puts one of the Genesis guardians that go to the drop zone into the soul, once per battle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Sunlight Goddess, Yatagarasu"
+  hand: ["Battle Maiden, Izunahime", "Battle Maiden, Mihikarihime"]
+  deckTop: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Battle Maiden, Izunahime", "@Battle Maiden, Mihikarihime"] }
+  - act: { type: end-guard }
+  - act: { type: select-target, uids: ["@Battle Maiden, Mihikarihime"] }
+  - expect: { has: { me.soul: ["Battle Maiden, Mihikarihime"], me.drop: ["Battle Maiden, Izunahime"] }, count: { me.soul: 1 } }

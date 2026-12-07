@@ -1,0 +1,18 @@
+title: Eternal Goddess, Iwanagahime can't use her retire ACT with three damage, but can Soul Blast 3 for Power+5000
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Eternal Goddess, Iwanagahime"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  rc: { front_left: "Battle Maiden, Izunahime" }
+play:
+  - act: { type: activate, cardUid: "@Eternal Goddess, Iwanagahime", abilityIndex: 0 }
+    refused: any
+  - act: { type: activate, cardUid: "@Eternal Goddess, Iwanagahime", abilityIndex: 1 }
+  - expect: { power: { me.vc: 16000 }, count: { me.soul: 3 }, units: { bot.front_left: "Battle Maiden, Izunahime" } }

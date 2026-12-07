@@ -1,0 +1,21 @@
+ids: ["EB12/020EN C"]
+name: "Myth Guard, Orion"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Battleroid"
+clan: "Genesis"
+abilities:
+  - kind: "CONT"
+    zone: "VC/RC"
+    cond: ["own-turn", "count-in-soul(name(\"Myth Guard, Sirius\"))≥1"]
+    effect: ["power(+3000, self)"]
+text: |
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** During your turn, if you have a card named "Myth Guard, Sirius" in your soul, this unit gets Power+3000.

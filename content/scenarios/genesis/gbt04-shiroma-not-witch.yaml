@@ -1,0 +1,13 @@
+title: Witch's Familiar, Shiroma without a "Witch" vanguard only goes to the deck and shuffles it
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Witch's Familiar, Shiroma" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Witch's Familiar, Shiroma", abilityIndex: 0 }
+  - expect: { awaits: next-phase, units: { me.back_left: null }, count: { me.hand: 0, me.soul: 0, me.drop: 0 } }

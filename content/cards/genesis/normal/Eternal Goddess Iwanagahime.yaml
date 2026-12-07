@@ -1,0 +1,35 @@
+ids: ["BT10/005EN RRR"]
+name: "Eternal Goddess, Iwanagahime"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["LB(4)"]
+    cost: ["SB(6)"]
+    effect: ["retire(opp-front-RC)"]
+  - kind: "ACT"
+    zone: "VC"
+    cost: ["SB(3)"]
+    effect: ["power(+5000, self, until=turn-end)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Lord)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Cost:** SB6
+    - **Effect:** Retire all of your opponent's rear-guards in the front row.
+  - **Zone:** VC | **Cost:** SB3
+    - **Effect:** This unit gets Power+5000 until end of turn.
+
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** Lord (If you have a unit without a same clan as this unit, this unit cannot attack)

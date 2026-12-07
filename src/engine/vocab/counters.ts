@@ -48,12 +48,18 @@ export const COUNTERS: Record<string, CounterSpec> = {
     forms: ["count-units({filter})"], text: "Our units (vanguard and rear-guards) matching the filter",
     count: (sc, f) => countIn(sc, Object.values(sc.s.players[sc.owner].circles).filter((u): u is CardInstance => !!u), f),
   },
+  "soul-dropped-this-turn": { forms: ["soul-dropped-this-turn"], text: "Cards put into our drop zone from our soul this turn", count: (sc) => sc.s.players[sc.owner].soulDroppedThisTurn ?? 0 },
+  "souled-this-turn": { forms: ["souled-this-turn"], text: "Cards put into our soul by card effects this turn", count: (sc) => sc.s.players[sc.owner].souledThisTurn ?? 0 },
   "damaged-this-turn": { forms: ["damaged-this-turn"], text: "Cards put into our damage zone this turn", count: (sc) => sc.s.players[sc.owner].damagedThisTurn ?? 0 },
   "opp-vc-attacks": { forms: ["opp-vc-attacks"], text: "Times the opponent's vanguard attacked this turn (0 during our turn)", count: (sc) => (sc.s.turnPlayer !== sc.owner ? sc.s.vcAttacksThisTurn ?? 0 : 0) },
   "opp-vc-power": {
     forms: ["opp-vc-power"], text: "The Power of the opponent's vanguard (e.g. our attack's battle opponent)",
     count: (sc) => powerOf(sc.db, sc.s.players[other(sc.owner)], "vc"),
   },
+  // that-power: the printed Power of the card the timing was about (e.g. the rear-guard that was rested)
+  "that-power": { forms: ["that-power"], text: "The original Power of the card the triggering event was about", count: (sc) => { const e = sc.r?.event; return e && "key" in e ? sc.db[e.key].power ?? 0 : 0; } },
+  // hearts: a G unit's heart, and the heart's Legion mate when it strode onto a Legion
+  hearts: { forms: ["hearts"], text: "Our heart cards (the Legion mate of a heart counts too)", count: (sc) => { const ps = sc.s.players[sc.owner]; return ps.heart ? (ps.mate ? 2 : 1) : 0; } },
   "count-in-soul": { forms: ["count-in-soul({filter})"], text: "Cards in our soul matching the filter", count: (sc, f) => countIn(sc, sc.s.players[sc.owner].soul, f) },
   souled: did("souled", "Cards this ability put into the soul"),
   called: did("called", "Cards this ability called"),
@@ -61,6 +67,8 @@ export const COUNTERS: Record<string, CounterSpec> = {
   charged: did("charged", "Cards this ability soul charged"),
   "soul-charged": { ...did("charged", "Cards this ability soul charged"), forms: ["soul-charged({filter})"] },
   stood: did("stood", "Units this ability stood"),
+  woke: did("woke", "Units this ability stood that were rested (\"if you [Stand] it\")"),
+  retired: did("retired", "Units this ability retired"),
   milled: did("milled", "Cards this ability put into the drop zone from the deck"),
   dropped: did("dropped", "Cards this ability put into the drop zone from the soul (soul-to-drop)"),
   "self-power": {

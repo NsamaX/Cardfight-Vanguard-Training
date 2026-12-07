@@ -1,0 +1,22 @@
+title: Prime Beauty, Amaruda on VC lets us pay a stride with a Soul Blast of three Revelation cards; her AUTO then Counter Blasts 1 to Soul Charge 2, and as a Revelation card went in she draws and gives up to two units Power+4000
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Prime Beauty, Amaruda"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Battle Maiden, Kotonoha", "Battle Maiden, Kotonoha", "Battle Maiden, Kotonoha"]
+  damage: ["Reflector Angel"]
+  gZone: ["Witch Queen of Congratulation, Nasturtium"]
+  deckTop: ["Battle Maiden, Senri", "Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: stride, gUid: "@Witch Queen of Congratulation, Nasturtium", discardUids: ["@Battle Maiden, Kotonoha", "@Battle Maiden, Kotonoha#2", "@Battle Maiden, Kotonoha#3"] }
+  - expect: { count: { me.drop: 3, me.hand: 0 }, awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.stat, count: { me.hand: 1, me.soul: 2 } }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Witch Queen of Congratulation, Nasturtium"] }
+  - expect: { power: { me.front_left: 13000, me.vc: 30000 } }

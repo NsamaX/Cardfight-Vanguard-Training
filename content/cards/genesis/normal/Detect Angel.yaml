@@ -1,0 +1,27 @@
+ids: ["G-BT11/055EN C"]
+name: "Detect Angel"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "rested(other-own-RC, by=own-effect)"
+    cond: ["1/turn", "GB(1)"]
+    effect: ["power(+4000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - Revelation (RC)
+  - **Zone:** RC | **Condition:** 1/Turn, GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When your other rear-guard is [Rest] due to the effect of your card
+    - **Effect:** This unit gets Power+4000 until end of turn.

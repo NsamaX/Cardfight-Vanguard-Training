@@ -1,0 +1,20 @@
+title: Sunlight Goddess, Yatagarasu at LB4 attacking may Soul Blast 9 to draw two and stand up to two Genesis rear-guards
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Sunlight Goddess, Yatagarasu"
+  rc: { front_left: "Battle Maiden, Izunahime", front_right: "Battle Maiden, Sahohime", back_left: "Myth Guard, Achernar" }
+  rested: [front_left, front_right]
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Battle Maiden, Izunahime", "Battle Maiden, Sahohime"], count: { me.hand: 2, me.soul: 0 } }
+  - act: { type: select-target, uids: ["@Battle Maiden, Izunahime", "@Battle Maiden, Sahohime"] }
+  - expect: { awaits: guard }

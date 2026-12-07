@@ -1,0 +1,21 @@
+ids: ["G-BT14/064EN C"]
+name: "Regalia of Activity, Iouun"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "discarded(self, from=hand, as=stride-cost)"
+    cond: ["vc-is(name(\"Regalia\"))"]
+    optional: true
+    effect: ["to-soul(self)", "power(+10000, own-VC, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this card is discarded from hand as the cost for STRIDE
+    - **Effect:** If you have a vanguard with "Regalia" in its card name, you may put this card into your soul. If you do, choose one of your vanguards, and it gets Power+10000 until end of turn.

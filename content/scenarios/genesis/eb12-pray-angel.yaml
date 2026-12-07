@@ -1,0 +1,14 @@
+title: Regalia of Prayers, Pray Angel goes from RC to the soul, with a Legion vanguard, to Soul Charge 3 and give the vanguard Power+5000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  mate: "Midday Regalia, Hemera"
+  rc: { back_center: "Regalia of Prayers, Pray Angel" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Regalia of Prayers, Pray Angel", abilityIndex: 1 }
+  - expect: { count: { me.soul: 4 }, units: { me.back_center: null }, power: { me.vc: 25000 } }

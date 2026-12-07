@@ -1,0 +1,14 @@
+ids: ["BT10/072EN C"]
+name: "Cyber Tiger"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "High Beast"
+clan: "Genesis"
+abilities: []

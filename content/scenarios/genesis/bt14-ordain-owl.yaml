@@ -1,0 +1,17 @@
+title: Ordain Owl's ACT puts a grade 3 Regalia from the drop zone on the bottom of the deck to give a grade 3 Regalia unit Power+5000
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+  rc: { back_left: "Ordain Owl", front_left: "Witch of Wolves, Saffron" }
+  drop: ["Oracle Queen, Himiko", "TD13/001EN"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Ordain Owl", abilityIndex: 0 }
+  - expect: { offers: ["G-BT14/020EN"], notOffers: ["Witch of Wolves, Saffron"], lacks: { me.drop: ["TD13/001EN"] } }
+  - act: { type: select-target, uids: ["@G-BT14/020EN"] }
+  - expect: { power: { me.vc: 16000 }, count: { me.drop: 1 } }

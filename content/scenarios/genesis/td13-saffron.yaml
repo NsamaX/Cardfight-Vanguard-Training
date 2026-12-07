@@ -1,0 +1,20 @@
+title: Witch of Wolves, Saffron gets Power+5000 attacking from VC at LB4, and Power+2000 attacking from RC with a Genesis vanguard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Witch of Wolves, Saffron" }
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 12000 } }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { power: { me.vc: 15000 } }

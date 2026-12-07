@@ -1,0 +1,20 @@
+title: Shield Goddess, Aegis guarding from hand with a Genesis vanguard may Counter Blast 1 to call the Genesis among the top five to GC at Rest, the rest to the drop zone
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Shield Goddess, Aegis"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Battle Maiden, Izunahime", "Commodore Blueblood", "Cyber Tiger", "Commodore Blueblood", "Battle Maiden, Sahohime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Shield Goddess, Aegis"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.guardian: 4, me.drop: 2 }, shield: { me.guardian: 20000 }, has: { me.drop: ["Commodore Blueblood"] } }

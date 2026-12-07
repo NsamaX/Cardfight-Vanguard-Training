@@ -1,0 +1,31 @@
+ids: ["G-BT14/068EN C"]
+name: "Deemed Angel"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "rested(self, by=other-revelation)"
+    cond: ["vc-is(has-revelation)"]
+    cost: ["CB(1)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - Revelation (RC) (When this unit is placed on the specified circle, look at the top card of your deck, and you may put that card into your soul. If you do, [Rest] one of your [Stand] rear-guards)
+
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit is [Rest]ed due to the effect of the revelation ability of your other unit | **Cost:** CB1
+    - **Effect:** If you have a vanguard with the revelation ability, you may pay the cost. If you do, draw a card.

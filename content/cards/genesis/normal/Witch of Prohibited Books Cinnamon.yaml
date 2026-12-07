@@ -1,0 +1,26 @@
+ids: ["BT11/057EN C"]
+name: "Witch of Prohibited Books, Cinnamon"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(boosted, target=VC, filter=grade≥3 & Genesis)"
+    cost: ["soul-in(self)"]
+    effect: ["SC(2)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - **Zone:** RC | **Timing:** When an attack hits a vanguard during the battle that this unit boosted a grade 3 or greater <<Genesis>> | **Cost:** Put this unit into your soul
+    - **Effect:** You may pay the cost. If you do, SC2.

@@ -1,0 +1,20 @@
+ids: ["PR/0129EN"]
+name: "Twilight Regalia, Hesperis"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "to-drop(self, from=soul)"
+    effect: ["grant(AUTO-VC[attack-hit(self, target=VC) → retire(opp-RC, n=1)], own-VC, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this card is put into the drop zone from your soul
+    - **Effect:** Choose one of your vanguards, and it gets "AUTO (VC): When this unit's attack hits a vanguard, choose one of your opponent's rear-guards, and retire it." until end of turn.

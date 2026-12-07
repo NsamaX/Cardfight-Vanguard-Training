@@ -1,0 +1,28 @@
+ids: ["G-BT11/029EN R"]
+name: "Goddess of Favorable Wind, Ninnil"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "enter(VC/RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "rested(other-own-RC, by=own-effect)"
+    cond: ["GB(1)", "vc-is(has-revelation)"]
+    cost: ["CB(1)"]
+    effect: ["power(+that-power, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - Revelation (VC/RC)
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When your other rear-guard [Rest]s due to the effect of your card | **Cost:** CB1
+    - **Effect:** If you have a vanguard with the revelation ability, you may pay the cost. If you do, increase this unit's Power by the original Power of the [Rest] rear-guard until end of turn.

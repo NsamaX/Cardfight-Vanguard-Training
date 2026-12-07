@@ -1,0 +1,16 @@
+title: Aiming for the Stars, Artemis ridden by another Genesis may call itself to RC
+seed: 1
+turn: 2
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Aiming for the Stars, Artemis"
+  hand: ["Battle Maiden, Mihikarihime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Battle Maiden, Mihikarihime" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_center: "Aiming for the Stars, Artemis" } }

@@ -10,7 +10,7 @@ me:
   drop: ["Regalia of Fate, Norn"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: call, uid: "@Regalia of Abundance, Freyja", to: front_left }
   - expect: { awaits: next-phase, count: { me.hand: 0, me.soul: 0 } }

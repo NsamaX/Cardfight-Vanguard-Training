@@ -1,0 +1,15 @@
+title: Witch of Pure Star, Anis that didn't Legion this turn doesn't activate when a Witch unit is placed on RC
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Pure Star, Anis"
+  mate: "Witch of Aster, Star"
+  hand: ["Witch of Frogs, Melissa"]
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Witch of Frogs, Melissa", to: back_left }
+  - expect: { count: { me.soul: 3 }, awaits: next-phase }

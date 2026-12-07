@@ -4,6 +4,7 @@ import { ev, locate } from "../state";
 import type { CardInstance, Choice, PlayerId } from "../types";
 import { cardMatches, checkSet } from "./filters";
 import type { Ctx } from "./types";
+import { RC } from "../rules";
 
 export const say = (ctx: Ctx, key: MsgKey, params?: Record<string, string | number | Msg>, uid?: string) =>
   ev(ctx.out, ctx.c.name, ctx.owner, msg(key, params), uid);
@@ -30,10 +31,12 @@ export const thatCards = (ctx: Ctx) => ctx.r.thatCards ?? [eventUid(ctx.r.event)
 // Cards in a list that pass this step's filter (filter= by default)
 export function matching(ctx: Ctx, list: CardInstance[], flt = ctx.c.named.filter ?? ""): CardInstance[] {
   const source = sourceAt(ctx)?.inst ?? ctx.source;
-  const vc = ctx.s.players[ctx.owner].circles.vc;
+  const vc = ctx.s.players[ctx.owner].circles.vc, mate = ctx.s.players[ctx.owner].mate;
   const milled = (ctx.r.done.milled ?? []).map((d) => ({ uid: d.uid, grade: ctx.db[d.key].grade }));
   const that = thatCards(ctx)[0], thatAt = that ? locate(ctx.s, that) : undefined;
-  const env = { db: ctx.db, source: source && ctx.db[source.key], sourceKey: source?.key, thatUids: thatCards(ctx), vcName: vc && ctx.db[vc.key].name, milled,
+  const env = { db: ctx.db, source: source && ctx.db[source.key], sourceKey: source?.key, thatUids: thatCards(ctx), vcName: vc && ctx.db[vc.key].name, mateName: mate && ctx.db[mate.key].name, milled,
+    rcNames: RC.map((c) => ctx.s.players[ctx.owner].circles[c]).flatMap((u) => (u ? [ctx.db[u.key].name] : [])),
+    chosenNames: (ctx.r.done.chosen ?? []).map((d) => ctx.db[d.key].name),
     sourceUid: ctx.r.uid, thatGrade: thatAt ? ctx.db[thatAt.inst.key].grade : undefined };
   return list.filter((i) => cardMatches(ctx.db[i.key], flt, { ...env, uid: i.uid }));
 }

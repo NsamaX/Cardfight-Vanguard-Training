@@ -1,0 +1,20 @@
+title: Goddess of the Hearth, Hestia at GB1 hitting a vanguard may Counter Blast 1 to Soul Charge 3, and draws if a Hestia is in the soul
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of the Hearth, Hestia"
+  soul: ["Goddess of the Hearth, Hestia"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 4, me.hand: 3 } }

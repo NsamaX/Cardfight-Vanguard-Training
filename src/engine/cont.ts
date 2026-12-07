@@ -109,6 +109,14 @@ export function strideCostOk(db: CardDB, s: GameState, p: PlayerId, g: Card, dis
   return discards.length === n && discards.every((d) => cardMatches(db[d.key], discard?.named.filter ?? "", env));
 }
 
+// Amaruda: a normal stride's cost may instead be a Soul Blast of these soul cards (CONT stride-cost-sb(n, filter=…) on our VC)
+export function strideSoulBlastOk(db: CardDB, s: GameState, p: PlayerId, g: Card, cards: CardInstance[]): boolean {
+  const soul = s.players[p].soul;
+  if (isUltimate(g) || !cards.length || !cards.every((c) => soul.some((x) => x.uid === c.uid))) return false;
+  return activeConts(db, s, p, "stride-cost-sb").some(({ code }) =>
+    cards.length === (parseInt(code.pos[0], 10) || 0) && cards.every((c) => cardMatches(db[c.key], code.named.filter ?? "", { db })));
+}
+
 // Rules 6.6.3: the G unit's nation must match the vanguard's; a vanguard with no nation takes only Cray Elemental G units.
 // "all" (Cray Elemental, from all clans and nations) matches any nation
 function nationOk(g: Card, vc?: Card): boolean {
@@ -141,6 +149,10 @@ export function attackBan(db: CardDB, s: GameState, p: PlayerId, circle: Circle)
   if (hasKeyword(db, s, p, circle, "Lord") && fieldUnits(ps).some((u) => db[u.key].clan !== clan)) return "err.lord";
   return undefined;
 }
+
+// cant-attack-VC(self) (Ningal): this unit can't attack a vanguard while the CONT holds
+export const targetBan = (db: CardDB, s: GameState, p: PlayerId, attacker: Circle, target: Circle): boolean =>
+  target === "vc" && contEffect(db, s, p, attacker, "cant-attack-VC");
 
 const hasKeyword = (db: CardDB, s: GameState, p: PlayerId, circle: Circle, word: string) => {
   const inst = s.players[p].circles[circle]!;

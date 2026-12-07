@@ -9,12 +9,14 @@ import { sourceAt } from "../ctx";
 import { moveCard, strideOnto } from "../../zones";
 import type { Ability, CardInstance } from "../../types";
 import { ask, askCards, say } from "../ctx";
-import { runCode } from "../index";
+import { canPayCode, runCode } from "../index";
 import { pickUnits } from "../selectors";
 import type { Ctx, OpSpec } from "../types";
 import { num } from "./resources";
 
-// AUTO-VC[timing → effect] / AUTO-RC[timing : cost & cost → effect] (you may pay the cost) / ACT-VC[cost & cost → effect & effect] /
+// AUTO-VC[timing → effect] / AUTO-RC[timing : cost & cost → effect] (you may pay the cost) / AUTO-VC[timing if 1/turn → effect]
+// (if may: "you may" with no cost)
+// (conditions) / ACT-VC[cost & cost → effect & effect] /
 // CONT[cond & cond → effect]: the ability inside a grant
 export function grantedAbility(code: string): Ability | undefined {
   const plain = code.match(/^CONT(?:-([\w/]+))?\[([^→]*)\]$/);   // CONT-RC/GC[keyword(Resist)]: no condition
@@ -22,9 +24,12 @@ export function grantedAbility(code: string): Ability | undefined {
   const m = code.match(/^(AUTO|ACT|CONT)(?:-([\w/]+))?\[(.*) → (.*)\]$/);
   if (!m) return undefined;
   if (m[1] === "CONT") return { kind: "CONT", zone: m[2], cond: splitTop(m[3], "&"), effect: splitTop(m[4], "&") };
-  const [timing, cost] = m[3].split(" : ");
+  const [when, cost] = m[3].split(" : ");
+  const [timing, condText] = when.split(" if ");
+  const conds = condText ? splitTop(condText, "&") : [];
+  const cond = conds.filter((c) => c !== "may");
   return m[1] === "AUTO"
-    ? { kind: "AUTO", zone: m[2], timing, ...(cost ? { cost: splitTop(cost, "&") } : {}), effect: splitTop(m[4], "&") }
+    ? { kind: "AUTO", zone: m[2], timing, ...(cond.length ? { cond } : {}), ...(conds.includes("may") ? { optional: true } : {}), ...(cost ? { cost: splitTop(cost, "&") } : {}), effect: splitTop(m[4], "&") }
     : { kind: "ACT", zone: m[2], cost: splitTop(m[3], "&"), effect: splitTop(m[4], "&") };
 }
 
@@ -55,9 +60,34 @@ function pickAbility(ctx: Ctx, vc: CardInstance, keys: string[], prompt: "choice
 }
 
 export const META_OPS: Record<string, OpSpec> = {
+  // may-pay(PAY[cost & … → effect & …]): "Then, [cost], effect": the player may pay the costs (only if all can be paid); if so,
+  // the effects follow in this same step
+  "may-pay": {
+    forms: ["may-pay(PAY[soul-from(hand+RC, n=#) → critical(-#, opp-unit, until=turn-end)])"], text: "In the middle of an effect: the player may pay the costs in brackets, and if they do, the effects after them happen",
+    run: (ctx) => {
+      const m = ctx.c.pos[0].match(/^PAY\[(.*) → (.*)\]$/);
+      if (!m) return true;
+      const costs = splitTop(m[1], "&"), effects = splitTop(m[2], "&"), list = [...costs, ...effects];
+      const r = ctx.r;
+      if (r.local.payStep === undefined) {
+        if (!costs.every((code) => canPayCode(ctx, code))) return true;
+        if (!r.answer?.option) return ask(ctx, { kind: "yesno", prompt: msg("choice.mayPay", { label: r.label }), cards: [r.uid] });
+        const yes = r.answer.option === "yes";
+        r.answer = undefined;
+        if (!yes) return true;
+        r.local.payStep = 0;
+      }
+      for (let i = Number(r.local.payStep); i < list.length; i++) {
+        if (!runCode(ctx, list[i])) return false;
+        r.answer = undefined;
+        r.local.payStep = i + 1;
+      }
+      return true;
+    },
+  },
   grant: {
-    forms: ["grant(CONT-RC/GC[keyword(Resist)], self, until=turn-end)", "grant(AUTO-RC[turn-end → draw(1)], {target}, until=turn-end)", "grant(AUTO-RC[attack(own-VC) : soul-in(self) → draw(1)], self, until=turn-end)", "grant(ACT-VC[CB(1) → power(+5000, self)], {target}, until=turn-end)", "grant(CONT[own-turn & self-hollowed → power(+#, self)], self, until=turn-end)", "grant(AUTO[to-drop(self, from=RC) → bind(self)], self)"],
-    text: "Give units an ability until the end of the turn: AUTO-zone[timing → effect & …] (AUTO-zone[timing : cost & … → effect & …] when the player may pay a cost), ACT-zone[cost & … → effect & …] or CONT[cond & … → effect]; inside a CONT, the unit has it while the CONT's condition holds",
+    forms: ["grant(CONT-RC/GC[keyword(Resist)], self, until=turn-end)", "grant(AUTO-RC[turn-end → draw(1)], {target}, until=turn-end)", "grant(AUTO-RC[attack(own-VC) : soul-in(self) → draw(1)], self, until=turn-end)", "grant(ACT-VC[CB(1) → power(+5000, self)], {target}, until=turn-end)", "grant(CONT[own-turn & self-hollowed → power(+#, self)], self, until=turn-end)", "grant(AUTO[to-drop(self, from=RC) → bind(self)], self)", "grant(AUTO-VC[to-drop(own, from=GC, filter={filter}) → to-soul(drop, n=1, filter=that-card)], own-VC, filter={filter}, until=battle-end)", "grant(CONT-VC[power(+#, own-front-RC, filter={filter})], self, until=turn-end)", "grant(AUTO-VC[attack-hit(self, target=VC) : SB(#) → draw(1)], own-VC, until=turn-end)", "grant(AUTO-VC[drive-check(self, filter={filter}) if may → SC(#)], self, until=turn-end)", "grant(AUTO-VC[step(drive, own) → look-top(#, keep-top)], self, until=turn-end)"],
+    text: "Give units an ability until the end of the turn (until=battle-end: of the battle; filter= which units may get it): AUTO-zone[timing → effect & …] (AUTO-zone[timing : cost & … → effect & …] when the player may pay a cost), ACT-zone[cost & … → effect & …] or CONT[cond & … → effect]; inside a CONT, the unit has it while the CONT's condition holds",
     // In a CONT: the units have the ability while the condition holds (marked fromCont, recomputed after every change)
     cont: (ctx) => {
       const ab = grantedAbility(ctx.c.pos[0]);
@@ -72,18 +102,21 @@ export const META_OPS: Record<string, OpSpec> = {
       const uids = pickUnits(ctx, { who: ctx.c.pos[1] ?? "self", filter: ctx.c.named.filter, upTo: true });
       if (uids === false) return false;
       // A unit that lost all its abilities can't gain one (lose-all-abilities)
-      for (const u of uids) { const i = locate(ctx.s, u); if ((i?.zone === "circle" || i?.zone === "guardian") && !lostAll(i.inst)) (i.inst.grants ??= []).push(ab); }
+      const granted = ctx.c.named.until === "battle-end" ? { ...ab, untilBattleEnd: true } : ab;
+      for (const u of uids) { const i = locate(ctx.s, u); if ((i?.zone === "circle" || i?.zone === "guardian") && !lostAll(i.inst)) (i.inst.grants ??= []).push(granted); }
       say(ctx, "log.grant", { n: uids.length });
       return true;
     },
   },
   // Remember the chosen effect; it may ask further (e.g. CC must choose a damage card), then come back to this step again
   choose: {
-    forms: ["choose(CC(1), SC(1))"], text: "The player chooses one of the effects",
+    forms: ["choose(CC(1), SC(1))", "choose(draw(1), SC(≤1))", "choose(draw(1), CC(1))"], text: "The player chooses one of the effects (later steps can test it with if=picked(n))",
     run: (ctx) => {
       if (ctx.r.local.pick === undefined) {
         if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg("choice.effect"), options: ctx.c.pos, cards: [ctx.r.uid] });
         ctx.r.local.pick = ctx.r.answer.option;
+        // Remembered for later steps (if=picked(n)): the step's locals don't outlive it
+        (ctx.r.done[`picked${ctx.c.pos.indexOf(ctx.r.answer.option) + 1}`] ??= []).push({ uid: ctx.r.uid, key: sourceAt(ctx)?.inst.key ?? "" });
         ctx.r.answer = undefined;
       }
       return runCode(ctx, String(ctx.r.local.pick));
@@ -121,15 +154,22 @@ export const META_OPS: Record<string, OpSpec> = {
   stride: { causes: () => [{ stride: true, who: "self" }, { move: { from: "G", to: "VC" }, who: "self" }], forms: ["stride(self)"], text: "STRIDE this card (the rules do it in the stride step)", run: () => true },
   // Sebreeze's ACT from the G zone: stride this card onto VC (not in the stride step, and without a stride cost)
   "stride-from-G": {
-    forms: ["stride-from-G(self)"], text: "STRIDE this card from the G zone onto VC (an ACT used from the G zone)",
+    forms: ["stride-from-G(self)", "stride-from-G(self, inherit=heart-triggers)"], text: "STRIDE this card from the G zone onto VC (an ACT used from the G zone); it takes the vanguard's [Rest] state (and an attack in progress goes on with it); inherit=heart-triggers: it gets the Power and Critical its heart got from trigger effects this turn, until end of turn",
     causes: () => [{ stride: true, who: "self" }, { move: { from: "G", to: "VC" }, who: "self" }],
     run: (ctx) => {
       const at = locate(ctx.s, ctx.r.uid);
-      if (at?.zone === "gZone" && ctx.s.players[ctx.owner].circles.vc) strideOnto(ctx.db, ctx.s, ctx.owner, ctx.r.uid, ctx.out);
+      const ps = ctx.s.players[ctx.owner];
+      if (at?.zone !== "gZone" || !ps.circles.vc) return true;
+      strideOnto(ctx.db, ctx.s, ctx.owner, ctx.r.uid, ctx.out);
+      if (ctx.c.named.inherit === "heart-triggers" && ps.heart) {
+        const g = ps.circles.vc!;
+        for (const m of ps.heart.mods) if (m.source === "trigger" && (m.stat === "power" || m.stat === "critical")) g.mods.push({ ...m, source: ctx.r.label, until: "turn-end" });
+      }
       return true;
     },
   },
   // Restates rule 6.6.3.5 (an ultimate-strided G unit returning removes the whole G zone), which the rules apply themselves
+  "stride-cost-sb": { forms: ["stride-cost-sb(#, filter={filter})"], text: "We may pay a Soul Blast of these cards instead of the discard as the cost of a normal stride (CONT; read by the stride rules, cont.ts)", run: () => true, cont: () => {} },
   "remove-G-zone": { forms: ["remove-G-zone(own, at=return-to-G)"], text: "The whole G zone is removed from the game when this G unit returns (ultimate stride rule)", passive: true, run: () => true },
   // CONT: attacking costs something (read by the rules when a unit attacks, see cont.ts)
   // CONT: read by the rules when the battle is decided (game.ts)
@@ -151,9 +191,10 @@ export const META_OPS: Record<string, OpSpec> = {
   // Neon Gyze's ULTIMATE STRIDE: the rules do these in the stride step (game.ts)
   "remove-other-cards": { forms: ["remove-other-cards(own, from=circles+soul+G)"], text: "Remove all our other cards on the circles, in the soul and in the G zone (done by the rules in the stride)", run: () => true },
   "flip-stride": { forms: ['flip-stride(self, name("$"))'], text: "Flip this card over to the named card and STRIDE it on VC (done by the rules in the stride)", causes: () => [{ stride: true, who: "self" }, { move: { from: "G", to: "VC" }, who: "self" }], run: () => true },
+  "cant-attack-VC": { forms: ["cant-attack-VC(self)"], text: "This unit can't attack a vanguard (CONT; read by the attack rules, cont.ts)", run: () => true, cont: () => {} },
   "attack-tax": { forms: ["attack-tax(CB(#), RC)"], text: "Rear-guards can't attack a vanguard unless the cost is paid (CONT; Honoly)", run: () => true, cont: () => {} },
   // CONT: read by the LB(n) condition (vocab/conditions.ts)
-  "lb-always": { forms: ["lb-always(own-VC)"], text: "Our vanguard's Limit Break is active at any damage (CONT; Brutal Shade)", run: () => true, cont: () => {} },
+  "lb-always": { forms: ["lb-always(own-VC)", "lb-always(own-VC, n=#)"], text: "Our vanguard's Limit Break (n=: only its LBn abilities) is active at any damage (CONT; Brutal Shade, Mirror Angel)", run: () => true, cont: () => {} },
   keyword: {
     forms: ["keyword(Sentinel)", "keyword(Lord)", "keyword(Restraint)", "keyword(Resist)"],
     text: "A keyword (Sentinel: deck limit and guard rules; Lord: can't attack while we have a unit of another clan; Restraint: can't attack; Resist: the opponent's effects can't choose this unit)",

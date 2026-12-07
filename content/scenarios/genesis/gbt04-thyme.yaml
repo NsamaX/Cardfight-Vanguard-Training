@@ -1,0 +1,15 @@
+title: Witch of Melons, Thyme placed on RC with a "Witch" vanguard looks at the top three, puts one into the soul and the rest into the drop zone
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Eagles, Fennel"
+  hand: ["Witch of Melons, Thyme"]
+  deckTop: ["Myth Guard, Orion", "Battle Maiden, Sahohime", "Myth Guard, Sirius"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Witch of Melons, Thyme", to: front_left }
+  - act: { type: select-target, uids: ["@Myth Guard, Sirius"] }
+  - expect: { has: { me.soul: ["Myth Guard, Sirius"], me.drop: ["Myth Guard, Orion", "Battle Maiden, Sahohime"] }, count: { me.soul: 1, me.drop: 2 } }

@@ -47,7 +47,7 @@ export interface OpSpec extends Doc {
 
 export interface TimingSpec extends Doc {
   ruleForms?: string[];   // forms the rules use in their own step (STRIDE, G GUARDIAN): not valid as an AUTO's timing
-  matches(e: TriggerEvent, code: Code, uid: string, owner: PlayerId, db: CardDB): boolean;
+  matches(e: TriggerEvent, code: Code, uid: string, owner: PlayerId, db: CardDB, s?: import("../types").GameState): boolean;
 }
 
 export interface CounterSpec extends Doc {
@@ -71,6 +71,9 @@ export interface FilterEnv {
   thatUids?: string[];   // cards the triggering event was about ("that card")
   uid?: string;          // the tested card's uid on the board, if any
   vcName?: string;       // the name of the ability owner's vanguard (same-name-as-VC)
+  mateName?: string;     // the name of its Legion mate (same-name-as-VC-unit)
+  rcNames?: string[];    // the names of our rear-guards (name-on-own-RC)
+  chosenNames?: string[];   // the names of the units an earlier step chose (same-name-as-chosen)
   milled?: { uid: string; grade: number }[];   // cards this ability milled (same-grade-as-milled, not-milled)
   sourceUid?: string;    // the ability's own card on the board (not-self)
   thatGrade?: number;    // the grade of the card the triggering event was about (grade<that-card)

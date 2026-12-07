@@ -1,0 +1,21 @@
+title: Witch of Ravens, Chamomile and Witch of Frogs, Melissa put into the drop zone from the soul with a Genesis vanguard may each Counter Blast 1 to call themselves to RC
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Reflector Angel"]
+  soul: ["Witch of Ravens, Chamomile", "Witch of Frogs, Melissa", "Reflector Angel"]
+  damage: ["Battle Maiden, Sahohime", "Battle Maiden, Izunahime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - expect: { awaits: order-queue, count: { me.drop: 3 } }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Battle Maiden, Sahohime"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { count: { me.drop: 1 }, units: { me.front_left: "Witch of Ravens, Chamomile", me.front_right: "Witch of Frogs, Melissa" } }

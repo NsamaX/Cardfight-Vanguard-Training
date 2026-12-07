@@ -1,0 +1,25 @@
+title: Mythical Destroyer Beast, Vanargandr at GB2 attacking a vanguard may Soul Blast 6 and turn a face-down Vanargandr face up; at the start of the drive step he looks at the top four, keeps any on top in the order picked, the rest go to the bottom
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Mythical Destroyer Beast, Vanargandr"
+  heart: "Regalia of Fate, Norn"
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  gZone: ["Mythical Destroyer Beast, Vanargandr"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+  deckTop: ["Battle Maiden, Kotonoha", "Regalia of Offering, Offer Angel", "Witch of Frogs, Melissa", "Regalia of Thoughts, Feeling Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0 } }
+  - act: { type: end-guard }
+  - expect: { awaits: choice.keepTop }
+  - act: { type: select-target, uids: ["@Regalia of Offering, Offer Angel", "@Regalia of Thoughts, Feeling Angel"] }
+  - expect: { awaits: choice.deckTopOrder }
+  - act: { type: select-target, uids: ["@Regalia of Thoughts, Feeling Angel"] }
+  - expect: { logs: [log.lookTopOrder] }

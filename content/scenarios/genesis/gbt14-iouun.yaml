@@ -1,0 +1,17 @@
+title: Regalia of Activity, Iouun discarded for a stride with a Regalia vanguard may go into the soul to give the vanguard Power+10000
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Regalia of Activity, Iouun"]
+  gZone: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Regalia of Activity, Iouun"] }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 1, me.drop: 0 }, power: { me.vc: 36000 } }

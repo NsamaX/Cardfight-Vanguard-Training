@@ -1,0 +1,24 @@
+title: Myth Guard, Procyon at LB4 attacking a vanguard may Soul Blast 6 to stand all of its "Myth Guard" rear-guards
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Myth Guard, Procyon"
+  rc: { front_left: "Myth Guard, Orion", front_right: "Battle Maiden, Sahohime" }
+  rested: [front_left, front_right]
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: guard, count: { me.soul: 0 }, logs: [log.stand] }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { awaits: guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+    refused: any

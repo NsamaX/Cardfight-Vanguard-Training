@@ -1,0 +1,22 @@
+ids: ["EB12/025EN C"]
+name: "Witch of Peaches, Bellini"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self)"
+    cond: ["vc-name(\"Witch\")"]
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit attacks
+    - **Effect:** If you have a vanguard with "Witch" in its card name, this unit gets Power+3000 until end of that battle.

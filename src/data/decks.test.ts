@@ -36,3 +36,11 @@ describe("copies of one card in a deck", () => {
     expect(copiesError(withCopies("Mike the Shipwright", 17), "Mike the Shipwright")).toBe(true);
   });
 });
+
+describe("ban list", () => {
+  it("refuses a banned card in the G zone", () => {
+    const g_zone = { ...granblue.g_zone, "D-PV01/020EN": 1 };
+    expect(validateDeck({ ...granblue, g_zone }).some((e) => e.key === "deck.err.banned")).toBe(true);
+    expect(validateDeck(granblue).some((e) => e.key === "deck.err.banned")).toBe(false);
+  });
+});

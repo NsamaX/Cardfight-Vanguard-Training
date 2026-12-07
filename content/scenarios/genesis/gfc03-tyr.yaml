@@ -1,0 +1,25 @@
+title: "Beast-Slayer Military Deity, Tyr's ACT (Soul Blast 3) looks at the top card (top or bottom) and gives him a drive-check AUTO that may Soul Charge 3 on grade 1 or greater, until end of turn"
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Beast-Slayer Military Deity, Tyr"
+  heart: "Regalia of Fate, Norn"
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  deckTop: ["Regalia of Ideas, Genil", "Witch of Frogs, Melissa"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Beast-Slayer Military Deity, Tyr", abilityIndex: 1 }
+  - expect: { awaits: choice.lookTopOrBottom, count: { me.soul: 0 } }
+  - act: { type: choose, option: "top" }
+  - act: { type: activate, cardUid: "@Beast-Slayer Military Deity, Tyr", abilityIndex: 1 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 3 } }

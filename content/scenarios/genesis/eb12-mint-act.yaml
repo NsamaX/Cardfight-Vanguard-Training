@@ -1,0 +1,17 @@
+title: White Snake Witch, Mint pays Counter Blast 1 to Soul Charge 3 with another "Witch" unit in the middle column, once per turn
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "White Snake Witch, Mint"
+  rc: { back_center: "Witch of Frogs, Melissa" }
+  damage: ["Reflector Angel", "Reflector Angel"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@White Snake Witch, Mint", abilityIndex: 2 }
+  - expect: { count: { me.soul: 3 } }
+  - act: { type: activate, cardUid: "@White Snake Witch, Mint", abilityIndex: 2 }
+    refused: any

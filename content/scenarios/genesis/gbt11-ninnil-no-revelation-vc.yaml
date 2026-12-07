@@ -1,0 +1,19 @@
+title: Goddess of Favorable Wind, Ninnil doesn't activate without a Revelation vanguard
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Kotonoha"]
+  rc: { front_left: "Goddess of Favorable Wind, Ninnil", back_left: "Witch of Frogs, Melissa" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Regalia of Fate, Norn"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_right }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Witch of Frogs, Melissa"] }
+  - expect: { power: { me.front_left: 9000 }, awaits: next-phase }

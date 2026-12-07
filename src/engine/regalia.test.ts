@@ -8,7 +8,7 @@ import { policy } from "../bot/policy";
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
 const K = {
   angelica: "G-BT14/020EN", hemera: "EB12/006EN", norn: "EB12/012EN", bragi: "G-BT14/066EN", genil: "G-BT14/067EN",
-  daylight: "G-BT14/071EN", clear: "EB12/029EN", achlis: "EB12/035EN", dreaming: "G-BT04/082EN", minerva: "G-BT14/009EN", verthandi: "G-BT08/014EN",
+  daylight: "G-BT14/071EN", clear: "PR/0347EN", achlis: "EB12/035EN", dreaming: "G-BT04/082EN", minerva: "G-BT14/009EN", verthandi: "G-BT08/014EN",
 };
 
 let s: GameState;
@@ -125,7 +125,7 @@ describe("Laurier and the same-grade rule", () => {
   function laurierWith(drop: string[]) {
     mainPhase(K.angelica);
     const me = s.players.me, bot = s.players.bot;
-    const laurier = "G-FC04/030EN", eir = "G-BT14/022EN";
+    const laurier = "G-FC04/030EN", eir = "D-PV01/058EN";
     me.gZone = [inst(laurier, false), inst("G-FC03/030EN", false), inst(K.minerva, true)];
     me.drop = drop.map((k) => inst(k));
     me.soul = [];
@@ -149,7 +149,7 @@ describe("Laurier and the same-grade rule", () => {
 
   it("only cards that can make a set of one grade are offered: with a lone grade 3 and two grade 2, the two return without a question", () => {
     expect(laurierWith([K.angelica, K.hemera, K.norn])).toBeUndefined();
-    expect(keys(s.players.me.drop)).toEqual([K.angelica, "G-BT14/022EN"]);
+    expect(keys(s.players.me.drop)).toEqual([K.angelica, "D-PV01/058EN"]);
   });
 
   it("with a choice between grades, the bot chooses cards of one grade", () => {
@@ -162,7 +162,7 @@ describe("Laurier and the same-grade rule", () => {
   });
 
   it("with no two cards of one grade, it returns nothing instead of asking for an impossible choice", () => {
-    expect(laurierWith([K.angelica, K.hemera, "G-BT14/021EN"])).toBeUndefined();
+    expect(laurierWith([K.angelica, K.hemera, "VPW/006"])).toBeUndefined();
     expect(s.players.me.drop).toHaveLength(3 + 1);   // the discarded Eir joins them
   });
 });
@@ -172,7 +172,7 @@ describe("an ability that can't be used yet waits behind the others", () => {
   function irisWithEir(otherHeal: boolean) {
     mainPhase(K.angelica);
     const me = s.players.me, bot = s.players.bot;
-    const iris = "G-FC03/030EN", eir = "G-BT14/022EN";
+    const iris = "G-FC03/030EN", eir = "D-PV01/058EN";
     me.gZone = [inst(iris, false), inst(K.minerva, true)];
     me.drop = otherHeal ? [inst(eir), inst(K.hemera)] : [inst(K.hemera), inst(K.achlis)];
     me.hand = [inst(eir)];

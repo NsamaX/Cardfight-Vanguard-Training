@@ -1,0 +1,19 @@
+title: Claimer Harry at GB1, once per turn when a card goes from the soul to the drop zone, puts that card on the bottom of the deck and Counter Charges 1
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Reflector Angel"]
+  rc: { back_left: "Claimer Harry" }
+  soul: ["Myth Guard, Orion", "Myth Guard, Sirius", "Reflector Angel"]
+  damageDown: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - act: { type: select-target, uids: ["@Myth Guard, Orion"] }
+  - expect: { count: { me.drop: 2, me.damage: 1 }, logs: [log.toDeckBottom, log.cc] }
+  - expect: { awaits: next-phase }

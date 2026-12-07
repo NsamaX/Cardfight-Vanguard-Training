@@ -1,0 +1,17 @@
+title: Battle Maiden, Azusa without GB1 gets no Power when her Revelation puts a card into the soul
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Battle Maiden, Azusa"]
+  rc: { back_left: "Regalia of Ideas, Genil" }
+  deckTop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Azusa", to: front_right }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { has: { me.soul: ["Regalia of Fate, Norn"] }, power: { me.front_right: 10000 }, awaits: next-phase }

@@ -1,0 +1,24 @@
+title: Myth Guard, Markab at GB1, when an attack it boosted hits, may discard a card to draw and put up to one normal unit from the drop zone into the soul
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Fate, Norn", back_left: "Myth Guard, Markab" }
+  hand: ["Reflector Angel"]
+  drop: ["Regalia of Poem, Bragi", "Ringing Rabbit"]
+  deckTop: ["Regalia of Ideas, Genil"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Regalia of Poem, Bragi"], notOffers: ["Ringing Rabbit"] }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - expect: { has: { me.hand: ["Regalia of Ideas, Genil"], me.soul: ["Regalia of Poem, Bragi"] } }

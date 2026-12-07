@@ -1,0 +1,15 @@
+title: Witch of Mice, Koroha goes from RC to the soul to give one of your units Power+3000 until end of turn
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Eagles, Fennel"
+  rc: { back_center: "Witch of Mice, Koroha", front_left: "Battle Maiden, Sahohime" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Witch of Mice, Koroha", abilityIndex: 1 }
+  - expect: { offers: ["Witch of Eagles, Fennel", "Battle Maiden, Sahohime"] }
+  - act: { type: select-target, uids: ["@Battle Maiden, Sahohime"] }
+  - expect: { count: { me.soul: 1 }, units: { me.back_center: null }, power: { me.front_left: 12000 } }

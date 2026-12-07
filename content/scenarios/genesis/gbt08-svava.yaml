@@ -1,0 +1,16 @@
+title: Ice Crest Goddess, Svava on VC at GB1 Soul Blasts 3 normal units for Power+5000 and draws a card
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Ice Crest Goddess, Svava"
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Ice Crest Goddess, Svava", abilityIndex: 1 }
+  - expect: { count: { me.soul: 0, me.hand: 1 }, power: { me.vc: 16000 }, awaits: next-phase }
+  - act: { type: activate, cardUid: "@Ice Crest Goddess, Svava", abilityIndex: 1 }
+    refused: any

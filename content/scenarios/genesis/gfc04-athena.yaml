@@ -1,0 +1,19 @@
+title: Goddess of Settlement, Pallas Athena at GB8 attacking a vanguard Soul Blasts any number; all rear-guards get Power+2000 per card, and at three or more she gets Power+10000/Critical+1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Settlement, Pallas Athena"
+  heart: "Regalia of Fate, Norn"
+  rc: { front_left: "Regalia of Ideas, Genil", back_left: "Witch of Frogs, Melissa" }
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: choice.soulToDrop }
+  - act: { type: select-target, uids: ["@Dreaming Dragon", "@Dreaming Dragon#2", "@Dreaming Dragon#3"] }
+  - expect: { power: { me.front_left: 15000, me.back_left: 13000, me.vc: 34000 }, critical: { me.vc: 2 } }

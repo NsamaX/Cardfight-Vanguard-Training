@@ -1,0 +1,18 @@
+title: Goddess of Transitory, Awanami at GB1 put from the soul into the drop zone may Soul Charge 1, then with a Revelation vanguard may Soul Charge 1 more
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Ice Crest Goddess, Svava"
+  soul: ["Goddess of Transitory, Awanami", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Ice Crest Goddess, Svava", abilityIndex: 1 }
+  - expect: { awaits: choice.scUpTo }
+  - act: { type: choose, option: "1" }
+  - expect: { awaits: choice.scUpTo }
+  - act: { type: choose, option: "0" }
+  - expect: { count: { me.soul: 1 } }

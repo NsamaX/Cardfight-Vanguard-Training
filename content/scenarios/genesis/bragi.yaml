@@ -4,13 +4,13 @@ turn: 5
 phase: main
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   hand: ["Regalia of Poem, Bragi"]
   drop: ["Regalia of Fate, Norn", "Mirror Regalia, Achlis", "Regalia of Ideas, Genil", "Dreaming Dragon"]
   gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: call, uid: "@Regalia of Poem, Bragi", to: front_left }
   - expect: { notOffers: ["Dreaming Dragon"] }

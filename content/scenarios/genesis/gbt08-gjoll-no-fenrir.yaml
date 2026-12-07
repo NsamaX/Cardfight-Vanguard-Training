@@ -1,0 +1,17 @@
+title: Boulder Fetter, Gjoll without a Fenrir vanguard only uses Revelation
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Boulder Fetter, Gjoll"]
+  damage: ["Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Boulder Fetter, Gjoll", to: front_left }
+  - expect: { awaits: choice.revelation }
+  - act: { type: choose, option: "no" }
+  - expect: { power: { me.front_left: 9000 }, count: { me.damage: 1 }, awaits: next-phase }

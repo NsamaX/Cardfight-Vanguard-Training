@@ -1,0 +1,20 @@
+title: Ultimate Regalia of Crimson, Muspell Soul Blasting only two cards gives two rear-guards Power+4000 and neither draws nor Counter Charges
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Crimson, Muspell"
+  rc: { front_left: "Regalia of Ideas, Genil", back_left: "Witch of Frogs, Melissa", front_right: "Battle Maiden, Kotonoha" }
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  gZone: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Ultimate Regalia of Crimson, Muspell", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Dreaming Dragon", "@Dreaming Dragon#2"] }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Battle Maiden, Kotonoha"] }
+  - expect: { count: { me.hand: 0, me.soul: 1 }, power: { me.front_left: 13000, me.back_left: 7000 } }
+  - act: { type: activate, cardUid: "@Ultimate Regalia of Crimson, Muspell", abilityIndex: 1 }
+    refused: any

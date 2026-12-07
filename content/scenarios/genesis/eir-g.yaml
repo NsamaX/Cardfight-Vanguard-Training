@@ -5,7 +5,7 @@ turnPlayer: bot
 phase: battle
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   hand: ["Regalia of Service, Eir"]
   drop: ["Dreaming Dragon", "Regalia of Frost, Jotun", "Regalia of Poem, Bragi", "Regalia of Fate, Norn", "Regalia of the Present Age, Verthandi"]
   gZone: ["Ultimate Regalia of Affection, Eir"]

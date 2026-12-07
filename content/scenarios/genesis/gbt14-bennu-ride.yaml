@@ -1,0 +1,17 @@
+title: Regalia of Brewing, Bennu ridden from hand also looks at the top two, one into the soul and one into the drop zone
+seed: 1
+turn: 2
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Offering, Offer Angel"
+  hand: ["Regalia of Brewing, Bennu"]
+  deckTop: ["Battle Maiden, Kotonoha", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: ride, uid: "@Regalia of Brewing, Bennu" }
+  - expect: { awaits: choice.lookSoul }
+  - act: { type: select-target, uids: ["@Dreaming Dragon"] }
+  - expect: { count: { me.soul: 2, me.drop: 1 } }

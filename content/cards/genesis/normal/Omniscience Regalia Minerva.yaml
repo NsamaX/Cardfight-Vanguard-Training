@@ -1,0 +1,36 @@
+ids: ["V-SS09/038EN RRR"]
+name: "Omniscience Regalia, Minerva"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "battle-end(self, did=attack)"
+    cond: ["LB(4)", "1/turn"]
+    cost: ["CB(1)", "SB(3)", "discard(3, filter=Genesis)"]
+    effect: ["stand(self)", "power(+5000, self, until=turn-end)"]
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["count-in-soul(name-is(\"Regalia of Wisdom, Angelica\"))≥1"]
+    effect: ["power(+2000, self)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Lord)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Timing:** At the end of the battle that this unit attacked | **Cost:** CB1 & SB3 & choose three <<Genesis>> from your hand, and discard them
+    - **Effect:** You may pay the cost. If you do, [Stand] this unit, and this unit gets Power+5000 until end of turn. This ability cannot be used for the rest of that turn.
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** If you have a card named "Regalia of Wisdom, Angelica" in your soul, this unit gets Power+2000.
+  - **Zone:** VC/RC
+    - **Effect:** Lord

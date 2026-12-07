@@ -1,0 +1,22 @@
+ids: ["BT14/066EN C"]
+name: "Angelic Wiseman"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack(self)"
+    cond: ["vc-clan(\"Genesis\")"]
+    cost: ["SB(3)"]
+    effect: ["power(+4000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit attacks | **Cost:** SB3
+    - **Effect:** If you have a <<Genesis>> vanguard, you may pay the cost. If you do, this unit gets Power+4000 until end of that battle.

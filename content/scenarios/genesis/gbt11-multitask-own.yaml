@@ -1,0 +1,17 @@
+title: Multitask Angel rested by its own Revelation doesn't activate (only another card's effect counts)
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Multitask Angel"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Regalia of Fate, Norn"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Multitask Angel", to: back_left }
+  - act: { type: choose, option: "yes" }
+  - expect: { count: { me.soul: 1 }, awaits: next-phase }

@@ -9,7 +9,7 @@ me:
   gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: attack, attacker: vc, target: vc }
   - expect: { power: { me.front_left: 9000 }, awaits: guard }

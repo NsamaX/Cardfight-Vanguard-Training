@@ -1,0 +1,29 @@
+ids: ["FC02/009EN"]
+name: "Goddess of Four Seasons, Persephone"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["LB(4)"]
+    cost: ["SB(6)"]
+    effect: ["look-top(3, order)", "draw(1)", "SC(1)"]
+  - kind: "AUTO"
+    timing: "enter(VC, self)"
+    effect: ["search(deck→soul, n≤3, filter=name-on-own-RC & one-name)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Cost:** SB6
+    - **Effect:** Look at three cards from the top of your deck, put them on the top of your deck in any order, draw a card, and SC1.
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC)
+    - **Effect:** Choose one of your rear-guards, search your deck for up to three cards with the same card name as that unit, put them into your soul, and shuffle your deck.

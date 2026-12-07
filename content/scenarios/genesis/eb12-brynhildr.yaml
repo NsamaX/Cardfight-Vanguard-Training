@@ -1,0 +1,17 @@
+title: Regalia of Wisdom and Courage, Brynhildr at LB5 pays CB4 and SB6 to retire up to three opposing rear-guards and draw one card per unit retired; with Angelica in the soul it has Power+2000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom and Courage, Brynhildr"
+  soul: ["TD13/001EN", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  rc: { front_left: "Battle Maiden, Sahohime", front_right: "Battle Maiden, Izunahime", back_left: "Witch of Frogs, Melissa" }
+play:
+  - expect: { power: { me.vc: 13000 } }
+  - act: { type: activate, cardUid: "@Regalia of Wisdom and Courage, Brynhildr", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Battle Maiden, Sahohime", "@Battle Maiden, Izunahime"] }
+  - expect: { count: { bot.drop: 2, me.hand: 2, me.soul: 0 }, units: { bot.back_left: "Witch of Frogs, Melissa" }, power: { me.vc: 11000 } }

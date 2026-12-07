@@ -1,0 +1,16 @@
+title: Goddess of the Abyss, Ereshkigal's ACT needs GB1
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Goddess of the Abyss, Ereshkigal" }
+  rested: [front_left]
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Goddess of the Abyss, Ereshkigal", abilityIndex: 1 }
+    refused: any

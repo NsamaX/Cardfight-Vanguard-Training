@@ -1,0 +1,21 @@
+ids: ["BT14/074EN C"]
+name: "Ordain Owl"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["drop-to-deck-bottom(1, filter=grade-3 & name(\"Regalia\"))"]
+    effect: ["power(+5000, own-unit, filter=grade-3 & name(\"Regalia\"), until=turn-end, if=vc-clan(\"Genesis\"))"]
+text: |
+  ### ACT
+
+  - **Zone:** RC | **Cost:** Choose a grade 3 card with "Regalia" in its card name from your drop zone, and put it on the bottom of your deck
+    - **Effect:** If you have a <<Genesis>> vanguard, choose one of your grade 3 units with "Regalia" in its card name, and that unit gets Power+5000 until end of turn.

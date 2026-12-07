@@ -7,7 +7,7 @@ import { locate, playerMsg } from "../engine/state";
 import { msg, type Msg } from "../i18n/msg";
 import { fmt } from "../lib/format";
 import { BEHIND, FRONT, RuleError, SAME_COLUMN, isSentinel, other, powerOf, shieldOf } from "../engine/rules";
-import { attackBan, guardianDiscardFilter, strideCostGrade, strideCostOk, strideable } from "../engine/cont";
+import { attackBan, guardianDiscardFilter, strideCostGrade, strideCostOk, strideSoulBlastOk, strideable } from "../engine/cont";
 import { cardMatches } from "../engine/vocab/filters";
 import type { Action, CardInstance, Circle, GameState, PlayerId, QueueEntry } from "../engine/types";
 import type { RecordedAction } from "../replay/types";
@@ -24,10 +24,14 @@ const ABILITY_MS = 1000;    // how long an ability the other side started stays 
 const TICK_MS = 100;
 const SHUFFLE_MS = 900;     // the deck's shuffle animation
 // Answers an ability offers, as words: look-top's top or bottom, choose's Counter Charge or Soul Charge; the rest (numbers) as they are
-const OPTION_LABELS: Record<string, Msg> = { top: msg("btn.keepTop"), bottom: msg("btn.toBottom") };
+const OPTION_LABELS: Record<string, Msg> = { top: msg("btn.keepTop"), bottom: msg("btn.toBottom"), soul: msg("btn.toSoul") };
 function optionLabel(o: string): Msg | string {
-  const charge = o.match(/^(CC|SC)\((\d+)\)$/);
-  return charge ? msg(charge[1] === "CC" ? "btn.counterCharge" : "btn.soulCharge", { n: Number(charge[2]) }) : OPTION_LABELS[o] ?? o;
+  const charge = o.match(/^(CC|SC|draw)\((≤?)(\d+)\)$/);
+  if (!charge) return OPTION_LABELS[o] ?? o;
+  const n = Number(charge[3]);
+  if (charge[1] === "draw") return msg("btn.drawN", { n });
+  if (charge[1] === "SC" && charge[2]) return msg("btn.soulChargeUpTo", { n });
+  return msg(charge[1] === "CC" ? "btn.counterCharge" : "btn.soulCharge", { n });
 }
 
 // A button in the middle bar; title = what it does, shown on hover
@@ -509,8 +513,14 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
     setInspect(inst.uid);
     if (healing && mode?.kind === "trigger" && mode.powerTo && zone === "damage" && p === actor) { act({ type: "trigger-target", powerTo: mode.powerTo, healUid: inst.uid }); setPile(null); return; }
     if (offered.some((e) => e.uid === inst.uid)) { setPile(null); return; }
-    // A drop zone card's ACT (e.g. Granblue calling itself back): the dialog closes on its menu
-    if (zone === "drop" && p === actor && acts.some((e) => e.uid === inst.uid)) { setPile(null); return; }
+    // Stride paid with a Soul Blast (Amaruda): soul cards are picked like hand cards
+    if (zone === "soul" && p === actor && mode?.kind === "stride") {
+      const picks = mode.picks.includes(inst.uid) ? mode.picks.filter((u) => u !== inst.uid) : mode.picks.concat(inst.uid);
+      setMode({ ...mode, picks });
+      return;
+    }
+    // A drop zone or soul card's ACT (e.g. Granblue calling itself back): the dialog closes on its menu
+    if ((zone === "drop" || zone === "soul") && p === actor && acts.some((e) => e.uid === inst.uid)) { setPile(null); return; }
     if (zone !== "gZone" || p !== actor) return;
     const type = db[inst.key].type;
     // A face-down G unit, or Neon Gyze face up (its ULTIMATE STRIDE works from the G zone)
@@ -628,7 +638,9 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
       const gUid = mode.gUid, discardUids = mode.picks;
       const buttons = [{ label: msg("btn.cancel"), onClick: () => setMode(null) }];
       const picked = mode.picks.map((u) => findCard(s, u)!.inst);
-      if (gUid && strideCostOk(db, s, actor!, db[findCard(s, gUid)!.inst.key], picked)) buttons.unshift({ label: msg("btn.stride"), onClick: () => act({ type: "stride", gUid, discardUids }) });
+      const fromHand = picked.every((c) => s.players[actor!].hand.some((h) => h.uid === c.uid));
+      const gCard = gUid && db[findCard(s, gUid)!.inst.key];
+      if (gCard && (fromHand ? strideCostOk(db, s, actor!, gCard, picked) : strideSoulBlastOk(db, s, actor!, gCard, picked))) buttons.unshift({ label: msg("btn.stride"), onClick: () => act({ type: "stride", gUid, discardUids }) });
       return { prompt: msg("q.stride", { g: g ?? msg("q.pickGUnit"), n: gs }), buttons };
     }
     // Guard: pick hand cards or a G guardian, then confirm

@@ -1,0 +1,18 @@
+title: Sacred Flame Ultimate Regalia, Demeter with two heart cards (a Legion heart and its mate) Soul Charges 6 and Counter Charges 2
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Sacred Flame Ultimate Regalia, Demeter"
+  heart: "Regalia of Fate, Norn"
+  mate: "Regalia of Ideas, Genil"
+  damage: ["Reflector Angel"]
+  damageDown: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 6 } }

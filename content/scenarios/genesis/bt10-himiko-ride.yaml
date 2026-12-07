@@ -1,0 +1,25 @@
+title: Oracle Queen, Himiko at LB4 ridden by a Genesis gives two Genesis rear-guards Power+5000 and the vanguard Power+10000 and an SB3 draw on attacking
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Oracle Queen, Himiko"
+  hand: ["Witch of Wolves, Saffron"]
+  rc: { front_left: "Battle Maiden, Izunahime", front_right: "Battle Maiden, Izunahime", back_left: "Battle Maiden, Sahohime" }
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Witch of Wolves, Saffron" }
+  - act: { type: select-target, uids: ["@Battle Maiden, Izunahime", "@Battle Maiden, Sahohime"] }
+  - expect: { power: { me.front_left: 15000, me.front_right: 10000, me.back_left: 14000, me.vc: 20000 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Reflector Angel", "@Reflector Angel#2", "@Reflector Angel#3"] }
+  - expect: { count: { me.hand: 1, me.soul: 1 }, power: { me.vc: 25000 } }

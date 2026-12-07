@@ -41,10 +41,10 @@ export function abilityZoneOk(zone: string | undefined, where: string): boolean 
   if (!zone) return true;
   return zone.split("/").some((z) =>
     z === "VC" ? where === "vc" : z === "RC" ? RC.includes(where as Circle) : z === "GC" ? where === "guardian"
-      : z === "hand" || z === "drop" || z === "bind" ? where === z : z === "G zone" ? where === "gZone" : false);
+      : z === "hand" || z === "drop" || z === "soul" || z === "bind" ? where === z : z === "G zone" ? where === "gZone" : false);
 }
 
-export const worksFromDrop = (ab: Ability) => !!ab.zone?.split("/").includes("drop");
+export const worksFromPile = (ab: Ability, pile: "drop" | "soul") => !!ab.zone?.split("/").includes(pile);
 const autoFrom = (db: CardDB, inst: CardInstance, zone: "drop" | "bind" | "G zone") => db[inst.key].abilities.some((a) => a.kind === "AUTO" && !!a.zone?.split("/").includes(zone));
 
 export function condOk(db: CardDB, s: GameState, owner: PlayerId, inst: CardInstance, key: string, ab: Ability, phase: "trigger" | "resolve"): boolean {
@@ -59,10 +59,10 @@ export function emit(db: CardDB, s: GameState, e: TriggerEvent) {
   collectTriggers(db, s);
 }
 
-function triggers(db: CardDB, ab: Ability, e: TriggerEvent, uid: string, owner: PlayerId): boolean {
+function triggers(db: CardDB, s: GameState, ab: Ability, e: TriggerEvent, uid: string, owner: PlayerId): boolean {
   if (ab.kind !== "AUTO" || !ab.timing) return false;
   const c = parseCode(ab.timing);
-  return !!TIMINGS[c.name]?.matches(e, c, uid, owner, db);
+  return !!TIMINGS[c.name]?.matches(e, c, uid, owner, db, s);
 }
 
 function collectTriggers(db: CardDB, s: GameState) {
@@ -87,13 +87,15 @@ function collectTriggers(db: CardDB, s: GameState) {
       for (const { inst, where, grants } of cands) {
         if (lostAll(inst)) continue;   // lose-all-abilities: no ability triggers
         for (const [key, ab] of abilitiesOf(db, inst, grants)) {
-          if (!triggers(db, ab, e, inst.uid, p)) continue;
+          if (!triggers(db, s, ab, e, inst.uid, p)) continue;
           if (inst.usedThisTurn.includes(`lost:${key}`)) continue;   // lose-ability: this ability is gone until the end of the turn
-          // Only a card that has left the field skips the zone check: one still on a circle (e.g. attacking from VC) needs its ability's zone
-          if ((inst.uid !== selfUid || known) && !abilityZoneOk(ab.zone, where)) continue;
+          // Only a card that has left the field skips the zone check: one still on a circle (e.g. attacking from VC) needs its ability's zone,
+          // and so does one moving between other zones (a soul card going to the drop zone doesn't have its (RC) ability)
+          const leftField = e.kind !== "move" || ["VC", "RC", "GC"].includes(e.from);
+          if ((inst.uid !== selfUid || known || !leftField) && !abilityZoneOk(ab.zone, where)) continue;
           if (!condOk(db, s, p, inst, key, ab, "trigger")) continue;
           // A 1/turn ability already waiting: it can resolve only once, so this event joins that offer
-          const waiting = ab.cond?.includes("1/turn") && s.queue.find((q) => q.owner === p && q.uid === inst.uid && q.key === key && !q.carry);
+          const waiting = once(ab) && s.queue.find((q) => q.owner === p && q.uid === inst.uid && q.key === key && !q.carry);
           if (waiting) { (waiting.more ??= []).push(e); continue; }
           s.queue.push({ owner: p, uid: inst.uid, key, ability: ab, event: e, label: label(db, inst, ab, key), optional: isOptional(ab), moment: s.moment, gen: inst.gen ?? 0 });
         }
@@ -101,6 +103,9 @@ function collectTriggers(db: CardDB, s: GameState) {
     }
   }
 }
+
+// Once per turn / per battle: triggers waiting together are one offer (their cards are "that card")
+const once = (ab: Ability) => !!ab.cond?.some((c) => c === "1/turn" || c === "1/battle");
 
 // AUTO abilities the player may decline: marked optional, has a cost, or the first effect is a "may" (starter calling itself, choosing to hollow)
 const MAY_FIRST = /^(call\(self→(RC|GC)(, to=[\w-]+)?\)|hollow\(self\))$/;
@@ -214,7 +219,7 @@ export function startResolving(db: CardDB, s: GameState, entry: QueueEntry, out:
   if (why) { ev(out, "skip", entry.owner, msg("log.blocked", { label: entry.label, why }), entry.uid); return; }
   const r = toResolving(entry, activated);
   r.gen ??= locate(s, r.uid)?.inst.gen ?? 0;
-  if (entry.ability.cond?.includes("1/turn")) {
+  if (once(entry.ability)) {
     const same = s.queue.filter((e) => e.owner === entry.owner && e.uid === entry.uid && e.key === entry.key);
     if (same.length) r.thatCards = thatUids([entry, ...same]);
   }
@@ -237,8 +242,8 @@ function markUsed(s: GameState, r: Resolving) {
     inst!.mods = inst!.mods.filter((m) => m !== zero);
     r.ops = r.ability.effect.filter((o) => !isPassive(o));
   }
-  if (!r.ability.cond?.includes("1/turn")) return;
-  locate(s, r.uid)?.inst.usedThisTurn.push(r.key);
+  if (!once(r.ability)) return;
+  locate(s, r.uid)?.inst.usedThisTurn.push(r.ability.cond!.includes("1/turn") ? r.key : `${r.key}@${s.battlesThisTurn ?? 0}`);
   s.queue = s.queue.filter((e) => !(e.owner === r.owner && e.uid === r.uid && e.key === r.key));
 }
 

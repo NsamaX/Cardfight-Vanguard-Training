@@ -1,0 +1,23 @@
+title: Witch of Eagles, Fennel, on the turn it Legioned, may Soul Blast 3 at the end of the battle it attacked a vanguard to add up to two "Witch" cards from the top five to hand
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Eagles, Fennel"
+  mate: "Witch of Golden Eagles, Jasmine"
+  legionedThisTurn: true
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Witch of Frogs, Melissa", "Battle Maiden, Sahohime", "Witch of Peaches, Bellini", "Witch of Ravens, Chamomile", "Lemon Witch, Limonccino"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0 }, offers: ["Witch of Peaches, Bellini", "Witch of Ravens, Chamomile", "Lemon Witch, Limonccino"], notOffers: ["Battle Maiden, Sahohime"] }
+  - act: { type: select-target, uids: ["@Witch of Peaches, Bellini", "@Lemon Witch, Limonccino"] }
+  - expect: { count: { me.hand: 4 }, has: { me.hand: ["Witch of Peaches, Bellini", "Lemon Witch, Limonccino"] } }

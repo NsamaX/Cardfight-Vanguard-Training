@@ -1,0 +1,22 @@
+ids: ["EB12/011EN R"]
+name: "Witch of Golden Eagles, Jasmine"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    cond: ["vc-name(\"Witch\")"]
+    cost: ["CB(1)"]
+    effect: ["SC(3)", "power(+3000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) | **Cost:** CB1
+    - **Effect:** If you have a vanguard with "Witch" in its card name, you may pay the cost. If you do, SC3, and this unit gets Power+3000 until end of turn.

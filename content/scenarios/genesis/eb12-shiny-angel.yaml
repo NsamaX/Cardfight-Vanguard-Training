@@ -1,0 +1,16 @@
+title: Exorcism Regalia, Shiny Angel placed on RC puts up to three "Regalia" cards from the drop zone into the soul
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Exorcism Regalia, Shiny Angel"]
+  drop: ["Midday Regalia, Hemera", "Regalia of Fate, Norn", "Regalia of Love, Cypris", "Regalia of Prayers, Pray Angel", "Battle Maiden, Sahohime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Exorcism Regalia, Shiny Angel", to: front_left }
+  - expect: { offers: ["Midday Regalia, Hemera", "Regalia of Prayers, Pray Angel"], notOffers: ["Battle Maiden, Sahohime"] }
+  - act: { type: select-target, uids: ["@Midday Regalia, Hemera", "@Regalia of Fate, Norn", "@Regalia of Love, Cypris"] }
+  - expect: { count: { me.soul: 3, me.drop: 2 } }

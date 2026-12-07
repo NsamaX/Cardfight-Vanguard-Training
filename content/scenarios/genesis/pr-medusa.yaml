@@ -1,0 +1,21 @@
+title: Battle Maiden, Medusa's attack hitting a vanguard may Soul Blast 3 to bind two random cards from the opponent's hand face down; they return to that hand at the end of the turn
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Battle Maiden, Medusa" }
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Ideas, Genil"
+  hand: ["Battle Maiden, Kotonoha", "Regalia of Fate, Norn", "Regalia of Poem, Bragi"]
+  deckTop: ["Regalia of Fate, Norn"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { bot.bind: 2, bot.hand: 1, me.soul: 0 }, logs: [log.bindOppHand] }
+  - act: { type: next-phase }
+  - expect: { count: { bot.bind: 0, bot.hand: 4 } }

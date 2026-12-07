@@ -1,0 +1,22 @@
+ids: ["G-BT14/069EN C"]
+name: "Regalia of Amulets, Expel Angel"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "RC"
+    cond: ["1/turn"]
+    cost: ["drop-to-deck-bottom(3, filter=normal-unit & name(\"Regalia\") & not-same-name)"]
+    effect: ["power(+3000, self, until=turn-end, if=vc-is(name(\"Regalia\")))", "draw(1, if=G-faceup(name(\"Regalia\"))≥1)"]
+text: |
+  ### ACT
+
+  - **Zone:** RC | **Condition:** 1/Turn | **Cost:** Choose three normal units with "Regalia" in their card names and different card names from this unit from your drop zone, and put them on the bottom of your deck in any order
+    - **Effect:** If you have a vanguard with "Regalia" in its card name, this unit gets Power+3000 until end of turn, and if you have a face up card with "Regalia" in its card name in your G zone, draw a card.

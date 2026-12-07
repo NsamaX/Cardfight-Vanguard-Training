@@ -1,0 +1,31 @@
+ids: ["BT10/013EN RR"]
+name: "Battle Deity of the Night, Artemis"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["LB(4)"]
+    cost: ["SB(3)"]
+    effect: ["draw(2)", "to-soul(hand, n=1)", "power(+5000, self, until=battle-end)"]
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["count-in-soul(name-is(\"Twilight Hunter, Artemis\"))≥1"]
+    effect: ["power(+1000, self)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Timing:** When this unit attacks a vanguard | **Cost:** SB3
+    - **Effect:** You may pay the cost. If you do, draw two cards, choose a card from your hand, put it into your soul, and this unit gets Power+5000 until end of that battle.
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** If you have a card named "Twilight Hunter, Artemis" in your soul, this unit gets Power+1000.

@@ -1,0 +1,30 @@
+ids: ["G-FC03/012EN RRR"]
+name: "Beast-Slayer Military Deity, Tyr"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["SB(3)"]
+    effect: ["look-top(1, top-or-bottom)", "grant(AUTO-VC[drive-check(self, filter=grade≥1) if may → SC(3)], self, until=turn-end)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** SB3
+    - **Effect:** Look at the top card of your deck, put it on the top or bottom of your deck, and until end of turn, this unit gets "AUTO (VC): When your drive check reveals a grade 1 or greater card, you may SC3.".

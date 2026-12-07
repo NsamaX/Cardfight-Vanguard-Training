@@ -4,15 +4,15 @@ turn: 5
 phase: stride
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
-  hand: ["Regalia of Wisdom, Angelica", "Regalia of Fate, Norn"]
+  vc: "G-BT14/020EN"
+  hand: ["G-BT14/020EN", "Regalia of Fate, Norn"]
   damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
   drop: ["Regalia of Ideas, Genil"]
   gZone: ["Zeroth Dragon of Distant Sea, Megiddo"]
   gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Prehistoric Regalia, Urth"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
-  - act: { type: stride, gUid: "@Zeroth Dragon of Distant Sea, Megiddo", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: stride, gUid: "@Zeroth Dragon of Distant Sea, Megiddo", discardUids: ["@G-BT14/020EN#2"] }
     refused: err.ultimateCost

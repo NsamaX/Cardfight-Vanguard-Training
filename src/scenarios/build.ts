@@ -9,6 +9,8 @@
 //     deck: Granblue Nightrose   # a bundled deck: its G zone, and the rest of its main deck shuffled under deckTop
 //     vc: <card>
 //     heart: <card>          # vc is a G unit: the card it strode on (its Power is added)
+//     mate: <card>           # the vanguard is Legion with this card (Legioned on an earlier turn)
+//     legionedThisTurn: true # ... or Legioned this turn
 //     rc: { front_left: <card>, back_center: <card> }
 //     rested: [front_left]
 //     hollowed: [front_left]   # retired at the end of the turn, as Hollow does
@@ -35,6 +37,8 @@ export interface Side {
   deck: string;
   vc?: string;
   heart?: string;
+  mate?: string;
+  legionedThisTurn?: boolean;
   rc?: Partial<Record<Exclude<Circle, "vc">, string>>;
   rested?: Circle[];
   hollowed?: Circle[];
@@ -50,8 +54,10 @@ const PHASES = { ride: ["ride", "ride"], stride: ["ride", "stride"], main: ["mai
 
 export function cardOf(ref: string): string {
   if (db[ref]) return ref;
-  const byName = cards.find((c) => c.name.toLowerCase() === ref.toLowerCase());
-  if (byName) return byName.key;
+  const byName = cards.filter((c) => c.name.toLowerCase() === ref.toLowerCase());
+  // Two different cards with one name (e.g. TD13/001EN and G-BT14/020EN Angelica): the scenario names one by its code
+  if (byName.length > 1) throw new Error(`"${ref}" is the name of ${byName.map((c) => c.key).join(", ")}: use the card code`);
+  if (byName.length) return byName[0].key;
   const near = cards.filter((c) => c.name.toLowerCase().includes(ref.toLowerCase())).map((c) => `${c.name} (${c.key})`);
   throw new Error(`No card "${ref}"${near.length ? `; did you mean: ${near.join(", ")}` : ""}`);
 }
@@ -79,6 +85,8 @@ export function buildStart(sc: Scenario): { start: GameState; decks: Record<Play
     const ps: PlayerState = { circles: {}, guardian: [], hand: [], deck: [], drop: [], soul: [], damage: [], gZone: [], bind: [], removed: [] };
     ps.circles.vc = inst(side.vc ?? deck.starter);
     if (side.heart) ps.heart = inst(side.heart);
+    if (side.mate) ps.mate = inst(side.mate);
+    if (side.legionedThisTurn) ps.legionTurn = turn;
     for (const [c, k] of Object.entries(side.rc ?? {})) if (k) ps.circles[c as Circle] = inst(k);
     for (const c of side.rested ?? []) {
       if (!ps.circles[c]) throw new Error(`${p}: rested ${c} has no unit`);
@@ -97,7 +105,7 @@ export function buildStart(sc: Scenario): { start: GameState; decks: Record<Play
 
     // The rest of the main deck: one copy less of each card placed somewhere above
     const pool = new Map(Object.entries(deck.main));
-    for (const u of [...Object.values(ps.circles), ps.heart, ...ps.hand, ...ps.soul, ...ps.drop, ...ps.bind, ...ps.damage, ...top]) {
+    for (const u of [...Object.values(ps.circles), ps.heart, ps.mate, ...ps.hand, ...ps.soul, ...ps.drop, ...ps.bind, ...ps.damage, ...top]) {
       if (!u) continue;
       const n = pool.get(u.key) ?? 0;
       if (n > 0) pool.set(u.key, n - 1);

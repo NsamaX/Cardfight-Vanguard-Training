@@ -1,0 +1,33 @@
+ids: ["G-BT08/061EN C"]
+name: "Fetter Creator, Van"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "rested(self, by=own-effect)"
+    effect: ["power(+2000, own-unit, until=turn-end)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "drive-check(own, filter=normal-unit)"
+    cond: ["GB(1)"]
+    cost: ["soul-in(self)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - **Zone:** RC | **Timing:** When this unit [Rest]s due to the effect of your card
+    - **Effect:** Choose one of your units, and it gets Power+2000 until end of turn.
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When your drive check reveals a normal unit | **Cost:** Put this unit into your soul
+    - **Effect:** You may pay the cost. If you do, draw a card.

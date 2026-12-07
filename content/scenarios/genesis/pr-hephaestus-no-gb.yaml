@@ -1,0 +1,14 @@
+title: Deity of Smithing, Hephaestus doesn't Soul Charge without GB1
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil", back_left: "Deity of Smithing, Hephaestus" }
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - expect: { count: { me.soul: 0 } }

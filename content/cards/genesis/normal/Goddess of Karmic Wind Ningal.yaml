@@ -1,0 +1,29 @@
+ids: ["G-BT14/037EN R"]
+name: "Goddess of Karmic Wind, Ningal"
+format: [G]
+type: normal
+grade: 2
+power: 10000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "enter(VC/RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    cond: ["souled-this-turn=0"]
+    effect: ["cant-attack-VC(self)"]
+text: |
+  ### AUTO
+
+  - Revelation (VC/RC) (When this unit is placed on the specified circle, look at the top card of your deck, and you may put that card into your soul. If you do, [Rest] one of your [Stand] rear-guards)
+
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** If no card was put into your soul during this turn due to card effects, this unit cannot attack a vanguard.

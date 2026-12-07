@@ -2,7 +2,7 @@
 import { msg, type Msg } from "../../../i18n/msg";
 import { locate } from "../../state";
 import { amount } from "../counters";
-import { say } from "../ctx";
+import { record, say } from "../ctx";
 import { isChoice, pickUnits } from "../selectors";
 import type { Ctx, OpSpec } from "../types";
 
@@ -56,6 +56,7 @@ const statOp = (stat: Stat, forms: string[], text: string): OpSpec => ({
       if (!at || (at.zone !== "circle" && at.zone !== "guardian")) continue;
       at.inst.mods.push({ stat, value, source: ctx.r.label, until });
       say(ctx, "log.stat", { card: ctx.db[at.inst.key].name, bonus: statMsg(stat, value) }, u);
+      record(ctx, "powered", [at.inst]);
     }
     return true;
   },
@@ -67,19 +68,20 @@ export const STAT_OPS: Record<string, OpSpec> = {
     "power(+#, self, until=turn-end)", "power(+#, own-VC, until=turn-end)", "power(+#, other-own, n≤#, filter={filter}, until=turn-end)",
     "power(+#, front-row ≤#, filter={filter})", "power(+#, called, until=turn-end)", "power(+# per souled, own-VC & self, until=turn-end)",
     "power(+# per # drop, self, until=battle-end)", "power(+#, own-units, n=count-in-drop(filter), until=turn-end)",
-    "power(+# per count-in-soul(filter), own-RC)", "power(-#, self)",
+    "power(+# per count-in-soul(filter), own-RC)", "power(-#, self)", "power(+#, own-rear-guard, n=dropped, until=turn-end)", "power(+# per dropped, own-RC, until=turn-end)",
   ], "Change Power (until= battle-end or turn-end)"),
   shield: statOp("shield", ["shield(+#, {target}, {until})", "shield(+#, self, until=battle-end)", "shield(+#, self, per=returned, until=battle-end)"], "Change Shield"),
   critical: statOp("critical", ["critical(+#, self)", "critical(+#, {target}, {until})", "critical(-#, {target}, {until})"], "Change Critical"),
   // skill(intercept, self): the unit gets the Intercept skill (CONT: while the condition holds)
   skill: {
-    forms: ["skill(intercept, self)"], text: "The unit gets a skill icon (intercept)",
+    forms: ["skill(intercept, self)", "skill(boost, self)"], text: "The unit gets a skill icon (intercept, boost) until end of turn",
     cont: (ctx) => { if (ctx.c.pos[0] === "intercept") contMods(ctx, "intercept", 1); },
     run: (ctx) => {
-      if (ctx.c.pos[0] !== "intercept") return true;
+      const stat = ctx.c.pos[0];
+      if (stat !== "intercept" && stat !== "boost") return true;
       const uids = targets(ctx);
       if (uids === false) return false;
-      for (const u of uids) { const at = locate(ctx.s, u); if (at?.zone === "circle") at.inst.mods.push({ stat: "intercept", value: 1, source: ctx.r.label, until: "turn-end" }); }
+      for (const u of uids) { const at = locate(ctx.s, u); if (at?.zone === "circle") at.inst.mods.push({ stat, value: 1, source: ctx.r.label, until: "turn-end" }); }
       return true;
     },
   },

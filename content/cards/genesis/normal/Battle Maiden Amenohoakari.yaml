@@ -1,0 +1,26 @@
+ids: ["BT14/029EN R"]
+name: "Battle Maiden, Amenohoakari"
+format: [G]
+type: normal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "boost(self, filter=grade-3 & Genesis)"
+    optional: true
+    effect: ["SC(1)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - **Zone:** RC | **Timing:** When this unit boosts a grade 3 <<Genesis>>
+    - **Effect:** You may SC1.

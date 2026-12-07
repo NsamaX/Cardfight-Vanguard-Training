@@ -1,0 +1,18 @@
+title: Witch of Fruit of Knowledge, Rooibos placed on GC from hand may Counter Blast 1 (a Witch card) to call five cards from the top of the deck to GC
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Pure Star, Anis"
+  hand: ["Witch of Fruit of Knowledge, Rooibos"]
+  damage: ["Witch of Frogs, Melissa"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Witch of Fruit of Knowledge, Rooibos"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.guardian: 6 }, awaits: guard }

@@ -1,0 +1,16 @@
+title: Mythical Destroyer Beast, Vanargandr's AUTO needs GB2
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Mythical Destroyer Beast, Vanargandr"
+  heart: "Regalia of Fate, Norn"
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  gZone: ["Mythical Destroyer Beast, Vanargandr"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { count: { me.soul: 6 }, awaits: guard }

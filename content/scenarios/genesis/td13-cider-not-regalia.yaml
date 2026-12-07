@@ -1,0 +1,19 @@
+title: Apple Witch, Cider gives nothing to a vanguard without "Regalia" in its name
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Apple Witch, Cider"]
+  deckTop: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Apple Witch, Cider"] }
+  - act: { type: end-guard }
+  - expect: { has: { me.drop: ["Apple Witch, Cider"] }, count: { me.soul: 0 } }

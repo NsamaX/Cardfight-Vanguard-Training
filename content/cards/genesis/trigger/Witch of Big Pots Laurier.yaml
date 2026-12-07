@@ -1,0 +1,14 @@
+ids: ["TD13/017EN"]
+name: "Witch of Big Pots, Laurier"
+format: [G]
+type: trigger
+trigger: heal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Human"
+clan: "Genesis"
+abilities: []

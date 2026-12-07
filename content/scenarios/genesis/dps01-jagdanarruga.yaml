@@ -1,0 +1,18 @@
+title: Soul-offering Heavenly Dragon, Jagdanarruga attacking may turn a G card face up to put drop zone cards of different grades into the soul and get Power+10000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Soul-offering Heavenly Dragon, Jagdanarruga"
+  heart: "Regalia of Fate, Norn"
+  drop: ["Regalia of Offering, Offer Angel", "Deemed Angel", "Battle Maiden, Kotonoha", "Regalia of Fate, Norn", "Goddess of the Abyss, Ereshkigal"]
+  gZone: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Offering, Offer Angel", "@Deemed Angel", "@Battle Maiden, Kotonoha", "@Goddess of the Abyss, Ereshkigal"] }
+  - expect: { count: { me.soul: 4, me.drop: 1 }, power: { me.vc: 34000 } }

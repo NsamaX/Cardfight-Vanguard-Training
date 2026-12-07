@@ -1,0 +1,15 @@
+title: Battle Maiden, Kayanarumi gets nothing when both players have as many rear-guards
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Battle Maiden, Kayanarumi" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  rc: { front_left: "Battle Maiden, Izunahime" }
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { power: { me.front_left: 8000 } }

@@ -1,0 +1,31 @@
+ids: ["G-FC01/011EN RRR"]
+name: "Sacred Flame Ultimate Regalia, Demeter"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["heart-name(\"Regalia\")"]
+    cost: ["CB(1)"]
+    effect: ["SC(3, per=hearts)", "CC(1, per=hearts)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step (Released when both players' vanguards are grade 3 or greater!) | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard | **Cost:** CB1
+    - **Effect:** If you have a heart card with "Regalia" in its card name, you may pay the cost. If you do, for each of your heart cards, SC3, choose a card from your damage zone, and turn it face up.

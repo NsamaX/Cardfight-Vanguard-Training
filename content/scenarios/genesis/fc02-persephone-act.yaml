@@ -1,0 +1,18 @@
+title: Goddess of Four Seasons, Persephone at LB4 pays Soul Blast 6 to put the top three cards back in the order picked, draw a card and Soul Charge 1
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Four Seasons, Persephone"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Myth Guard, Orion", "Battle Maiden, Sahohime", "Myth Guard, Sirius"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Goddess of Four Seasons, Persephone", abilityIndex: 0 }
+  - expect: { awaits: choice.deckTopOrder, offers: ["Myth Guard, Orion", "Battle Maiden, Sahohime", "Myth Guard, Sirius"] }
+  - act: { type: select-target, uids: ["@Myth Guard, Sirius"] }
+  - act: { type: select-target, uids: ["@Battle Maiden, Sahohime"] }
+  - expect: { has: { me.hand: ["Myth Guard, Sirius"], me.soul: ["Battle Maiden, Sahohime"] }, count: { me.soul: 1, me.hand: 1 }, logs: [log.lookTopOrder] }

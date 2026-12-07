@@ -1,0 +1,27 @@
+ids: ["G-BT11/027EN R"]
+name: "Goddess of Twill, Tagwoot"
+format: [G]
+type: g-guardian
+grade: 4
+shield: 15000
+critical: 1
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "G GUARDIAN"
+    timing: "step(guard, opp)"
+    cost: ["discard(1, filter=heal)"]
+    effect: ["call(G→GC, self)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self)"
+    effect: ["choose-unit(own-rear-guard)", "to-soul(drop, n≤3, filter=same-name-as-chosen)", "shield(+10000, self, until=battle-end, if=souled≥1)"]
+text: |
+  ### G GUARDIAN
+
+  - **Timing:** Opponent Turn's Guard Step | **Cost:** Choose a card with [Heal] from your hand, and discard it
+    - **Effect:** Call this card to your (GC) from face down.
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC)
+    - **Effect:** Choose one of your rear-guards, choose up to three cards with the same card name as that unit from your drop zone, and put them into your soul. If you put one or more cards, this unit gets Shield+10000 until end of that battle.

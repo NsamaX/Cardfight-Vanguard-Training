@@ -1,0 +1,38 @@
+ids: ["G-BT11/028EN R"]
+name: "Witch of Pure Star, Anis"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    effect: ["legion(20000, name(\"Witch of Aster, Star\"))"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "to-drop(own, from=soul, filter=name(\"Witch\"))"
+    cond: ["1/turn"]
+    cost: ["CB(1)"]
+    effect: ["call(drop→RC, n=1, filter=that-card)", "draw(1, if=self-legion)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "enter(RC, own, filter=name(\"Witch\"))"
+    cond: ["legioned-this-turn"]
+    cost: ["SB(3)"]
+    effect: ["CC(1)", "SC(1)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC
+    - **Effect:** Legion 20000 "Witch of Aster, Star" (If your opponent's vanguard is grade 3 or greater, this unit may return four cards from your drop zone into your deck once, search your deck for the specified card, and Legion)
+
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Timing:** When your card with "Witch" in its card name is put from your soul into the drop zone | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, call that card to (RC), and if this unit is Legion, draw a card.
+  - **Zone:** VC | **Timing:** When your unit with "Witch" in its card name is placed on (RC) during the turn that this unit Legion | **Cost:** SB3
+    - **Effect:** You may pay the cost. If you do, CC1/SC1.

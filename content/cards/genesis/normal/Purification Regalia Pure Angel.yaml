@@ -1,0 +1,22 @@
+ids: ["EB12/022EN C"]
+name: "Purification Regalia, Pure Angel"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self)"
+    cond: ["vc-name(\"Regalia\")"]
+    cost: ["CB(1)"]
+    effect: ["power(+5000, own-VC, until=turn-end)", "grant(AUTO-VC[attack-hit(self, target=VC) : SB(3) → draw(1)], own-VC, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, choose one of your vanguards with "Regalia" in its card name, until end of turn, that unit gets Power+5000 and "AUTO (VC): [SB3] When this unit's attack hits a vanguard, you may pay the cost. If you do, draw a card.".

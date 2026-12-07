@@ -1,0 +1,14 @@
+title: Onmyo Regalia, Nega-keiopojisis's ACT with three or more cards left in the soul doesn't add damage
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Onmyo Regalia, Nega-keiopojisis"
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Onmyo Regalia, Nega-keiopojisis", abilityIndex: 0 }
+  - expect: { power: { me.vc: 21000 }, count: { me.damage: 0, me.soul: 3 } }

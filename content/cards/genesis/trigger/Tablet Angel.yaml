@@ -1,0 +1,25 @@
+ids: ["V-SS01/036EN RR"]
+name: "Tablet Angel"
+format: [G]
+type: trigger
+trigger: critical
+grade: 0
+power: 4000
+shield: 15000
+critical: 1
+skill: boost
+trigger_power: 10000
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(own-VC)"
+    cond: ["GB(1)"]
+    cost: ["soul-in(self)"]
+    effect: ["draw(1)", "power(+10000, own-VC, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When your vanguard attacks | **Cost:** Put this unit into your soul
+    - **Effect:** Draw a card, and one of your vanguards gets Power+10000 until end of that battle.

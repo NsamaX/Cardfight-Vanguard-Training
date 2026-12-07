@@ -1,0 +1,17 @@
+title: Battle Maiden, Tatsutahime does nothing when the unit she boosted isn't a Genesis
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Commodore Blueblood", back_left: "Battle Maiden, Tatsutahime" }
+  damage: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - expect: { count: { me.soul: 0, bot.damage: 1 }, awaits: next-phase }

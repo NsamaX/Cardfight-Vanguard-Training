@@ -1,0 +1,29 @@
+ids: ["G-BT14/065EN C"]
+name: "Goddess of the Abyss, Ereshkigal"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "enter(VC/RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "ACT"
+    zone: "RC"
+    cond: ["1/turn", "GB(1)"]
+    cost: ["SB(3)"]
+    effect: ["stand(own-unit ≤2)", "deck-bottom-to-hand(1, if=self-woke)"]
+text: |
+  ### AUTO
+
+  - Revelation (VC/RC) (When this unit is placed on the specified circle, look at the top card of your deck, and you may put that card into your soul. If you do, [Rest] one of your [Stand] rear-guards)
+
+  ### ACT
+
+  - **Zone:** RC | **Condition:** 1/Turn, GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Cost:** SB3
+    - **Effect:** Choose up to two of your units, and [Stand] them. If you [Stand] this unit, put one card from the bottom of your deck into your hand.

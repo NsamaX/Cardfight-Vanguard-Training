@@ -1,0 +1,19 @@
+title: Regalia of Wisdom, Angelica (TD13) at LB4 may Soul Blast 3 when a Genesis rides her to draw two and give the vanguard Power+10000
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "TD13/001EN"
+  hand: ["Witch of Wolves, Saffron"]
+  soul: ["Battle Maiden, Izunahime", "Battle Maiden, Izunahime", "Battle Maiden, Izunahime"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "G-BT14/020EN"
+play:
+  - act: { type: ride, uid: "@Witch of Wolves, Saffron" }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Battle Maiden, Izunahime", "@Battle Maiden, Izunahime#2", "@Battle Maiden, Izunahime#3"] }
+  - expect: { count: { me.hand: 2, me.soul: 1, me.drop: 3 }, power: { me.vc: 20000 } }

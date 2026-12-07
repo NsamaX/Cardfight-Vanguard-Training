@@ -1,0 +1,18 @@
+title: Vivid Rabbit's ACT Counter Blasts 1 and goes into the soul to search the top five for a grade 3 or greater Genesis
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { back_center: "Vivid Rabbit" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Reflector Angel", "Battle Maiden, Izunahime", "Myth Guard, La Superba", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Vivid Rabbit", abilityIndex: 1 }
+  - expect: { offers: ["Myth Guard, La Superba"], notOffers: ["Battle Maiden, Izunahime"] }
+  - act: { type: select-target, uids: ["@Myth Guard, La Superba"] }
+  - expect: { has: { me.hand: ["Myth Guard, La Superba"], me.soul: ["Vivid Rabbit"] }, units: { me.back_center: null } }

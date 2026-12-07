@@ -1,0 +1,27 @@
+ids: ["G-BT08/013EN RR"]
+name: "Sky-dome Battle Maiden, Hanasatsuki"
+format: [G]
+type: g-guardian
+grade: 4
+shield: 15000
+critical: 1
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "G GUARDIAN"
+    timing: "step(guard, opp)"
+    cost: ["discard(1, filter=heal)"]
+    effect: ["call(G→GC, self)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self)"
+    effect: ["choose-unit(own-rear-guard)", "shield(+10000, self, until=battle-end, if=soul-has-chosen-name)"]
+text: |
+  ### G GUARDIAN
+
+  - **Timing:** Opponent Turn's Guard Step | **Cost:** Choose a card with [Heal] from your hand, and discard it
+    - **Effect:** Call this card to your (GC) from face down.
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC)
+    - **Effect:** Choose one of your rear-guards, and if you have a card with the same card name as that unit in your soul, this unit gets Shield+10000 until end of that battle.

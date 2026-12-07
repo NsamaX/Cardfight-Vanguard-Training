@@ -1,0 +1,20 @@
+ids: ["BT14/067EN C"]
+name: "Myth Guard, Fomalhaut"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Battleroid"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "drive-check(self, filter=Genesis)"
+    effect: ["power(+2000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit's drive check reveals a <<Genesis>>
+    - **Effect:** This unit gets Power+2000 until end of that battle.

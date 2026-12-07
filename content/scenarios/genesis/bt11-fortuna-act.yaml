@@ -1,0 +1,14 @@
+title: Goddess of Good Luck, Fortuna's ACT Soul Blasts 3 for Power+5000
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Good Luck, Fortuna"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Goddess of Good Luck, Fortuna", abilityIndex: 1 }
+  - expect: { power: { me.vc: 16000 }, count: { me.soul: 0 } }

@@ -4,16 +4,16 @@ turn: 5
 phase: stride
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
-  hand: ["Regalia of Wisdom, Angelica"]
+  vc: "G-BT14/020EN"
+  hand: ["G-BT14/020EN"]
   damage: ["Regalia of Poem, Bragi"]
   drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi", "Mirror Regalia, Achlis", "Regalia of Ideas, Genil", "Regalia of Frost, Jotun", "Dreaming Dragon"]
   gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
-  - act: { type: stride, gUid: "@Prehistoric Regalia, Urth", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: stride, gUid: "@Prehistoric Regalia, Urth", discardUids: ["@G-BT14/020EN#2"] }
   - expect: { awaits: order-queue }
   - act: { type: decline-queue, index: 0 }
   - act: { type: order-queue, index: 0 }

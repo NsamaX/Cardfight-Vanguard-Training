@@ -7,6 +7,7 @@
 | `content/cards/<clan>/trigger/`  | Trigger units |
 | `content/decks/`                 | Default decks (the file name is the deck id) |
 | `content/nations.yaml`           | Clans of each nation (ultimate stride needs the nations to match) |
+| `content/banlist.yaml`           | Cards that can't be put in a deck (cards with an Imaginary Gift ability); their files keep text and stats, `abilities: []` |
 | `content/images/<clan>/`         | Card images, 544×793 PNG, named by card code with `/` → `_`; not in git (uploaded by `sync-defaults` as WebP, backed up outside the repo) |
 | `content/sleeves/`               | Sleeve images, 440×640 |
 

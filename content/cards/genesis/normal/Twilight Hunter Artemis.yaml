@@ -1,0 +1,30 @@
+ids: ["BT10/030EN R"]
+name: "Twilight Hunter, Artemis"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["count-in-soul(name-is(\"Bowstring of Heaven and Earth, Artemis\"))≥1"]
+    effect: ["power(+1000, self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack-hit(self, target=VC)"
+    effect: ["SC(2)", "SC(2, if=count-in-soul(name-is(\"Bowstring of Heaven and Earth, Artemis\"))≥1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit's attack hits a vanguard
+    - **Effect:** SC2, and if you have a card named "Bowstring of Heaven and Earth, Artemis" in your soul, SC2.
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** If you have a card named "Bowstring of Heaven and Earth, Artemis" in your soul, this unit gets Power+1000.

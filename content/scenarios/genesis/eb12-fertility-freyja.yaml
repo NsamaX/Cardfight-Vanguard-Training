@@ -1,0 +1,18 @@
+title: Regalia of Fertility, Freyja on RC may Counter Blast 1 when the vanguard Legions to Soul Charge 3 and get Power+5000 until end of turn
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Fertility, Freyja" }
+  drop: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Midday Regalia, Hemera"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Midday Regalia, Hemera"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 3 }, power: { me.front_left: 14000 } }

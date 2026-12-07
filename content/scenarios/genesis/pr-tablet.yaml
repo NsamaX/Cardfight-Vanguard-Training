@@ -1,0 +1,16 @@
+title: Tablet Angel at GB1 when our vanguard attacks may go into the soul to draw and give the vanguard Power+10000 for the battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Tablet Angel" }
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 1, me.soul: 1 }, power: { me.vc: 21000 } }

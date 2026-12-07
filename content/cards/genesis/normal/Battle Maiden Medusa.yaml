@@ -1,0 +1,22 @@
+ids: ["PR/0266EN"]
+name: "Battle Maiden, Medusa"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(self, target=VC)"
+    cost: ["SB(3)"]
+    effect: ["bind-opp-hand(2, random)", "bound-to-opp-hand(at=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit's attack hits a vanguard | **Cost:** SB3
+    - **Effect:** You may pay the cost. If you do, choose two cards from your opponent's hand at random, bind them face down, and at the end of that turn, your opponent puts the cards bound with this effect into his or her hand.

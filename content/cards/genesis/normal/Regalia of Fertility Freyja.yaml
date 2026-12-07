@@ -1,0 +1,22 @@
+ids: ["EB12/015EN R"]
+name: "Regalia of Fertility, Freyja"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "legion(own-VC)"
+    cost: ["CB(1)"]
+    effect: ["SC(3)", "power(+5000, self, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When your vanguard Legions | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, SC3, and this unit gets Power+5000 until end of turn.

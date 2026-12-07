@@ -1,0 +1,16 @@
+title: Crimson Witch, Radish attacking with a Genesis vanguard may Counter Blast 2 for Power+5000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Crimson Witch, Radish" }
+  damage: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 15000 } }

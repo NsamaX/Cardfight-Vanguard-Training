@@ -1,0 +1,23 @@
+ids: ["G-BT04/016EN RR"]
+name: "Unappeasable Biter, Gleipnir"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack(self, target=VC)"
+    cond: ["GB(1)", "self-boosted"]
+    cost: ["CB(1)"]
+    effect: ["SC(3)", "draw(1, if=soul-dropped-this-turn≥1)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When this unit attacks a vanguard | **Cost:** CB1
+    - **Effect:** If this unit is boosted, you may pay the cost. If you do, SC3. Then, if your card was put into the drop zone from your soul during this turn, draw a card.

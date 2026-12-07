@@ -1,0 +1,17 @@
+title: Shackle Fetter, Gelgja's ACT from the soul goes to the deck bottom, stands a rear-guard with Power+3000; with a Fenrir vanguard it also Soul Charges 2 and gives a unit Power+3000; Kotonoha gets Power+1000 for each card the Soul Charge put into the soul, nothing more as it wasn't Revelation
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Mythic Beast, Fenrir"
+  rc: { front_left: "Battle Maiden, Kotonoha", back_left: "Regalia of Ideas, Genil" }
+  rested: [front_left]
+  soul: ["Shackle Fetter, Gelgja"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Shackle Fetter, Gelgja", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Battle Maiden, Kotonoha"] }
+  - act: { type: select-target, uids: ["@Mythic Beast, Fenrir"] }
+  - expect: { count: { me.soul: 2 }, power: { me.front_left: 14000, me.vc: 14000 }, awaits: next-phase }

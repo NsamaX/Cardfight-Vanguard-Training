@@ -1,0 +1,18 @@
+title: Felicitate Taro's ACT keeping the top card on top still gives a unit Power+5000
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Felicitate Taro" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Felicitate Taro", abilityIndex: 1 }
+  - act: { type: choose, option: "top" }
+  - act: { type: select-target, uids: ["@Midnight Regalia, Nyx"] }
+  - expect: { count: { me.soul: 0 }, power: { me.vc: 16000 } }

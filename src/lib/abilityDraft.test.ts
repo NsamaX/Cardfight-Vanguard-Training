@@ -56,10 +56,13 @@ describe("filter and granted ability parts", () => {
 
   it("a granted ability round-trips through its draft, with several effects joined by &", () => {
     const g = toGrantDraft("AUTO-RC[battle-end(self, did=attack) → swap(self, other-own-RC)]");
-    expect(g).toEqual({ kind: "AUTO", zone: "RC", timing: "battle-end(self, did=attack)", cost: [], effect: ["swap(self, other-own-RC)"] });
+    expect(g).toEqual({ kind: "AUTO", zone: "RC", timing: "battle-end(self, did=attack)", cond: [], cost: [], effect: ["swap(self, other-own-RC)"] });
     expect(fromGrantDraft({ ...g, effect: [...g.effect, "draw(1)"] })).toBe("AUTO-RC[battle-end(self, did=attack) → swap(self, other-own-RC) & draw(1)]");
-    expect(fromGrantDraft({ kind: "ACT", zone: "VC", timing: "", cost: ["SB(6)"], effect: ["power(+10000, self)", "critical(+1, self)"] }))
+    expect(fromGrantDraft({ kind: "ACT", zone: "VC", timing: "", cond: [], cost: ["SB(6)"], effect: ["power(+10000, self)", "critical(+1, self)"] }))
       .toBe("ACT-VC[SB(6) → power(+10000, self) & critical(+1, self)]");
+    const cont = 'CONT-VC[power(+5000, own-front-RC, filter=name("Witch"))]';
+    expect(fromGrantDraft(toGrantDraft(cont))).toBe(cont);
+    expect(fromGrantDraft(toGrantDraft("CONT[own-turn & self-hollowed → power(+5000, self)]"))).toBe("CONT[own-turn & self-hollowed → power(+5000, self)]");
   });
 
   it("templates hold one slot per filter / granted ability instead of every combination", () => {

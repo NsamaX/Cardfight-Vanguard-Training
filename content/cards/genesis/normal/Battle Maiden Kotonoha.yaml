@@ -1,0 +1,27 @@
+ids: ["G-BT08/057EN C"]
+name: "Battle Maiden, Kotonoha"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "to-soul(own)"
+    cond: ["own-turn"]
+    effect: ["power(+1000, self, until=turn-end)", "power(+1000, self, until=turn-end, if=that-by-revelation)"]
+text: |
+  ### AUTO
+
+  - Revelation (RC)
+  - **Zone:** RC | **Timing:** When your card is put into your soul during your turn
+    - **Effect:** This unit gets Power+1000 until end of turn. Then, if it was put into your soul due to the effect of your revelation ability, this unit gets Power+1000 until end of turn.

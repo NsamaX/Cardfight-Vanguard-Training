@@ -1,0 +1,18 @@
+title: Bowstring of Heaven and Earth, Artemis ridden by another grade 2 Genesis with Aiming for the Stars in the soul rides Twilight Hunter from the top seven
+seed: 1
+turn: 4
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Bowstring of Heaven and Earth, Artemis"
+  soul: ["Aiming for the Stars, Artemis"]
+  hand: ["Battle Maiden, Izunahime"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Twilight Hunter, Artemis"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - expect: { power: { me.vc: 8000 } }
+  - act: { type: ride, uid: "@Battle Maiden, Izunahime" }
+  - act: { type: select-target, uids: ["@Twilight Hunter, Artemis"] }
+  - expect: { units: { me.vc: "Twilight Hunter, Artemis" }, has: { me.soul: ["Battle Maiden, Izunahime", "Bowstring of Heaven and Earth, Artemis"] } }

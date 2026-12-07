@@ -1,0 +1,30 @@
+ids: ["G-BT14/035EN R"]
+name: "Ultimate Regalia of Crimson, Muspell"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["1/turn"]
+    cost: ["flip-G-up(1)"]
+    effect: ["soul-to-drop(any)", "power(+4000, own-rear-guard, n=dropped, until=turn-end)", "choose(draw(1), CC(1), if=dropped≥3)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Condition:** 1/Turn | **Cost:** Choose a face down card from your G zone, and turn it face up
+    - **Effect:** Soul Blast any number of cards, choose one of your rear-guards for each card Soul Blasted, and they get Power+4000 until end of turn. If you Soul Blasted three or more cards, draw a card or Counter Charge 1.

@@ -1,0 +1,27 @@
+ids: ["BT10/033EN R"]
+name: "Aiming for the Stars, Artemis"
+format: [G]
+type: normal
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=name-is(\"Bowstring of Heaven and Earth, Artemis\"))"
+    effect: ["search(deck→hand, n≤1, filter=name-is(\"Battle Deity of the Night, Artemis\" | \"Twilight Hunter, Artemis\"), look=top-7)"]
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=Genesis & not-name(\"Bowstring of Heaven and Earth, Artemis\"))"
+    effect: ["call(self→RC)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When a card named "Bowstring of Heaven and Earth, Artemis" rides this unit
+    - **Effect:** Look at up to seven cards from the top of your deck, search for up to one card named "Battle Deity of the Night, Artemis" or "Twilight Hunter, Artemis" from among them, reveal it to your opponent, put it into your hand, and shuffle your deck.
+  - **Timing:** When a <<Genesis>> not named "Bowstring of Heaven and Earth, Artemis" rides this unit
+    - **Effect:** You may call this card to (RC).
+notes: |
+  "Up to seven cards": the engine looks at seven (the most the card allows).

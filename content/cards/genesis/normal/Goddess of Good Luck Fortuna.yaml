@@ -1,0 +1,41 @@
+ids: ["BT11/003EN RRR"]
+name: "Goddess of Good Luck, Fortuna"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "drive-check(self, filter=grade≥1 & Genesis)"
+    cond: ["LB(4)"]
+    cost: ["SB(3)"]
+    effect: ["discard(1, filter=that-card)", "drive-again(1)"]
+  - kind: "ACT"
+    zone: "VC"
+    cost: ["SB(3)"]
+    effect: ["power(+5000, self, until=turn-end)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Lord)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Timing:** When this unit's drive check reveals a grade 1 or greater <<Genesis>> | **Cost:** SB3
+    - **Effect:** You may pay the cost. If you do, put the card revealed with that drive check into your drop zone, and perform an additional drive check.
+
+  ### ACT
+
+  - **Zone:** VC | **Cost:** SB3
+    - **Effect:** This unit gets Power+5000 until end of turn.
+
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** Lord (If you have a unit without a same clan as this unit, this unit cannot attack)
+notes: |
+  The drive check card is in the hand when the ability resolves; it goes from there to the drop zone (as a discard).

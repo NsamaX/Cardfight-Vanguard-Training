@@ -1,0 +1,26 @@
+ids: ["G-BT11/054EN C"]
+name: "Goddess of Transitory, Awanami"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    timing: "to-drop(self, from=soul)"
+    cond: ["GB(1)"]
+    effect: ["SC(≤1)", "SC(≤1, if=vc-is(has-revelation))"]
+text: |
+  ### AUTO
+
+  - Revelation (RC)
+  - **Condition:** GB1 (This ability is active if you have one or more face up G units in total on your (VC) or G zone) | **Timing:** When this card is put from your soul into the drop zone
+    - **Effect:** You may SC1. Then, if you have a vanguard with the revelation ability, you may SC1.

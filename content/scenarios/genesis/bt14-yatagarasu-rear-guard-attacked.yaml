@@ -1,0 +1,21 @@
+title: Sunlight Goddess, Yatagarasu does nothing when a rear-guard was attacked
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Sunlight Goddess, Yatagarasu"
+  rc: { front_left: "Battle Maiden, Sahohime" }
+  hand: ["Battle Maiden, Izunahime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: front_right }
+    refused: any
+  - act: { type: attack, attacker: vc, target: front_left }
+  - act: { type: guard, uids: ["@Battle Maiden, Izunahime"] }
+  - act: { type: end-guard }
+  - expect: { has: { me.drop: ["Battle Maiden, Izunahime"] }, count: { me.soul: 0 } }

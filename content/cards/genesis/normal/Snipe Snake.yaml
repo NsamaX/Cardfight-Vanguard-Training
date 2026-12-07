@@ -1,0 +1,22 @@
+ids: ["BT10/069EN C"]
+name: "Snipe Snake"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 5000
+critical: 1
+skill: boost
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "boost(self, filter=Genesis & has-LB(4))"
+    cost: ["CB(1)"]
+    effect: ["power(+3000, boosted, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** RC | **Timing:** When this unit boosts a <<Genesis>> with LB4 | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, the boosted unit gets Power+3000 until end of that battle.

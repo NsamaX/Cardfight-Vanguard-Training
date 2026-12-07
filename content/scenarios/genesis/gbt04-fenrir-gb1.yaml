@@ -1,0 +1,15 @@
+title: Mythic Beast, Fenrir at GB1 offers no Soul Blast when it attacks
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Mythic Beast, Fenrir"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, critical: { me.vc: 1 }, count: { me.soul: 3 } }

@@ -1,0 +1,15 @@
+title: Battle Maiden, Kukurihime goes from RC to the soul to give up to one Genesis unit Power+3000 until end of turn
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Eagles, Fennel"
+  rc: { back_center: "Battle Maiden, Kukurihime", front_left: "Battle Maiden, Sahohime", front_right: "Commodore Blueblood" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Battle Maiden, Kukurihime", abilityIndex: 0 }
+  - expect: { offers: ["Witch of Eagles, Fennel", "Battle Maiden, Sahohime"], notOffers: ["Commodore Blueblood"] }
+  - act: { type: select-target, uids: ["@Witch of Eagles, Fennel"] }
+  - expect: { count: { me.soul: 1 }, power: { me.vc: 14000 } }

@@ -13,12 +13,13 @@ const KINDS: [string, RegExp, RegExp][] = [
   ["Critical", /Critical ?([+-]\d+)/g, /\bcritical\(([+-]\d+)/g],
   ["drive", /\bdrive ?([+-]\d+)/gi, /\bdrive\(([+-]\d+)/g],
   ["CB", /\b(?:CB ?|Counter Blast )(\d+)/g, /\bCB\((\d+)/g],
-  ["SB", /\b(?:SB ?|Soul Blast )(\d+)/g, /\bSB\((\d+)/g],
+  ["SB", /\b(?:SB ?|Soul Blast )(\d+)/g, /\b(?:SB|stride-cost-sb)\((\d+)/g],
   ["CC", /\b(?:CC ?|Counter Charge )(\d+)|choose (a|one|two) cards? (?:in|from) your damage zone, and turn (?:it|them) face up/g, /\bCC\((\d+)/g],
-  ["SC", /\b(?:SC ?|Soul Charge )(\d+)/g, /\bSC\((\d+)/g],
+  ["SC", /\b(?:SC ?|Soul Charge )(\d+)|put up to (one|two|three) cards? from the top of your deck into your soul/g, /\bSC\(≤?(\d+)/g],
   ["GB", /(?<!")\b(?:GB ?|Generation Break )(\d+)/g, /\bGB\((\d+)/g],
   ["LB", /(?<!")\b(?:LB ?|Limit Break )(\d+)/g, /\bLB\((\d+)/g],
-  ["draw", /\bdraw (?:up to )?(a|one|two|three|\d+) cards?/gi, /\bdraw\(≤?(\d+)/g],
+  // "draw a card for each unit retired" is a count (draw(retired)), not one card
+  ["draw", /\bdraw (?:up to )?(a|one|two|three|\d+) cards?(?! for each)/gi, /\bdraw\(≤?(\d+)/g],
 ];
 
 const values = (s: string, re: RegExp) => [...s.matchAll(re)].map((m) => {

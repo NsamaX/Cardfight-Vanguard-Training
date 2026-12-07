@@ -1,0 +1,20 @@
+title: Goddess of Four Seasons, Persephone placed on VC puts up to three cards with the same name as one of your rear-guards from the deck into the soul
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Golden Eagles, Jasmine"
+  hand: ["Goddess of Four Seasons, Persephone"]
+  rc: { front_left: "Myth Guard, Orion", front_right: "Battle Maiden, Sahohime" }
+  deckTop: ["Myth Guard, Orion", "Battle Maiden, Sahohime", "Myth Guard, Orion", "Myth Guard, Sirius"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Goddess of Four Seasons, Persephone" }
+  - expect: { offers: ["Myth Guard, Orion", "Battle Maiden, Sahohime"], notOffers: ["Myth Guard, Sirius"] }
+  - act: { type: select-target, uids: ["@Myth Guard, Orion", "@Battle Maiden, Sahohime"] }
+    refused: err.sameName
+  - act: { type: select-target, uids: ["@Myth Guard, Orion", "@Myth Guard, Orion#2"] }
+  - expect: { count: { me.soul: 3 }, has: { me.soul: ["Myth Guard, Orion"] } }

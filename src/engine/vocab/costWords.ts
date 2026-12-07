@@ -37,6 +37,7 @@ function one(code: string): Msg | string {
     return msg("cost.bindSelfAnd", { n: Number(n ?? 1), which: filterWords(what ?? "") });
   }
   if (self && SELF[c.name]) return msg(SELF[c.name]);
+  if (c.name === "soul-from") return msg("cost.soulFrom", { n: parseInt(c.named.n ?? "1", 10) || 1 });
   const key = COSTS[c.name];
   if (!key) return code;
   const which = c.named.filter ?? (c.pos[1] && c.pos[1] !== "self" ? c.pos[1] : undefined);

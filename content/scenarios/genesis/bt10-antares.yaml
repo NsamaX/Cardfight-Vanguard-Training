@@ -1,0 +1,15 @@
+title: Myth Guard, Antares on RC gets Power+10000 when our grade 3 Genesis rides
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Izunahime"
+  hand: ["Witch of Wolves, Saffron"]
+  rc: { front_left: "Myth Guard, Antares" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Witch of Wolves, Saffron" }
+  - expect: { power: { me.front_left: 20000 } }

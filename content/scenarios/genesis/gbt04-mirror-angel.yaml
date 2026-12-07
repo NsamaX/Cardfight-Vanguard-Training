@@ -1,0 +1,14 @@
+title: Regalia of Reflection, Mirror Angel on RC makes the vanguard's LB4 abilities active at any damage, but not its LB5 ones
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Four Seasons, Persephone"
+  rc: { back_left: "Regalia of Reflection, Mirror Angel" }
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Goddess of Four Seasons, Persephone", abilityIndex: 0 }
+  - expect: { awaits: choice.deckTopOrder, count: { me.soul: 0 } }

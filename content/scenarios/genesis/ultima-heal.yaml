@@ -4,17 +4,17 @@ turn: 5
 phase: stride
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
-  hand: ["Regalia of Wisdom, Angelica"]
+  vc: "G-BT14/020EN"
+  hand: ["G-BT14/020EN"]
   damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
   damageDown: ["Dreaming Dragon"]
   gZone: ["Zeroth Dragon of Zenith Peak, Ultima"]
   gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Prehistoric Regalia, Urth"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
-  - act: { type: stride, gUid: "@Zeroth Dragon of Zenith Peak, Ultima", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: stride, gUid: "@Zeroth Dragon of Zenith Peak, Ultima", discardUids: ["@G-BT14/020EN#2"] }
   - act: { type: order-queue, index: 0 }
   - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Regalia of Poem, Bragi", "@Regalia of Service, Eir", "@Regalia of Frost, Jotun"] }
   - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
@@ -30,4 +30,4 @@ play:
   - expect: { awaits: prompt.healPick }
   - act: { type: trigger-target, powerTo: vc, healUid: "@Dreaming Dragon" }
   # the third drive (seed 1) is a critical trigger: also to all units, no question
-  - expect: { power: { me.vc: 46000, me.front_left: 19000, me.front_right: 19000 }, critical: { me.front_right: 2 }, has: { me.drop: ["Dreaming Dragon"] }, count: { me.damage: 2 } }
+  - expect: { power: { me.vc: 51000, me.front_left: 24000, me.front_right: 24000 }, critical: { me.front_right: 2 }, has: { me.drop: ["Dreaming Dragon"] }, count: { me.damage: 2 } }

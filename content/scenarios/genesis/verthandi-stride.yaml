@@ -6,13 +6,13 @@ me:
   deck: Genesis Regalia
   vc: "Regalia of the Present Age, Verthandi"
   rc: { front_left: "Regalia of Ideas, Genil", front_right: "Dreaming Dragon" }
-  hand: ["Regalia of Wisdom, Angelica", "Midday Regalia, Hemera"]
+  hand: ["G-BT14/020EN", "Midday Regalia, Hemera"]
   drop: ["Regalia of Fate, Norn"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
-  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Regalia of Wisdom, Angelica"] }
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@G-BT14/020EN"] }
   - expect: { units: { me.vc: "Ultimate Regalia of Almighty, Minerva" } }
   - act: { type: call, uid: "@Midday Regalia, Hemera", to: back_left }
   - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }

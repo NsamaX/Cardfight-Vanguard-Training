@@ -1,0 +1,28 @@
+ids: ["BT14/075EN C"]
+name: "Spectral Sheep"
+format: [G]
+type: normal
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["soul-in(self)", "discard(1)"]
+    effect: ["draw(1, if=vc-clan(\"Genesis\"))"]
+text: |
+  ### AUTO
+
+  - Forerunner
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** Put this unit into your soul & Choose a card from your hand, and discard it
+    - **Effect:** If you have a <<Genesis>> vanguard, draw a card.

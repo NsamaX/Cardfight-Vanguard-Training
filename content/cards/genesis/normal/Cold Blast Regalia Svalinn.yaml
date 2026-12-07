@@ -1,0 +1,27 @@
+ids: ["EB12/008EN RR"]
+name: "Cold Blast Regalia, Svalinn"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 0
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "CONT"
+    effect: ["keyword(Sentinel)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self, from=hand)"
+    cost: ["CB(1)"]
+    effect: ["call(deck→GC, n=5, rest)"]
+text: |
+  ### CONT
+
+  - Sentinel
+
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC) from hand | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, call five cards from the top of your deck to (GC) at [Rest].

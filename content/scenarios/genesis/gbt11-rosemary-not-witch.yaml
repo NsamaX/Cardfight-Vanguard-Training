@@ -1,0 +1,13 @@
+title: Drip Witch, Rosemary does nothing without a Witch vanguard
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  soul: ["Drip Witch, Rosemary", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - expect: { count: { me.soul: 0, me.hand: 1 }, noLogs: [log.sc], awaits: next-phase }

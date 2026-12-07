@@ -1,0 +1,37 @@
+ids: ["BT14/004EN RRR"]
+name: "Sunlight Goddess, Yatagarasu"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["LB(4)"]
+    cost: ["SB(9)"]
+    effect: ["draw(2)", "stand(own-rear-guard ≤2, filter=Genesis)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "to-drop(own, from=GC, filter=Genesis)"
+    cond: ["self-attacked", "1/battle"]
+    effect: ["to-soul(drop, n=1, filter=that-card)"]
+  - kind: "CONT"
+    zone: "VC/RC"
+    effect: ["keyword(Lord)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Timing:** When this unit attacks a vanguard | **Cost:** SB9
+    - **Effect:** You may pay the cost. If you do, draw two cards, choose up to two of your <<Genesis>> rear-guards, and [Stand] them.
+  - **Zone:** VC | **Timing:** During the battle that this unit was attacked, when your <<Genesis>> guardian is put into the drop zone
+    - **Effect:** Put that card into your soul. This ability cannot be used for the rest of that battle. (If two or more cards are put into the drop zone at the same time, put one card into the soul)
+
+  ### CONT
+
+  - **Zone:** VC/RC
+    - **Effect:** Lord (If you have a unit without a same clan as this unit, this unit cannot attack)

@@ -1,0 +1,19 @@
+title: Witch of Pure Star, Anis, during the turn she Legioned, may Soul Blast 3 when a Witch unit is placed on RC to Counter Charge 1 and Soul Charge 1
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Pure Star, Anis"
+  mate: "Witch of Aster, Star"
+  legionedThisTurn: true
+  hand: ["Witch of Frogs, Melissa"]
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  damageDown: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Witch of Frogs, Melissa", to: back_left }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 1, me.drop: 3 }, logs: [log.cc, log.sc] }

@@ -1,0 +1,16 @@
+title: Goddess of Headwater, Nakisawame's ACT at GB1 (put her into the soul) stands up to one rear-guard and draws a card if one was stood
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Goddess of Headwater, Nakisawame", front_left: "Regalia of Ideas, Genil" }
+  rested: [front_left]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Goddess of Headwater, Nakisawame", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { count: { me.hand: 1, me.soul: 1 }, logs: [log.stand] }

@@ -4,16 +4,16 @@ turn: 5
 phase: stride
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
-  hand: ["Regalia of Wisdom, Angelica"]
+  vc: "G-BT14/020EN"
+  hand: ["G-BT14/020EN"]
   damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
   gZone: ["Zeroth Dragon of Zenith Peak, Ultima"]
   gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Prehistoric Regalia, Urth"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
-  - act: { type: stride, gUid: "@Zeroth Dragon of Zenith Peak, Ultima", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: stride, gUid: "@Zeroth Dragon of Zenith Peak, Ultima", discardUids: ["@G-BT14/020EN#2"] }
   - act: { type: order-queue, index: 0 }
   - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Regalia of Poem, Bragi", "@Regalia of Service, Eir", "@Regalia of Frost, Jotun"] }
   - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
@@ -27,4 +27,4 @@ play:
   - act: { type: attack, attacker: vc, target: vc }
   - act: { type: end-guard }
   # the third drive (seed 1) is another heal: both heal a Bragi
-  - expect: { power: { me.front_left: 19000, me.front_right: 19000 }, count: { me.damage: 0 } }
+  - expect: { power: { me.front_left: 29000, me.front_right: 29000 }, count: { me.damage: 0 } }

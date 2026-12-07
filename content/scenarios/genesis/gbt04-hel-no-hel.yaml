@@ -1,0 +1,19 @@
+title: Goddess of Decline, Hel without another Hel in the drop zone stops the hit but Counter Charges nothing
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Goddess of Decline, Hel", "Reflector Angel"]
+  damageDown: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Goddess of Decline, Hel"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { logs: [log.noHitEffect], noLogs: [log.cc] }

@@ -1,0 +1,18 @@
+title: Battle Maiden, Tamayorihime, when the Genesis she boosted hits a vanguard, may Counter Blast 2 to Soul Charge 3
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Battle Maiden, Izunahime", back_left: "Battle Maiden, Tamayorihime" }
+  damage: ["Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc, booster: back_left }
+  - act: { type: end-guard }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 3 } }

@@ -1,0 +1,20 @@
+title: Goddess of Good Luck, Fortuna at LB4 may Soul Blast 3 when her drive check reveals a grade 1 or greater Genesis, drop that card and drive again
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Good Luck, Fortuna"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  deckTop: ["Battle Maiden, Izunahime", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.drop: ["Battle Maiden, Izunahime"] }, count: { me.hand: 2, me.soul: 0 }, lacks: { me.hand: ["Battle Maiden, Izunahime"] } }

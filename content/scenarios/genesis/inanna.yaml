@@ -5,11 +5,11 @@ phase: main
 me:
   deck: Genesis Regalia
   vc: "Goddess of Mercy, Inanna"
-  heart: "Regalia of Wisdom, Angelica"
+  heart: "G-BT14/020EN"
   damage: ["Regalia of Poem, Bragi"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { front_left: "Regalia of Ideas, Genil" }
 play:
   - act: { type: activate, cardUid: "@Goddess of Mercy, Inanna", abilityIndex: 2 }

@@ -14,6 +14,7 @@ import { isChoice, pickUnits } from "../selectors";
 import { parseCode, quoted, type Code } from "../../code";
 import type { Caused, Ctx, OpSpec } from "../types";
 import { num } from "./resources";
+import { lookOrder } from "./cards";
 
 const me = (ctx: Ctx): PlayerState => ctx.s.players[ctx.owner];
 const rcUnits = (ctx: Ctx, p = ctx.owner) => RC.map((c) => ctx.s.players[p].circles[c]).filter((i): i is CardInstance => !!i);
@@ -62,10 +63,16 @@ function runCall(ctx: Ctx): boolean {
   const ps = me(ctx), r = ctx.r;
   if (src === "G") return true;   // a G guardian calling itself: done by the rules (game.ts)
 
-  // call(deck→GC, n=5, rest): the top cards of the deck guard (Quintet Wall)
+  // call(deck→GC, n=5, rest): the top cards of the deck guard (Quintet Wall); filter=…, else=drop: reveal them, call the
+  // matching ones, the rest go to the drop zone (Aegis)
   if (src === "deck") {
     if (!ctx.s.battle) return true;
-    for (const top of ps.deck.slice(0, num(ctx.c.named.n ?? "1"))) {
+    for (const top of ps.deck.slice(0, amount(ctx, ctx.c.named.n ?? "1"))) {
+      if (ctx.c.named.filter && !matching(ctx, [top]).length) {
+        say(ctx, "log.revealTop", { card: ctx.db[top.key].name }, top.uid);
+        if (ctx.c.named.else === "drop") { moveCard(ctx.db, ctx.s, top.uid, "drop"); say(ctx, "log.searchDrop", { card: ctx.db[top.key].name }, top.uid); }
+        continue;
+      }
       ev(ctx.out, "call", ctx.owner, msg("log.callGC", { card: ctx.db[top.key].name }), top.uid);
       const inst = moveCard(ctx.db, ctx.s, top.uid, "GC");
       if (ctx.c.pos.includes("rest")) inst.rested = true;
@@ -171,15 +178,18 @@ function rcTo(ctx: Ctx, to: "deck" | "soul", prompt: ReturnType<typeof msg>): bo
 }
 
 const restable = (ctx: Ctx) => matching(ctx, rcUnits(ctx)).filter((u) => !u.rested);
-function restUnit(ctx: Ctx, u: CardInstance) {
+// effect: rested by an effect (not a cost), which "when this unit [Rest]s due to the effect of your card" waits for
+function restUnit(ctx: Ctx, u: CardInstance, effect = false, revelation = false) {
   u.rested = true;
   say(ctx, "log.rest", { card: ctx.db[u.key].name }, u.uid);
+  const at = locate(ctx.s, u.uid);
+  if (effect && at) emit(ctx.db, ctx.s, { kind: "rest", player: at.player, uid: u.uid, key: u.key, cause: ctx.owner, causeUid: ctx.r.uid, ...(revelation ? { revelation } : {}) });
 }
 
 // Our other rear-guards that may still be put into hollow
 const hollowable = (ctx: Ctx) => matching(ctx, rcUnits(ctx)).filter((u) => u.uid !== ctx.r.uid && !u.hollowed);
 
-const rideOptions = (ctx: Ctx) => matching(ctx, ctx.c.pos[0] === "deck→VC" ? me(ctx).deck : me(ctx).drop).filter((i) => !isG(ctx.db[i.key]) && !placeBanned(ctx.db, ctx.s, ctx.owner, i.key));
+const rideOptions = (ctx: Ctx) => matching(ctx, ctx.c.pos[0] === "deck→VC" ? me(ctx).deck.slice(0, ctx.c.named.look ? num(ctx.c.named.look) : undefined) : me(ctx).drop).filter((i) => !isG(ctx.db[i.key]) && !placeBanned(ctx.db, ctx.s, ctx.owner, i.key));
 
 // The call in the same ability, and its filter (what "the called units" can be)
 const callIn = (ab: Ability) => [...(ab.cost ?? []), ...ab.effect].map(parseCode).find((x) => x.name === "call");
@@ -381,7 +391,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   },
   call: {
     causes: callCauses,
-    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand→RC, n≤#, filter={filter})", "call(bind→RC, n=#, filter={filter}, to=different)", "call(drop→RC, n≤#, to=different-rows)", "call(drop→RC, n≤#, to=different-occupied)", "call(deck→GC, n=#, rest)", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→RC, n≤#, to=different)", "call(drop→RC, n≤#, filter={filter}, to=same-column)", "call(drop→RC, n≤#, filter={filter}, to=not-self)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→RC, to=same-column)", "call(self→GC)", "call(G→GC, self)"],
+    forms: ["call(drop→RC, n≤#, filter={filter})", "call(hand→RC, n≤#, filter={filter})", "call(bind→RC, n=#, filter={filter}, to=different)", "call(drop→RC, n≤#, to=different-rows)", "call(drop→RC, n≤#, to=different-occupied)", "call(deck→GC, n=#, rest)", "call(deck→GC, n=#)", "call(deck→GC, n=dropped)", "call(deck→GC, n=#, filter={filter}, rest, else=drop)", "call(hand+drop→RC, n≤#, filter={filter}, to=empty)", "call(drop→RC, n=#, filter=that-card)", "call(drop→RC, n≤#, to=different)", "call(drop→RC, n≤#, filter={filter}, to=same-column)", "call(drop→RC, n≤#, filter={filter}, to=not-self)", "call(drop→GC, n≤#, filter=different-grades)", "call(self→RC)", "call(self→RC, to=empty)", "call(self→RC, to=same-column)", "call(self→GC)", "call(G→GC, self)"],
     text: "Call cards from hand / drop / bind to rear-guard circles (to= empty / different / different-rows / different-occupied (circles with a unit) / not-self / same-column) or to the guardian circle; self = this card from the soul or the drop zone; deck→GC = the top cards of the deck",
     // Something to call: a card in the named zones that passes the filter (e.g. "that card" is still in the drop zone)
     canDo: (ctx) => {
@@ -398,8 +408,8 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   // This isn't the ride step's normal ride (that one can still be used, unless no-normal-ride says otherwise)
   ride: {
     causes: (c) => [c.pos[0] === "self" ? { move: { from: "drop", to: "VC" }, who: "self" } : { move: { from: c.pos[0] === "deck→VC" ? "deck" : "drop", to: "VC" }, who: "chosen", filter: c.named.filter }],
-    forms: ["ride(self)", "ride(self, rest)", "ride(self, stand)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)", "ride(drop→VC, n≤1, filter={filter}, stand)", "ride(deck→VC, n≤1, filter={filter}, stand)"],
-    text: "Ride this card, or a chosen card, from the drop zone or the deck (deck→VC: search it, then shuffle; rest = as [Rest], stand = as [Stand], neither = as the old vanguard was; the old vanguard goes to the soul)",
+    forms: ["ride(self)", "ride(self, rest)", "ride(self, stand)", "ride(drop→VC, n≤1, filter={filter})", "ride(drop→VC, n≤1, filter={filter}, rest)", "ride(drop→VC, n≤1, filter={filter}, stand)", "ride(deck→VC, n≤1, filter={filter}, stand)", "ride(deck→VC, n≤1, filter={filter}, look=top-#)"],
+    text: "Ride this card, or a chosen card, from the drop zone or the deck (deck→VC: search it (look=top-n: among the top n), then shuffle; rest = as [Rest], stand = as [Stand], neither = as the old vanguard was; the old vanguard goes to the soul)",
     canDo: (ctx) => (ctx.c.pos[0] === "self" ? sourceAt(ctx)?.zone === "drop" : ctx.c.pos[0] === "deck→VC" || rideOptions(ctx).length > 0),
     run: (ctx) => {
       const rest = ctx.c.pos.includes("rest") ? true : ctx.c.pos.includes("stand") ? false : undefined;
@@ -473,8 +483,22 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       if (uids === false) return false;
       for (const u of uids) {
         const l = locate(ctx.s, u);
-        if (l?.zone === "circle" && l.circle !== "vc") retireUnit(ctx.db, ctx.s, l.player, l.circle!, ctx.out, opp ? msg("reason.effect", { label: ctx.r.label }) : why(ctx));
+        if (l?.zone === "circle" && l.circle !== "vc") { retireUnit(ctx.db, ctx.s, l.player, l.circle!, ctx.out, opp ? msg("reason.effect", { label: ctx.r.label }) : why(ctx)); record(ctx, "retired", [l.inst]); }
       }
+      return true;
+    },
+  },
+  // retire-recall(that): retire the opponent's rear-guard the timing was about; the opponent looks at their top card and calls it
+  // to that circle (Jagdanarruga)
+  "retire-recall": {
+    causes: () => [{ move: { from: "RC", to: "drop", by: "retire" }, who: "opp" }, { move: { from: "deck", to: "RC" }, who: "opp" }],
+    forms: ["retire-recall(that)"], text: "Retire that opponent's rear-guard; the opponent calls the top card of their deck to that circle",
+    run: (ctx) => {
+      const l = locate(ctx.s, thatCards(ctx)[0] ?? "");
+      if (l?.zone !== "circle" || l.circle === "vc" || l.player === ctx.owner) return true;
+      retireUnit(ctx.db, ctx.s, l.player, l.circle!, ctx.out, msg("reason.effect", { label: ctx.r.label }));
+      const top = ctx.s.players[l.player].deck[0];
+      if (top) { const { inst, from } = takeForCircle(ctx.s, top.uid); placeOnRC(ctx.db, ctx.s, l.player, inst, l.circle!, from, ctx.out); }
       return true;
     },
   },
@@ -531,12 +555,24 @@ export const UNIT_OPS: Record<string, OpSpec> = {
     },
   },
   // stand(own, filter={filter}): stand our matching units; they're remembered as "stood" for later steps (e.g. drive(-3, stood))
+  // choose-unit(own-rear-guard): only choose units; later steps and if=soul-has-chosen-name refer to them as chosen
+  "choose-unit": {
+    forms: ["choose-unit({target})"], text: "Choose units (nothing happens to them; later steps refer to them as chosen)",
+    run: (ctx) => {
+      const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter, prompt: (n) => msg("choice.chooseUnit", { n }) });
+      if (uids === false) return false;
+      record(ctx, "chosen", uids.map((u) => locate(ctx.s, u)!.inst));
+      return true;
+    },
+  },
   stand: {
-    forms: ["stand({target})", "stand(own, filter={filter})", "stand(own, filter={filter}, at=battle-end)"], text: "Stand units",
+    forms: ["stand({target})", "stand(own, filter={filter})", "stand(own-RC, filter={filter})", "stand(own, filter={filter}, at=battle-end)"], text: "Stand units",
     run: (ctx) => {
       const uids = pickUnits(ctx, { who: ctx.c.pos[0], filter: ctx.c.named.filter, prompt: (n) => msg("choice.stand", { n }) });
       if (uids === false) return false;
       const units = uids.map((u) => locate(ctx.s, u)!.inst);
+      // stood: the chosen units; woke: those of them that were rested ("if you [Stand] it")
+      record(ctx, "woke", units.filter((u) => u.rested));
       for (const u of units) {
         if (u.rested) { u.rested = false; say(ctx, "log.stand", { card: ctx.db[u.key].name }, u.uid); }
       }
@@ -573,7 +609,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   },
   rest: {
     forms: ["rest(self)"], text: "[Rest] this unit (an effect, e.g. called as [Rest])",
-    run: (ctx) => { const at = sourceAt(ctx); if (at?.zone === "circle" && !at.inst.rested) restUnit(ctx, at.inst); return true; },
+    run: (ctx) => { const at = sourceAt(ctx); if (at?.zone === "circle" && !at.inst.rested) restUnit(ctx, at.inst, true); return true; },
   },
   swap: {
     forms: ["swap(self, other-own-RC)"], text: "Switch this rear-guard with another of our rear-guards (may skip)",
@@ -628,9 +664,27 @@ export const UNIT_OPS: Record<string, OpSpec> = {
   revelation: {
     causes: () => [{ move: { from: "deck", to: "soul" }, who: "chosen" }],
     forms: ["revelation(self)"],
-    text: "Revelation: look at the top card of the deck, you may put it into the soul; if you do, [Rest] one of your standing rear-guards",
+    text: "Revelation: look at the top card of the deck, you may put it into the soul; if you do, [Rest] one of your standing rear-guards (a rear-guard's Revelation under revelation-change: look at two, up to one into the soul, the rest back on top in any order)",
     run: (ctx) => {
       const ps = me(ctx), r = ctx.r;
+      const at = sourceAt(ctx);
+      if (at?.zone === "circle" && at.circle !== "vc" && activeConts(ctx.db, ctx.s, ctx.owner, "revelation-change").length) {
+        if (r.local.souled === undefined) {
+          const top = ps.deck.slice(0, 2);
+          if (!top.length) return true;
+          if (!r.answer?.uids) return askCards(ctx, msg("choice.lookSoul", { n: 1 }), top, 0, 1);
+          const picked = r.answer.uids;
+          r.answer = undefined;
+          r.local.souled = picked.length ? "yes" : "no";
+          for (const u of picked) {
+            const inst = moveCard(ctx.db, ctx.s, u, "soul", { by: "revelation" });
+            say(ctx, "log.soulIn", { card: ctx.db[inst.key].name }, inst.uid);
+            record(ctx, "souled", [inst]);
+          }
+          r.local.looked = top.filter((c) => !picked.includes(c.uid)).map((c) => c.uid).join(",");
+        }
+        return !r.local.looked || lookOrder(ctx);
+      }
       if (r.local.souled === undefined) {
         const top = ps.deck[0];
         if (!top) return true;
@@ -639,7 +693,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
         r.answer = undefined;
         r.local.souled = yes ? "yes" : "no";
         if (!yes) return true;
-        const inst = moveCard(ctx.db, ctx.s, top.uid, "soul");
+        const inst = moveCard(ctx.db, ctx.s, top.uid, "soul", { by: "revelation" });
         say(ctx, "log.soulIn", { card: ctx.db[inst.key].name }, inst.uid);
         record(ctx, "souled", [inst]);
       }
@@ -647,10 +701,12 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       const standing = rcUnits(ctx).filter((u) => !u.rested);
       if (!standing.length) return true;
       if (!r.answer?.uids) return askCards(ctx, msg("choice.revelationRest"), standing, 1, 1);
-      restUnit(ctx, locate(ctx.s, r.answer.uids[0])!.inst);
+      restUnit(ctx, locate(ctx.s, r.answer.uids[0])!.inst, true, true);
       return true;
     },
   },
+  // revelation-change(own-RC): CONT, our rear-guards' Revelation works differently (read by revelation)
+  "revelation-change": { forms: ["revelation-change(own-RC)"], text: "Our rear-guards' Revelation becomes: look at two cards from the top of the deck, up to one into the soul, the rest back on top in any order (CONT; read by revelation)", run: () => true, cont: () => {} },
   // no-hit(own-attacked, filter={filter}): "choose one of your units … that is being attacked"
   // no-hit(own-unit, filter={filter}): "choose one of your units with …": any of them may be chosen; it only matters if it is the attacked one
   "no-hit": {
@@ -668,6 +724,21 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       }
       const b = ctx.s.battle, attacked = b && ctx.s.players[ctx.owner].circles[b.target];
       if (b && attacked && uids.includes(attacked.uid)) { b.noHit = true; say(ctx, "log.noHitEffect"); }
+      return true;
+    },
+  },
+  "no-guard-from-hand": {
+    forms: ["no-guard-from-hand(opp, grade≥#, until=battle-end)", "no-guard-from-hand(opp, filter=sentinel, until=turn-end)"],
+    text: "The opponent can't call units of grade n or greater from hand to GC for the rest of this battle (filter=sentinel: sentinels, for the rest of the turn)",
+    run: (ctx) => {
+      if (ctx.c.named.filter === "sentinel") {
+        ctx.s.players[other(ctx.owner)].noSentinelGuard = true;
+        say(ctx, "log.noSentinelGuard");
+        return true;
+      }
+      const b = ctx.s.battle;
+      const n = Number(ctx.c.pos[1]?.match(/^grade≥(\d+)$/)?.[1] ?? 1);
+      if (b) { b.guardGradeBan = Math.min(b.guardGradeBan ?? n, n); say(ctx, "log.guardGradeBan", { grade: n }); }
       return true;
     },
   },

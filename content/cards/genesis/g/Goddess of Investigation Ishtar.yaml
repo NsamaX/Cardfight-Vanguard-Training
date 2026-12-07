@@ -1,0 +1,35 @@
+ids: ["G-BT11/004EN RRR"]
+name: "Goddess of Investigation, Ishtar"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "enter(VC, self)"
+    effect: ["revelation(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "drive-check(self, filter=grade≥1)"
+    cost: ["SB(3)", "flip-G-up(1)"]
+    effect: ["power(+3000, own-units, n≤G-faceup(name-is(\"Goddess of Investigation, Ishtar\")), until=turn-end)", "stand(powered-RC, if=that-is(has-revelation))"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - Revelation (VC)
+  - **Zone:** VC | **Timing:** When a grade 1 or greater card is revealed during your drive check | **Cost:** SB3 & choose a face down card from your G zone, and turn it face up
+    - **Effect:** You may pay the cost. If you do, choose up to the same number of your units as the number of face up "Goddess of Investigation, Ishtar" in your G zone, until end of turn, they get Power+3000, and if the card revealed with that drive check has the revelation ability, [Stand] those rear-guards.

@@ -1,0 +1,38 @@
+ids: ["G-BT11/S36EN SP"]
+name: "Mythical Hellsky Beast, Fenrir"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "ACT"
+    zone: "VC"
+    cost: ["CB(1)", "SB(3)"]
+    effect: ["choose(draw(1), SC(≤1))", "power(+3000, own-rear-guard & self, until=turn-end, if=picked(2))"]
+  - kind: "CONT"
+    zone: "VC"
+    cond: ["GB(2)"]
+    effect: ["revelation-change(own-RC)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** VC | **Cost:** CB1 & SB3
+    - **Effect:** You may draw a card. If you do not, put up to one card from the top of your deck into your soul, choose one of your rear-guards, and that unit and this unit get Power+3000 until end of turn.
+
+  ### CONT
+
+  - **Zone:** VC | **Condition:** GB2 (This ability is active if you have two or more face up G units in total on your (VC) or G zone)
+    - **Effect:** Your rear-guards' revelation ability changes to "AUTO: When this unit is placed on (RC), look at two cards from the top of your deck, search for up to one card from among them, put it into your soul, and put the rest on the top of your deck in any order.".

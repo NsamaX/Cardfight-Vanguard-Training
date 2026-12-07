@@ -1,0 +1,30 @@
+ids: ["G-BT04/034EN R"]
+name: "Mythic Beast, Skoll"
+format: [G]
+type: normal
+grade: 1
+power: 7000
+shield: 5000
+critical: 1
+skill: boost
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(RC, self, from=hand)"
+    cost: ["reveal(1, filter=grade-3)"]
+    effect: ["search(deck→hand, n≤1, filter=grade-3 & name(\"Fenrir\"), shuffle=later)", "shuffle(deck)", "discard(1)"]
+  - kind: "CONT"
+    zone: "hand"
+    cond: ["while(stride-cost)"]
+    effect: ["grade(+2, self)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (RC) from hand | **Cost:** Choose a grade 3 card from your hand, and reveal it
+    - **Effect:** You may pay the cost. If you do, search your deck for up to one grade 3 card with "Fenrir" in its card name, reveal it to your opponent, put it into your hand, shuffle your deck, choose a card from your hand, and discard it.
+
+  ### CONT
+
+  - **Zone:** hand
+    - **Effect:** While you are paying the cost for STRIDE, this card gets grade +2.

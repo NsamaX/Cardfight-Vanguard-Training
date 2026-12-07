@@ -1,0 +1,17 @@
+title: Midnight Regalia, Nyx gets nothing when the cards leaving the soul don't share a name with a unit on VC, and its draw can't be used with four cards in hand
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  mate: "Midday Regalia, Hemera"
+  hand: ["Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  soul: ["Battle Maiden, Sahohime", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - expect: { count: { me.hand: 4, me.soul: 0 }, power: { me.vc: 20000 }, critical: { me.vc: 1 } }
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+    refused: any

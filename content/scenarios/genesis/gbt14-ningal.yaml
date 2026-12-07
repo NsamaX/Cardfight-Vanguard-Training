@@ -1,0 +1,16 @@
+title: Goddess of Karmic Wind, Ningal can't attack a vanguard while no card was put into our soul by a card effect this turn, but may attack a rear-guard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Goddess of Karmic Wind, Ningal" }
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { front_left: "Battle Maiden, Kotonoha" }
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+    refused: err.cantAttackVC
+  - act: { type: attack, attacker: front_left, target: front_left }

@@ -1,0 +1,19 @@
+title: Hero Deity of the Polar Extremity, Marduk in the G zone, when our grade 3 vanguard attacks, may pay CB1 and SB6 to stride rested onto VC and take over the attack
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+  damage: ["Reflector Angel"]
+  gZone: ["Hero Deity of the Polar Extremity, Marduk"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.vc: "Hero Deity of the Polar Extremity, Marduk" }, power: { me.vc: 26000 }, count: { me.soul: 0 } }
+  - act: { type: end-guard }
+  - expect: { awaits: trigger-target }

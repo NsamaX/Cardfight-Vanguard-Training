@@ -4,13 +4,13 @@ turn: 5
 phase: main
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { back_center: "Regalia of Dawn, Daylight Angel" }
   damage: ["Regalia of Poem, Bragi"]
   deckTop: ["Regalia of Fate, Norn", "Dreaming Dragon", "Regalia of Ideas, Genil", "Regalia of Poem, Bragi"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: activate, cardUid: "@Regalia of Dawn, Daylight Angel", abilityIndex: 1 }
   - act: { type: select-target, uids: ["@Dreaming Dragon"] }

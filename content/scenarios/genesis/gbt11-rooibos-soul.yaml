@@ -1,0 +1,19 @@
+title: Witch of Fruit of Knowledge, Rooibos put from the soul into the drop zone with a Witch vanguard may discard a card to return to hand and Soul Charge 2
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Pure Star, Anis"
+  rc: { front_left: "Ice Crest Goddess, Svava" }
+  hand: ["Reflector Angel"]
+  soul: ["Witch of Fruit of Knowledge, Rooibos", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Ice Crest Goddess, Svava", abilityIndex: 1 }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.hand: ["Witch of Fruit of Knowledge, Rooibos"] }, count: { me.hand: 1, me.soul: 2 } }

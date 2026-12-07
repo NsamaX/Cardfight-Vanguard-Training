@@ -10,7 +10,7 @@ me:
   deckTop: ["Regalia of Fate, Norn", "Dreaming Dragon", "Regalia of Ideas, Genil", "Regalia of Poem, Bragi"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: ride, uid: "@Regalia of Benevolent Wind, Flap Angel" }
   - act: { type: order-queue, index: 0 }

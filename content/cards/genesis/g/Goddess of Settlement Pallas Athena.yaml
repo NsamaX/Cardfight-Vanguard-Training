@@ -1,0 +1,30 @@
+ids: ["G-FC04/006EN GR"]
+name: "Goddess of Settlement, Pallas Athena"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "STRIDE"
+    timing: "step(stride, own)"
+    cost: ["discard(n, grade-sum≥3)"]
+    effect: ["stride(self)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["GB(8)"]
+    effect: ["soul-to-drop(any)", "power(+2000 per dropped, own-RC, until=turn-end)", "power(+10000, self, until=turn-end, if=dropped≥3)", "critical(+1, self, until=turn-end, if=dropped≥3)"]
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** GB8 (This ability is active if you have eight or more face up G units in total on your (VC) or G zone) | **Timing:** When this unit attacks a vanguard
+    - **Effect:** Soul Blast any number of cards, and all of your rear-guards get Power+2000 until end of turn for each card Soul Blasted. If you Soul Blasted three or more cards, this unit gets Power+10000/Critical+1 until end of turn.

@@ -1,0 +1,20 @@
+title: Fetter Creator, Van at GB1 may put itself into the soul to draw a card when our drive check reveals a normal unit
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Fetter Creator, Van" }
+  deckTop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Reflector Angel"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.back_left: null }, has: { me.soul: ["Fetter Creator, Van"], me.hand: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Reflector Angel"] } }

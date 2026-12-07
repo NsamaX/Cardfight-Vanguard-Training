@@ -4,11 +4,11 @@ turn: 5
 phase: stride
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   hand: ["Regalia of Benevolent Wind, Flap Angel", "Regalia of Frost, Jotun"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Regalia of Frost, Jotun"] }
     refused: any

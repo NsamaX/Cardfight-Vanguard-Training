@@ -1,0 +1,15 @@
+title: Witch of Oranges, Valencia Soul Blasted with a Genesis vanguard may Soul Charge 2
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Good Luck, Fortuna"
+  soul: ["Witch of Oranges, Valencia", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Goddess of Good Luck, Fortuna", abilityIndex: 1 }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 2 }, has: { me.drop: ["Witch of Oranges, Valencia"] } }

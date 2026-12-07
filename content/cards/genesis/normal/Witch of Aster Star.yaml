@@ -1,0 +1,21 @@
+ids: ["G-BT11/030EN R"]
+name: "Witch of Aster, Star"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "enter(VC/RC, self)"
+    cost: ["CB(1)"]
+    effect: ["SC(2)", "power(+2000, other-own & self, n≤2, until=turn-end, if=vc-is(grade≥3 & name(\"Witch\")))"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (VC) or (RC) | **Cost:** CB1
+    - **Effect:** You may pay the cost. If you do, SC2, and if you have a grade 3 or greater vanguard with "Witch" in its card name, choose up to two of your other units, and those units and this unit get Power+2000 until end of turn.

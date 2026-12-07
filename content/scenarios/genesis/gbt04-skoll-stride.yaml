@@ -1,0 +1,14 @@
+title: Mythic Beast, Skoll in hand counts as grade 3 while paying the stride cost
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Mythic Beast, Fenrir"
+  hand: ["Mythic Beast, Skoll"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Mythic Beast, Skoll"] }
+  - expect: { units: { me.vc: "Ultimate Regalia of Almighty, Minerva" }, has: { me.drop: ["Mythic Beast, Skoll"] } }

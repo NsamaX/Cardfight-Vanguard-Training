@@ -1,0 +1,24 @@
+title: Deemed Angel rested by another unit's Revelation with a Revelation vanguard may Counter Blast 1 to draw; Tinkling Angel rested the same way stands
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Prime Beauty, Amaruda"
+  hand: ["Battle Maiden, Kotonoha", "Battle Maiden, Kotonoha"]
+  rc: { back_left: "Deemed Angel", back_right: "Tinkling Angel" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha", to: front_left }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Deemed Angel"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 2, me.soul: 1 } }
+  - act: { type: call, uid: "@Battle Maiden, Kotonoha#2", to: front_right }
+  - act: { type: choose, option: "yes" }
+  - act: { type: select-target, uids: ["@Tinkling Angel"] }
+  - expect: { count: { me.soul: 2 }, logs: [log.stand] }

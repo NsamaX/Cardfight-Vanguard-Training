@@ -1,0 +1,13 @@
+title: Wisdom Keeper, Metis attacking a vanguard Soul Charges 1 and gets Power+1000 until end of that battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Wisdom Keeper, Metis"
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - expect: { awaits: guard, count: { me.soul: 1 }, power: { me.vc: 12000 } }

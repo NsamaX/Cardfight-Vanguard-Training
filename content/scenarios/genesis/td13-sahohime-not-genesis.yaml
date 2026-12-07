@@ -1,0 +1,17 @@
+title: Battle Maiden, Sahohime's hit does nothing without a Genesis vanguard
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Commodore Blueblood"
+  rc: { front_left: "Battle Maiden, Sahohime" }
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - expect: { count: { me.soul: 0, bot.damage: 1 }, awaits: next-phase }

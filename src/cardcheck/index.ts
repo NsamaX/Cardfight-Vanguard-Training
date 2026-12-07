@@ -19,7 +19,7 @@ export interface CaseResult { variant: string; skip?: string; findings: Finding[
 export interface AbilityResult { card: string; key: string; label: string; kind: string; skipped?: string; unsupported?: string[]; cases: CaseResult[] }
 
 const CHECKED = new Set(["AUTO", "ACT", "CONT"]);
-const STATIC_TERM = /^(GB|LB|1\/turn|hand[<>]opp-hand|middle-column-other-unit|not-self-hollowed|vc-name|heart-name|vc-clan|name-in-drop|vc-legion|self-legion|opp-no-ride-last-turn|self-boosted)|^(GB|vc-grade|opp-vc-grade|G-faceup|drop|drop-count|soul|hand|damage|count-in-drop|count-in-soul|rc-count|count-rc|opp-rc-count|hollowed)[(≥≤=]/;
+const STATIC_TERM = /^(GB|LB|1\/turn|hand[<>]opp-hand|middle-column-other-unit|not-self-hollowed|vc-name|vc-is|heart-name|vc-clan|name-in-drop|vc-legion|self-legion|legioned-this-turn|opp-no-ride-last-turn|self-boosted)|^(GB|vc-grade|opp-vc-grade|G-faceup|drop|drop-count|soul|hand|damage|count-in-drop|count-in-soul|rc-count|count-rc|opp-rc-count|hollowed)[(≥≤=]/;
 const SHORTABLE = new Set(["CB", "SB", "discard", "reveal", "flip-G-up", "retire-own", "rc-to-soul", "rc-to-deck-bottom", "lock-own", "rest-own", "drop-to-deck-bottom"]);
 
 export function checkCard(card: Card, base: CardDB = cardByKey): AbilityResult[] {

@@ -1,0 +1,22 @@
+ids: ["BT10/064EN C"]
+name: "Witch of Owls, Paprika"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack(self)"
+    cond: ["count-units(Genesis & has-LB(4))≥1"]
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit attacks
+    - **Effect:** If you have a <<Genesis>> vanguard or rear-guard with LB4, this unit gets Power+3000 until end of that battle.

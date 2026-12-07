@@ -1,0 +1,15 @@
+title: Myth Guard, Antares gets nothing when a grade 2 rides
+seed: 1
+turn: 4
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  hand: ["Battle Maiden, Izunahime"]
+  rc: { front_left: "Myth Guard, Antares" }
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Battle Maiden, Izunahime" }
+  - expect: { power: { me.front_left: 10000 } }

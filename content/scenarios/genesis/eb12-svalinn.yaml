@@ -1,0 +1,20 @@
+title: Cold Blast Regalia, Svalinn placed on GC from hand may Counter Blast 1 to call the top five cards of the deck to GC at Rest
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Cold Blast Regalia, Svalinn"]
+  damage: ["Reflector Angel"]
+  deckTop: ["Battle Maiden, Izunahime", "Lemon Witch, Limonccino", "Witch of Frogs, Melissa", "Reflector Angel", "Goddess of Union, Yuno"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Cold Blast Regalia, Svalinn"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.guardian: 6 }, shield: { me.guardian: 35000 } }

@@ -2,7 +2,7 @@
 // To support a new card text: add the code to the matching registry (ops/*, timings, conditions, counters, selectors, filters),
 // document it in its forms/text, and the editor and the validator pick it up.
 import { abilityZoneOk } from "../abilities";
-import { parseCode } from "../code";
+import { parseCode, splitTop } from "../code";
 import type { Ability, Card, Zone } from "../types";
 import { condsHold, unknownCondTerms } from "./conditions";
 import { knownAmount, knownRange } from "./counters";
@@ -32,7 +32,7 @@ export function delayOf(code: string): (typeof DELAY_POINTS)[number] | undefined
   return DELAY_POINTS.find((p) => p === at);
 }
 
-export const withoutDelay = (code: string) => code.replace(/, at=(battle-end|turn-end)(?=[,)])/, "");
+export const withoutDelay = (code: string) => code.replace(/, at=(battle-end|turn-end)(?=[,)])/, "").replace(/\(at=(battle-end|turn-end)(, )?/, "(");
 
 // Run one step: skip it when its if= doesn't hold, or when the engine doesn't know the code; true = done, false = waiting for an answer
 export function runCode(ctx: Omit<Ctx, "c"> | Ctx, code: string): boolean {
@@ -76,6 +76,13 @@ function checkCode(code: string, where: string, out: string[]) {
   const c = parseCode(code);
   const spec = OPS[c.name];
   if (!spec) { out.push(`${where}: unknown code ${c.name} in ${code}`); return; }
+  // may-pay(PAY[cost & … → effect & …]): each cost and effect is a code of its own
+  if (c.name === "may-pay") {
+    const m = c.pos[0]?.match(/^PAY\[(.*) → (.*)\]$/);
+    if (!m) bad(where, code, out)("PAY[cost → effect]");
+    else for (const x of [...splitTop(m[1], "&"), ...splitTop(m[2], "&")]) checkCode(x, where, out);
+    return;
+  }
   // choose(…): each option is a code of its own
   const args = c.name === "choose" ? `choose(${Object.entries(c.named).map(([k, v]) => `${k}=${v}`).join(", ")})` : code;
   argProblems(args, spec.forms, OP_KEYS, ["if", "at"]).forEach(bad(where, code, out));
@@ -104,7 +111,7 @@ const TIMING_KEYS: Record<string, KeyCheck> = {
 
 // Where the engine looks for each kind of ability (activate / usableActs, collectTriggers, cont.ts), as abilityZoneOk names them
 const PLACES: Partial<Record<Ability["kind"], string[]>> = {
-  ACT: ["vc", "front_left", "gZone", "drop"],
+  ACT: ["vc", "front_left", "gZone", "drop", "soul"],
   AUTO: ["vc", "front_left", "guardian", "drop", "bind", "gZone"],
   CONT: ["vc", "front_left", "guardian", "gZone"],
 };

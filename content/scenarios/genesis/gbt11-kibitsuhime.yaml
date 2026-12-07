@@ -1,0 +1,29 @@
+title: Goddess of Fort, Kibitsuhime placed on GC from hand may discard a card so the attacked unit can't be hit, uses Revelation on GC, and when she is retired from GC with a Kibitsuhime in the soul may Soul Charge 2
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  hand: ["Goddess of Fort, Kibitsuhime", "Reflector Angel"]
+  soul: ["Goddess of Fort, Kibitsuhime"]
+  deckTop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Goddess of Fort, Kibitsuhime"] }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: choose, option: "yes" }
+  - expect: { has: { me.soul: ["Regalia of Fate, Norn"] } }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 0 }, logs: [log.noHitEffect] }
+  - act: { type: end-guard }
+  - expect: { awaits: order-queue, count: { me.damage: 0 } }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 4, me.drop: 2 } }

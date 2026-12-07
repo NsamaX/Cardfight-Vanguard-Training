@@ -1,0 +1,39 @@
+ids: ["EB12/005EN RR"]
+name: "Midnight Regalia, Nyx"
+format: [G]
+type: normal
+grade: 3
+power: 11000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "ACT"
+    zone: "VC"
+    effect: ["legion(20000, name(\"Midday Regalia, Hemera\"))"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "to-drop(own, from=soul, filter=same-name-as-VC-unit)"
+    cond: ["self-legion", "1/turn"]
+    effect: ["power(+5000, self, until=turn-end)", "critical(+1, self, until=turn-end)"]
+  - kind: "ACT"
+    zone: "VC"
+    cond: ["hand≤3", "1/turn"]
+    cost: ["SB(3)"]
+    effect: ["draw(1)"]
+text: |
+  ### ACT
+
+  - **Zone:** VC
+    - **Effect:** Legion 20000 "Midday Regalia, Hemera" (If your opponent's vanguard is grade 3 or greater, this unit may return four cards from your drop zone into your deck once, search your deck for the specified card, and Legion)
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When a card with the same card name as a unit on your (VC) is put into the drop zone from your soul
+    - **Effect:** If this unit is Legion, this unit gets Power+5000/Critical+1. This ability cannot be used for the rest of that turn.
+
+  ### ACT
+
+  - **Zone:** VC | **Cost:** SB3
+    - **Effect:** If the number of cards in your hand is three or less, draw a card. This ability cannot be used for the rest of that turn.

@@ -1,0 +1,21 @@
+title: Goddess of Decline, Hel placed on GC from hand may discard a card so the attacked vanguard can't be hit; with a Hel in the drop zone it then Counter Charges 1
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  hand: ["Goddess of Decline, Hel", "Goddess of Decline, Hel"]
+  damageDown: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  deckTop: ["Reflector Angel", "Reflector Angel"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Goddess of Decline, Hel"] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 0, me.drop: 1 }, logs: [log.noHitEffect, log.cc] }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 1 } }

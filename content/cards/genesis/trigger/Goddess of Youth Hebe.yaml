@@ -1,0 +1,14 @@
+ids: ["G-BT04/080EN C"]
+name: "Goddess of Youth, Hebe"
+format: [G]
+type: trigger
+trigger: heal
+grade: 0
+power: 5000
+shield: 10000
+critical: 1
+skill: boost
+trigger_power: 5000
+race: "Noble"
+clan: "Genesis"
+abilities: []

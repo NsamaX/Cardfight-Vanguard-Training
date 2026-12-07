@@ -1,0 +1,18 @@
+title: Mythic Beast, Skoll placed on RC from hand may reveal a grade 3 to add a grade 3 "Fenrir" from the deck, then discard a card
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Mythic Beast, Skoll", "Midnight Regalia, Nyx", "Reflector Angel"]
+  deckTop: ["Mythic Beast, Fenrir"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: call, uid: "@Mythic Beast, Skoll", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { offers: ["Mythic Beast, Fenrir"] }
+  - act: { type: select-target, uids: ["@Mythic Beast, Fenrir"] }
+  - act: { type: select-target, uids: ["@Reflector Angel"] }
+  - expect: { has: { me.hand: ["Mythic Beast, Fenrir", "Midnight Regalia, Nyx"], me.drop: ["Reflector Angel"] }, count: { me.hand: 2 } }

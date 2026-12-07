@@ -8,7 +8,7 @@ me:
   hand: ["Regalia of Benevolent Wind, Flap Angel", "Dreaming Dragon"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: call, uid: "@Regalia of Benevolent Wind, Flap Angel", to: back_left }
   - expect: { awaits: next-phase, count: { me.hand: 1 } }

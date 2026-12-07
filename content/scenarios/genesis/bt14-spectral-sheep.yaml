@@ -1,0 +1,16 @@
+title: Spectral Sheep's ACT goes into the soul and discards a card to draw a card with a Genesis vanguard
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { back_center: "Spectral Sheep" }
+  hand: ["Commodore Blueblood"]
+  deckTop: ["Cyber Tiger"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Spectral Sheep", abilityIndex: 1 }
+  - expect: { has: { me.hand: ["Cyber Tiger"], me.drop: ["Commodore Blueblood"], me.soul: ["Spectral Sheep"] }, count: { me.hand: 1 } }

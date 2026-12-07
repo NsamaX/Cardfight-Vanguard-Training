@@ -4,12 +4,12 @@ turn: 5
 phase: main
 me:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   rc: { front_left: "Regalia of Ideas, Genil", back_center: "Regalia of Hypocenter, Kukurihime" }
   gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
 bot:
   deck: Genesis Regalia
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
 play:
   - act: { type: activate, cardUid: "@Regalia of Hypocenter, Kukurihime", abilityIndex: 0 }
   - expect: { awaits: choice.statExact, units: { me.back_center: null }, has: { me.soul: ["Regalia of Hypocenter, Kukurihime"] } }

@@ -1,0 +1,21 @@
+title: Witch Queen of Congratulation, Nasturtium with a Witch heart Counter Blasts 1 to give up to two Witch units Power+5000 and "when this unit attacks, Soul Charge 1"; with two heart cards she also gets Power+10000/Critical+1
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch Queen of Congratulation, Nasturtium"
+  heart: "Witch of Pure Star, Anis"
+  mate: "Witch of Aster, Star"
+  rc: { front_left: "Witch of Frogs, Melissa", front_right: "Regalia of Ideas, Genil" }
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Witch Queen of Congratulation, Nasturtium", abilityIndex: 1 }
+  - expect: { awaits: choice.stat, offers: ["Witch of Frogs, Melissa", "Witch Queen of Congratulation, Nasturtium"], notOffers: ["Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: ["@Witch of Frogs, Melissa", "@Witch Queen of Congratulation, Nasturtium"] }
+  - expect: { power: { me.front_left: 12000 }, critical: { me.vc: 2 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - expect: { count: { me.soul: 1 } }

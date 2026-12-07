@@ -1,0 +1,33 @@
+ids: ["D-PV01/007EN RRR"]
+name: "Goddess of the Firmament, Dione"
+format: [G]
+type: g-unit
+grade: 4
+power: "15000+"
+critical: 1
+skill: triple-drive
+race: "Noble"
+clan: "Genesis"
+abilities: []
+text: |
+  ### STRIDE
+
+  - **Timing:** Stride Step | **Cost:** Choose one or more cards with the sum of their grades being 3 or greater from your hand, and discard them
+    - **Effect:** STRIDE this card on your (VC) from face down.
+
+  ### ACT
+
+  - **Zone:** G Zone | **Cost:** Choose one or more cards from hand with the sum of their grades being 3 or greater, and discard them
+    - **Effect:** If your vanguard is a grade 3 "Mythic Beast, Fenrir", and you did not get an Imaginary Gift this fight, STRIDE this card on your (VC) from face down. Then, [turn a card from G zone with the same card name as this unit face up], and you get two Imaginary Gift: Force.
+
+  ### CONT
+
+  - **Zone:** VC
+    - **Effect:** This unit's "when attack hits" effects activate even if the attack did not hit.
+
+  ### AUTO
+
+  - **Zone:** VC | **Timing:** When this unit's attack hits a vanguard | **Cost:** SB3
+    - **Effect:** Look at the top three cards of your deck, choose a card from among them, put it into your hand, and put the rest into your soul.
+notes: |
+  Banned (content/banlist.yaml: cards with an Imaginary Gift ability): text kept, no ability codes.

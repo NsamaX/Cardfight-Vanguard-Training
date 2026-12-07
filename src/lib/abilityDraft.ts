@@ -52,7 +52,7 @@ export const DEFAULT_FILTER = "normal-unit";
 export const DEFAULT_ABILITY = "AUTO-RC[turn-end → draw(1)]";
 export interface Parts { filter?: string; ability?: string }
 
-const isAbilityArg = (a: string) => /^(AUTO|ACT)(-[\w/]+)?\[/.test(a);
+const isAbilityArg = (a: string) => /^(AUTO|ACT|CONT)(-[\w/]+)?\[/.test(a);
 
 // Replace the filter and granted ability arguments with slots: the step picker works on the rest, the slots get their own editors
 export function splitParts(code: string): { code: string; parts: Parts } {
@@ -74,15 +74,19 @@ export function joinParts(code: string, parts: Parts): string {
 export const filterTerms = (flt: string) => splitTop(flt, "&");
 export const joinFilter = (terms: string[]) => terms.filter(Boolean).join(" & ");
 
-// A granted ability as editable parts, and back: AUTO-VC[timing → effect & effect] / ACT-RC[cost & cost → effect]
-export interface GrantDraft { kind: "AUTO" | "ACT"; zone?: string; timing: string; cost: string[]; effect: string[] }
+// A granted ability as editable parts, and back: AUTO-VC[timing → effect & effect] / ACT-RC[cost & cost → effect] /
+// CONT-VC[cond & cond → effect] (CONT-VC[effect] without a condition)
+export interface GrantDraft { kind: "AUTO" | "ACT" | "CONT"; zone?: string; timing: string; cond: string[]; cost: string[]; effect: string[] }
 export function toGrantDraft(code: string): GrantDraft {
   const ab = grantedAbility(code);
-  if (!ab) return { kind: "AUTO", timing: "", cost: [], effect: [""] };
-  return { kind: ab.kind === "ACT" ? "ACT" : "AUTO", zone: ab.zone, timing: ab.timing ?? "", cost: ab.cost ?? [], effect: ab.effect };
+  if (!ab) return { kind: "AUTO", timing: "", cond: [], cost: [], effect: [""] };
+  return { kind: ab.kind === "ACT" || ab.kind === "CONT" ? ab.kind : "AUTO", zone: ab.zone, timing: ab.timing ?? "", cond: ab.cond ?? [], cost: ab.cost ?? [], effect: ab.effect };
 }
 export function fromGrantDraft(g: GrantDraft): string {
-  const left = g.kind === "AUTO" ? g.timing : g.cost.filter(Boolean).join(" & ");
+  const zone = g.zone ? `-${g.zone}` : "";
+  const cond = g.cond.filter(Boolean).join(" & ");
+  if (g.kind === "CONT") return `CONT${zone}[${cond ? `${cond} → ` : ""}${g.effect.filter(Boolean).join(" & ")}]`;
+  const left = g.kind === "AUTO" ? `${g.timing}${cond ? ` if ${cond}` : ""}${g.cost.some(Boolean) ? ` : ${g.cost.filter(Boolean).join(" & ")}` : ""}` : g.cost.filter(Boolean).join(" & ");
   return `${g.kind}${g.zone ? `-${g.zone}` : ""}[${left} → ${g.effect.filter(Boolean).join(" & ")}]`;
 }
 

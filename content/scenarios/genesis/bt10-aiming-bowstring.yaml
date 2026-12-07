@@ -1,0 +1,17 @@
+title: Aiming for the Stars, Artemis ridden by Bowstring of Heaven and Earth searches the top seven for Battle Deity or Twilight Hunter
+seed: 1
+turn: 2
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Aiming for the Stars, Artemis"
+  hand: ["Bowstring of Heaven and Earth, Artemis"]
+  deckTop: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Twilight Hunter, Artemis", "Battle Deity of the Night, Artemis"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: ride, uid: "@Bowstring of Heaven and Earth, Artemis" }
+  - expect: { offers: ["Twilight Hunter, Artemis"], notOffers: ["Battle Deity of the Night, Artemis", "Reflector Angel"] }
+  - act: { type: select-target, uids: ["@Twilight Hunter, Artemis"] }
+  - expect: { has: { me.hand: ["Twilight Hunter, Artemis"] } }

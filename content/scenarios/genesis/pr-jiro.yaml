@@ -1,0 +1,19 @@
+title: Joyous Jiro's ACT (Counter Blast 1, put him on the deck bottom) looks at the top card, puts it into the soul or keeps it on top, and gives a unit Power+5000
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  rc: { back_left: "Joyous Jiro", front_left: "Regalia of Ideas, Genil" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Joyous Jiro", abilityIndex: 1 }
+  - expect: { awaits: choice.lookTopOrSoul }
+  - act: { type: choose, option: "soul" }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { soul: { me: ["Dreaming Dragon"] }, power: { me.front_left: 14000 }, units: { me.back_left: null } }

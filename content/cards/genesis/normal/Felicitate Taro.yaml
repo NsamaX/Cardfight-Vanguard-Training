@@ -1,0 +1,29 @@
+ids: ["PR/0713"]
+name: "Felicitate Taro"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "enter(RC, self)"
+    effect: ["revelation(self)"]
+  - kind: "ACT"
+    zone: "RC"
+    cost: ["CB(1)", "to-deck-bottom(self)"]
+    effect: ["look-top(1, top-or-soul)", "power(+5000, own-unit, until=turn-end)"]
+text: |
+  ### AUTO
+
+  - Revelation (RC) (When this unit is placed on the specified circle, look at the top card of your deck, and you may put that card into your soul. If you do, [Rest] one of your [Stand] rear-guards)
+
+  ### ACT
+
+  - **Zone:** RC | **Cost:** CB1 & put this card on the bottom of your deck
+    - **Effect:** Look at the top card of your deck, and put it on the top of your deck or into your soul. Choose one of your units, and it gets Power+5000 until end of turn.

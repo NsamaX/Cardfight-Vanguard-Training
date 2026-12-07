@@ -1,0 +1,18 @@
+title: Black-feathered Witch, Stevia's ACT (Counter Blast 1 and put her into the soul) with a Witch vanguard looks at three cards, one into the soul, the rest to the drop zone, and gives a Witch unit Power+5000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Pure Star, Anis"
+  rc: { back_left: "Black-feathered Witch, Stevia" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Black-feathered Witch, Stevia", abilityIndex: 1 }
+  - expect: { awaits: choice.lookSoul }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - act: { type: select-target, uids: ["@Witch of Pure Star, Anis"] }
+  - expect: { count: { me.soul: 2, me.drop: 2 }, power: { me.vc: 16000 } }

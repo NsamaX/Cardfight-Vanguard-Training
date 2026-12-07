@@ -1,0 +1,16 @@
+title: Eternal Goddess, Iwanagahime at LB4 Soul Blasts 6 to retire every rear-guard in the opponent's front row
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Eternal Goddess, Iwanagahime"
+  soul: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+  damage: ["Reflector Angel", "Reflector Angel", "Reflector Angel", "Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+  rc: { front_left: "Battle Maiden, Izunahime", front_right: "Battle Maiden, Sahohime", back_left: "Existence Angel" }
+play:
+  - act: { type: activate, cardUid: "@Eternal Goddess, Iwanagahime", abilityIndex: 0 }
+  - expect: { units: { bot.front_left: null, bot.front_right: null, bot.back_left: "Existence Angel" }, count: { me.soul: 0 } }

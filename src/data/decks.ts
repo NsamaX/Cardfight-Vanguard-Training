@@ -16,6 +16,9 @@ export function startingDecks(decks: Deck[]): Record<PlayerId, Deck> {
   return { me: decks.find((d) => d !== bot) ?? bot, bot };
 }
 
+// Cards that can't be put in a deck (content/banlist.yaml: cards with an Imaginary Gift ability)
+export const BANLIST = new Set(content.banlist as string[]);
+
 export const countCards = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
 
 // G-era deck building rules per documents/rules-g.md; returns a list of errors (empty = legal)
@@ -30,6 +33,7 @@ export function validateDeck(deck: Deck): Msg[] {
     if (!card(k)) errors.push(msg("deck.err.unknownCard", { key: k }));
   }
   if (errors.length) return errors;
+  for (const k of [...Object.keys(deck.main), ...Object.keys(deck.g_zone)]) if (BANLIST.has(k)) errors.push(msg("deck.err.banned", { card: card(k).name }));
 
   if (total(deck.main) !== 50) errors.push(msg("deck.err.mainSize"));
   const triggers = sumWhere(deck.main, (k) => card(k).type === "trigger");

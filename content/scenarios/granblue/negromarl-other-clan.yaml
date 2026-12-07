@@ -3,7 +3,7 @@ seed: 1
 turn: 5
 me:
   deck: Granblue Nightrose
-  vc: "Regalia of Wisdom, Angelica"
+  vc: "G-BT14/020EN"
   hand: ["Witch Doctor of the Abyss, Negromarl"]
   damage: ["Doctor Rouge", "Doctor Rouge"]
   drop: ["Carl the Ghostie"]

@@ -1,0 +1,22 @@
+ids: ["BT14/070EN C"]
+name: "Battle Maiden, Kayanarumi"
+format: [G]
+type: normal
+grade: 2
+power: 8000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "attack(self)"
+    cond: ["rc>opp-rc"]
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit attacks
+    - **Effect:** If the number of rear-guards you have is more than your opponent's, this unit gets Power+3000 until end of that battle.

@@ -1,0 +1,27 @@
+ids: ["BT10/015EN RR"]
+name: "Goddess of Self-sacrifice, Kushinada"
+format: [G]
+type: normal
+grade: 1
+power: 6000
+shield: 0
+critical: 1
+skill: boost
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "CONT"
+    effect: ["keyword(Sentinel)"]
+  - kind: "AUTO"
+    timing: "enter(GC, self)"
+    cost: ["discard(1, filter=Genesis)"]
+    effect: ["no-hit(own-attacked, filter=Genesis, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this unit is placed on (GC) | **Cost:** Choose a <<Genesis>> from your hand, and discard it
+    - **Effect:** You may pay the cost. If you do, choose one of your <<Genesis>> that is being attacked, and that unit cannot be hit until end of that battle.
+
+  ### CONT
+
+  - Sentinel

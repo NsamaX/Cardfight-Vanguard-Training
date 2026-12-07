@@ -13,8 +13,6 @@ import { join } from "node:path";
 
 // Card texts the engine doesn't run yet. A new entry here means a card needs a new code in the vocabulary.
 const KNOWN_GAPS: string[] = [
-  "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown code gift in gift(Protect, 2)",
-  "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown condition no-gift-this-fight",
 ];
 
 describe("vocabulary", () => {
@@ -56,7 +54,6 @@ describe("vocabulary", () => {
       "Test #1 AUTO: unknown filter rear-guard in call(drop→RC, n≤1, filter=rear-guard)",
       "Test #2 AUTO: unknown argument end in phase-start(end, own)",
       "Test #3 AUTO: unknown argument stride in step(stride, own)",
-      "Test #3 AUTO: unknown argument own in step(stride, own)",
       "Test #4 AUTO: unknown zone deck for AUTO",
       "Test #4 AUTO: unknown by=magic in to-drop(self, by=magic)",
       "Test #5 ACT: unknown zone hand for ACT",

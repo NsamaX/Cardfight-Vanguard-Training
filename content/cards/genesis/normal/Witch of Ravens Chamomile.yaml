@@ -1,0 +1,22 @@
+ids: ["EB12/019EN C"]
+name: "Witch of Ravens, Chamomile"
+format: [G]
+type: normal
+grade: 2
+power: 9000
+shield: 5000
+critical: 1
+skill: intercept
+race: "Human"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "to-drop(self, from=soul)"
+    cond: ["vc-clan(\"Genesis\")"]
+    cost: ["CB(1)"]
+    effect: ["call(self→RC)"]
+text: |
+  ### AUTO
+
+  - **Timing:** When this card is put into the drop zone from your soul | **Cost:** CB1
+    - **Effect:** If you have a <<Genesis>> vanguard, you may pay the cost. If you do, call this card to (RC).

@@ -1,0 +1,20 @@
+title: Mythical Hellsky Beast, Fenrir's ACT (Counter Blast 1, Soul Blast 3) may draw; choosing not to, it may Soul Charge 1 and a rear-guard and itself get Power+3000
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Mythical Hellsky Beast, Fenrir"
+  heart: "Mythic Beast, Fenrir"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Battle Maiden, Sahohime", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  damage: ["Reflector Angel"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Mythical Hellsky Beast, Fenrir", abilityIndex: 1 }
+  - expect: { awaits: choice.effect }
+  - act: { type: choose, option: "SC(≤1)" }
+  - act: { type: choose, option: "1" }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { count: { me.soul: 1, me.hand: 0 }, power: { me.front_left: 12000, me.vc: 29000 } }

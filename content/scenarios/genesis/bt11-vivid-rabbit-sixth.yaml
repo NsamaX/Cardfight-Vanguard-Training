@@ -1,0 +1,16 @@
+title: Vivid Rabbit finds nothing when the only grade 3 is sixth from the top
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+  rc: { back_center: "Vivid Rabbit" }
+  damage: ["Reflector Angel"]
+  deckTop: ["Reflector Angel", "Battle Maiden, Izunahime", "Reflector Angel", "Reflector Angel", "Reflector Angel", "Myth Guard, La Superba"]
+bot:
+  deck: Genesis Regalia
+  vc: "Battle Maiden, Mihikarihime"
+play:
+  - act: { type: activate, cardUid: "@Vivid Rabbit", abilityIndex: 1 }
+  - expect: { count: { me.hand: 0 }, has: { me.soul: ["Vivid Rabbit"] } }

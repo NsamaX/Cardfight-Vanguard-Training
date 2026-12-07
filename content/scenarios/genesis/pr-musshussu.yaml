@@ -1,0 +1,15 @@
+title: Dragon Ancestral Deity of Progression, Musshussu can pay a whole stride cost alone as a grade 3
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  hand: ["Dragon Ancestral Deity of Progression, Musshussu"]
+  gZone: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Dragon Ancestral Deity of Progression, Musshussu"] }
+  - expect: { units: { me.vc: "Ultimate Regalia of Almighty, Minerva" } }

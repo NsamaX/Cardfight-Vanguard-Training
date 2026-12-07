@@ -1,0 +1,20 @@
+ids: ["BT10/061EN C"]
+name: "Scheduler Angel"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Angel"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC/RC"
+    timing: "boosted(self, by=Genesis)"
+    effect: ["power(+2000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC/RC | **Timing:** When this unit is boosted by a <<Genesis>>
+    - **Effect:** This unit gets Power+2000 until end of that battle.

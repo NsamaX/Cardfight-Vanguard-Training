@@ -1,0 +1,15 @@
+title: Goddess of Transitory, Awanami without a Revelation vanguard offers only the first Soul Charge
+seed: 1
+turn: 5
+me:
+  deck: Genesis Regalia
+  vc: "Midnight Regalia, Nyx"
+  soul: ["Goddess of Transitory, Awanami", "Battle Maiden, Sahohime", "Battle Maiden, Sahohime"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Midnight Regalia, Nyx", abilityIndex: 2 }
+  - act: { type: choose, option: "1" }
+  - expect: { count: { me.soul: 1 }, awaits: next-phase }

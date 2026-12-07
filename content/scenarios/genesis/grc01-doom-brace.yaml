@@ -1,0 +1,20 @@
+title: Great Angel, Doom Brace's ACT (Soul Blast 3) gives up to two rear-guards Power+5000, and with two or fewer cards left in the soul, Soul Charges 3
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Great Angel, Doom Brace"
+  heart: "Regalia of Fate, Norn"
+  rc: { front_left: "Regalia of Ideas, Genil", back_left: "Witch of Frogs, Melissa", front_right: "Battle Maiden, Kotonoha" }
+  soul: ["Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Witch of Wolves, Saffron"
+play:
+  - act: { type: activate, cardUid: "@Great Angel, Doom Brace", abilityIndex: 1 }
+  - expect: { awaits: choice.stat }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Witch of Frogs, Melissa"] }
+  - expect: { power: { me.front_left: 14000, me.back_left: 12000 }, count: { me.soul: 5 } }
+  - act: { type: activate, cardUid: "@Great Angel, Doom Brace", abilityIndex: 1 }
+    refused: any

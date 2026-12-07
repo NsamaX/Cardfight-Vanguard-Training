@@ -1,0 +1,26 @@
+ids: ["BT10/071EN C"]
+name: "Cluster Hamster"
+format: [G]
+type: normal
+grade: 0
+power: 4000
+shield: 10000
+critical: 1
+skill: boost
+race: "High Beast"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    timing: "ridden-upon(self, by=same-clan)"
+    effect: ["call(self→RC)"]
+  - kind: "AUTO"
+    zone: "RC"
+    timing: "attack-hit(boosted, target=VC, filter=Genesis & has-LB(4))"
+    cost: ["soul-in(self)"]
+    effect: ["draw(1)"]
+text: |
+  ### AUTO
+
+  - Forerunner
+  - **Zone:** RC | **Timing:** When an attack hits a vanguard during the battle that this unit boosted a <<Genesis>> with LB4 | **Cost:** Put this unit into your soul
+    - **Effect:** You may pay the cost. If you do, draw a card.

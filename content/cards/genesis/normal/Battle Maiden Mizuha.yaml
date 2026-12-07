@@ -1,0 +1,28 @@
+ids: ["BT14/027EN R"]
+name: "Battle Maiden, Mizuha"
+format: [G]
+type: normal
+grade: 3
+power: 10000
+critical: 1
+skill: twin-drive
+race: "Noble"
+clan: "Genesis"
+abilities:
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    cond: ["LB(4)"]
+    cost: ["SB(3)"]
+    effect: ["power(+5000, self, until=battle-end)", "critical(+1, self, until=battle-end)"]
+  - kind: "AUTO"
+    zone: "VC"
+    timing: "attack(self, target=VC)"
+    effect: ["power(+3000, self, until=battle-end)"]
+text: |
+  ### AUTO
+
+  - **Zone:** VC | **Condition:** LB4 (This ability is active if you have four or more damage) | **Timing:** When this unit attacks a vanguard | **Cost:** SB3
+    - **Effect:** You may pay the cost. If you do, this unit gets Power+5000/Critical+1 until end of that battle.
+  - **Zone:** VC | **Timing:** When this unit attacks a vanguard
+    - **Effect:** This unit gets Power+3000 until end of that battle.

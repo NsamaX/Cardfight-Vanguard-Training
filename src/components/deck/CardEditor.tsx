@@ -89,13 +89,13 @@ function FilterPick({ value, onChange }: { value: string; onChange: (v: string) 
 
 const GRANT_ZONES = ["", "VC", "RC", "VC/RC", "GC"];
 
-// A granted ability: AUTO (timing → effects) or ACT (costs → effects), with the zone it works from
+// A granted ability: AUTO (timing → effects), ACT (costs → effects) or CONT (conditions → effects), with the zone it works from
 function GrantPick({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const codes = useContext(CodesContext);
   const t = useT();
   const g = toGrantDraft(value);
   const set = (d: Partial<GrantDraft>) => onChange(fromGrantDraft({ ...g, ...d }));
-  const list = (f: "cost" | "effect") => (
+  const list = (f: "cond" | "cost" | "effect") => (
     <div className="skill-ed-row">
       <span className="k">{t(`skill.${f}`)}</span>
       <div className="code-list">
@@ -113,6 +113,7 @@ function GrantPick({ value, onChange }: { value: string; onChange: (v: string) =
         <select value={g.kind} onChange={(e) => set({ kind: e.target.value as GrantDraft["kind"] })}>
           <option value="AUTO">AUTO</option>
           <option value="ACT">ACT</option>
+          <option value="CONT">CONT</option>
         </select>
         <select value={g.zone ?? ""} title={t("cardEd.zone")} onChange={(e) => set({ zone: e.target.value || undefined })}>
           {GRANT_ZONES.map((z) => <option key={z} value={z}>{z || t("cardEd.anyZone")}</option>)}
@@ -120,7 +121,7 @@ function GrantPick({ value, onChange }: { value: string; onChange: (v: string) =
       </div>
       {g.kind === "AUTO"
         ? <div className="skill-ed-row"><span className="k">{t("skill.timing")}</span><div className="code-list"><CodePick value={g.timing} options={codes.timing} onChange={(v) => set({ timing: v })} /></div></div>
-        : list("cost")}
+        : list(g.kind === "CONT" ? "cond" : "cost")}
       {list("effect")}
     </div>
   );
