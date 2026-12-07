@@ -1,0 +1,16 @@
+title: Regalia of Abundance, Freyja called with a grade 2 Regalia vanguard can't pay its CB1 (the ability isn't offered)
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Ideas, Genil"
+  hand: ["Regalia of Abundance, Freyja"]
+  damage: ["Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: call, uid: "@Regalia of Abundance, Freyja", to: front_left }
+  - expect: { awaits: next-phase, count: { me.hand: 0, me.soul: 0 } }

@@ -1,0 +1,19 @@
+title: Goddess of Mercy, Inanna striding onto VC uses Revelation - look at the top card, put it into the soul, then rest one of our standing rear-guards
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Regalia of Ideas, Genil", front_right: "Regalia of Poem, Bragi" }
+  rested: [front_right]
+  hand: ["Regalia of Wisdom, Angelica"]
+  deckTop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Goddess of Mercy, Inanna", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - expect: { awaits: choice.revelation }
+  - act: { type: choose, option: "yes" }
+  - expect: { has: { me.soul: ["Regalia of Fate, Norn"] } }

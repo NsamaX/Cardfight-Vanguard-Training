@@ -3,7 +3,7 @@ seed: 1
 turn: 5
 me:
   deck: Granblue Nightrose
-  vc: "G-BT14/071TH"
+  vc: "G-BT14/071EN"
   rc: { back_left: "Rough Seas Banshee" }
 bot:
   deck: Granblue Nightrose

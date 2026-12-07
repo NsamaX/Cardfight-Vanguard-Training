@@ -205,7 +205,10 @@ export const CARD_OPS: Record<string, OpSpec> = {
       else {
         const { min, max } = range(ctx, amount, "n≤1");
         if (pool.length < Math.max(min, 1) || !setPossible(ctx, pool, min)) return true;
-        if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.toDeck", { n: Math.min(max, pool.length), min }), pool, min, Math.min(max, pool.length));
+        // Offer only cards that are part of some valid set (same-grade: a grade with min cards); findSet tries the first card first
+        const flt = ctx.c.named.filter ?? "";
+        const offer = pool.filter((c) => findSet([c, ...pool.filter((o) => o !== c)].map((i) => ctx.db[i.key]), flt, min)?.[0] === 0);
+        if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.toDeck", { n: Math.min(max, offer.length), min }), offer, min, Math.min(max, offer.length));
         uids = ctx.r.answer.uids;
         checkChosen(ctx, uids);
       }

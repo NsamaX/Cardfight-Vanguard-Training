@@ -8,7 +8,7 @@ import type { Card, CardInstance, GameState } from "./types";
 
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
 const CLEMMIE = "G-CHB03/047EN", BALE = "G-BT08/090EN", STORMRIDE = "BT06/062EN", NIGHTMIST = "G-RC01/011EN";
-const WHALE = "PR/0373EN", INANNA = "G-BT14/019TH", ANGELICA = "G-BT14/020TH", HEMERA = "EB12/006TH", FLAP = "G-BT14/039TH";
+const WHALE = "PR/0373EN", INANNA = "G-BT14/019EN", ANGELICA = "G-BT14/020EN", HEMERA = "EB12/006EN", FLAP = "G-BT14/039EN";
 
 let s: GameState;
 const inst = (key: string, faceUp = true): CardInstance => ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
@@ -34,7 +34,7 @@ describe("CONT abilities", () => {
     me.heart = inst(ANGELICA);
     me.gZone = [inst(INANNA), inst(INANNA)];   // with Inanna on VC: GB3
     const revelation = "TEST/REVELATION-CONT";
-    db[revelation] = { ...db[HEMERA], key: revelation, abilities: [{ kind: "AUTO", effect: ["keyword(Revelation)"] }] } as Card;
+    db[revelation] = { ...db[HEMERA], key: revelation, abilities: [{ kind: "AUTO", zone: "RC", timing: "enter(RC, self)", effect: ["revelation(self)"] }] } as Card;
     me.soul = [inst(revelation), inst(revelation), inst(HEMERA)];
     refreshContinuous(db, s);
     expect(powerOf(db, me, "front_left")).toBe(9000 + 4000);
@@ -81,14 +81,14 @@ describe("CONT on the guardian circle and attack keywords", () => {
 describe("rules read from the card", () => {
   it("stride cost: the grade total comes from the G unit's STRIDE ability, and Flap Angel counts as grade 3 while paying it", () => {
     newGame();
-    expect(strideGradeNeeded(db["G-BT14/009TH"])).toBe(3);
-    expect(strideGradeNeeded({ ...db["G-BT14/009TH"], abilities: [{ kind: "STRIDE", cost: ["discard(n, grade-sum≥4)"], effect: ["stride(self)"] }] })).toBe(4);
+    expect(strideGradeNeeded(db["G-BT14/009EN"])).toBe(3);
+    expect(strideGradeNeeded({ ...db["G-BT14/009EN"], abilities: [{ kind: "STRIDE", cost: ["discard(n, grade-sum≥4)"], effect: ["stride(self)"] }] })).toBe(4);
     expect(strideCostGrade(db, s, "me", inst(FLAP))).toBe(3);
     expect(strideCostGrade(db, s, "me", inst(HEMERA))).toBe(2);
   });
 
   it("G guardian: the discarded card follows the card's G GUARDIAN cost", () => {
-    const eir = db["G-BT14/036TH"];
+    const eir = db["G-BT14/036EN"];
     expect(guardianDiscardFilter(eir)).toBe("heal");
     const custom = { ...eir, key: "TEST/GG", abilities: [{ kind: "G GUARDIAN" as const, timing: "step(guard, opp)", cost: ["discard(1, filter=grade-2)"], effect: ["call(G→GC, self)"] }] };
     db[custom.key] = custom;

@@ -1,0 +1,25 @@
+title: Regalia of Service, Eir discarded for a G guardian's cost binds itself and another heal card from the drop zone face up for CC1 or SC1
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  damageDown: ["Regalia of Fate, Norn"]
+  drop: ["Regalia of Service, Eir"]
+  gZone: ["Goddess of Seven Colors, Iris"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+  deckTop: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Goddess of Seven Colors, Iris", discardUid: "@Regalia of Service, Eir" }
+  - expect: { awaits: order-queue }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choose, count: { me.bind: 2, me.drop: 0 } }
+  - act: { type: choose, option: "CC(1)" }
+  - expect: { logs: [log.cc] }

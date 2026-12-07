@@ -1,4 +1,4 @@
-ids: ["G-BT14/038TH R"]
+ids: ["G-BT14/038EN R"]
 name: "Regalia of Abundance, Freyja"
 format: [G]
 type: normal
@@ -27,5 +27,3 @@ text: |
     - **Effect:** If you have a grade 3 or greater vanguard with "Regalia" in its card name, you may pay the cost. If you do, draw a card, choose up to two cards with "Regalia" in their card names from your drop zone, and put them into your soul.
   - **Zone:** RC | **Condition:** GB2 | **Timing:** When your vanguard with "Regalia" in its card name attacks
     - **Effect:** This unit gets Power+3000 until end of turn.
-notes: |
-  Engine gap: the timing attack(own-VC) ignores filter=, so it triggers whatever our vanguard is.

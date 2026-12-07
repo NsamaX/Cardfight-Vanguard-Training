@@ -77,8 +77,10 @@ export const TIMINGS: Record<string, TimingSpec> = {
       || (c.named.by === "same-clan" ? db[e.riderKey].clan === db[e.key].clan : cardMatches(db[e.riderKey], c.named.by, { db }))),
   },
   attack: {
-    forms: ["attack(self)", "attack(self, target=VC)", "attack(own-VC)"], text: "This unit (or our vanguard) attacks",
-    matches: (e, c, uid, owner) => e.kind === "attack" && (c.pos[0] === "own-VC" ? e.player === owner && e.circle === "vc" : e.uid === uid && side(c.named.target, e)),
+    forms: ["attack(self)", "attack(self, target=VC)", "attack(own-VC)", "attack(own-VC, filter={filter})"], text: "This unit (or our vanguard, filter= which) attacks",
+    matches: (e, c, uid, owner, db) => e.kind === "attack" && (c.pos[0] === "own-VC"
+      ? e.player === owner && e.circle === "vc" && (!c.named.filter || cardMatches(db[e.key], c.named.filter, { db }))
+      : e.uid === uid && side(c.named.target, e)),
   },
   // drive-check(self, filter=…): our vanguard's drive check reveals a matching card (only a vanguard drive checks)
   "drive-check": {

@@ -1,0 +1,21 @@
+title: Regalia of the Present Age, Verthandi, when a Regalia G unit strides on our turn, gives the vanguard "when your card is put into your soul, up to three Regalia front row units get Power+1000"
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of the Present Age, Verthandi"
+  rc: { front_left: "Regalia of Ideas, Genil", front_right: "Dreaming Dragon" }
+  hand: ["Regalia of Wisdom, Angelica", "Midday Regalia, Hemera"]
+  drop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Regalia of Wisdom, Angelica"] }
+  - expect: { units: { me.vc: "Ultimate Regalia of Almighty, Minerva" } }
+  - act: { type: call, uid: "@Midday Regalia, Hemera", to: back_left }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
+  - expect: { has: { me.soul: ["Regalia of Fate, Norn"] }, notOffers: ["Dreaming Dragon", "Midday Regalia, Hemera"] }
+  - act: { type: select-target, uids: ["@Ultimate Regalia of Almighty, Minerva", "@Regalia of Ideas, Genil"] }
+  - expect: { power: { me.vc: 27000, me.front_left: 10000, me.front_right: 4000 } }

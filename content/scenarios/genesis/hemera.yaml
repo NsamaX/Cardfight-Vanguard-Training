@@ -1,0 +1,19 @@
+title: Midday Regalia, Hemera called to RC puts up to three cards with "Regalia" in their names from the drop zone into the soul; other cards aren't offered
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Midday Regalia, Hemera"]
+  drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi", "Mirror Regalia, Achlis", "Regalia of Ideas, Genil", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: call, uid: "@Midday Regalia, Hemera", to: front_left }
+  - expect: { offers: ["Regalia of Fate, Norn", "Mirror Regalia, Achlis"], notOffers: ["Dreaming Dragon"] }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Regalia of Poem, Bragi", "@Mirror Regalia, Achlis", "@Regalia of Ideas, Genil"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Regalia of Poem, Bragi", "@Mirror Regalia, Achlis"] }
+  - expect: { count: { me.soul: 3, me.drop: 2 }, has: { me.drop: ["Dreaming Dragon", "Regalia of Ideas, Genil"] } }

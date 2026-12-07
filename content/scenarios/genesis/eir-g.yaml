@@ -1,0 +1,21 @@
+title: Ultimate Regalia of Affection, Eir called as a G guardian puts up to four cards of different grades into the soul; two give Shield+5000, four give Shield+15000 in all
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  drop: ["Dreaming Dragon", "Regalia of Frost, Jotun", "Regalia of Poem, Bragi", "Regalia of Fate, Norn", "Regalia of the Present Age, Verthandi"]
+  gZone: ["Ultimate Regalia of Affection, Eir"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Ultimate Regalia of Affection, Eir", discardUid: "@Regalia of Service, Eir" }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi", "@Regalia of Fate, Norn"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Dreaming Dragon", "@Regalia of Frost, Jotun", "@Regalia of Poem, Bragi", "@Regalia of the Present Age, Verthandi"] }
+  - expect: { count: { me.soul: 4 }, shield: { me.guardian: 30000 } }

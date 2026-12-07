@@ -1,0 +1,21 @@
+title: Regalia of Ideas, Genil put from the soul into the drop zone on our turn at GB1 gives one chosen Regalia unit Power+3000; a unit without Regalia isn't offered
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of the Present Age, Verthandi"
+  rc: { front_left: "Regalia of Poem, Bragi", front_right: "Dreaming Dragon" }
+  soul: ["Regalia of Ideas, Genil", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Regalia of the Present Age, Verthandi", abilityIndex: 0 }
+  - act: { type: select-target, uids: [] }
+  - expect: { awaits: choice.statExact, notOffers: ["Dreaming Dragon"] }
+  - act: { type: select-target, uids: [] }
+    refused: any
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - expect: { power: { me.front_left: 12000, me.vc: 11000 } }

@@ -1,0 +1,16 @@
+title: Regalia of Fate, Norn and Mirror Regalia, Achlis put from the soul into the drop zone (Verthandi's SB3) each give our Regalia vanguard Power+5000
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of the Present Age, Verthandi"
+  soul: ["Regalia of Fate, Norn", "Mirror Regalia, Achlis", "Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Regalia of the Present Age, Verthandi", abilityIndex: 0 }
+  - act: { type: select-target, uids: [] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.vc: 21000 }, count: { me.soul: 0, me.drop: 3 } }

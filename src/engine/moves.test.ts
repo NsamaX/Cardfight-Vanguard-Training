@@ -5,7 +5,7 @@ import { apply, createGame, refreshAwaiting } from "./game";
 import type { Ability, CardInstance, GameState } from "./types";
 
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
-const ANGELICA = "G-BT14/020TH", HEMERA = "EB12/006TH";
+const ANGELICA = "G-BT14/020EN", HEMERA = "EB12/006EN";
 let s: GameState;
 const inst = (key: string): CardInstance => ({ uid: "t" + s.nextUid++, key, rested: false, faceUp: true, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
 const added: string[] = [];

@@ -1,0 +1,18 @@
+title: Witch Queen of Accomplishment, Laurier without GB1 only guards with Shield 15000
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi"]
+  gZone: ["Witch Queen of Accomplishment, Laurier", "Goddess of Seven Colors, Iris"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Witch Queen of Accomplishment, Laurier", discardUid: "@Regalia of Service, Eir" }
+  - expect: { awaits: guard, shield: { me.guardian: 15000 }, count: { me.drop: 3 } }

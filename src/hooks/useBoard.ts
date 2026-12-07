@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Bot } from "../bot/types";
 import { cardByKey as db } from "../data/cards";
-import { ANSWERS, apply, gGuardianBlocked, usableActs } from "../engine/game";
+import { ANSWERS, allUnitsTrigger, apply, gGuardianBlocked, usableActs } from "../engine/game";
 import { locate, playerMsg } from "../engine/state";
 import { msg, type Msg } from "../i18n/msg";
 import { fmt } from "../lib/format";
@@ -147,7 +147,12 @@ export function useBoard(initial: GameState, bot?: Bot, view?: BoardView, online
   useEffect(() => {
     if (mulliganing && !mode) setMode({ kind: "mulligan", picks: [] });
     if (!mulliganing && mode?.kind === "mulligan") setMode(null);
-    if (trig && mode?.kind !== "trigger") setMode({ kind: "trigger" });
+    if (trig && mode?.kind !== "trigger") {
+      // Ultima: the trigger's effects go to all units, so a heal asks only which damage card
+      const all = allUnitsTrigger(s, trig.owner);
+      setMode(all ? { kind: "trigger", powerTo: "vc" } : { kind: "trigger" });
+      if (all && trig.owner === actor) setPile({ player: actor, zone: "damage" });
+    }
   }, [s, mode, trig, mulliganing]);
 
   // Click a card anywhere: show its details; a card with a waiting ability or an ACT to use opens its menu of abilities

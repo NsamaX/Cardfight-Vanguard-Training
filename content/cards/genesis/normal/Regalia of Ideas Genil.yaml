@@ -1,4 +1,4 @@
-ids: ["G-BT14/067TH C"]
+ids: ["G-BT14/067EN C"]
 name: "Regalia of Ideas, Genil"
 format: [G]
 type: normal
@@ -18,7 +18,7 @@ abilities:
   - kind: "AUTO"
     timing: "to-drop(self, from=soul)"
     cond: ["GB(1)", "own-turn"]
-    effect: ["power(+3000, other-own, n≤1, filter=name(\"Regalia\"), until=turn-end)"]
+    effect: ["power(+3000, other-own, n=1, filter=name(\"Regalia\"), until=turn-end)"]
 text: |
   ### AUTO
 

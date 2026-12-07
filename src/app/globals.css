@@ -358,6 +358,7 @@ main.decks > .deck-panel.away { display: none; }
 .choice-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: calc(var(--card-w) + 8px); }
 .choice-card .card.can, .choice-card .card.pick { outline-offset: 2px; }
 .choice-nm { width: 100%; font: 11px "IBM Plex Mono", monospace; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choice-zone { width: 100%; font: 10px "IBM Plex Mono", monospace; text-align: center; color: var(--mute); }
 .choice-card.off .choice-nm { color: var(--mute); opacity: .6; }
 .mid-center .prompt.link { cursor: pointer; border: 1px solid var(--act); }
 /* What a unit is doing, as a word above its circle, in the color of its mark */

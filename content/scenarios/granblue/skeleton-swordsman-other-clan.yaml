@@ -5,7 +5,7 @@ turnPlayer: bot
 phase: battle
 me:
   deck: Granblue Nightrose
-  vc: "G-BT14/071TH"
+  vc: "G-BT14/071EN"
   rc: { front_left: "Skeleton Swordsman" }
 bot:
   deck: Granblue Nightrose

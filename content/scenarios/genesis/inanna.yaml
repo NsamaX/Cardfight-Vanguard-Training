@@ -1,0 +1,18 @@
+title: Goddess of Mercy, Inanna's ACT (CB1, turn a face down Inanna face up) soul charges three; no card with Revelation exists, so the opponent retires nothing
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Goddess of Mercy, Inanna"
+  heart: "Regalia of Wisdom, Angelica"
+  damage: ["Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+play:
+  - act: { type: activate, cardUid: "@Goddess of Mercy, Inanna", abilityIndex: 2 }
+  - expect: { count: { me.soul: 3 }, units: { bot.front_left: "Regalia of Ideas, Genil" }, logs: [log.cb, log.sc] }
+  - act: { type: activate, cardUid: "@Goddess of Mercy, Inanna", abilityIndex: 2 }
+    refused: any

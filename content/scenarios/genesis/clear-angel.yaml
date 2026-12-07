@@ -1,0 +1,17 @@
+title: Regalia of Far-sight, Clear Angel is a critical trigger with Power+5000
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  deckTop: ["Regalia of Far-sight, Clear Angel", "Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: trigger-target }
+  - act: { type: trigger-target, powerTo: vc, extraTo: vc }
+  - expect: { power: { me.vc: 16000 }, critical: { me.vc: 2 }, logs: [log.triggerCritical] }

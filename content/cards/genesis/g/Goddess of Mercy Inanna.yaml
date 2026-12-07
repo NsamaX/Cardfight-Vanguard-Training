@@ -1,4 +1,4 @@
-ids: ["G-BT14/019TH RR"]
+ids: ["G-BT14/019EN RR"]
 name: "Goddess of Mercy, Inanna"
 format: [G]
 type: g-unit
@@ -15,7 +15,8 @@ abilities:
     effect: ["stride(self)"]
   - kind: "AUTO"
     zone: "VC"
-    effect: ["keyword(Revelation)"]
+    timing: "enter(VC, self)"
+    effect: ["revelation(self)"]
   - kind: "ACT"
     zone: "VC"
     cond: ["1/turn"]
@@ -45,6 +46,6 @@ text: |
   - **Zone:** VC | **Condition:** GB3
     - **Effect:** All of your rear-guards get Power+2000 for each card in your soul with the revelation ability.
 notes: |
-  The card names the Revelation keyword without its definition, so `keyword(Revelation)` is a placeholder that does nothing.
-  The ACT counts soul charged cards with `keyword(Revelation)`; no main deck card in the friend's Regalia list has it, so in that deck the ACT retires nothing.
-  The CONT adds nothing in that deck either.
+  Revelation isn't explained on this card; its text is printed on other Genesis cards (Ninnil G-BT11/029EN, Kibitsuhime G-BT11/015EN):
+  "When this unit is placed on the specified circle, look at the top card of your deck, and you may put that card into your soul. If you do, [Rest] one of your [Stand] rear-guards".
+  No main deck card in the library has Revelation, so the ACT retires nothing and the CONT adds nothing.

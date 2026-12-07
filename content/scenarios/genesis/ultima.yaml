@@ -1,0 +1,38 @@
+title: Zeroth Dragon of Zenith Peak, Ultima pays CB2 to search four cards, call two to separate RC, put the other two on top in the order picked; this turn every trigger effect goes to all of our units without a question
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Wisdom, Angelica"]
+  damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  gZone: ["Zeroth Dragon of Zenith Peak, Ultima"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Prehistoric Regalia, Urth"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Zeroth Dragon of Zenith Peak, Ultima", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - expect: { units: { me.vc: "Zeroth Dragon of Zenith Peak, Ultima" } }
+  - act: { type: order-queue, index: 0 }
+  - expect: { awaits: choice.searchExact, logs: [log.cb] }
+  # four cards, no fewer
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Regalia of Fate, Norn", "@Regalia of Far-sight, Clear Angel"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Regalia of Fate, Norn", "@Regalia of Far-sight, Clear Angel", "@Regalia of Hypocenter, Kukurihime"] }
+  - expect: { awaits: choice.callPick, logs: [log.searchFound, log.shuffle] }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
+  - act: { type: select-target, uids: [], to: front_left }
+    refused: any
+  - act: { type: select-target, uids: [], to: front_right }
+  - expect: { awaits: choice.deckTopOrder, units: { me.front_left: "Regalia of Ideas, Genil", me.front_right: "Regalia of Fate, Norn" } }
+  - act: { type: select-target, uids: ["@Regalia of Hypocenter, Kukurihime"] }
+  - expect: { awaits: next-phase, logs: [log.toDeckTop, log.playerEffectTurn] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  # Kukurihime then Clear Angel: two critical triggers, each to every unit
+  - expect: { power: { me.vc: 46000, me.front_left: 19000, me.front_right: 19000 }, critical: { me.vc: 3, me.front_left: 3, me.front_right: 3 } }

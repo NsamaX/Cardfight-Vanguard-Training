@@ -1,0 +1,27 @@
+title: Regalia of the Present Age, Verthandi's ACT (SB3 Regalia) gives up to three front row units "when this unit's attack hits a vanguard, look at two, one to hand, the other to the soul"
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of the Present Age, Verthandi"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  soul: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Dreaming Dragon"]
+  deckTop: ["Regalia of Fate, Norn", "Midday Regalia, Hemera", "Regalia of Abundance, Freyja", "Regalia of Frost, Jotun"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Regalia of the Present Age, Verthandi", abilityIndex: 0 }
+  - act: { type: select-target, uids: ["@Regalia of the Present Age, Verthandi"] }
+  - expect: { has: { me.soul: ["Dreaming Dragon"] }, count: { me.soul: 1 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: end-guard }
+  - expect: { count: { me.hand: 0 } }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: choice.lookHand, count: { me.hand: 2 }, offers: ["Regalia of Abundance, Freyja", "Regalia of Frost, Jotun"] }
+  - act: { type: select-target, uids: ["@Regalia of Frost, Jotun"] }
+  - expect: { has: { me.hand: ["Regalia of Frost, Jotun"], me.soul: ["Regalia of Abundance, Freyja"] }, count: { me.hand: 3, me.soul: 2 } }

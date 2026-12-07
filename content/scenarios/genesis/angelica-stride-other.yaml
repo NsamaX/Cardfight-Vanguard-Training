@@ -1,0 +1,16 @@
+title: Regalia of Wisdom, Angelica's ability isn't set off when a G unit without "Regalia" in its name strides
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Wisdom, Angelica"]
+  damage: ["Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Goddess of Mercy, Inanna", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: choose, option: "no" }
+  - expect: { awaits: next-phase, count: { me.hand: 0 } }

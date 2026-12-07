@@ -4,37 +4,37 @@
 
 name: Genesis Regalia
 format: G
-starter: G-BT14/071TH          # Regalia of Dawn, Daylight Angel (counted in main)
-cover: G-BT14/009TH            # Ultimate Regalia of Almighty, Minerva
+starter: G-BT14/071EN          # Regalia of Dawn, Daylight Angel (counted in main)
+cover: G-BT14/009EN            # Ultimate Regalia of Almighty, Minerva
 sleeve: echidna.jpg            # file in content/sleeves/
 g_sleeve: moon.jpg
 
 main:                           # 50 cards
   # Grade 0
-  G-BT14/071TH: 1               # Daylight Angel (Forerunner)
+  G-BT14/071EN: 1               # Daylight Angel (Forerunner)
   # 16 triggers
-  EB12/029TH: 3                 # Clear Angel (Critical)
-  G-BT14/040TH: 4               # Kukurihime (Critical)
-  G-BT04/082TH: 1               # Dreaming Dragon (Stand)
-  EB12/035TH: 4                 # Achlis (Stand)
-  G-BT14/022TH: 4               # Eir (Heal)
+  EB12/029EN: 3                 # Clear Angel (Critical)
+  G-BT14/040EN: 4               # Kukurihime (Critical)
+  G-BT04/082EN: 1               # Dreaming Dragon (Stand)
+  EB12/035EN: 4                 # Achlis (Stand)
+  G-BT14/022EN: 4               # Eir (Heal)
   # Grade 1
-  G-BT14/039TH: 4               # Flap Angel
-  G-BT14/021TH: 4               # Jotun (Sentinel)
+  G-BT14/039EN: 4               # Flap Angel
+  G-BT14/021EN: 4               # Jotun (Sentinel)
   # Grade 2
-  EB12/006TH: 4                 # Hemera
-  G-BT14/067TH: 4               # Genil
-  G-BT14/038TH: 3               # Freyja
-  G-BT14/066TH: 4               # Bragi
-  EB12/012TH: 4                 # Norn
+  EB12/006EN: 4                 # Hemera
+  G-BT14/067EN: 4               # Genil
+  G-BT14/038EN: 3               # Freyja
+  G-BT14/066EN: 4               # Bragi
+  EB12/012EN: 4                 # Norn
   # Grade 3
-  G-BT14/020TH: 4               # Angelica
-  G-BT08/014TH: 2               # Verthandi
+  G-BT14/020EN: 4               # Angelica
+  G-BT08/014EN: 2               # Verthandi
 
 g_zone:                         # 16 cards
-  G-BT14/009TH: 4               # Minerva: the main stride; its ACT flips another Minerva, so every copy is a stride or a cost
-  G-BT08/005TH: 2               # Urth: soul refill turn; its cost flips the second Urth
-  G-BT14/019TH: 2               # Inanna: SC3 and +GB through its ACT (flips the second Inanna); no Revelation cards in this main deck
-  G-BT14/036TH: 4               # Eir (G guardian): Shield +15000 with four grades in the drop zone
-  G-FC03/030TH: 2               # Iris
-  G-FC04/030TH: 2               # Laurier
+  G-BT14/009EN: 4               # Minerva: the main stride; its ACT flips another Minerva, so every copy is a stride or a cost
+  G-BT08/005EN: 2               # Urth: soul refill turn; its cost flips the second Urth
+  G-BT14/019EN: 2               # Inanna: SC3 and +GB through its ACT (flips the second Inanna); no Revelation cards in this main deck
+  G-BT14/036EN: 4               # Eir (G guardian): Shield +15000 with four grades in the drop zone
+  G-FC03/030EN: 2               # Iris
+  G-FC04/030EN: 2               # Laurier

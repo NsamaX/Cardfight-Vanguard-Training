@@ -17,7 +17,7 @@ abilities:
   - kind: "AUTO"
     timing: "enter(VC, self)"
     cost: ["CB(2)"]
-    effect: ["search-call(deck, n=4, call=2, to=different, rest=deck-top)", "trigger-all-units(own, until=turn-end)"]
+    effect: ["search-call(deck, n=4, call=2, to=different, rest=deck-top)", "grant-player(trigger-all-units, until=turn-end)"]
 text: |
   ### ULTIMATE STRIDE
 
@@ -31,4 +31,3 @@ text: |
 notes: |
   The clan field holds the nation United Sanctuary, as printed on the card; it can ultimate stride on a Genesis vanguard (content/nations.yaml).
   The ultimate stride condition (three or more face up cards in the G zone) is the rules' condition (6.6.3), copied from Megiddo; the card's reminder text doesn't print it.
-  Engine gaps: search-call (search four, call two, put the rest on top in any order) and trigger-all-units (trigger effects apply to all our units) don't exist yet, so after paying CB2 nothing happens.

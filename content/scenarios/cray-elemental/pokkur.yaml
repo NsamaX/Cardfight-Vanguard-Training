@@ -21,5 +21,4 @@ play:
   - expect: { units: { me.front_left: null } }
   - act: { type: call, uid: "@Earth Elemental, Pokkur", to: front_right }
   - act: { type: order-queue, index: 0 }
-  - act: { type: select-target, uids: ["@Dandy Guy, Romario"] }
   - expect: { units: { me.front_left: "Commodore Blueblood" }, count: { me.soul: 1 } }

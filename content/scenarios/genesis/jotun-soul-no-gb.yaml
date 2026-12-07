@@ -1,0 +1,16 @@
+title: Regalia of Frost, Jotun put from the soul into the drop zone without GB1 doesn't offer its ability
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of the Present Age, Verthandi"
+  soul: ["Regalia of Frost, Jotun", "Regalia of Poem, Bragi", "Regalia of Ideas, Genil"]
+  drop: ["Regalia of Frost, Jotun"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Regalia of the Present Age, Verthandi", abilityIndex: 0 }
+  - act: { type: select-target, uids: [] }
+  - expect: { awaits: next-phase, count: { me.bind: 0, me.drop: 4 } }

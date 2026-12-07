@@ -1,0 +1,22 @@
+title: Goddess of Mercy, Inanna's Revelation declined leaves the card on top of the deck and rests nothing
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  hand: ["Regalia of Wisdom, Angelica"]
+  deckTop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Goddess of Mercy, Inanna", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: choose, option: "no" }
+  - expect: { awaits: next-phase, count: { me.soul: 0 } }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  # the first drive check reveals the card left on top
+  - expect: { has: { me.hand: ["Regalia of Fate, Norn"] } }

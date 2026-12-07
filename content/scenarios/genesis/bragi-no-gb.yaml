@@ -1,0 +1,15 @@
+title: Regalia of Poem, Bragi called without GB1 does nothing
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: call, uid: "@Regalia of Poem, Bragi", to: front_left }
+  - expect: { awaits: next-phase, power: { me.front_left: 9000 }, count: { me.soul: 0 } }

@@ -1,0 +1,19 @@
+title: Regalia of Benevolent Wind, Flap Angel called from hand reveals a grade 3 Regalia from hand, searches the deck for a grade 3 Regalia, discards a card and shuffles
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Ideas, Genil"
+  hand: ["Regalia of Benevolent Wind, Flap Angel", "Regalia of Wisdom, Angelica", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: call, uid: "@Regalia of Benevolent Wind, Flap Angel", to: back_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { notOffers: ["Regalia of Poem, Bragi"] }
+  - act: { type: select-target, uids: ["@Regalia of the Present Age, Verthandi"] }
+  - expect: { has: { me.hand: ["Regalia of the Present Age, Verthandi"] } }
+  - act: { type: select-target, uids: ["@Dreaming Dragon"] }
+  - expect: { count: { me.hand: 2 }, has: { me.drop: ["Dreaming Dragon"] }, logs: [log.shuffle] }

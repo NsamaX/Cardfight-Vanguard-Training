@@ -1,0 +1,14 @@
+title: Regalia of Benevolent Wind, Flap Angel called without a grade 3 Regalia in hand can't pay its cost
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Ideas, Genil"
+  hand: ["Regalia of Benevolent Wind, Flap Angel", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: call, uid: "@Regalia of Benevolent Wind, Flap Angel", to: back_left }
+  - expect: { awaits: next-phase, count: { me.hand: 1 } }

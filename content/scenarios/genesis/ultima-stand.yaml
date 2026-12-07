@@ -1,0 +1,31 @@
+title: After Zeroth Dragon of Zenith Peak, Ultima's ability, a stand trigger stands every rested rear-guard and gives Power+5000 to all of our units
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Wisdom, Angelica"]
+  damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  gZone: ["Zeroth Dragon of Zenith Peak, Ultima"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Prehistoric Regalia, Urth"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Zeroth Dragon of Zenith Peak, Ultima", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Regalia of Abundance, Freyja", "@Mirror Regalia, Achlis", "@Dreaming Dragon"] }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Regalia of Abundance, Freyja"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: select-target, uids: ["@Mirror Regalia, Achlis"] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  # Achlis then Dreaming Dragon: two stand triggers
+  - expect: { power: { me.vc: 46000, me.front_left: 19000, me.front_right: 19000 }, critical: { me.vc: 1 } }
+  - act: { type: attack, attacker: front_left, target: vc }

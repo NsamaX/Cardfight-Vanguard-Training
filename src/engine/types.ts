@@ -132,7 +132,7 @@ export type TriggerEvent =
   | { kind: "stride"; player: PlayerId; uid: string; key: string }
   | { kind: "ridden-upon"; player: PlayerId; uid: string; key: string; riderKey: string }   // key: the vanguard ridden upon; riderKey: the card that rode
   | { kind: "legion"; player: PlayerId; uid: string }   // uid = the vanguard that Legioned
-  | { kind: "attack"; player: PlayerId; uid: string; circle: Circle; target: Circle }
+  | { kind: "attack"; player: PlayerId; uid: string; key: string; circle: Circle; target: Circle }
   | { kind: "boost"; player: PlayerId; uid: string; key: string; boostedUid: string; boostedKey: string; boostedCircle: Circle }   // uid = the booster
   | { kind: "attack-hit"; player: PlayerId; uid: string; key: string; boosterUid?: string; target: Circle; notHit?: boolean }   // notHit: attack-hit-always (Bandit Rum): only its own "when this unit's attack hits" abilities
   | { kind: "turn-end"; player: PlayerId }   // the end phase, after the G unit returns (player = the turn player)

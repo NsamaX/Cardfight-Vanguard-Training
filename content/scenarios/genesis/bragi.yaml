@@ -1,0 +1,18 @@
+title: Regalia of Poem, Bragi called at GB1 with a Regalia vanguard puts up to two Regalia cards from the drop zone into the soul; it and our vanguard get Power+3000 for each
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn", "Mirror Regalia, Achlis", "Regalia of Ideas, Genil", "Dreaming Dragon"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: call, uid: "@Regalia of Poem, Bragi", to: front_left }
+  - expect: { notOffers: ["Dreaming Dragon"] }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Mirror Regalia, Achlis"] }
+  - expect: { power: { me.vc: 17000, me.front_left: 15000 }, count: { me.soul: 2 } }

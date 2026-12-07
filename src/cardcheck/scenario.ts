@@ -615,6 +615,7 @@ function timing(b: Builder, card: Card, ab: Ability, t: Code, c: CardInstance, f
       setPhase("battle", "attack");
       const at = who === "own-VC" ? "vc" : circleOf(c);
       if (!at || !["vc", "front_left", "front_right"].includes(at)) return "the checked card isn't in the front row";
+      if (who === "own-VC" && t.named.filter && !cardMatches(b.db[ps.circles.vc!.key], t.named.filter, { db: b.db })) ps.circles.vc = filler(someCard(t.named.filter));
       attack(OWNER, at, t.named.target === "RC" ? "front_left" : "vc");
       return;
     }

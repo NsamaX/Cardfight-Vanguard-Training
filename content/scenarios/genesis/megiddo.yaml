@@ -1,0 +1,30 @@
+title: Zeroth Dragon of Distant Sea, Megiddo pays CB2 to call up to five cards from hand and drop zone to separate RC; they get Power+5000 and "at the end of the battle this unit attacked, it may swap with another rear-guard"
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Granblue Nightrose
+  vc: "Sleepless Skipper, Blackgick"
+  hand: ["Sleepless Skipper, Blackgick", "Regalia of Fate, Norn"]
+  damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  drop: ["Regalia of Ideas, Genil"]
+  gZone: ["Zeroth Dragon of Distant Sea, Megiddo"]
+  gFaceUp: ["Pirate King of the Roseate Twilight, Nightrose", "Pirate King of the Roseate Twilight, Nightrose", "Pirate King of the Roseate Twilight, Nightrose"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  deckTop: ["Regalia of Poem, Bragi"]
+play:
+  - act: { type: stride, gUid: "@Zeroth Dragon of Distant Sea, Megiddo", discardUids: ["@Sleepless Skipper, Blackgick#2"] }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: [], to: back_left }
+  - act: { type: select-target, uids: [] }
+  - expect: { power: { me.front_left: 14000, me.back_left: 14000 }, logs: [log.cb] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { units: { me.front_left: "Regalia of Ideas, Genil", me.back_left: "Regalia of Fate, Norn" } }

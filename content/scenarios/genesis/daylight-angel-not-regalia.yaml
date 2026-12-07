@@ -1,0 +1,17 @@
+title: Regalia of Dawn, Daylight Angel's ACT putting a card without "Regalia" in its name into the soul draws nothing
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { back_center: "Regalia of Dawn, Daylight Angel" }
+  damage: ["Regalia of Poem, Bragi"]
+  deckTop: ["Regalia of Fate, Norn", "Dreaming Dragon", "Regalia of Ideas, Genil", "Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Regalia of Dawn, Daylight Angel", abilityIndex: 1 }
+  - act: { type: select-target, uids: ["@Dreaming Dragon"] }
+  - expect: { count: { me.hand: 0, me.drop: 2 }, has: { me.soul: ["Dreaming Dragon"] } }

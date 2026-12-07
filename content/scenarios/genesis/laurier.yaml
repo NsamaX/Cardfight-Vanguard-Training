@@ -1,0 +1,25 @@
+title: Witch Queen of Accomplishment, Laurier as a G guardian at GB1 turns a face down G guardian face up to return two or three normal units of one grade from the drop zone or soul to the deck; Shield+5000 each, then shuffle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi", "Regalia of Frost, Jotun"]
+  soul: ["Midday Regalia, Hemera"]
+  gZone: ["Witch Queen of Accomplishment, Laurier", "Goddess of Seven Colors, Iris"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Witch Queen of Accomplishment, Laurier", discardUid: "@Regalia of Service, Eir" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  # Jotun is the only grade 1 card: it can't be in a set of two of one grade
+  - expect: { notOffers: ["Regalia of Frost, Jotun"], offers: ["Midday Regalia, Hemera"] }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Regalia of Poem, Bragi", "@Midday Regalia, Hemera"] }
+  - expect: { shield: { me.guardian: 30000 }, count: { me.soul: 0, me.drop: 2 }, logs: [log.shuffle] }

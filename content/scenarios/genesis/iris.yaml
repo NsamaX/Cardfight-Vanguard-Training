@@ -1,0 +1,19 @@
+title: Goddess of Seven Colors, Iris called as a G guardian puts up to three drop zone cards into the soul; three put gives it Shield+5000
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi", "Dreaming Dragon"]
+  gZone: ["Goddess of Seven Colors, Iris"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Goddess of Seven Colors, Iris", discardUid: "@Regalia of Service, Eir" }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Regalia of Poem, Bragi", "@Dreaming Dragon"] }
+  - expect: { count: { me.soul: 3 }, shield: { me.guardian: 20000 } }

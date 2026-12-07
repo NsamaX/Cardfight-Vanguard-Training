@@ -1,0 +1,21 @@
+title: Regalia of Abundance, Freyja called with a grade 3 Regalia vanguard pays CB1 to draw a card and put up to two Regalia cards from the drop zone into the soul
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Abundance, Freyja"]
+  damage: ["Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi", "Mirror Regalia, Achlis", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: call, uid: "@Regalia of Abundance, Freyja", to: front_left }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.hand: 1 }, logs: [log.cb], notOffers: ["Dreaming Dragon"] }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Regalia of Poem, Bragi", "@Mirror Regalia, Achlis"] }
+    refused: any
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Mirror Regalia, Achlis"] }
+  - expect: { count: { me.soul: 2, me.drop: 2 } }

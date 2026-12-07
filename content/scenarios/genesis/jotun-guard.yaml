@@ -1,0 +1,19 @@
+title: Regalia of Frost, Jotun placed on GC from hand pays a discard to make one chosen Regalia unit unhittable this battle
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Frost, Jotun", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+  deckTop: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: guard, uids: ["@Regalia of Frost, Jotun"] }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: end-guard }
+  - expect: { count: { me.damage: 0 }, has: { me.drop: ["Dreaming Dragon"] }, logs: [log.noHit] }

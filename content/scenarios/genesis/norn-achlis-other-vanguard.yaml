@@ -1,0 +1,18 @@
+title: Regalia of Fate, Norn and Mirror Regalia, Achlis put from the soul into the drop zone give nothing when our vanguard has no "Regalia" in its name
+seed: 1
+turn: 5
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Ideas, Genil"
+  hand: ["Sleepless Skipper, Blackgick"]
+  damage: ["Regalia of Poem, Bragi"]
+  soul: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: ride, uid: "@Sleepless Skipper, Blackgick" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
+  - expect: { has: { me.drop: ["Regalia of Fate, Norn"] }, power: { me.vc: 11000 } }

@@ -1,0 +1,33 @@
+title: After Zeroth Dragon of Zenith Peak, Ultima's ability, a heal trigger asks only which damage card to heal (the damage cards differ); its Power goes to all of our units
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Wisdom, Angelica"]
+  damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  damageDown: ["Dreaming Dragon"]
+  gZone: ["Zeroth Dragon of Zenith Peak, Ultima"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Prehistoric Regalia, Urth"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Zeroth Dragon of Zenith Peak, Ultima", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil", "@Regalia of Poem, Bragi", "@Regalia of Service, Eir", "@Regalia of Frost, Jotun"] }
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - act: { type: select-target, uids: [], to: front_left }
+  - act: { type: select-target, uids: ["@Regalia of Poem, Bragi"] }
+  - act: { type: select-target, uids: [], to: front_right }
+  - act: { type: select-target, uids: ["@Regalia of Service, Eir"] }
+  # Bragi (the G unit has its heart Angelica's name): nothing put into the soul
+  - act: { type: select-target, uids: [] }
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { awaits: prompt.healPick }
+  - act: { type: trigger-target, powerTo: vc, healUid: "@Dreaming Dragon" }
+  # the third drive (seed 1) is a critical trigger: also to all units, no question
+  - expect: { power: { me.vc: 46000, me.front_left: 19000, me.front_right: 19000 }, critical: { me.front_right: 2 }, has: { me.drop: ["Dreaming Dragon"] }, count: { me.damage: 2 } }

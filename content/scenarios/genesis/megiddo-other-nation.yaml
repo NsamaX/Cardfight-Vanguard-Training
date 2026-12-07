@@ -1,0 +1,18 @@
+title: Zeroth Dragon of Distant Sea, Megiddo (Magallanica) cant ultimate stride on a Genesis vanguard (United Sanctuary)
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Wisdom, Angelica", "Regalia of Fate, Norn"]
+  damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  drop: ["Regalia of Ideas, Genil"]
+  gZone: ["Zeroth Dragon of Distant Sea, Megiddo"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva", "Prehistoric Regalia, Urth"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Zeroth Dragon of Distant Sea, Megiddo", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+    refused: err.ultimateCost

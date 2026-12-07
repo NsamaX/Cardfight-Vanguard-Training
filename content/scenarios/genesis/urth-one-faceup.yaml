@@ -1,0 +1,21 @@
+title: Prehistoric Regalia, Urth with only itself face up among Regalia in the G zone still puts the Regalia cards into the soul but gets no ACT
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Wisdom, Angelica"]
+  damage: ["Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn", "Dreaming Dragon"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Prehistoric Regalia, Urth", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - expect: { awaits: order-queue }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 2 } }
+  - act: { type: activate, cardUid: "@Prehistoric Regalia, Urth", abilityIndex: 2 }
+    refused: any

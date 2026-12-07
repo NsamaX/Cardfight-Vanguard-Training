@@ -1,0 +1,16 @@
+title: Regalia of Ideas, Genil's attack ability declined gives no Power and leaves it on its circle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: end-guard }
+  - expect: { units: { me.front_left: "Regalia of Ideas, Genil" }, count: { me.soul: 0 } }

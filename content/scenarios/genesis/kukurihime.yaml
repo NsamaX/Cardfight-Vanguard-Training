@@ -1,0 +1,19 @@
+title: Regalia of Hypocenter, Kukurihime's ACT puts it into the soul; with a grade 3 vanguard one chosen unit gets Power+3000, with a face up G zone card we draw
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Regalia of Ideas, Genil", back_center: "Regalia of Hypocenter, Kukurihime" }
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Regalia of Hypocenter, Kukurihime", abilityIndex: 0 }
+  - expect: { awaits: choice.statExact, units: { me.back_center: null }, has: { me.soul: ["Regalia of Hypocenter, Kukurihime"] } }
+  - act: { type: select-target, uids: [] }
+    refused: any
+  - act: { type: select-target, uids: ["@Regalia of Ideas, Genil"] }
+  - expect: { power: { me.front_left: 12000 }, count: { me.hand: 1 } }

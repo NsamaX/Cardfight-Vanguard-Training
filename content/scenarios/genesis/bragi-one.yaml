@@ -1,0 +1,17 @@
+title: Regalia of Poem, Bragi putting one card into the soul gives Power+3000 once
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn", "Mirror Regalia, Achlis"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: call, uid: "@Regalia of Poem, Bragi", to: front_left }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
+  - expect: { power: { me.vc: 14000, me.front_left: 12000 }, count: { me.soul: 1 } }

@@ -304,9 +304,9 @@ describe("deck combos", () => {
 
   it("chains a soul blast into abilities that work when sent from the soul to the drop", () => {
     const r = analyze(db, presetDecks.find((d) => d.id === "regalia-minerva")!);
-    const norn = r.combos.find((c) => c.steps[0].key === "G-BT14/009TH" && c.steps[1]?.key === "EB12/012TH");
+    const norn = r.combos.find((c) => c.steps[0].key === "G-BT14/009EN" && c.steps[1]?.key === "EB12/012EN");
     expect(norn?.steps[1].at).toBe("soul");
-    expect(r.enablers.soul.get("EB12/012TH")).toEqual(expect.arrayContaining([{ how: "to-soul", key: "EB12/006TH", ability: 0 }, { how: "ride" }]));
+    expect(r.enablers.soul.get("EB12/012EN")).toEqual(expect.arrayContaining([{ how: "to-soul", key: "EB12/006EN", ability: 0 }, { how: "ride" }]));
   });
 
   it("an unchanged deck reuses the saved combos, an edited deck recomputes", () => {

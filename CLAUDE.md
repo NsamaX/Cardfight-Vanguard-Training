@@ -125,6 +125,7 @@ Read only what the task needs. Large files: grep or read one section, not the wh
 | [.temp/memory/board-redesign.md](.temp/memory/board-redesign.md), [target-devices.md](.temp/memory/target-devices.md) | Any UI or layout change |
 | [.temp/memory/sandbox-testing.md](.temp/memory/sandbox-testing.md) | Why check-skills comes before the sandbox |
 | [.temp/memory/granblue-audit.md](.temp/memory/granblue-audit.md) | Continuing the Granblue audit: where it stands, the question kinds already checked, open findings |
+| [.temp/memory/genesis-audit.md](.temp/memory/genesis-audit.md) | Genesis (+ Ultima, Megiddo) audit: EN ids, engine codes added, open findings |
 | [.temp/memory/cray-elemental-audit.md](.temp/memory/cray-elemental-audit.md) | Continuing the Cray Elemental audit: where it stands, naming of double-faced / misnamed images, open questions |
 
 `.temp/memory/` (git-ignored) holds project notes from past sessions; add a new note there and a row here.

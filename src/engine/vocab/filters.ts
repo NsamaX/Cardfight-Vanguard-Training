@@ -28,7 +28,7 @@ export const FILTERS: Record<string, FilterSpec> = {
   "has-limit-break": { forms: ["has-limit-break"], text: "Has a Limit Break (LB) ability", test: (c) => c.abilities.some((a) => (a.cond ?? []).some((x) => /(^|[^\w-])LB\(/.test(x))) },
   "G-GUARDIAN": { forms: ["G-GUARDIAN"], text: "A G guardian", test: (c) => c.type === "g-guardian" },
   "has-hollow": { forms: ["has-hollow"], text: "Has the Hollow ability", test: (c) => hasHollow(c) },
-  "has-revelation": { forms: ["has-revelation"], text: "Has the Revelation keyword", test: (c) => hasKeyword(c, "Revelation") },
+  "has-revelation": { forms: ["has-revelation"], text: "Has the Revelation ability", test: (c) => c.abilities.some((a) => a.effect.includes("revelation(self)")) },
   "same-grade-as-milled": { forms: ["same-grade-as-milled"], text: "The same grade as a card this ability put into the drop zone from the deck", test: (c, _a, env) => !!env.milled?.some((m) => m.grade === c.grade) },
   "not-milled": { forms: ["not-milled"], text: "Not a card this ability put into the drop zone from the deck", test: (_c, _a, env) => !env.uid || !env.milled?.some((m) => m.uid === env.uid) },
   "that-card": { forms: ["that-card"], text: "The card the triggering event was about", test: (_c, _a, env) => !env.thatUids || !env.uid || env.thatUids.includes(env.uid) },

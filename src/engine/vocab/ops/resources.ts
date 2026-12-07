@@ -52,13 +52,14 @@ export const RESOURCE_OPS: Record<string, OpSpec> = {
   },
   SB: {
     causes: (c) => [{ move: { from: "soul", to: "drop" }, who: "chosen", filter: c.named.filter }],
-    forms: ["SB(#)", 'SB(#, filter=name("$"))'], text: "Soul Blast: put cards from the soul into the drop zone (filter= which ones)",
+    forms: ["SB(#)", 'SB(#, filter=name("$"))'], text: "Soul Blast: put cards from the soul into the drop zone (filter= which ones; the player picks when more could pay and they aren't all the same card)",
     canPay: (ctx) => matching(ctx, me(ctx).soul).length >= num(ctx.c.pos[0]),
     run: (ctx) => {
       const ps = me(ctx), n = num(ctx.c.pos[0]);
       const opts = matching(ctx, ps.soul);
-      if (opts.length > n && !ctx.r.answer?.uids) return askCards(ctx, msg("choice.soulBlast", { n }), opts, n, n);
-      const picked = opts.length > n ? ctx.r.answer!.uids!.map((u) => ps.soul.find((i) => i.uid === u)!) : opts;
+      const ask = opts.length > n && new Set(opts.map((i) => i.key)).size > 1;
+      if (ask && !ctx.r.answer?.uids) return askCards(ctx, msg("choice.soulBlast", { n }), opts, n, n);
+      const picked = ask ? ctx.r.answer!.uids!.map((u) => ps.soul.find((i) => i.uid === u)!) : opts.slice(0, n);
       say(ctx, "log.sb", { n: picked.length });
       for (const inst of picked) moveCard(ctx.db, ctx.s, inst.uid, "drop");
       return true;
@@ -106,9 +107,12 @@ export const RESOURCE_OPS: Record<string, OpSpec> = {
       const ps = me(ctx);
       const opts = matching(ctx, ps.gZone.filter((g) => !g.faceUp));
       if (!opts.length) return true;
-      if (!ctx.r.answer?.uids) return askCards(ctx, msg("choice.flipG"), opts, 1, 1);
+      // Copies of one card are all the same choice: no question
+      const same = opts.every((o) => o.key === opts[0].key);
+      if (!same && !ctx.r.answer?.uids) return askCards(ctx, msg("choice.flipG"), opts, 1, 1);
+      const uid = same ? opts[0].uid : ctx.r.answer!.uids![0];
       // Moved to the end so the face-up cards stay in the order they were used (shown that way next to the G zone)
-      const g = ps.gZone.splice(ps.gZone.findIndex((x) => x.uid === ctx.r.answer!.uids![0]), 1)[0];
+      const g = ps.gZone.splice(ps.gZone.findIndex((x) => x.uid === uid), 1)[0];
       g.faceUp = true;
       ps.gZone.push(g);
       say(ctx, "log.flipG", { card: ctx.db[g.key].name }, g.uid);

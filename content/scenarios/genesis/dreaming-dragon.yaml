@@ -1,0 +1,17 @@
+title: Dreaming Dragon on RC at the end of our turn at GB1 goes on top of the deck to return the whole drop zone to the deck and shuffle; ten or more returned draws a card
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { back_left: "Dreaming Dragon" }
+  drop: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Ideas, Genil", "Regalia of Ideas, Genil"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: next-phase }
+  - act: { type: order-queue, index: 0 }
+  - expect: { units: { me.back_left: null }, count: { me.drop: 0, me.hand: 1 }, logs: [log.shuffle] }

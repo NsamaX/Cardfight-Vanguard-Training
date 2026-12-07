@@ -6,7 +6,7 @@ import type { CardInstance, GameState } from "../engine/types";
 import { abilitiesStarted, abilityResolving, nextLabel, stepText } from "./board";
 
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
-const ANGELICA = "G-BT14/020TH", NORN = "EB12/012TH", GENIL = "G-BT14/067TH";
+const ANGELICA = "G-BT14/020EN", NORN = "EB12/012EN", GENIL = "G-BT14/067EN";
 
 describe("abilitiesStarted", () => {
   it("the other side's ability: its card, its tag, and the card text of that ability", () => {

@@ -1,0 +1,19 @@
+title: Ultimate Regalia of Affection, Eir putting two or three cards into the soul gets Shield+5000 only
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  drop: ["Dreaming Dragon", "Regalia of Frost, Jotun", "Regalia of Poem, Bragi"]
+  gZone: ["Ultimate Regalia of Affection, Eir"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Ultimate Regalia of Affection, Eir", discardUid: "@Regalia of Service, Eir" }
+  - act: { type: select-target, uids: ["@Dreaming Dragon", "@Regalia of Frost, Jotun", "@Regalia of Poem, Bragi"] }
+  - expect: { count: { me.soul: 3 }, shield: { me.guardian: 20000 } }

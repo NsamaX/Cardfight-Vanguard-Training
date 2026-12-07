@@ -1,0 +1,22 @@
+title: Regalia of Dawn, Daylight Angel (Forerunner) is called when a Genesis card rides it; its ACT (CB1, into the soul) reveals three, one Regalia into the soul draws a card, the rest go to the drop zone
+seed: 1
+turn: 1
+phase: ride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Dawn, Daylight Angel"
+  hand: ["Regalia of Benevolent Wind, Flap Angel"]
+  damage: ["Regalia of Poem, Bragi"]
+  deckTop: ["Regalia of Fate, Norn", "Dreaming Dragon", "Regalia of Ideas, Genil", "Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: ride, uid: "@Regalia of Benevolent Wind, Flap Angel" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: select-target, uids: [], to: back_center }
+  - expect: { units: { me.back_center: "Regalia of Dawn, Daylight Angel" } }
+  - act: { type: activate, cardUid: "@Regalia of Dawn, Daylight Angel", abilityIndex: 1 }
+  - expect: { units: { me.back_center: null }, offers: ["Dreaming Dragon", "Regalia of Fate, Norn"] }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn"] }
+  - expect: { has: { me.soul: ["Regalia of Fate, Norn", "Regalia of Dawn, Daylight Angel"], me.drop: ["Dreaming Dragon", "Regalia of Ideas, Genil"], me.hand: ["Regalia of Poem, Bragi"] } }

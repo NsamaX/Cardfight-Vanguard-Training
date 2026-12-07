@@ -1,0 +1,22 @@
+title: Ultimate Regalia of Almighty, Minerva's ACT (SB3 Regalia, turn a Minerva face up) gives it Power+10000 and drive+1, once a turn
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+  heart: "Regalia of Wisdom, Angelica"
+  soul: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Ultimate Regalia of Almighty, Minerva", abilityIndex: 1 }
+  - expect: { power: { me.vc: 36000 }, count: { me.soul: 1 }, logs: [log.flipG] }
+  - act: { type: activate, cardUid: "@Ultimate Regalia of Almighty, Minerva", abilityIndex: 1 }
+    refused: any
+  - act: { type: next-phase }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { count: { me.hand: 4 } }

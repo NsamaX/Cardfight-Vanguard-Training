@@ -155,8 +155,8 @@ export const META_OPS: Record<string, OpSpec> = {
   // CONT: read by the LB(n) condition (vocab/conditions.ts)
   "lb-always": { forms: ["lb-always(own-VC)"], text: "Our vanguard's Limit Break is active at any damage (CONT; Brutal Shade)", run: () => true, cont: () => {} },
   keyword: {
-    forms: ["keyword(Sentinel)", "keyword(Revelation)", "keyword(Lord)", "keyword(Restraint)", "keyword(Resist)"],
-    text: "A keyword (Sentinel: deck limit and guard rules; Lord: can't attack while we have a unit of another clan; Restraint: can't attack; Resist: the opponent's effects can't choose this unit; Revelation is a placeholder)",
+    forms: ["keyword(Sentinel)", "keyword(Lord)", "keyword(Restraint)", "keyword(Resist)"],
+    text: "A keyword (Sentinel: deck limit and guard rules; Lord: can't attack while we have a unit of another clan; Restraint: can't attack; Resist: the opponent's effects can't choose this unit)",
     passive: true, run: () => true,
     cont: (ctx) => { if (ctx.c.pos[0] === "Resist") { const at = sourceAt(ctx); if (at) at.inst.mods.push({ stat: "resist", value: 1, source: ctx.r.label, until: "cont" }); } },
   },
@@ -191,13 +191,16 @@ export const META_OPS: Record<string, OpSpec> = {
     },
   },
   // grant-player(opp-attack-tax(CB(1), RC, from=battle-5), until=opp-next-turn-end): we get the effect until the end of the opponent's next turn (Honoly; read by the rules, cont.ts attackTaxes)
+  // grant-player(trigger-all-units, until=turn-end): this turn our trigger effects go to all of our units (Ultima; read by game.ts triggerTarget)
   "grant-player": {
-    forms: ["grant-player(opp-attack-tax(CB(#), RC, from=battle-#), until=opp-next-turn-end)"], text: "We (the player, not a unit) get an effect until the end of the opponent's next turn",
+    forms: ["grant-player(opp-attack-tax(CB(#), RC, from=battle-#), until=opp-next-turn-end)", "grant-player(trigger-all-units, until=turn-end)"],
+    text: "We (the player, not a unit) get an effect until the end of the turn or of the opponent's next turn (trigger-all-units: our trigger effects go to all of our units)",
     run: (ctx) => {
       const ps = ctx.s.players[ctx.owner];
-      const lastTurn = ctx.s.turn + (ctx.s.turnPlayer === ctx.owner ? 1 : 2);
+      const thisTurn = ctx.c.named.until === "turn-end";
+      const lastTurn = thisTurn ? ctx.s.turn : ctx.s.turn + (ctx.s.turnPlayer === ctx.owner ? 1 : 2);
       ps.effects = [...(ps.effects ?? []), { code: ctx.c.pos[0], lastTurn }];
-      say(ctx, "log.playerEffect", { label: ctx.r.label });
+      say(ctx, thisTurn ? "log.playerEffectTurn" : "log.playerEffect", { label: ctx.r.label });
       return true;
     },
   },

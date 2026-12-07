@@ -1,0 +1,14 @@
+title: Regalia of Hypocenter, Kukurihime's ACT with a grade 2 vanguard and no face up G zone card only goes into the soul
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Ideas, Genil"
+  rc: { front_left: "Regalia of Ideas, Genil", back_center: "Regalia of Hypocenter, Kukurihime" }
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Regalia of Hypocenter, Kukurihime", abilityIndex: 0 }
+  - expect: { awaits: next-phase, power: { me.front_left: 9000, me.vc: 9000 }, count: { me.hand: 0, me.soul: 1 } }

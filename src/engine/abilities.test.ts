@@ -437,6 +437,6 @@ describe("Forerunner", () => {
   });
 
   it("doesn't trigger when a unit of another clan rides it", () => {
-    expect(rideOver("G-BT14/071TH")).toBe(false);   // Regalia of Dawn, Daylight Angel (Genesis)
+    expect(rideOver("G-BT14/071EN")).toBe(false);   // Regalia of Dawn, Daylight Angel (Genesis)
   });
 });

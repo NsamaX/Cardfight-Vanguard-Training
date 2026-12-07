@@ -474,7 +474,7 @@ function attack(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type
   s.battle = { attacker: a.attacker, booster: a.booster, boosterUid: booster?.uid, target: a.target, drivesLeft: 0, damageLeft: 0 };
   s.step = "guard";
   ev(out, "attack", p, msg("log.attack", { card: name(db, atk), target: name(db, opp.circles[a.target]!), power: attackPowerOf(db, ps, a.attacker) }), atk.uid);
-  emit(db, s, { kind: "attack", player: p, uid: atk.uid, circle: a.attacker, target: a.target });
+  emit(db, s, { kind: "attack", player: p, uid: atk.uid, key: atk.key, circle: a.attacker, target: a.target });
   s.resume = "guard-start";
   if (booster) emit(db, s, { kind: "boost", player: p, uid: booster.uid, key: booster.key, boostedUid: atk.uid, boostedKey: atk.key, boostedCircle: a.attacker });
 }
@@ -608,7 +608,7 @@ function continueBattle(db: CardDB, s: GameState, out: Out) {
     while (b.drivesLeft > 0) {
       b.drivesLeft--;
       if (!revealCheck(db, s, atkSide, "drive", out)) return;
-      if (b.pendingTrigger) return;
+      if (b.pendingTrigger) { autoTrigger(db, s, out); return; }
       finishCheck(db, s, atkSide, "drive", out);
       if (waitForAbilities(s)) return;
     }
@@ -640,7 +640,7 @@ function continueBattle(db: CardDB, s: GameState, out: Out) {
       b.damageLeft--;
       if (b.checkReplaced) { b.checkReplaced = false; continue; }
       if (!revealCheck(db, s, defSide, "damage", out)) return;
-      if (b.pendingTrigger) return;
+      if (b.pendingTrigger) { autoTrigger(db, s, out); return; }
       finishCheck(db, s, defSide, "damage", out);
       if (s.winner || waitForAbilities(s)) return;
     }
@@ -691,6 +691,19 @@ function finishClose(_db: CardDB, s: GameState, out: Out) {
   ev(out, "battle-end", s.turnPlayer, msg("log.battleEnd"));
 }
 
+export const allUnitsTrigger = (s: GameState, p: PlayerId) => !!s.players[p].effects?.some((e) => e.code === "trigger-all-units" && e.lastTurn >= s.turn);
+
+// With trigger-all-units the trigger needs no answer, except a heal that heals one of damage cards that differ (card or face up/down)
+function autoTrigger(db: CardDB, s: GameState, out: Out): boolean {
+  const t = s.battle?.pendingTrigger;
+  if (!t || !allUnitsTrigger(s, t.owner)) return false;
+  const ps = s.players[t.owner], opp = s.players[other(t.owner)];
+  if (t.kind === "heal" && ps.damage.length > 0 && ps.damage.length >= opp.damage.length
+    && new Set(ps.damage.map((d) => `${d.key}:${d.faceUp}`)).size > 1) return false;
+  triggerTarget(db, s, t.owner, { type: "trigger-target", powerTo: "vc" }, out);
+  return true;
+}
+
 function triggerTarget(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { type: "trigger-target" }>, out: Out) {
   const b = s.battle;
   const t = b?.pendingTrigger;
@@ -699,10 +712,13 @@ function triggerTarget(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action,
   const powerUnit = ps.circles[a.powerTo];
   if (!powerUnit) throw new RuleError("err.triggerPower");
   if (t.kind === "critical" && !ps.circles[a.extraTo ?? "vc"]) throw new RuleError("err.triggerCritical");
+  // Ultima: this turn our trigger effects choose all of our units
+  const all = allUnitsTrigger(s, p);
+  const units = all ? fieldUnits(ps) : [];
   if (t.kind === "stand") {
     const u = a.extraTo && ps.circles[a.extraTo];
     if (u && a.extraTo === "vc") throw new RuleError("err.standRearOnly");
-    if (u) u.rested = false;
+    for (const x of all ? RC.map((c) => ps.circles[c]).filter((i): i is CardInstance => !!i) : u ? [u] : []) x.rested = false;
   }
   // Neon Gyze in the G zone: the Power increase becomes its effect (queued like an ability, it may ask a question)
   const instead = triggerPowerReplacement(db, s, p);
@@ -711,13 +727,16 @@ function triggerTarget(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action,
   const immune = immuneTo(db, s, p, b.checkCard?.uid);
   if (neon) s.queue.push({ owner: p, uid: neon.uid, key: "trigger", ability: { kind: "CONT", effect: [instead] }, label: `${name(db, neon)} [CONT]`, optional: false, moment: s.moment });
   else if (!immune) {
-    powerUnit.mods.push({ stat: "power", value: t.power, source: "trigger", until: "turn-end" });
-    ev(out, "trigger", p, msg("log.triggerPower", { card: name(db, powerUnit), v: String(t.power) }), powerUnit.uid);
+    for (const u of all ? units : [powerUnit]) {
+      u.mods.push({ stat: "power", value: t.power, source: "trigger", until: "turn-end" });
+      ev(out, "trigger", p, msg("log.triggerPower", { card: name(db, u), v: String(t.power) }), u.uid);
+    }
   }
   if (t.kind === "critical" && !immune) {
-    const u = ps.circles[a.extraTo ?? "vc"]!;
-    u.mods.push({ stat: "critical", value: 1, source: "trigger", until: "turn-end" });
-    ev(out, "trigger", p, msg("log.triggerCritical", { card: name(db, u) }), u.uid);
+    for (const u of all ? units : [ps.circles[a.extraTo ?? "vc"]!]) {
+      u.mods.push({ stat: "critical", value: 1, source: "trigger", until: "turn-end" });
+      ev(out, "trigger", p, msg("log.triggerCritical", { card: name(db, u) }), u.uid);
+    }
   }
   if (t.kind === "heal" && ps.damage.length > 0 && ps.damage.length >= opp.damage.length) {
     const healUid = a.healUid ?? ps.damage.at(-1)!.uid;
@@ -762,7 +781,7 @@ export function refreshAwaiting(s: GameState) {
   }
   const t = s.battle?.pendingTrigger;
   if (t) {
-    s.awaiting = { player: t.owner, kind: "trigger-target", prompt: msg("prompt.trigger", { trigger: msg(`trigger.${t.kind}`) }) };
+    s.awaiting = { player: t.owner, kind: "trigger-target", prompt: allUnitsTrigger(s, t.owner) ? msg("prompt.healPick") : msg("prompt.trigger", { trigger: msg(`trigger.${t.kind}`) }) };
     return;
   }
   if (s.battle && s.step === "guard") {

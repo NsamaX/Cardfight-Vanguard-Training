@@ -1,0 +1,15 @@
+title: Dreaming Dragon without GB1 stays on its circle at the end of the turn
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { back_left: "Dreaming Dragon" }
+  drop: ["Regalia of Poem, Bragi"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: next-phase }
+  - expect: { units: { me.back_left: "Dreaming Dragon" }, count: { me.drop: 1 } }

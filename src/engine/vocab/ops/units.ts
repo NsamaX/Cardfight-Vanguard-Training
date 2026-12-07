@@ -228,7 +228,75 @@ const strideTargets = (ctx: Ctx) => {
 
 const lockedOf = (ctx: Ctx) => Object.values(me(ctx).locked ?? {}).filter((i): i is CardInstance => !!i);
 
+// search-call(deck, n=4, call=2, to=different, rest=deck-top): search the deck for n cards, shuffle, call `call` of them to
+// separate RC, put the rest on top of the deck in the order the player picks (first picked = top). The found cards wait on
+// top of the deck between the steps (nothing else happens in between)
+function runSearchCall(ctx: Ctx): boolean {
+  const ps = me(ctx), r = ctx.r;
+  const found = () => String(r.local.found ?? "").split(",").filter(Boolean).filter((u) => ps.deck.some((d) => d.uid === u));
+  if (r.local.found === undefined) {
+    const n = Math.min(num(ctx.c.named.n ?? "1"), ps.deck.length);
+    if (!n) return true;
+    if (!r.answer?.uids) return askCards(ctx, msg("choice.searchExact", { n }), ps.deck, n, n);
+    const picked = r.answer.uids;
+    r.answer = undefined;
+    r.local.found = picked.join(",");
+    const cards = picked.map((u) => ps.deck.find((d) => d.uid === u)!);
+    [ps.deck, ctx.s.rngState] = shuffle(ps.deck.filter((d) => !picked.includes(d.uid)), ctx.s.rngState);
+    ps.deck.unshift(...cards);
+    say(ctx, "log.searchFound", { n: picked.length });
+    say(ctx, "log.shuffle");
+    emit(ctx.db, ctx.s, { kind: "shuffle", player: ctx.owner });
+  }
+  const want = num(ctx.c.named.call ?? "1");
+  for (;;) {
+    const count = Number(r.local.count ?? 0);
+    const circles = circleOptions(ctx, ctx.c.named.to);
+    if (count >= want || !found().length || !circles.length) break;
+    if (!r.local.card) {
+      if (!r.answer?.uids) return askCards(ctx, msg("choice.callPick", { i: count + 1, max: want }), found().map((u) => ps.deck.find((d) => d.uid === u)!), 1, 1);
+      r.local.card = r.answer.uids[0];
+      r.answer = undefined;
+    }
+    if (!r.answer?.to) {
+      const inst = ps.deck.find((d) => d.uid === r.local.card)!;
+      return ask(ctx, { kind: "circle", prompt: msg("choice.callCircle", { card: ctx.db[inst.key].name }), side: ctx.owner, options: circles, cards: [inst.uid], forced: true });
+    }
+    const to = r.answer.to;
+    r.answer = undefined;
+    const { inst, from } = takeForCircle(ctx.s, String(r.local.card));
+    placeOnRC(ctx.db, ctx.s, ctx.owner, inst, to, from, ctx.out);
+    record(ctx, "called", [inst]);
+    r.usedCircles.push(to);
+    r.local.card = undefined;
+    r.local.count = count + 1;
+  }
+  // The rest: the player picks the order, one card at a time from the top down
+  const ordered = String(r.local.ordered ?? "").split(",").filter(Boolean);
+  for (;;) {
+    const left = found().filter((u) => !ordered.includes(u));
+    if (left.length > 1 && !r.answer?.uids) {
+      return askCards(ctx, msg("choice.deckTopOrder", { i: ordered.length + 1, n: ordered.length + left.length }), left.map((u) => ps.deck.find((d) => d.uid === u)!), 1, 1);
+    }
+    ordered.push(...(left.length > 1 ? r.answer!.uids! : left));
+    r.answer = undefined;
+    r.local.ordered = ordered.join(",");
+    if (left.length <= 1) break;
+  }
+  const top = ordered.map((u) => ps.deck.find((d) => d.uid === u)!);
+  ps.deck = [...top, ...ps.deck.filter((d) => !ordered.includes(d.uid))];
+  for (const inst of top) say(ctx, "log.toDeckTop", { card: ctx.db[inst.key].name }, inst.uid);
+  return true;
+}
+
 export const UNIT_OPS: Record<string, OpSpec> = {
+  "search-call": {
+    causes: () => [{ move: { from: "deck", to: "RC" }, who: "chosen" }],
+    forms: ["search-call(deck, n=#, call=#, to=different, rest=deck-top)"],
+    text: "Search the deck for n cards, shuffle, call some of them to separate RC (call=), put the rest on top of the deck in any order",
+    canDo: (ctx) => me(ctx).deck.length > 0,
+    run: runSearchCall,
+  },
   "cant-be-chosen": markOp("resist", ["cant-be-chosen(self, by=opp)", "cant-be-chosen(chosen, by=opp, until=turn-end)"], "The unit can't be chosen by the effects of the opponent's cards (like Resist)", "log.resist"),
   // lose-all-abilities(opp-same-column, until=turn-end): the units lose all their abilities and can't gain any (Pichan)
   "lose-all-abilities": {
@@ -552,6 +620,34 @@ export const UNIT_OPS: Record<string, OpSpec> = {
       if (at?.zone !== "circle" || at.inst.hollowed) return true;
       if (!ctx.r.confirmed && !ctx.r.answer?.option) return ask(ctx, { kind: "yesno", prompt: msg("choice.hollow", { card: ctx.db[at.inst.key].name }) });
       if (ctx.r.confirmed || ctx.r.answer?.option === "yes") { at.inst.hollowed = true; say(ctx, "log.hollow", { card: ctx.db[at.inst.key].name }, ctx.r.uid); }
+      return true;
+    },
+  },
+  // revelation(self): Revelation (Genesis keyword): look at the top card of the deck, may put it into the soul; if so,
+  // [Rest] one of our standing rear-guards (none standing: nothing rests)
+  revelation: {
+    causes: () => [{ move: { from: "deck", to: "soul" }, who: "chosen" }],
+    forms: ["revelation(self)"],
+    text: "Revelation: look at the top card of the deck, you may put it into the soul; if you do, [Rest] one of your standing rear-guards",
+    run: (ctx) => {
+      const ps = me(ctx), r = ctx.r;
+      if (r.local.souled === undefined) {
+        const top = ps.deck[0];
+        if (!top) return true;
+        if (!r.answer?.option) return ask(ctx, { kind: "yesno", prompt: msg("choice.revelation", { card: ctx.db[top.key].name }), cards: [top.uid] });
+        const yes = r.answer.option === "yes";
+        r.answer = undefined;
+        r.local.souled = yes ? "yes" : "no";
+        if (!yes) return true;
+        const inst = moveCard(ctx.db, ctx.s, top.uid, "soul");
+        say(ctx, "log.soulIn", { card: ctx.db[inst.key].name }, inst.uid);
+        record(ctx, "souled", [inst]);
+      }
+      if (r.local.souled !== "yes") return true;
+      const standing = rcUnits(ctx).filter((u) => !u.rested);
+      if (!standing.length) return true;
+      if (!r.answer?.uids) return askCards(ctx, msg("choice.revelationRest"), standing, 1, 1);
+      restUnit(ctx, locate(ctx.s, r.answer.uids[0])!.inst);
       return true;
     },
   },

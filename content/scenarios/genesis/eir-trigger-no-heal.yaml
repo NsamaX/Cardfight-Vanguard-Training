@@ -1,0 +1,19 @@
+title: Regalia of Service, Eir discarded for a G guardian with no other heal card in the drop zone can't pay its cost (only Iris's ability resolves)
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn"]
+  gZone: ["Goddess of Seven Colors, Iris"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Goddess of Seven Colors, Iris", discardUid: "@Regalia of Service, Eir" }
+  - expect: { count: { me.bind: 0 }, has: { me.drop: ["Regalia of Service, Eir"] } }

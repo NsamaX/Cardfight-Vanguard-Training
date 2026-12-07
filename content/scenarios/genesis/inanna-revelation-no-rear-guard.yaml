@@ -1,0 +1,18 @@
+title: Goddess of Mercy, Inanna's Revelation with no standing rear-guard still puts the card into the soul; nothing is rested
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+  rested: [front_left]
+  hand: ["Regalia of Wisdom, Angelica"]
+  deckTop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Goddess of Mercy, Inanna", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - act: { type: choose, option: "yes" }
+  - expect: { awaits: next-phase, has: { me.soul: ["Regalia of Fate, Norn"] } }

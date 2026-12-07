@@ -1,0 +1,21 @@
+title: Regalia of Service, Eir's SC1 option puts the top card of the deck into the soul
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  damage: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  drop: ["Regalia of Service, Eir"]
+  gZone: ["Goddess of Seven Colors, Iris"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Goddess of Seven Colors, Iris", discardUid: "@Regalia of Service, Eir" }
+  - act: { type: order-queue, index: 0 }
+  - act: { type: choose, option: "SC(1)" }
+  - expect: { count: { me.soul: 1, me.bind: 2 } }

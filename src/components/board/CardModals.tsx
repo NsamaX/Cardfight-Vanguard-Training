@@ -10,6 +10,7 @@ import { Modal, ModalCard } from "../Modal";
 
 const PUBLIC: string[] = ["drop", "bind", "soul", "damage"];
 const STEPS_SHOWN = 3;
+const ZONE_TAGS: string[] = ["hand", "deck", "drop", "soul", "damage", "bind"];
 
 // Cards to choose for the resolving ability, in a panel over one half of the board (side: the opponent's, so our field and hand
 // stay in view): the ability's card and kind, what it has done so far (its log lines since it started), the question, and the cards.
@@ -39,6 +40,9 @@ export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId
   const whole = from && at.every((a) => a?.player === from.player && a.zone === from.zone)
     && (PUBLIC.includes(from.zone) || (from.zone === "hand" && from.player === board.actor));
   const list = whole ? (s.players[from.player][from.zone as "drop"] as CardInstance[]) : choice.options.map((u) => findCard(s, u)!.inst);
+  // Choices from several zones (drop zone or soul, hand or drop zone): each card says where it is
+  const zones = new Set(at.map((a) => a?.zone));
+  const zoneOf = (uid: string) => { const z = locate(s, uid)?.zone; return z && ZONE_TAGS.includes(z) ? t(`zone.${z}` as "zone.drop") : undefined; };
   return (
     <section className={`choice-panel over-${side}`}>
       <div className="choice-head">
@@ -58,6 +62,7 @@ export function ChoicePanel({ board, side }: { board: BoardModel; side: PlayerId
             <div key={c.uid} className={`choice-card ${can ? "" : "off"}`}>
               <ModalCard inst={c} picked={choicePicks.includes(c.uid)} light={can && !choicePicks.includes(c.uid) ? "can" : undefined} dim={!can} onClick={() => (can ? toggleChoicePick(c.uid) : board.setInspect(c.uid))} />
               <span className="choice-nm">{db[c.key].name}</span>
+              {zones.size > 1 && <span className="choice-zone">{zoneOf(c.uid)}</span>}
             </div>
           );
         })}
@@ -116,8 +121,9 @@ export function PileModal({ board, started, decks, onMoveG, opponent }: { board:
     ? (to: string) => (uid: string) => { const from = list.find((c) => c.uid === uid)?.key; if (from) onMoveG(p, from, to); }
     : undefined;
   const close = () => setPile(null);
+  const healing = pile.zone === "damage" && board.trig?.kind === "heal" && board.mode?.kind === "trigger" && !!board.mode.powerTo;
   return (
-    <Modal title={t("modal.pile", { zone: { key: `pile.${pile.zone}` }, n: list.length })} onClose={close}>
+    <Modal title={healing ? `${t("modal.pile", { zone: { key: `pile.${pile.zone}` }, n: list.length })}: ${t("tip.heal")}` : t("modal.pile", { zone: { key: `pile.${pile.zone}` }, n: list.length })} onClose={close}>
       {pile.zone === "deck" && !board.readOnly && !preview ? <span className="mute">{t("modal.deckHidden")}</span>
         : pile.zone === "gZone" && pile.player === opponent ? <span className="mute">{t("modal.gZoneHidden")}</span> : list.map((c) => (
         <ModalCard key={c.uid} inst={c} light={board.lightOf(c.uid)} dim={pile.zone === "damage" && !c.faceUp} onClick={() => clickPileCard(pile.player, pile.zone, c)} onDrop={drop?.(c.key)} />

@@ -1,0 +1,22 @@
+title: Prehistoric Regalia, Urth striding with a Regalia heart pays CB1 and turns an Urth face up to put every Regalia card from the drop zone into the soul; with two face up Regalia in the G zone it gets an ACT (SB6, Power+10000 and Critical+1)
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Wisdom, Angelica"]
+  damage: ["Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi", "Mirror Regalia, Achlis", "Regalia of Ideas, Genil", "Regalia of Frost, Jotun", "Dreaming Dragon"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Prehistoric Regalia, Urth", discardUids: ["@Regalia of Wisdom, Angelica#2"] }
+  - expect: { awaits: order-queue }
+  - act: { type: decline-queue, index: 0 }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 6, me.drop: 1 }, has: { me.drop: ["Dreaming Dragon"] }, logs: [log.cb, log.flipG] }
+  - act: { type: activate, cardUid: "@Prehistoric Regalia, Urth", abilityIndex: 2 }
+  - expect: { power: { me.vc: 36000 }, critical: { me.vc: 2 }, count: { me.soul: 0 } }

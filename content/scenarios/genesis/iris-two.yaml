@@ -1,0 +1,19 @@
+title: Goddess of Seven Colors, Iris putting two cards into the soul gets no Shield
+seed: 1
+turn: 6
+turnPlayer: bot
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Service, Eir"]
+  drop: ["Regalia of Fate, Norn", "Regalia of Poem, Bragi", "Dreaming Dragon"]
+  gZone: ["Goddess of Seven Colors, Iris"]
+bot:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+play:
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: call-g-guardian, gUid: "@Goddess of Seven Colors, Iris", discardUid: "@Regalia of Service, Eir" }
+  - act: { type: select-target, uids: ["@Regalia of Fate, Norn", "@Regalia of Poem, Bragi"] }
+  - expect: { count: { me.soul: 2 }, shield: { me.guardian: 15000 } }

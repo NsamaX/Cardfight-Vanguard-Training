@@ -1,0 +1,17 @@
+title: Regalia of Ideas, Genil attacking a vanguard may get Power+2000 for that battle; if it does, it goes into the soul at the end of the battle
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Regalia of Ideas, Genil" }
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { power: { me.front_left: 11000 } }
+  - act: { type: end-guard }
+  - expect: { units: { me.front_left: null }, has: { me.soul: ["Regalia of Ideas, Genil"] } }

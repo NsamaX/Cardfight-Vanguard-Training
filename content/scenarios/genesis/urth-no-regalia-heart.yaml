@@ -1,0 +1,16 @@
+title: Prehistoric Regalia, Urth striding on a heart without "Regalia" in its name can't pay its cost
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Sleepless Skipper, Blackgick"
+  hand: ["Regalia of Wisdom, Angelica"]
+  damage: ["Regalia of Poem, Bragi"]
+  drop: ["Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Prehistoric Regalia, Urth", discardUids: ["@Regalia of Wisdom, Angelica"] }
+  - expect: { awaits: next-phase, count: { me.soul: 0, me.drop: 2 } }

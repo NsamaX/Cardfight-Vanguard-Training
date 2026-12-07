@@ -12,17 +12,17 @@ afterEach(() => { act(() => root.unmount()); el.remove(); });
 
 describe("card view", () => {
   it("shows a granted ability and a multi-term filter with their own editors, and no problems for a supported card", () => {
-    const verthandi = db["G-BT08/014TH"];
+    const verthandi = db["G-BT08/014EN"];
     act(() => root.render(<CardEditor initial={verthandi} onClose={() => {}} />));
     expect(el.querySelectorAll(".grant-pick").length).toBe(2);
     expect(el.querySelector(".code-problems")).toBeNull();
-    const freyja = db["G-BT14/038TH"];
+    const freyja = db["G-BT14/038EN"];
     act(() => root.render(<CardEditor key="f" initial={freyja} onClose={() => {}} />));
     expect(el.querySelectorAll(".nested-row").length).toBeGreaterThan(0);
   });
 
   it("lists codes the engine can't run", () => {
-    const odd = { ...db["G-BT14/020TH"], abilities: [{ kind: "AUTO" as const, timing: "enter(RC, self)", effect: ["teleport(self)"] }] };
+    const odd = { ...db["G-BT14/020EN"], abilities: [{ kind: "AUTO" as const, timing: "enter(RC, self)", effect: ["teleport(self)"] }] };
     act(() => root.render(<CardEditor initial={odd} onClose={() => {}} />));
     expect(el.querySelector(".code-problems")?.textContent).toContain("teleport");
   });

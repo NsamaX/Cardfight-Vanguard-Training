@@ -1,0 +1,20 @@
+title: Regalia of Frost, Jotun put from the soul into the drop zone on our turn at GB1 binds itself face up to return another Jotun from the drop zone to hand
+seed: 1
+turn: 5
+phase: main
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of the Present Age, Verthandi"
+  soul: ["Regalia of Frost, Jotun", "Regalia of Poem, Bragi", "Regalia of Ideas, Genil"]
+  drop: ["Regalia of Frost, Jotun"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: activate, cardUid: "@Regalia of the Present Age, Verthandi", abilityIndex: 0 }
+  - act: { type: select-target, uids: [] }
+  - act: { type: order-queue, index: 0 }
+  - expect: { has: { me.bind: ["Regalia of Frost, Jotun"] } }
+  - act: { type: select-target, uids: ["@Regalia of Frost, Jotun"] }
+  - expect: { has: { me.hand: ["Regalia of Frost, Jotun"] }, count: { me.bind: 1 } }

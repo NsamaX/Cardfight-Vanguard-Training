@@ -7,8 +7,8 @@ import { policy } from "../bot/policy";
 
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
 const K = {
-  angelica: "G-BT14/020TH", hemera: "EB12/006TH", norn: "EB12/012TH", bragi: "G-BT14/066TH", genil: "G-BT14/067TH",
-  daylight: "G-BT14/071TH", clear: "EB12/029TH", achlis: "EB12/035TH", dreaming: "G-BT04/082TH", minerva: "G-BT14/009TH",
+  angelica: "G-BT14/020EN", hemera: "EB12/006EN", norn: "EB12/012EN", bragi: "G-BT14/066EN", genil: "G-BT14/067EN",
+  daylight: "G-BT14/071EN", clear: "EB12/029EN", achlis: "EB12/035EN", dreaming: "G-BT04/082EN", minerva: "G-BT14/009EN", verthandi: "G-BT08/014EN",
 };
 
 let s: GameState;
@@ -125,8 +125,8 @@ describe("Laurier and the same-grade rule", () => {
   function laurierWith(drop: string[]) {
     mainPhase(K.angelica);
     const me = s.players.me, bot = s.players.bot;
-    const laurier = "G-FC04/030TH", eir = "G-BT14/022TH";
-    me.gZone = [inst(laurier, false), inst("G-FC03/030TH", false), inst(K.minerva, true)];
+    const laurier = "G-FC04/030EN", eir = "G-BT14/022EN";
+    me.gZone = [inst(laurier, false), inst("G-FC03/030EN", false), inst(K.minerva, true)];
     me.drop = drop.map((k) => inst(k));
     me.soul = [];
     me.hand = [inst(eir)];
@@ -147,15 +147,22 @@ describe("Laurier and the same-grade rule", () => {
     return undefined;
   }
 
-  it("the bot chooses cards of one grade even when the first ones offered differ", () => {
-    const choice = laurierWith([K.angelica, K.hemera, K.norn]);
-    expect(choice?.options).toHaveLength(3);
+  it("only cards that can make a set of one grade are offered: with a lone grade 3 and two grade 2, the two return without a question", () => {
+    expect(laurierWith([K.angelica, K.hemera, K.norn])).toBeUndefined();
+    expect(keys(s.players.me.drop)).toEqual([K.angelica, "G-BT14/022EN"]);
+  });
+
+  it("with a choice between grades, the bot chooses cards of one grade", () => {
+    const choice = laurierWith([K.angelica, K.hemera, K.norn, K.verthandi, K.verthandi]);
+    expect(choice?.options).toHaveLength(5);
     act("me", policy(db, s, "me"));
-    expect(keys(s.players.me.drop)).toEqual([K.angelica, "G-BT14/022TH"]);
+    const returned = choice!.options.filter((u) => !s.players.me.drop.some((d) => d.uid === u)).map((u) => db[s.players.me.deck.find((d) => d.uid === u)!.key].grade);
+    expect(returned.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(returned).size).toBe(1);
   });
 
   it("with no two cards of one grade, it returns nothing instead of asking for an impossible choice", () => {
-    expect(laurierWith([K.angelica, K.hemera, "G-BT14/021TH"])).toBeUndefined();
+    expect(laurierWith([K.angelica, K.hemera, "G-BT14/021EN"])).toBeUndefined();
     expect(s.players.me.drop).toHaveLength(3 + 1);   // the discarded Eir joins them
   });
 });
@@ -165,7 +172,7 @@ describe("an ability that can't be used yet waits behind the others", () => {
   function irisWithEir(otherHeal: boolean) {
     mainPhase(K.angelica);
     const me = s.players.me, bot = s.players.bot;
-    const iris = "G-FC03/030TH", eir = "G-BT14/022TH";
+    const iris = "G-FC03/030EN", eir = "G-BT14/022EN";
     me.gZone = [inst(iris, false), inst(K.minerva, true)];
     me.drop = otherHeal ? [inst(eir), inst(K.hemera)] : [inst(K.hemera), inst(K.achlis)];
     me.hand = [inst(eir)];

@@ -9,7 +9,7 @@ import { powerOf } from "./rules";
 import type { Action, CardInstance, Circle, GameState, PlayerId } from "./types";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
-const NIGHTMIST = "G-RC01/011EN", BARBAROS = "BT13/036EN", SWORDMASTER = "BT06/013EN", COCYTUS = "BT06/003EN", FLAP_ANGEL = "G-BT14/039TH";
+const NIGHTMIST = "G-RC01/011EN", BARBAROS = "BT13/036EN", SWORDMASTER = "BT06/013EN", COCYTUS = "BT06/003EN", FLAP_ANGEL = "G-BT14/039EN";
 
 let s: GameState;
 const act = (p: PlayerId, a: Action) => { s = apply(db, s, p, a).state; };

@@ -8,7 +8,7 @@ import type { Action, CardInstance, GameState, PlayerId } from "./types";
 const regalia = presetDecks.find((d) => d.id === "regalia-minerva")!;
 const key = (part: string) => cards.find((c) => c.name.includes(part))!.key;
 const HONOLY = key("Honoly"), SEBREEZE = key("Sebreeze"), MEGIDDO = key("Megiddo"), NIGHT_FOG = key("Night Fog");
-const ANGELICA = "G-BT14/020TH", HEMERA = "EB12/006TH", MINERVA = "G-BT14/009TH";
+const ANGELICA = "G-BT14/020EN", HEMERA = "EB12/006EN", MINERVA = "G-BT14/009EN";
 
 let s: GameState;
 const inst = (k: string, faceUp = true): CardInstance => ({ uid: "t" + s.nextUid++, key: k, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });

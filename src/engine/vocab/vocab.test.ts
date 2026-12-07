@@ -15,9 +15,6 @@ import { join } from "node:path";
 const KNOWN_GAPS: string[] = [
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown code gift in gift(Protect, 2)",
   "Pirate King of Secret Schemes, Bandit Rum #3 ACT: unknown condition no-gift-this-fight",
-  "Regalia of Abundance, Freyja #2 AUTO: unknown argument filter=name(\"Regalia\") in attack(own-VC, filter=name(\"Regalia\"))",
-  "Zeroth Dragon of Zenith Peak, Ultima #2 AUTO: unknown code search-call in search-call(deck, n=4, call=2, to=different, rest=deck-top)",
-  "Zeroth Dragon of Zenith Peak, Ultima #2 AUTO: unknown code trigger-all-units in trigger-all-units(own, until=turn-end)",
 ];
 
 describe("vocabulary", () => {
@@ -81,7 +78,7 @@ describe("vocabulary", () => {
   });
 
   it("filters combine with &, and a capitalized word is a clan", () => {
-    const angelica = db["G-BT14/020TH"];
+    const angelica = db["G-BT14/020EN"];
     const env = { db };
     expect(cardMatches(angelica, 'grade-3 & name("Regalia")', env)).toBe(true);
     expect(cardMatches(angelica, "normal-unit & Genesis", env)).toBe(true);

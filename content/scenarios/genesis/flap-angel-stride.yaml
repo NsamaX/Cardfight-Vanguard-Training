@@ -1,0 +1,16 @@
+title: Regalia of Benevolent Wind, Flap Angel counts as grade 3 while paying a STRIDE cost, so it pays it alone; another grade 1 card doesn't
+seed: 1
+turn: 5
+phase: stride
+me:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+  hand: ["Regalia of Benevolent Wind, Flap Angel", "Regalia of Frost, Jotun"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Regalia of Frost, Jotun"] }
+    refused: any
+  - act: { type: stride, gUid: "@Ultimate Regalia of Almighty, Minerva", discardUids: ["@Regalia of Benevolent Wind, Flap Angel"] }
+  - expect: { units: { me.vc: "Ultimate Regalia of Almighty, Minerva" }, has: { me.drop: ["Regalia of Benevolent Wind, Flap Angel"] } }

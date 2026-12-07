@@ -1,0 +1,34 @@
+title: Ultimate Regalia of Almighty, Minerva attacking at GB3 pays SB6 Regalia and a discard; at the end of that battle all our Regalia units stand and get drive -3 (so it drives nothing next time)
+seed: 1
+turn: 5
+phase: battle
+me:
+  deck: Genesis Regalia
+  vc: "Ultimate Regalia of Almighty, Minerva"
+  heart: "Regalia of Wisdom, Angelica"
+  rc: { front_left: "Regalia of Fate, Norn", front_right: "Dreaming Dragon" }
+  hand: ["Regalia of Poem, Bragi"]
+  soul: ["Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi", "Regalia of Poem, Bragi"]
+  gFaceUp: ["Ultimate Regalia of Almighty, Minerva", "Ultimate Regalia of Almighty, Minerva"]
+  deckTop: ["Regalia of Fate, Norn", "Regalia of Fate, Norn", "Regalia of Fate, Norn"]
+bot:
+  deck: Genesis Regalia
+  vc: "Regalia of Wisdom, Angelica"
+play:
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: front_right, target: vc }
+  - act: { type: end-guard }
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: order-queue, index: 0 }
+  - expect: { count: { me.soul: 0, me.hand: 0 } }
+  - act: { type: end-guard }
+  - expect: { count: { me.hand: 3 } }
+  - act: { type: attack, attacker: front_left, target: vc }
+  - act: { type: end-guard }
+  # Dreaming Dragon has no "Regalia" in its name: still rested
+  - act: { type: attack, attacker: front_right, target: vc }
+    refused: any
+  - act: { type: attack, attacker: vc, target: vc }
+  - act: { type: end-guard }
+  - expect: { count: { me.hand: 3 } }
