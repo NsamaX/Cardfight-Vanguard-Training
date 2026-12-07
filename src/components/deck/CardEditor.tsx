@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from "react";
+import { BANLIST } from "../../data/decks";
 import type { Card, CardType } from "../../engine/types";
 import { clanNames } from "../../data/cards";
 import { useT } from "../../i18n/react";
@@ -152,6 +153,7 @@ export function CardEditor({ initial, onClose }: { initial: Card; onClose: () =>
         <div className="card-ed-info">
           <div className="card-ed-img">
             {card.image && <img src={card.image} alt="" />}
+            {BANLIST.has(card.key) && <span className="banned-stamp big">{t("card.banned")}</span>}
           </div>
           <label className="fld wide"><span>{t("cardEd.name")}</span><input value={card.name} onChange={(e) => set("name", e.target.value)} /></label>
           <label className="fld"><span>{t("cardEd.type")}</span>

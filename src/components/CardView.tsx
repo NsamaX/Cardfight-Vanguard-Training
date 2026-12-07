@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { BANLIST } from "../data/decks";
 import { cardByKey as db } from "../data/cards";
 import { isSentinel } from "../engine/rules";
 import type { CardInstance } from "../engine/types";
@@ -47,6 +48,7 @@ export function CardView({ inst, power, small, selected, picked, guarding, hidde
         : mark && card.type.startsWith("g-") ? <span className="mark">G</span>
         : isSentinel(card) && <span className="mark">{t("mark.sentinel")}</span>}
       {shield && <span className="shield-tag">{shield}</span>}
+      {mark && BANLIST.has(inst.key) && <span className="banned-stamp">{t("card.banned")}</span>}
       {!plain && (
         <span className="strip">
           {!noName && <span className="nm">{card.name}</span>}

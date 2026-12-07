@@ -185,6 +185,7 @@ export const en = {
   "next.guardDone": "Done guarding",
   "ui.waiting": "Waiting…",
   "battle.label": "{player} · {card}",
+  "card.banned": "Banned",
   "card.faceDown": "Face-down card",
   "card.hollow": "Hollow",
   "card.noHit": "NO HIT",

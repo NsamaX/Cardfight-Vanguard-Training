@@ -182,6 +182,7 @@ export const ja: Dict = {
   "next.guardDone": "ガード終了",
   "ui.waiting": "待機中…",
   "battle.label": "{player}・{card}",
+  "card.banned": "禁止",
   "card.faceDown": "裏向きのカード",
   "card.hollow": "ホロウ",
   "card.noHit": "ノーヒット",
