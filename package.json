@@ -21,6 +21,8 @@
     "precheck-skills": "npm run content",
     "check-skills": "node scripts/vite-node.mjs scripts/check-skills.ts --",
     "audit-status": "node scripts/vite-node.mjs scripts/audit-status.ts --",
+    "gate": "npm run typecheck && npm test && npm run check-skills",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "prevocab-doc": "npm run content",
     "vocab-doc": "vite-node scripts/vocab-doc.ts",
     "prechains": "npm run content",

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Every commit passes the gate (typecheck, tests, scenarios, skill check); CI runs the same on GitHub
+npm run gate --silent

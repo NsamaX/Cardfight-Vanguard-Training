@@ -1,78 +1,54 @@
-# Clan Audit — from new cards to "every card plays as printed"
+# Clan Audit: every card plays as printed
 
-The process for bringing a clan (≤ ~200 cards) to 100%: every card's file matches its image, its codes say what its text
-says, the engine plays them, and their questions are easy to answer, without breaking cards already done. Granblue is the
-pilot (state: `.temp/memory/granblue-audit.md`). Items marked **(to build)** don't exist yet.
+For a clan (≤ ~200 cards): every card's file matches its image, its codes say what its text says, the engine plays them,
+and their questions are easy to answer, without breaking cards already done. State per clan: `.temp/memory/<clan>-audit.md`
+and `npm run audit-status -- <clan>`. Work through it without waiting on the user (see Doubts and questions).
+
+## Doubts and questions
+
+Decide by yourself; the user answers little or nothing.
+1. Read the image first (crop and enlarge).
+2. Can't read it (blurred word or number, an icon, a cut-off code): `python tools/wiki_text.py <card>`. The wiki fits
+   what the image shows: use it, note "settled with the wiki" in the report.
+3. Still unsure, or a choice the rules and [cards.md](cards.md) don't settle: take the most likely reading or the choice
+   closest to the printed text, go on, and put it on the confirm-later list.
+4. Truly stuck (nothing reasonable to go on with): skip that card or ability, go on with the rest.
+
+At the end, one list for the user: the confirm-later items (what was read or chosen, and why) and the stuck ones. Record
+each answer: a general rule in [cards.md](cards.md), a card's choice in its `notes`.
 
 ## Steps
 
-### 1. All YAML first
-
-- Images: `python tools/wiki_images.py "<Clan>"` downloads every grade 0–4 card of the clan from the Fandom wiki.
-- Add every card with `/add-card` (image → YAML), codes included, even codes the engine doesn't know yet. Every card's
-  image is read on its own, in full, and the file is checked against it (layers (a) and (b) of step 5) before the next
-  card. A reading in doubt is looked up with `python tools/wiki_text.py <card>`; the image wins, and a disagreement
-  goes to the user.
-- `npm run check-cards`: the unknown codes are the engine work list for step 2.
-
-### 2. Engine, one code at a time
-
-- Each new or changed code: its `forms`/`text` in `engine/vocab/`, a test, `npm run vocab-doc`.
-- After each change, pass the regression gate (step 3) before the next one.
-
-### 3. Regression gate
-
-Run after every engine change:
-
-1. `npm run typecheck`, `npm test`.
-2. `npm run check-skills`: 0 problems.
-3. **Behavior snapshot (to build)**: check-skills records each case's outcome (stat values, card moves, questions asked)
-   to a committed file. A change in the outcome of a card the ledger (step 6) marks as audited fails the gate until someone
-   decides whether it was intended. First check that check-skills is deterministic run to run.
-4. **Scenario tests**: `content/scenarios/<clan>/*.yaml`, a sandbox board plus `play:` steps (actions, and `expect:` Power,
-   Critical, units, zone contents, the question asked, log lines; or an action the rules must refuse). `npm test` plays
-   every one; `npm run sandbox -- play <file>` plays one and shows its end in the app. Format: `src/scenarios/run.ts`.
-   A scenario played by hand becomes permanent protection.
-
-### 4. Tool checks and fixes
-
-- `check-cards` (unknown codes, text vs code numbers), `check-skills`.
-- A card bug: fix the YAML. The same kind of mistake on several cards: a new check in `src/cardcheck/` (or the validator).
-
-### 5. Card-by-card review against the image (the 100% pass)
-
-After the engine is stable for the clan (a later code change reopens the card). Batches of 20–30 cards. Per card:
-
-- **(a) Image → file**: every stat (grade, Power, Shield, Critical, skill, trigger, race, clan, ids) and the text, including
-  reminder text.
-- **(b) Text → code**: every sentence has a code with the same numbers, targets ("other", "up to", "choose"), filters,
-  conditions, costs, timings and durations; nothing in the code that the text doesn't say. Check each code's meaning in
-  `documents/vocabulary.md` or the engine, not by its name. The second reader is the user.
-- **(c) Play**: every ability check-skills lists as "not fully checked", and every ability whose result check-skills can't
-  judge (amounts, which unit gets the bonus, optional vs forced), has a scenario test (step 3.4), with the negative cases
-  (condition not met, cost can't be paid).
-- **(d) UI**: each kind of question its abilities ask (look at the top card, call to which circle, pay the cost, choose an
-  effect, ...) is screenshot once at phone size in the sandbox (it shows the question as the answering player sees it) and
-  checked: the card it is about is visible, the question says what and for which card, the buttons are words in both
-  languages, a "may" can be declined, a waiting ability can be found (one in the drop zone shows in a panel), nothing covers
-  the board while deciding. A card whose questions are all of kinds already checked passes on that.
-- Clear `notes` lines whose check is now done; keep notes that explain a deliberate choice.
-
-### 6. Ledger
-
-- `content/audit/<clan>.yaml`: per card, the layers done (a, b, c, d), the date, and a hash of the card file at that time.
-- `npm run audit-status [-- <clan>]`: per clan, cards done / not done; a card whose hash no longer matches counts as not
-  done. Record with `npm run audit-status -- mark <clan> <layers> <card>...` (code or exact name).
+1. **All YAML first:** add every card ([cards.md](cards.md)), codes included.
+   `npm run check-cards`: the unknown codes are the engine work list.
+2. **Engine, one code at a time:** its `forms`/`text` in `engine/vocab/`, a test, `npm run vocab-doc`; pass the gate (3)
+   before the next.
+3. **Regression gate:** `npm run gate` (typecheck, tests and scenarios, check-skills with 0 problems); every commit runs
+   it (pre-commit hook) and so does CI on push.
+4. **Per card, batches of 20–30**, after the engine is stable for the clan (a later code change reopens the card):
+   - **(a) Image → file:** every stat (grade, Power, Shield, Critical, skill, trigger, race, clan, ids) and the text,
+     including reminder text.
+   - **(b) Text → code:** every sentence has a code with the same numbers, targets ("other", "up to", "choose"), filters,
+     conditions, costs, timings and durations; nothing in the code that the text doesn't say. Check each code's meaning
+     in vocabulary.md or the engine, not by its name. Doubts as above; no question to the user per card.
+   - **(c) Play:** every ability check-skills lists as "not fully checked", and every ability whose result it can't judge
+     (amounts, which unit, optional vs forced), has a scenario test in `content/scenarios/<clan>/` with the negative cases
+     (condition not met, cost can't be paid).
+   - **(d) UI:** each kind of question its abilities ask is screenshot once at phone size in the sandbox
+     ([tools.md](tools.md)) and checked: the card it is about is visible, the question says what and for which card, the
+     buttons are words in both languages, a "may" can be declined, a waiting ability can be found, nothing covers the
+     board. A card whose questions are all of kinds already checked passes on that.
+   - Clear `notes` lines whose check is done; keep notes that explain a deliberate choice.
+5. **Ledger:** `npm run audit-status` (usage in its header); a changed card file counts as not done until marked again.
+   Banned cards get (a) only.
 
 ## Done for a clan
 
-- Every card in the ledger with (a), (b), (c), (d) and a matching hash.
-- `check-cards`: only gaps the user accepted (listed in `KNOWN_GAPS`, `src/engine/vocab/vocab.test.ts`).
+- Every card except banned ones has (a), (b), (c), (d) with a matching hash.
+- `check-cards`: no unknown codes and no number mismatches, or only gaps the user accepted (`KNOWN_GAPS`).
 - `check-skills`: 0 problems; every "not fully checked" case has a scenario test.
-- The clan's cards are in the behavior snapshot.
+- The confirm-later list is reported to the user.
 
-## Order
-
-1. Build the behavior snapshot on Granblue (scenario tests and the ledger are built).
-2. Finish Granblue step 5.
-3. Turn this file into an `/audit-clan` skill from what the pilot taught.
+**To build:** a behavior snapshot: check-skills records each case's outcome (stat values, card moves, questions asked) to
+a committed file, and a change for an audited card fails the gate until someone decides it was intended (first check
+that check-skills is deterministic run to run).

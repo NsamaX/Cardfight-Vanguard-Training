@@ -51,3 +51,5 @@ lines.push("## Not supported by the engine (not played; add the codes first, see
 mkdirSync(join(ROOT, ".temp"), { recursive: true });
 writeFileSync(join(ROOT, ".temp/skill-check.md"), lines.join("\n"));
 console.log(`${summary}\nReport: .temp/skill-check.md`);
+// Fails the gate (npm run gate: pre-commit hook and CI) on any problem or code the engine doesn't run
+if (sorted.length || unsupported.length) process.exitCode = 1;

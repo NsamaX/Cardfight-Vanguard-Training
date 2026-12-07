@@ -1,4 +1,4 @@
-// The clan audit ledger (.claude/audit.md, step 6): content/audit/<clan>.yaml records, per card, the layers checked and when,
+// The clan audit ledger (.claude/audit.md, step 5): content/audit/<clan>.yaml records, per card, the layers checked and when,
 // with a hash of the card's file at that time. A card is done when every layer is checked and the hash still matches; a card
 // file changed since (stats, text, abilities) counts as not done again.
 //   npm run audit-status                                 every clan with a ledger
