@@ -3,6 +3,7 @@
 // Needs SUPABASE_SECRET_KEY, so run it only on your machine: npm run sync-defaults
 // Players who already signed in get only the defaults they haven't received yet, once each (see claim_defaults in 0006_new_defaults.sql).
 import { createClient } from "@supabase/supabase-js";
+import { createHash } from "node:crypto";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import sharp from "sharp";
@@ -26,10 +27,12 @@ for (const { data } of load("content/cards/*/*/*.yaml")) {
   const file = join(root, "content/images", clanDir(card.clan), imageName(card.key));
   let image_path = null;
   if (existsSync(file)) {
-    // Every player downloads these from the bucket: WebP is about a seventh of the PNG with the card text still sharp
-    image_path = `defaults/${imageName(card.key).replace(/\.png$/, ".webp")}`;
+    // Every player downloads these from the bucket: WebP is about a seventh of the PNG with the card text still sharp.
+    // The name carries a hash of the image, so browsers may keep it for 30 days: a changed image gets a new URL
     const webp = await sharp(file).webp({ quality: 85 }).toBuffer();
-    check(await db.storage.from("card-images").upload(image_path, webp, { contentType: "image/webp", upsert: true }), `upload ${image_path}`);
+    const hash = createHash("sha256").update(webp).digest("hex").slice(0, 10);
+    image_path = `defaults/${imageName(card.key).replace(/\.png$/, `.${hash}.webp`)}`;
+    check(await db.storage.from("card-images").upload(image_path, webp, { contentType: "image/webp", cacheControl: "2592000", upsert: true }), `upload ${image_path}`);
   }
   cards.push({ key: card.key, data: card, image_path });
 }

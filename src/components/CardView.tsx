@@ -41,7 +41,7 @@ export function CardView({ inst, power, small, selected, picked, guarding, hidde
   const shown = power ?? card.power ?? card.shield;
   return (
     <button className={cls} data-uid={inst.uid} onClick={onClick} title={card.name} onMouseEnter={hover && (() => hover(inst.uid))} onMouseLeave={hover && (() => hover(undefined))}>
-      {card.image && <img src={card.image} alt="" draggable={false} />}
+      {card.image && <img src={card.image} alt="" loading="lazy" draggable={false} />}
       {!noGrade && <span className="grade">{card.grade}</span>}
       {card.trigger ? <span className="mark">{t(`mark.${card.trigger}`)}</span>
         : mark && card.type.startsWith("g-") ? <span className="mark">G</span>
