@@ -266,12 +266,15 @@ describe("pro formulas: read the opponent and plan the whole turn", () => {
     expect(nextTurnNeed(xdb, s, "bot")).toBeGreaterThanOrEqual(15000);
   });
 
-  it("opponent reveals a grade 3 from hand: the opponent's randomized hand always contains a grade 3", () => {
-    const s = battle(2, [MICK, MICK, MICK]);
-    const v = viewFor(s, "bot");
-    attachPools(xdb, v, decks, { oppPassive: 0, oppRevealedG3: true });
+  it("opponent reveals a card from hand: the bot remembers it, so its randomized hand always keeps that card", () => {
+    const s = battle(2, [MICK, MICK, "G-TD08/004EN"]);
+    const shown = s.players.me.hand[2];
+    const bot = new VanguardBot(db, "hard", decks, 1);
+    bot.observe([{ code: "reveal", player: "me", cardUid: shown.uid, text: { key: "log.reveal" } } as never]);
+    const v = viewFor(s, "bot", (bot as unknown as { seen: Set<string> }).seen);
+    attachPools(xdb, v, decks);
     for (let seed = 1; seed <= 20; seed++) {
-      expect(determinize(xdb, v, decks, seed).players.me.hand.some((c) => db[c.key].grade === 3)).toBe(true);
+      expect(determinize(xdb, v, decks, seed).players.me.hand.find((c) => c.uid === shown.uid)?.key).toBe("G-TD08/004EN");
     }
   });
 });

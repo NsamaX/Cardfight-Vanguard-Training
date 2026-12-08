@@ -4,7 +4,7 @@ import { gGuardianBlocked, usableActs } from "../engine/game";
 import { actAt } from "../engine/abilities";
 import { attackBan, attackTaxes, targetBan, guardMin, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { parseCode } from "../engine/code";
-import { findSet, setOk } from "../engine/vocab/filters";
+import { cardMatches, findSet, setOk } from "../engine/vocab/filters";
 import {
   BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, bothVanguardsGrade3, canBoost, canIntercept, criticalOf, driveOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, shieldOf, triggerPower, vcGrade,
   type CardDB,
@@ -14,7 +14,7 @@ import { circleOf, locate } from "../engine/state";
 import type { Action, Card, CardInstance, Circle, GameState, PlayerId, PlayerState, QueueEntry } from "../engine/types";
 import { distinctByKey, fallbacks, ownQueue, tryApply } from "./actions";
 import { CB_VALUE, DAMAGE_COST, evaluate } from "./eval";
-import { findsVcGrade3, keepValue, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
+import { findsVcGrade3, keepValue, leavesThisTurn, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
 import { estimateDefense, nextTurnNeed, unitThreat } from "./intel";
 import { deckOdds, intelOf, isHidden } from "./view";
 
@@ -177,7 +177,7 @@ export function callScore(db: CardDB, s: GameState, p: PlayerId, inst: CardInsta
   if (!canBoost(card) && !FRONT.includes(to)) gain -= 1;
   if (canBoost(card) && FRONT.includes(to)) gain -= 0.6;
   // The pressure lost from the replaced unit is already in gain; only the unit's other value remains (interceptor etc.)
-  const loss = old && !old.hollowed && !old.leaving ? 0.35 : 0;
+  const loss = old && !leavesThisTurn(old) ? 0.35 : 0;
   // After calling this card the hand must still guard next turn's lethal attacks (opponent strides + existing columns); if not, this card is worth more
   const handShield = ps.hand.reduce((n, h) => n + (isSentinel(db[h.key]) ? 15000 : shieldIn(db, h)), 0);
   const short = handShield - (isSentinel(card) ? 15000 : shieldIn(db, inst)) < nextTurnNeed(db, s, p);
@@ -197,22 +197,20 @@ export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Ac
   return out.sort((a, b) => b.score - a.score);
 }
 
+// Use an ACT when it has something to take and, played out with the policy, leaves the board scoring higher (or only boosts this battle)
 function wantAct(db: CardDB, s: GameState, p: PlayerId, uid: string, index: number): boolean {
-  const ps = s.players[p];
   const at = locate(s, uid);
-  if (!at || at.zone !== "circle") return false;
+  if (!at) return false;
   const { ab } = actAt(db, at.inst, index);
-  if (!ab) return false;
-  const cost = ab.cost ?? [];
-  if (cost.includes("soul-in(self)")) {
-    // Units that don't help attack (front row, or back row with nobody to boost) go to the soul in exchange for a draw
-    const c = at.circle!;
-    if (FRONT.includes(c)) return true;
-    const front = FRONT.find((f) => BEHIND[f] === c);
-    return !front || !ps.circles[front];
+  if (!ab || nothingToTake(db, s, p, uid, ab.effect)) return false;
+  if (simulating || fastMode.on || ab.effect.every((e) => COMBAT_EFFECT.test(e))) return true;
+  simulating = true;
+  try {
+    const used = settleOwn(db, tryApply(db, s, p, { type: "activate", cardUid: uid, abilityIndex: index }), p, []);
+    return !!used && evaluate(db, used.state, p) > evaluate(db, s, p);
+  } finally {
+    simulating = false;
   }
-  if (ab.effect.some((e) => e.startsWith("call(drop→RC"))) return ps.drop.some((d) => !isG(db[d.key]) && db[d.key].type === "normal");
-  return true;
 }
 
 function mainAction(db: CardDB, s: GameState, p: PlayerId): Action {
@@ -244,7 +242,7 @@ export function attackOptions(db: CardDB, s: GameState, p: PlayerId): Extract<Ac
     const b = BEHIND[a]!;
     const bu = ps.circles[b];
     const booster = bu && !bu.rested && canBoost(db[bu.key]) ? b : undefined;
-    // An attack a CONT taxes (Honoly) is left out when the tax can't be paid
+    // An attack a CONT taxes is left out when the tax can't be paid
     for (const t of FRONT) if (opp.circles[t] && !targetBan(db, s, p, a, t) && attackTaxes(db, s, a, t).every((c) => payRuleCost(db, s, p, c, "", [], true))) out.push({ type: "attack", attacker: a, target: t, booster });
   }
   return out;
@@ -324,7 +322,7 @@ function attackTarget(db: CardDB, s: GameState, p: PlayerId, w: Swing): Circle |
   const allowed = attackOptions(db, s, p).filter((o) => o.attacker === w.attacker).map((o) => o.target);
   const hits = (c: Circle) => allowed.includes(c) && !!opp.circles[c] && powerOf(db, opp, c) <= w.power;
   if (hits("vc")) return "vc";
-  const rc = (["front_left", "front_right"] as Circle[]).filter((c) => hits(c) && !opp.circles[c]!.hollowed && !opp.circles[c]!.leaving)
+  const rc = (["front_left", "front_right"] as Circle[]).filter((c) => hits(c) && !leavesThisTurn(opp.circles[c]!))
     .sort((a, b) => rearGuardTargetRank(db, opp.circles[b]!) - rearGuardTargetRank(db, opp.circles[a]!))[0];
   if (rc) return rc;
   if (!allowed.includes("vc")) return undefined;
@@ -456,7 +454,7 @@ function expectedHitCost(db: CardDB, s: GameState, p: PlayerId, kNeed: number): 
   return total;
 }
 
-// Yggdrasil: the attacker's effect forbids calling cards of this grade or greater from hand to GC this battle
+// The attacker's effect forbids calling cards of this grade or greater from hand to GC this battle
 const guardBanned = (s: GameState, grade: number) => s.battle?.guardGradeBan !== undefined && grade >= s.battle.guardGradeBan;
 
 function guardItems(db: CardDB, s: GameState, p: PlayerId): GuardItem[] {
@@ -500,29 +498,28 @@ function gGuardianShield(db: CardDB, s: GameState, p: PlayerId, g: CardInstance)
     if (ab.kind !== "AUTO") continue;
     const gb = (ab.cond ?? []).map((c) => c.match(/GB\((\d+)\)/)).find(Boolean);
     if (gb && generationBreak(db, ps) < +gb[1]) continue;   // a G guardian adds GB when it returns to the G zone after the battle, not when called
-    const cost = ab.cost ?? [];
-    if (cost.some((c) => c.startsWith("CB")) && !ps.damage.some((d) => d.faceUp)) continue;
-    if (cost.some((c) => c.startsWith("retire-own")) && !RC.some((c) => ps.circles[c])) continue;
-    if (cost.some((c) => c.startsWith("SB")) && !ps.soul.length) continue;
-    if (cost.some((c) => c.startsWith("flip-G-up")) && ps.gZone.filter((x) => !x.faceUp && db[x.key].type === "g-guardian").length < 2) continue;
-    if (cost.some((c) => c.startsWith("mill")) && ps.deck.length < 10) continue;
+    if (!(ab.cost ?? []).every((c) => payRuleCost(db, s, p, c, "", [], true))) continue;
     for (const e of ab.effect) {
       const m = e.match(/^shield\(\+(\d+), self/);
       if (m) v += +m[1];
-      if (/^call\(drop→GC, n=2/.test(e)) v += dropPairShield(db, ps);
+      if (/^call\([a-z+]+→GC/.test(e)) v += gcCallShield(db, ps, card, e);
     }
   }
   return v;
 }
 
-// Shield from calling 2 drop zone cards of different grades to GC (one per grade, pick the highest Shield)
-function dropPairShield(db: CardDB, ps: PlayerState): number {
-  const best = new Map<number, number>();
-  for (const d of ps.drop) {
-    const c = db[d.key];
-    if (!isG(c) && printedShield(c) > (best.get(c.grade) ?? 0)) best.set(c.grade, printedShield(c));
-  }
-  return [...best.values()].sort((a, b) => b - a).slice(0, 2).reduce((n, x) => n + x, 0);
+// Shield from an effect that calls cards from the drop / hand / soul to GC: the best cards its filter (and set rule) allows
+function gcCallShield(db: CardDB, ps: PlayerState, source: Card, code: string): number {
+  const c = parseCode(code);
+  const from = c.pos[0].split("→")[0];
+  const n = Number(c.pos.map((x) => x.match(/^n[=≤](\d+)$/)).find(Boolean)?.[1] ?? 1);
+  const flt = c.named.filter ?? "";
+  const pool = [...(from.includes("drop") ? ps.drop : []), ...(from.includes("hand") ? ps.hand : []), ...(from.includes("soul") ? ps.soul : [])]
+    .map((i) => db[i.key]).filter((k) => k && !isG(k) && printedShield(k) > 0 && (!flt || cardMatches(k, flt, { db, source, sourceKey: source.key })))
+    .sort((a, b) => printedShield(b) - printedShield(a));
+  const set = flt ? findSet(pool, flt, Math.min(n, pool.length)) : undefined;
+  const picked = set ? set.map((k) => pool[k]) : pool.slice(0, n);
+  return picked.reduce((sum, k) => sum + printedShield(k), 0);
 }
 
 // Attacks still left this turn (front-row units not yet rested) and the Shield needed to guard each if it hits the vanguard (not counting triggers)
@@ -594,21 +591,30 @@ export function guardPlans(db: CardDB, s: GameState, p: PlayerId): GuardPlan[] {
     const c = cheapest(items, need);
     if (c && c.picks.length) plans.push({ actions: [toAction(c.picks)], cost: c.cost + expectedHitCost(db, s, p, L) + short(idsOf(c.picks), false, d), label: `pass-${L - 1}` });
   }
-  // Sentinel: guaranteed no hit, needs another card to discard
-  const others = ps.hand.filter((h) => !isG(db[h.key]));
+  // Sentinel: guaranteed no hit when its no-hit covers the attacked unit and its cost can be paid (discards: the cheapest cards the filter allows)
+  const target = ps.circles[b.target];
   for (const sen of distinctByKey(sentinels)) {
     const card = db[sen.key];
-    const ab = card.abilities.find((x) => x.effect.some((e) => e.startsWith("no-hit")));
-    if (!ab) continue;
-    const vcOnly = ab.effect.some((e) => e.includes("own-VC-attacked"));
-    if (vcOnly && b.target !== "vc") continue;
-    const fl = (ab.cost ?? []).map((c) => parseCode(c).named.filter).find(Boolean);
-    const target = ps.circles[b.target];
-    if (fl && target && db[target.key].clan !== fl) continue;
-    const discards = others.filter((h) => h.uid !== sen.uid && (!fl || db[h.key].clan === fl)).sort((x, y) => keepValue(db, s, p, x) - keepValue(db, s, p, y));
-    if (!discards.length) continue;
-    const cost = keepValue(db, s, p, sen) + keepValue(db, s, p, discards[0]) + short(new Set([sen.uid, discards[0].uid]), false, d);
-    plans.push({ actions: [{ type: "guard", uids: [sen.uid] }], cost, label: "sentinel" });
+    const ab = card.abilities.find((x) => x.effect.some((e) => e.startsWith("no-hit(")));
+    if (!ab || !target) continue;
+    const nh = parseCode(ab.effect.find((e) => e.startsWith("no-hit("))!);
+    const scope = nh.pos[0] ?? "";
+    if ((scope.includes("VC") && b.target !== "vc") || (scope.includes("rear-guard") && b.target === "vc")) continue;
+    const env = { db, source: card, sourceKey: card.key };
+    if (nh.named.filter && !cardMatches(db[target.key], nh.named.filter, env)) continue;
+    const used = new Set([sen.uid]);
+    let cost = keepValue(db, s, p, sen), payable = true;
+    for (const code of ab.cost ?? []) {
+      const c = parseCode(code);
+      if (c.name !== "discard") { payable &&= payRuleCost(db, s, p, code, "", [], true); continue; }
+      const n = parseInt(c.pos[0] ?? "1", 10) || 1;
+      const picks = ps.hand.filter((h) => !used.has(h.uid) && !isG(db[h.key]) && (!c.named.filter || cardMatches(db[h.key], c.named.filter, env)))
+        .sort((x, y) => keepValue(db, s, p, x) - keepValue(db, s, p, y)).slice(0, n);
+      if (picks.length < n) { payable = false; break; }
+      for (const h of picks) { used.add(h.uid); cost += keepValue(db, s, p, h); }
+    }
+    if (!payable) continue;
+    plans.push({ actions: [{ type: "guard", uids: [sen.uid] }], cost: cost + short(used, false, d), label: "sentinel" });
   }
   // G guardian
   if (!gGuardianBlocked(db, s, p)) {
@@ -624,7 +630,7 @@ export function guardPlans(db: CardDB, s: GameState, p: PlayerId): GuardPlan[] {
       }
     }
   }
-  // Bartholomew (opp-guard-min): calling 1 to n-1 cards from hand at once isn't allowed
+  // A minimum guard count (opp-guard-min): calling 1 to n-1 cards from hand at once isn't allowed
   const min = guardMin(db, s, s.turnPlayer);
   const allowed = (pl: GuardPlan) => pl.actions.every((x) => x.type !== "guard" || x.uids.length === 0 || x.uids.length >= min);
   return plans.filter(allowed).sort((x, y) => x.cost - y.cost);
@@ -701,14 +707,14 @@ function dipsBelowReserve(db: CardDB, s: GameState, p: PlayerId, cost: string[])
 // Try a costed ability in the head (follow the policy to the end) before actually paying
 // Don't use it if: the main effect doesn't happen (e.g. no card to call), or paying CB/SB leaves the board worse than not using it
 // Fast check without simulating: call/search effects with no source card to choose at all
-function nothingToTake(db: CardDB, s: GameState, p: PlayerId, entry: QueueEntry): boolean {
+function nothingToTake(db: CardDB, s: GameState, p: PlayerId, uid: string, effect: string[]): boolean {
   const ps = s.players[p];
-  return entry.ability.effect.every((e) => {
+  return effect.every((e) => {
     const m = e.match(/^(call|search)\(([a-z+]+)→/);
     if (!m) return false;
     const src = m[2];
     const pool = [...(src.includes("drop") ? ps.drop : []), ...(src.includes("hand") ? ps.hand : []), ...(src.includes("deck") ? ps.deck : [])];
-    return !pool.some((i) => i.uid !== entry.uid && !isG(db[i.key]));
+    return !pool.some((i) => i.uid !== uid && !isG(db[i.key]));
   });
 }
 
@@ -722,7 +728,7 @@ function worthPaying(db: CardDB, s: GameState, p: PlayerId, index: number): bool
   const checks = MAIN_EFFECT.filter(([re]) => entry.ability.effect.some((e) => re.test(e)));
   const scarce = cost.some((c) => /^(CB|SB)\(/.test(c)) && !entry.ability.effect.some((e) => COMBAT_EFFECT.test(e));
   if (!checks.length && !scarce) return true;
-  if (nothingToTake(db, s, p, entry)) return false;
+  if (nothingToTake(db, s, p, entry.uid, entry.ability.effect)) return false;
   if (fastMode.on) return true;
   simulating = true;
   try {
@@ -818,12 +824,17 @@ function selectTarget(db: CardDB, s: GameState, p: PlayerId): Action {
       break;
     case "call":
       if (dst === "GC") {
-        const byGrade = new Map<number, CardInstance>();
-        for (const i of [...insts].sort((a, b) => shieldOf(db, b) - shieldOf(db, a))) if (shieldOf(db, i) > 0 && !byGrade.has(db[i.key].grade)) byGrade.set(db[i.key].grade, i);
-        uids = [...byGrade.values()].sort((a, b) => shieldOf(db, b) - shieldOf(db, a)).slice(0, c.max).map((i) => i.uid);
+        // Only cards with Shield, highest first; a set rule in the filter picks the largest set among them
+        const shields = insts.filter((i) => shieldOf(db, i) > 0).sort((a, b) => shieldOf(db, b) - shieldOf(db, a));
+        const flt = op?.named.filter ?? "";
+        uids = shields.slice(0, c.max).map((i) => i.uid);
+        if (flt) for (let n = Math.min(c.max, shields.length); n > 0; n--) {
+          const found = findSet(shields.map((i) => db[i.key]), flt, n);
+          if (found) { uids = found.map((k) => shields[k].uid); break; }
+        }
       } else {
         const best = top((i) => fieldValue(db, i), 1);
-        const anyRoom = RC.some((rc) => !ps.circles[rc] || ps.circles[rc]!.hollowed);
+        const anyRoom = RC.some((rc) => !ps.circles[rc] || leavesThisTurn(ps.circles[rc]!));
         uids = c.min > 0 || anyRoom ? best : [];
       }
       break;
@@ -881,7 +892,7 @@ export function pickCircle(db: CardDB, s: GameState, p: PlayerId, options: Circl
       const front = FRONT.find((f) => BEHIND[f] === c);
       v += isFront ? 0.5 : front && ps.circles[front] ? (front === "vc" ? 3 : 2.5) : 1.5;
     } else v += isFront ? 3 : 0.2;
-    if (occ) v -= occ.hollowed || occ.leaving ? 0.4 : 1 + unitValue(db, occ) * 2;
+    if (occ) v -= leavesThisTurn(occ) ? 0.4 : 1 + unitValue(db, occ) * 2;
     return v;
   };
   const best = [...options].sort((a, b) => score(b) - score(a))[0];

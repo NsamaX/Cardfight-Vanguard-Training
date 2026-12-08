@@ -4,6 +4,8 @@ import {
   BEHIND, FRONT, bothVanguardsGrade3, canBoost, criticalOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, type CardDB,
 } from "../engine/rules";
 import type { Card, GameState, PlayerId } from "../engine/types";
+import { payRuleCost } from "../engine/cont";
+import { leavesThisTurn } from "./knowledge";
 import { intelOf, isHidden } from "./view";
 
 const hasNoHit = (c: Card) => isSentinel(c) && c.abilities.some((a) => a.effect.some((e) => e.startsWith("no-hit")));
@@ -76,7 +78,7 @@ export function unitThreat(db: CardDB, s: GameState, q: PlayerId, uid: string): 
   const inst = c ? ps.circles[c] : undefined;
   if (!inst || !c) return 0;
   const card = db[inst.key];
-  if (inst.hollowed || inst.leaving) return 0.1;
+  if (leavesThisTurn(inst)) return 0.1;
   const res = resources(db, s, q);
   let v = 0.3 + (card.power ?? 0) / 20000;
   for (const ab of card.abilities) {
@@ -84,8 +86,7 @@ export function unitThreat(db: CardDB, s: GameState, q: PlayerId, uid: string): 
     if (!/(RC|^$)/.test(ab.zone ?? "")) continue;
     const gb = (ab.cond ?? []).map((x) => x.match(/GB\((\d+)\)/)).find(Boolean);
     if (gb && res.gb < +gb[1]) continue;
-    const cb = (ab.cost ?? []).map((x) => x.match(/^CB\((\d+)\)/)).find(Boolean);
-    if (cb && res.cb < +cb[1]) continue;
+    if (!(ab.cost ?? []).every((x) => payRuleCost(db, s, q, x, "", [], true))) continue;
     if (/attack\(self|battle-end\(self|boost/.test(ab.timing ?? "")) v += 0.5;
   }
   const front = FRONT.includes(c);

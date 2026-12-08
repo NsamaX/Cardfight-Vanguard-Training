@@ -18,7 +18,7 @@ export const withHidden = (db: CardDB): CardDB => ({ ...db, [HIDDEN]: PLACEHOLDE
 
 export const isHidden = (inst: CardInstance) => inst.key === HIDDEN;
 
-// seen = uids of cards that were revealed (drive checks, searches to hand); if still in the opponent's hand we still know which card it is
+// seen = uids of cards that were revealed (drive checks, searches to hand, reveals); if still in the opponent's hand we still know which card it is
 export function viewFor(s: GameState, p: PlayerId, seen: ReadonlySet<string> = new Set()): GameState {
   const v = cloneState(s);
   v.rngState = 0;
@@ -66,7 +66,6 @@ export function unseenPool(db: CardDB, s: GameState, p: PlayerId, deck: Deck) {
 // Counts the bot keeps, attached to the view (a randomly filled board has none, since the deck is already visible)
 export interface Reads {
   oppPassive: number;     // how often the opponent took damage at high damage (suggests little Shield in hand)
-  oppRevealedG3: boolean; // the opponent revealed a grade 3 from hand this turn (Tommy's cost), so they have at least 1 grade 3
 }
 export interface Intel {
   pools: Record<PlayerId, { main: Map<string, number>; g: Map<string, number> }>;
@@ -74,7 +73,7 @@ export interface Intel {
 }
 const INTEL = new WeakMap<GameState, Intel>();
 export const intelOf = (s: GameState) => INTEL.get(s);
-export function attachPools(db: CardDB, view: GameState, decks: Record<PlayerId, Deck>, reads: Reads = { oppPassive: 0, oppRevealedG3: false }) {
+export function attachPools(db: CardDB, view: GameState, decks: Record<PlayerId, Deck>, reads: Reads = { oppPassive: 0 }) {
   INTEL.set(view, {
     pools: { me: unseenPool(db, view, "me", decks.me).pool, bot: unseenPool(db, view, "bot", decks.bot).pool },
     reads,
@@ -97,18 +96,12 @@ export function deckOdds(db: CardDB, s: GameState, p: PlayerId): { size: number;
 export function determinize(db: CardDB, view: GameState, decks: Record<PlayerId, Deck>, seed: number): GameState {
   const s = cloneState(view);
   let r = seed >>> 0 || 1;
-  const reads = INTEL.get(view)?.reads;
   for (const p of PLAYERS) {
     const { pool, hidden } = unseenPool(db, s, p, decks[p]);
     for (const kind of ["main", "g"] as const) {
       const keys = [...pool[kind]].flatMap(([k, n]) => Array<string>(Math.max(0, n)).fill(k));
       let shuffled: string[];
       [shuffled, r] = shuffle(keys, r);
-      const handSlot = kind === "main" ? hidden.main.findIndex((i) => s.players[p].hand.includes(i)) : -1;
-      if (reads?.oppRevealedG3 && handSlot >= 0 && !s.players[p].hand.some((h) => !isHidden(h) && db[h.key].grade === 3)) {
-        const g3 = shuffled.findIndex((k) => db[k]?.grade === 3 && !isG(db[k]));
-        if (g3 >= 0) [shuffled[handSlot], shuffled[g3]] = [shuffled[g3], shuffled[handSlot]];
-      }
       hidden[kind].forEach((inst, i) => { inst.key = shuffled[i] ?? HIDDEN; });
     }
   }
