@@ -9,7 +9,6 @@
 | --- | --- |
 | `src/cardcheck/` | The skill check behind `npm run check-skills` and `check-cards` |
 | `src/scenarios/` | Scenario files → a board (shared with the sandbox) and their `play:` steps checked |
-| `src/bot/lab/` | Combo lab (`npm run combos`) |
 | `.temp/` | Git-ignored: raw scans, `memory/` (project notes), sandbox scenarios and state, check reports |
 
 ## Online play
@@ -22,4 +21,5 @@ after a commit.
 ## Bot
 
 Knows both decklists, not the deck order. Normal = rules (`policy.ts`); Hard = rules + search to the end of the turn;
-Nightmare = Hard + sees your hand; players can only pick Beta (= Nightmare). It doesn't ultimate stride or use G zone ACTs.
+Nightmare = Hard + sees your hand; players can only pick Beta (= Hard). It plays basic legal moves only: no combo knowledge,
+no ultimate stride, no G zone ACTs.

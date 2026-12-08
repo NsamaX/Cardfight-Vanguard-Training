@@ -13,9 +13,9 @@ import { circleOf, locate } from "../engine/state";
 import type { Action, CardInstance, Circle, GameState, PlayerId, PlayerState, QueueEntry } from "../engine/types";
 import { distinctByKey, ownQueue, tryApply } from "./actions";
 import { CB_VALUE, DAMAGE_COST, evaluate } from "./eval";
-import { dropCallPayoff, handCallPayoff, hollowPayoff, keepValue, rideScore, shieldIn, strideScore, unitValue } from "./knowledge";
+import { keepValue, rideScore, shieldIn, strideScore, unitValue } from "./knowledge";
 import { estimateDefense, nextTurnNeed, unitThreat } from "./intel";
-import { deckOdds, intelOf, isHidden } from "./view";
+import { deckOdds, isHidden } from "./view";
 
 export function policy(db: CardDB, s: GameState, p: PlayerId): Action {
   const d = s.awaiting!;
@@ -31,39 +31,23 @@ export function policy(db: CardDB, s: GameState, p: PlayerId): Action {
   return { type: "next-phase" };
 }
 
-// ---------- Mulligan: keep a grade 1-2-3 ride line, one each + pieces of combos that are easy and worthwhile ----------
-
-// Keep combo pieces whose score (value / difficulty) is at least this fraction of the deck's best piece
-const KEEP_PIECE = 0.75;
+// ---------- Mulligan: keep a grade 1-2-3 ride line, one each ----------
 
 function mulligan(db: CardDB, s: GameState, p: PlayerId): Action {
   const hand = s.players[p].hand;
-  const piece = intelOf(s)?.combos[p].handPiece;
-  const pieceScore = (key: string) => piece?.get(key) ?? 0;
-  const bar = Math.max(0, ...(piece?.values() ?? [])) * KEEP_PIECE;
   const keep = new Set<string>();
   for (const g of [1, 2, 3]) {
-    const pick = hand.filter((c) => db[c.key].grade === g && !isG(db[c.key]))
-      .sort((a, b) => rideScore(db[b.key]) + pieceScore(b.key) - rideScore(db[a.key]) - pieceScore(a.key))[0];
+    const pick = hand.filter((c) => db[c.key].grade === g && !isG(db[c.key])).sort((a, b) => rideScore(db[b.key]) - rideScore(db[a.key]))[0];
     if (pick) keep.add(pick.uid);
   }
   const lineDone = keep.size === 3;
-  // Pick starting cards from combos → can it ride to grade 3? → no: redraw without keeping combo pieces outside the ride line (return more to find the missing grade)
-  const choose = (keepPieces: boolean) => hand.filter((c) => {
+  const back = hand.filter((c) => {
     if (keep.has(c.uid)) return false;
     const card = db[c.key];
-    if (piece) {
-      if (keepPieces && bar > 0 && pieceScore(c.key) >= bar) return false;
-      return !(card.trigger && lineDone);
-    }
     if (card.grade === 3) return true;
     if (card.trigger) return !lineDone;
     return false;
   });
-  const canRideToG3 = (back: CardInstance[]) =>
-    [1, 2, 3].every((g) => hand.some((c) => !back.includes(c) && !isG(db[c.key]) && db[c.key].grade === g));
-  let back = choose(true);
-  if (!canRideToG3(back)) back = choose(false);
   return { type: "mulligan", returnUids: back.map((c) => c.uid) };
 }
 
@@ -181,7 +165,7 @@ export function callScore(db: CardDB, s: GameState, p: PlayerId, inst: CardInsta
   const handShield = ps.hand.reduce((n, h) => n + (isSentinel(db[h.key]) ? 15000 : shieldIn(db, h)), 0);
   const short = handShield - (isSentinel(card) ? 15000 : shieldIn(db, inst)) < nextTurnNeed(db, s, p);
   const danger = short ? 1.6 : ps.damage.length >= 4 ? 1.25 : 1;
-  return gain - loss + (handCallPayoff(card) ? 0.45 : 0) - keepValue(db, s, p, inst) * danger;
+  return gain - loss - keepValue(db, s, p, inst) * danger;
 }
 
 export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Action; score: number }[] {
@@ -578,18 +562,10 @@ function guard(db: CardDB, s: GameState, p: PlayerId): Action {
 
 // ---------- Abilities ----------
 
-function wantHollow(db: CardDB, s: GameState, entry: QueueEntry): boolean {
-  const at = locate(s, entry.uid);
-  if (!at || at.zone !== "circle") return false;
-  if (entry.event?.kind === "move" && entry.event.to === "RC" && entry.event.from === "drop") return true;
-  return generationBreak(db, s.players[entry.owner]) >= 1 && hollowPayoff(db[at.inst.key]);
-}
-
 export function wantUse(db: CardDB, s: GameState, entry: QueueEntry): boolean {
   if (!entry.optional) return true;
   const ps = s.players[entry.owner];
   const ab = entry.ability;
-  if (ab.effect[0] === "hollow(self)") return wantHollow(db, s, entry);
   for (const code of ab.cost ?? []) {
     const c = parseCode(code);
     const n = parseInt(c.pos[0] ?? "1", 10) || 1;
@@ -602,34 +578,15 @@ export function wantUse(db: CardDB, s: GameState, entry: QueueEntry): boolean {
   return true;
 }
 
-// Preferred order: CC/SC first (to pay later costs), hollow first (so effects that need hollow can work), CB payers later
-function priority(db: CardDB, s: GameState, entry: QueueEntry): number {
+// Preferred order: CC/SC first (to pay later costs), CB payers later
+function priority(entry: QueueEntry): number {
   const eff = entry.ability.effect.join(" ");
   const cost = (entry.ability.cost ?? []).join(" ");
   let v = 0;
   if (/\bCC\(|\bSC\(/.test(eff)) v += 3;
-  if (entry.ability.effect[0] === "hollow(self)") v += 2;
   if (!entry.optional) v += 1;
   if (/CB\(/.test(cost)) v -= 1;
-  if (/that-card/.test(eff)) v += recallValue(db, s, entry);
   return v;
-}
-
-// Abilities that call back a card that just went to the drop (Nightrose, Night Fog 1/Turn): pick the most worthwhile card
-// Grunatch gets CC2 again when hollowed and retired again, so it's very worthwhile when CB is low
-function recallValue(db: CardDB, s: GameState, entry: QueueEntry): number {
-  const e = entry.event;
-  const inst = e && "uid" in e ? locate(s, e.uid)?.inst : undefined;
-  return inst ? recallCardValue(db, s, entry.owner, inst) : 0;
-}
-
-// Same value when choosing which of several "that card"s to call back (a 1/turn ability triggered by several cards at once)
-function recallCardValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance): number {
-  const card = db[inst.key];
-  const ps = s.players[p];
-  const refund = card.abilities.some((ab) => /by=hollow/.test(ab.timing ?? "") && ab.effect.some((x) => x.startsWith("CC(")));
-  const cbLeft = ps.damage.filter((d) => d.faceUp).length;
-  return (refund && generationBreak(db, ps) >= 1 ? (cbLeft < 2 ? 3 : 1.5) : 0) + unitValue(db, { ...inst, hollowed: false });
 }
 
 // The main effect must happen for the cost to be worth it; checked from events while this ability resolves (any one is enough)
@@ -711,7 +668,7 @@ function worthPaying(db: CardDB, s: GameState, p: PlayerId, index: number): bool
 
 function orderQueue(db: CardDB, s: GameState, p: PlayerId): Action {
   const q = ownQueue(s, p);
-  const order = q.map((e, i) => ({ e, i, v: priority(db, s, e) })).sort((a, b) => b.v - a.v);
+  const order = q.map((e, i) => ({ e, i, v: priority(e) })).sort((a, b) => b.v - a.v);
   for (const { e, i } of order) if (wantUse(db, s, e) && (!e.optional || worthPaying(db, s, p, i))) return { type: "order-queue", index: i };
   const skip = q.findIndex((e) => e.optional);
   return skip >= 0 ? { type: "decline-queue", index: skip } : { type: "order-queue", index: 0 };
@@ -721,7 +678,6 @@ function choose(db: CardDB, s: GameState, p: PlayerId): Action {
   const c = s.awaiting!.choice!;
   const r = s.resolving;
   if (c.kind === "yesno") {
-    if (c.prompt.key === "choice.hollow" && r) return { type: "choose", option: wantHollow(db, s, r) ? "yes" : "no" };
     return { type: "choose", option: r && wantUse(db, s, { ...r, optional: true }) ? "yes" : "no" };
   }
   if (c.kind === "option") {
@@ -741,17 +697,15 @@ function currentOp(s: GameState) {
 }
 
 // Value of a unit when called to the board
-function fieldValue(db: CardDB, inst: CardInstance, fromDrop: boolean) {
+function fieldValue(db: CardDB, inst: CardInstance) {
   const card = db[inst.key];
-  return (card.power ?? 0) / 10000 + (fromDrop && dropCallPayoff(card) ? 1.5 : 0) + (hollowPayoff(card) ? 0.3 : 0) - (card.trigger ? 0.6 : 0);
+  return (card.power ?? 0) / 10000 - (card.trigger ? 0.6 : 0);
 }
 
-// Value of a card sent to the drop zone (search to drop): cards that work well when called from the drop; don't pull triggers out of the deck
-function dropValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance) {
+// Value of a card sent to the drop zone (search to drop): don't pull triggers out of the deck
+function dropValue(db: CardDB, inst: CardInstance) {
   const card = db[inst.key];
-  // Nightrose (G unit) gains Power per card named "Nightrose" in the drop zone
-  const named = s.players[p].gZone.some((g) => !isHidden(g) && db[g.key].abilities.some((a) => a.effect.some((e) => e.includes("count-in-drop(name(") && e.includes(card.name.split(", ").at(-1) ?? "\u0000"))));
-  return (dropCallPayoff(card) ? 2 : 0) + (card.abilities.some((a) => a.effect.includes("hollow(self)")) ? 1 : 0) + (card.type === "normal" && !card.trigger ? 0.5 : -1) + (named ? 0.8 : 0);
+  return card.type === "normal" && !card.trigger ? 0.5 : -1;
 }
 
 // Value of a card searched to hand: grades not yet in hand first
@@ -782,10 +736,10 @@ function selectTarget(db: CardDB, s: GameState, p: PlayerId): Action {
   let uids: string[];
   switch (name) {
     case "discard": uids = top((i) => -keepValue(db, s, p, i), c.min); break;
-    case "retire-own": uids = top((i) => -unitValue(db, i) + (hollowPayoff(db[i.key]) || dropCallPayoff(db[i.key]) ? 0.2 : 0), c.min); break;
+    case "retire-own": uids = top((i) => -unitValue(db, i), c.min); break;
     case "search":
       uids = dst === "hand" ? top((i) => searchValue(db, s, p, i), c.max)
-        : insts.filter((i) => dropValue(db, s, p, i) > 0).sort((a, b) => dropValue(db, s, p, b) - dropValue(db, s, p, a))
+        : insts.filter((i) => dropValue(db, i) > 0).sort((a, b) => dropValue(db, b) - dropValue(db, a))
           .slice(0, Math.max(0, Math.min(c.max, ps.deck.length - 10))).map((i) => i.uid);   // deck is low, don't send more to the drop
       break;
     case "call":
@@ -794,9 +748,7 @@ function selectTarget(db: CardDB, s: GameState, p: PlayerId): Action {
         for (const i of [...insts].sort((a, b) => shieldOf(db, b) - shieldOf(db, a))) if (shieldOf(db, i) > 0 && !byGrade.has(db[i.key].grade)) byGrade.set(db[i.key].grade, i);
         uids = [...byGrade.values()].sort((a, b) => shieldOf(db, b) - shieldOf(db, a)).slice(0, c.max).map((i) => i.uid);
       } else {
-        const fromDrop = (op?.pos[0] ?? "").includes("drop");
-        const recall = (s.resolving?.ops[s.resolving.i] ?? "").includes("that-card");
-        const best = top((i) => recall ? recallCardValue(db, s, p, i) : fieldValue(db, i, fromDrop && ps.drop.some((d) => d.uid === i.uid)), 1);
+        const best = top((i) => fieldValue(db, i), 1);
         const anyRoom = RC.some((rc) => !ps.circles[rc] || ps.circles[rc]!.hollowed);
         uids = c.min > 0 || anyRoom ? best : [];
       }

@@ -9,7 +9,6 @@ import { VanguardBot } from "./index";
 import { estimateDefense, nextTurnNeed } from "./intel";
 import { damageCost, lethalGap, policy, triggerDist } from "./policy";
 import { attachPools, deckOdds, determinize, HIDDEN, viewFor, withHidden } from "./view";
-import { analyze, deckCombos } from "./combos";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const decks = { me: deck, bot: deck };
@@ -171,24 +170,6 @@ describe("bot formulas", () => {
     expect(odds.count((c) => !!c.trigger)).toBeCloseTo(left * me.deck.length / unseen);
     expect(left).toBe(16 - 8);
   });
-
-  it("Grunatch loop: Nightrose chooses to call Grunatch back, CC2 twice (CC4) in one turn", async () => {
-    let s = createGame(db, { seed: 3, decks, firstPlayer: "bot" });
-    const b = s.players.bot;
-    b.circles = { vc: inst(s, "G-TD08/004EN"), back_center: inst(s, "G-TD08/014EN"), front_left: inst(s, "V-SS09/129EN") };
-    b.circles.back_center!.hollowed = true;
-    b.circles.front_left!.hollowed = true;
-    b.gZone = [inst(s, "PR/0415EN"), inst(s, "PR/0415EN")];                     // GB2
-    b.damage = Array.from({ length: 4 }, () => inst(s, "G-BT06/040EN", false));   // no CB left
-    s.players.me.circles = { vc: inst(s, "G-TD08/004EN") };
-    Object.assign(s, { turn: 6, turnPlayer: "bot", phase: "battle", step: "attack", mulliganDone: ["me", "bot"] });
-    refreshAwaiting(s);
-    const bot = new VanguardBot(db, "normal", decks, 1);
-    s = apply(db, s, "bot", { type: "next-phase" }).state;                        // end the turn
-    for (let i = 0; i < 30 && s.turnPlayer === "bot" && s.awaiting?.player === "bot"; i++) s = apply(db, s, "bot", await bot.decide(s, s.awaiting!)).state;
-    expect(s.turnPlayer).toBe("me");
-    expect(s.players.bot.damage.filter((d) => d.faceUp)).toHaveLength(4);
-  });
 });
 
 describe("pro formulas: read the opponent and plan the whole turn", () => {
@@ -268,71 +249,7 @@ describe("bots playing each other", () => {
   }, 60000);
 });
 
-describe("deck combos", () => {
-  it("finds combos from ability code, classifies them, and keeps the pieces in hand", () => {
-    const r = analyze(db, deck);
-    const nightroseG = r.combos.find((c) => c.steps[0].key === "PR/0415EN" && c.steps[1]?.key === "G-CHB03/026EN");
-    expect(nightroseG?.kind).toBe("finisher");
-    expect(nightroseG?.steps[1].at).toBe("drop");
-    expect(r.combos.find((c) => c.steps[0].key === "V-SS10/038EN")?.kind).toBe("defense");
-    expect(r.combos.every((c) => c.score === c.value / c.difficulty)).toBe(true);
-    expect(r.handPiece.get("V-SS10/050EN")).toBeGreaterThan(0);
-  });
-
-  it("records each combo's resources, attacks, defense, and disruption", () => {
-    const r = analyze(db, deck);
-    const cannon = r.combos.find((c) => c.steps[0].key === "PR/0415EN" && c.steps[1]?.key === "G-BT06/087EN" && c.steps.length === 2)!.profile;
-    expect(cannon).toMatchObject({ cb: 2, cbNeed: 2, gb: 1, flipG: 1, draw: 1, disrupt: { ownTurn: 1, oppTurn: 0 } });
-    expect(cannon.attacks.some((a) => a.crit === 2)).toBe(true);
-    const grunash = r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)!.profile;
-    expect(grunash).toMatchObject({ cc: 2, gb: 1, cb: 0 });
-    const nora = r.combos.find((c) => c.steps[0].key === "V-SS10/036EN" && c.steps.length === 2)!.profile;
-    expect(nora.shield).toBeGreaterThan(15000);
-    expect(nora).toMatchObject({ sb: 1, flipG: 1, gb: 1 });
-  });
-
-  it("marks vanguard-only pieces as VC, tags phase, and lists how to get drop pieces there", () => {
-    const r = analyze(db, deck);
-    const nightFog = r.combos.find((c) => c.steps.some((s) => s.key === "G-TD08/004EN" && s.ability === 0))!;
-    expect(nightFog.steps.find((s) => s.key === "G-TD08/004EN")!.at).toBe("VC");
-    expect(r.combos.find((c) => c.steps[0].key === "PR/0415EN" && c.steps[1]?.key === "G-CHB03/026EN")?.phase).toBe("late");
-    expect(r.combos.find((c) => c.steps.every((s) => s.key === "G-TD08/014EN") && c.profile.cc > 0)?.kind).toBe("farm");
-    const cannon = r.enablers.drop.get("G-BT06/087EN")!;
-    expect(cannon).toEqual(expect.arrayContaining([{ how: "search", key: "BT02/026EN", ability: 0 }, { how: "hollow" }, { how: "guard" }]));
-    expect(r.setupPiece.drop.get("G-BT06/087EN")).toBeGreaterThan(0);
-  });
-
-  it("chains a soul blast into abilities that work when sent from the soul to the drop", () => {
-    const r = analyze(db, presetDecks.find((d) => d.id === "regalia-minerva")!);
-    const norn = r.combos.find((c) => c.steps[0].key === "G-BT14/009EN" && c.steps[1]?.key === "EB12/012EN");
-    expect(norn?.steps[1].at).toBe("soul");
-    expect(r.enablers.soul.get("EB12/012EN")).toEqual(expect.arrayContaining([{ how: "to-soul", key: "EB12/006EN", ability: 0 }, { how: "ride" }]));
-  });
-
-  it("an unchanged deck reuses the saved combos, an edited deck recomputes", () => {
-    const a = deckCombos(db, deck);
-    expect(deckCombos(db, { ...deck })).toBe(a);
-    const edited = { ...deck, main: { ...deck.main, "G-CHB03/026EN": 1 } };
-    expect(deckCombos(db, edited)).not.toBe(a);
-  });
-
-  it("mulligan: if the ride can't reach grade 3 = redraw, keeping only the ride line (no other combo pieces)", () => {
-    const xdb = withHidden(db);
-    let checked = 0;
-    for (let seed = 1; seed <= 60; seed++) {
-      const s = createGame(db, { seed, decks, firstPlayer: "bot" });
-      const hand = s.players.bot.hand;
-      const grades = new Set(hand.filter((h) => [1, 2, 3].includes(db[h.key].grade)).map((h) => db[h.key].grade));
-      if (grades.size === 3) continue;
-      checked++;
-      const v = viewFor(s, "bot");
-      attachPools(xdb, v, decks);
-      const a = policy(xdb, v, "bot") as Extract<ReturnType<typeof policy>, { type: "mulligan" }>;
-      expect(hand.length - a.returnUids.length).toBe(grades.size);
-    }
-    expect(checked).toBeGreaterThan(0);
-  });
-
+describe("mulligan", () => {
   it("mulligan: always keeps the ride line", () => {
     const xdb = withHidden(db);
     for (let seed = 1; seed <= 20; seed++) {

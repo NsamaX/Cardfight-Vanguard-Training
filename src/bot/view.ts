@@ -1,7 +1,6 @@
 // What the bot may see by the rules, and filling hidden information randomly to simulate ahead (determinization)
 // The bot knows both decklists (the decks chosen in the program) but not the deck order, the opponent's hand, or the opponent's face-down G zone
 import { cloneState } from "../engine/clone";
-import { deckCombos, type DeckCombos } from "./combos";
 import { nextRandom, shuffle } from "../engine/rng";
 import { PLAYERS, isG, other, type CardDB } from "../engine/rules";
 import { PILE_ZONES } from "../engine/state";
@@ -72,7 +71,6 @@ export interface Reads {
 export interface Intel {
   pools: Record<PlayerId, { main: Map<string, number>; g: Map<string, number> }>;
   reads: Reads;
-  combos: Record<PlayerId, DeckCombos>;
 }
 const INTEL = new WeakMap<GameState, Intel>();
 export const intelOf = (s: GameState) => INTEL.get(s);
@@ -80,7 +78,6 @@ export function attachPools(db: CardDB, view: GameState, decks: Record<PlayerId,
   INTEL.set(view, {
     pools: { me: unseenPool(db, view, "me", decks.me).pool, bot: unseenPool(db, view, "bot", decks.bot).pool },
     reads,
-    combos: { me: deckCombos(db, decks.me), bot: deckCombos(db, decks.bot) },
   });
 }
 
