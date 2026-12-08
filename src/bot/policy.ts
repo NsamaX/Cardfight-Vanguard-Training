@@ -2,7 +2,7 @@
 // Every function returns an Action intended to be legal; if it isn't, the caller uses fallbacks() instead
 import { gGuardianBlocked, usableActs } from "../engine/game";
 import { actAt } from "../engine/abilities";
-import { attackBan, attackTaxes, targetBan, guardMin, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
+import { attackBan, attackTaxes, targetBan, guardMin, guardianDiscardFilter, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { parseCode } from "../engine/code";
 import { cardMatches, findSet, setOk } from "../engine/vocab/filters";
 import {
@@ -10,10 +10,10 @@ import {
   type CardDB,
 } from "../engine/rules";
 import { cloneState } from "../engine/clone";
-import { circleOf, locate } from "../engine/state";
+import { PILE_ZONES, circleOf, locate } from "../engine/state";
 import type { Action, Card, CardInstance, Circle, GameState, PlayerId, PlayerState, QueueEntry } from "../engine/types";
 import { distinctByKey, fallbacks, ownQueue, tryApply } from "./actions";
-import { CB_VALUE, DAMAGE_COST, evaluate } from "./eval";
+import { evaluate } from "./eval";
 import { findsVcGrade3, keepValue, leavesThisTurn, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
 import { estimateDefense, nextTurnNeed, unitThreat } from "./intel";
 import { deckOdds, intelOf, isHidden } from "./view";
@@ -23,7 +23,7 @@ export function policy(db: CardDB, s: GameState, p: PlayerId): Action {
   switch (d.kind) {
     case "mulligan": return mulligan(db, s, p);
     case "next-phase": return freeAction(db, s, p);
-    case "guard": return guard(db, s, p);
+    case "guard": return guardAction(db, s, p);
     case "order-queue": return orderQueue(db, s, p);
     case "choose": return choose(db, s, p);
     case "select-target": return selectTarget(db, s, p);
@@ -385,14 +385,6 @@ export function rearGuardTargetRank(db: CardDB, u: CardInstance): number {
 
 interface GuardItem { uid?: string; intercept?: Circle; shield: number; cost: number }
 
-// Chance of a trigger per checked card, and the share of criticals among triggers
-// Count triggers left in p's deck (hidden deck: deck list minus revealed cards)
-function triggerOdds(db: CardDB, s: GameState, p: PlayerId) {
-  const d = deckOdds(db, s, p);
-  const trig = d.count((c) => !!c.trigger);
-  return { N: d.size, T: trig, crit: trig ? d.count((c) => c.trigger === "critical") / trig : 0 };
-}
-
 // Chance of revealing k triggers from checking n cards (drawn without replacement: hypergeometric) dist[k]
 export function triggerDist(N: number, T: number, n: number): number[] {
   let dist = [1];
@@ -408,54 +400,38 @@ export function triggerDist(N: number, T: number, n: number): number[] {
   return dist;
 }
 
-const binom = (n: number, k: number, q: number) => {
-  let c = 1;
-  for (let i = 0; i < k; i++) c = (c * (n - i)) / (i + 1);
-  return c * q ** k * (1 - q) ** (n - k);
-};
-
-// Cost of taking n more damage (including the CB gained)
-// heal = chance of revealing a Heal per damage check (if Heal can work); damage reaching 6 can still survive with enough Heals
-export function damageCost(d: number, n: number, heal = 0): number {
-  if (d + n < 6) return DAMAGE_COST[d + n] - DAMAGE_COST[d] - CB_VALUE * n;
-  const need = d + n - 5;
-  let survive = 0;
-  for (let k = need; k <= n; k++) survive += binom(n, k, heal);
-  return 25 * (1 - survive) + survive * (DAMAGE_COST[5] - DAMAGE_COST[d]);
-}
-
-// Expected cost if this attack hits with at least kNeed triggers (kNeed = triggers needed for it to hit)
-function expectedHitCost(db: CardDB, s: GameState, p: PlayerId, kNeed: number): number {
-  const b = s.battle!;
-  const atkSide = s.turnPlayer;
-  const atk = s.players[atkSide].circles[b.attacker];
-  if (!atk) return 0;
-  const drives = b.attacker === "vc" ? driveOf(db, atk) : 0;
-  if (kNeed > drives) return 0;
-  const { N, T, crit } = triggerOdds(db, s, atkSide);
-  const dist = triggerDist(N, T, drives);
-  const pk = (k: number) => dist[k] ?? 0;
-  const d = s.players[p].damage.length;
-  let total = 0;
-  if (b.target !== "vc") {
-    const u = s.players[p].circles[b.target];
-    const loss = u ? unitValue(db, u) : 0;
-    for (let k = Math.max(0, kNeed); k <= drives; k++) total += pk(k) * loss;
-    return total;
-  }
-  const c = criticalOf(db, atk);
-  const own = deckOdds(db, s, p);
-  const heal = d >= s.players[atkSide].damage.length && own.size ? own.count((x) => x.trigger === "heal") / own.size : 0;
-  for (let k = Math.max(0, kNeed); k <= drives; k++) {
-    let h = 0;
-    for (let j = 0; j <= k; j++) h += binom(k, j, crit) * damageCost(d, c + j, heal);
-    total += pk(k) * h;
-  }
-  return total;
-}
-
 // The attacker's effect forbids calling cards of this grade or greater from hand to GC this battle
 const guardBanned = (s: GameState, grade: number) => s.battle?.guardGradeBan !== undefined && grade >= s.battle.guardGradeBan;
+
+// A unit the deck can call back from somewhere other than the hand (drop, soul, bind, deck), so losing it to intercept costs no hand card
+export function recallable(db: CardDB, s: GameState, p: PlayerId, u: CardInstance): boolean {
+  const ps = s.players[p];
+  const keys = new Set<string>();
+  for (const z of PILE_ZONES) for (const i of ps[z]) if (!isHidden(i)) keys.add(i.key);
+  for (const i of Object.values(ps.circles)) if (i && !isHidden(i)) keys.add(i.key);
+  for (const k of intelOf(s)?.pools[p].main.keys() ?? []) keys.add(k);
+  const unit = db[u.key];
+  for (const k of keys) {
+    const card = db[k];
+    if (!card) continue;
+    for (const ab of card.abilities) for (const e of ab.effect) {
+      const m = e.match(/^(?:search-)?call\(([a-z+]+)(?:→RC)?/);
+      if (!m || !/→RC|^search-call/.test(e) || m[1] === "hand") continue;
+      if (m[1] === "self") { if (k === u.key) return true; continue; }
+      const flt = parseCode(e).named.filter;
+      const env = { db, source: card, sourceKey: k };
+      if (flt?.includes("that-card")) {
+        // "that card" is the one the timing saw: it calls back an interceptor only when that timing is a card going from GC to the drop zone
+        const t = ab.timing ? parseCode(ab.timing) : undefined;
+        if (t?.name !== "to-drop" || (t.named.from && !t.named.from.includes("GC"))) continue;
+        if (!t.named.filter || cardMatches(unit, t.named.filter, env)) return true;
+        continue;
+      }
+      if (!flt || cardMatches(unit, flt, env)) return true;
+    }
+  }
+  return false;
+}
 
 function guardItems(db: CardDB, s: GameState, p: PlayerId): GuardItem[] {
   const ps = s.players[p];
@@ -468,12 +444,12 @@ function guardItems(db: CardDB, s: GameState, p: PlayerId): GuardItem[] {
   }
   for (const c of ["front_left", "front_right"] as Circle[]) {
     const u = ps.circles[c];
-    if (u && c !== s.battle!.target && canIntercept(db[u.key], u)) items.push({ intercept: c, shield: shieldOf(db, u), cost: unitValue(db, u) * 1.1 });
+    if (u && c !== s.battle!.target && canIntercept(db[u.key], u) && recallable(db, s, p, u)) items.push({ intercept: c, shield: shieldOf(db, u), cost: unitValue(db, u) * 1.1 });
   }
   return items.sort((a, b) => b.shield - a.shield);
 }
 
-// The fewest cards that give at least need Shield
+// The cheapest set (lowest total keepValue / unitValue) that gives at least need Shield
 function cheapest(items: GuardItem[], need: number): { picks: GuardItem[]; cost: number } | undefined {
   if (need <= 0) return { picks: [], cost: 0 };
   let best: { picks: GuardItem[]; cost: number } | undefined;
@@ -522,122 +498,93 @@ function gcCallShield(db: CardDB, ps: PlayerState, source: Card, code: string): 
   return picked.reduce((sum, k) => sum + printedShield(k), 0);
 }
 
-// Attacks still left this turn (front-row units not yet rested) and the Shield needed to guard each if it hits the vanguard (not counting triggers)
-function laterAttacks(db: CardDB, s: GameState, p: PlayerId): { need: number; crit: number }[] {
-  const atk = s.players[s.turnPlayer];
-  const def = powerOf(db, s.players[p], "vc");
-  const out: { need: number; crit: number }[] = [];
-  for (const c of FRONT) {
-    const u = atk.circles[c];
-    if (!u || u.rested || c === s.battle!.attacker) continue;
-    const back = BEHIND[c]!;
-    const bu = atk.circles[back];
-    const boost = bu && !bu.rested && canBoost(db[bu.key]) ? powerOf(db, atk, back) : 0;
-    const need = attackPowerOf(db, atk, c) + boost - def + 1;
-    if (need > 0) out.push({ need: Math.ceil(need / 5000) * 5000, crit: criticalOf(db, u) });
-  }
-  // If the opponent's attacking vanguard reveals a Stand, a rear-guard that already attacked can attack again
+// Take hits up to damage 5: below 4 take any hit that doesn't reach 6; at 4 only a Critical 1 hit that can't reveal triggers
+// (a rear-guard, or a vanguard without a drive check). Attacks on rear-guards and Critical 0 attacks are never guarded
+function takesHit(db: CardDB, s: GameState, p: PlayerId): boolean {
   const b = s.battle!;
-  const vc = atk.circles.vc;
-  if (b.attacker === "vc" && vc && chanceOf(db, s, s.turnPlayer, "stand", driveOf(db, vc)) >= 0.3) {
-    const again = (["front_left", "front_right"] as Circle[]).map((c) => atk.circles[c]).filter((u) => u?.rested)
-      .map((u) => attackPowerOf(db, atk, circleOf(s, s.turnPlayer, u!.uid)!) + strongestTrigger(db, "stand") - def + 1).sort((x, y) => y - x)[0];
-    if (again && again > 0) out.push({ need: Math.ceil(again / 5000) * 5000, crit: 1 });
-  }
-  return out;
+  const atk = s.players[s.turnPlayer].circles[b.attacker];
+  if (b.noHit || b.target !== "vc" || !atk) return true;
+  const crit = criticalOf(db, atk);
+  const d = s.players[p].damage.length;
+  if (crit <= 0) return true;
+  if (d + crit >= 6) return false;
+  if (d <= 3) return true;
+  return crit === 1 && (b.attacker !== "vc" || driveOf(db, atk) === 0);
 }
 
-// After guarding with this set, not enough left to guard the remaining lethal attacks: high cost (keep cards for the lethal hit)
-const SHORT_PENALTY = 12;
-
-export interface GuardPlan { actions: Action[]; cost: number; label: string }
-
-// Possible guard plans with their total cost (cards lost + expected damage taken)
-export function guardPlans(db: CardDB, s: GameState, p: PlayerId): GuardPlan[] {
+// A sentinel whose no-hit covers the attacked unit and whose cost can be paid (discards: the cheapest cards its filter allows)
+function sentinelGuard(db: CardDB, s: GameState, p: PlayerId): Action | undefined {
   const b = s.battle!;
   const ps = s.players[p];
-  const atkPs = s.players[s.turnPlayer];
-  const plans: GuardPlan[] = [];
-  if (b.noHit) return [{ actions: [{ type: "end-guard" }], cost: 0, label: "no-hit" }];
-  const A = attackPowerOf(db, atkPs, b.attacker);
-  const D = powerOf(db, ps, b.target) + ps.guardian.reduce((n, g) => n + shieldOf(db, g), 0);
-  const atk = atkPs.circles[b.attacker];
-  const drives = atk && b.attacker === "vc" ? driveOf(db, atk) : 0;
-  // kNeed of Shield S: how many triggers must be revealed for the attack to hit
-  const kNeedOf = (S: number) => (D + S > A ? Math.ceil((D + S - A) / 5000) : 0);
-  const items = guardItems(db, s, p);
-  const d = ps.damage.length;
-  const later = laterAttacks(db, s, p);
-  const sentinels = ps.noSentinelGuard ? [] : ps.hand.filter((h) => !isHidden(h) && isSentinel(db[h.key]) && !guardBanned(s, db[h.key].grade));
-  // After using this set (used) and sitting at damage dAfter, can we still guard the remaining lethal attacks?
-  const short = (used: Set<string>, usedG: boolean, dAfter: number) => {
-    const lethal = later.filter((x) => dAfter + x.crit >= 6).map((x) => x.need).sort((a, b) => b - a);
-    if (!lethal.length) return 0;
-    const left = items.filter((x) => !used.has(x.uid ?? x.intercept!));
-    const spare = ps.hand.filter((h) => !used.has(h.uid)).length;
-    if (sentinels.some((h) => !used.has(h.uid)) && spare >= 2) lethal.shift();
-    const healLeft = ps.hand.some((h) => !used.has(h.uid) && db[h.key].trigger === "heal");
-    const cap = left.reduce((n, x) => n + x.shield, 0) + (!usedG && healLeft && !gGuardianBlocked(db, s, p) ? 15000 : 0);
-    return lethal.reduce((n, x) => n + x, 0) > cap ? SHORT_PENALTY : 0;
-  };
-  const idsOf = (picks: GuardItem[], extra: string[] = []) => new Set([...picks.map((x) => x.uid ?? x.intercept!), ...extra]);
-  const takeHits = b.target === "vc" && kNeedOf(0) === 0 && atk ? criticalOf(db, atk) : 0;
-  plans.push({ actions: [{ type: "end-guard" }], cost: expectedHitCost(db, s, p, kNeedOf(0)) + short(new Set(), false, d + takeHits), label: "take" });
-  const toAction = (picks: GuardItem[]): Action => ({
-    type: "guard", uids: picks.filter((x) => x.uid).map((x) => x.uid!), intercept: picks.filter((x) => x.intercept).map((x) => x.intercept!),
-  });
-  for (let L = Math.max(1, kNeedOf(0) + 1); L <= drives + 1; L++) {
-    const need = A + 5000 * (L - 1) - D + 1;
-    const c = cheapest(items, need);
-    if (c && c.picks.length) plans.push({ actions: [toAction(c.picks)], cost: c.cost + expectedHitCost(db, s, p, L) + short(idsOf(c.picks), false, d), label: `pass-${L - 1}` });
-  }
-  // Sentinel: guaranteed no hit when its no-hit covers the attacked unit and its cost can be paid (discards: the cheapest cards the filter allows)
   const target = ps.circles[b.target];
+  if (ps.noSentinelGuard || !target) return undefined;
+  const sentinels = ps.hand.filter((h) => !isHidden(h) && isSentinel(db[h.key]) && !guardBanned(s, db[h.key].grade))
+    .sort((x, y) => keepValue(db, s, p, x) - keepValue(db, s, p, y));
   for (const sen of distinctByKey(sentinels)) {
     const card = db[sen.key];
     const ab = card.abilities.find((x) => x.effect.some((e) => e.startsWith("no-hit(")));
-    if (!ab || !target) continue;
+    if (!ab) continue;
     const nh = parseCode(ab.effect.find((e) => e.startsWith("no-hit("))!);
     const scope = nh.pos[0] ?? "";
     if ((scope.includes("VC") && b.target !== "vc") || (scope.includes("rear-guard") && b.target === "vc")) continue;
     const env = { db, source: card, sourceKey: card.key };
     if (nh.named.filter && !cardMatches(db[target.key], nh.named.filter, env)) continue;
     const used = new Set([sen.uid]);
-    let cost = keepValue(db, s, p, sen), payable = true;
+    let payable = true;
     for (const code of ab.cost ?? []) {
       const c = parseCode(code);
       if (c.name !== "discard") { payable &&= payRuleCost(db, s, p, code, "", [], true); continue; }
       const n = parseInt(c.pos[0] ?? "1", 10) || 1;
-      const picks = ps.hand.filter((h) => !used.has(h.uid) && !isG(db[h.key]) && (!c.named.filter || cardMatches(db[h.key], c.named.filter, env)))
-        .sort((x, y) => keepValue(db, s, p, x) - keepValue(db, s, p, y)).slice(0, n);
+      const picks = ps.hand.filter((h) => !used.has(h.uid) && !isG(db[h.key]) && (!c.named.filter || cardMatches(db[h.key], c.named.filter, env))).slice(0, n);
       if (picks.length < n) { payable = false; break; }
-      for (const h of picks) { used.add(h.uid); cost += keepValue(db, s, p, h); }
+      for (const h of picks) used.add(h.uid);
     }
-    if (!payable) continue;
-    plans.push({ actions: [{ type: "guard", uids: [sen.uid] }], cost: cost + short(used, false, d), label: "sentinel" });
+    if (payable) return { type: "guard", uids: [sen.uid] };
   }
-  // G guardian
-  if (!gGuardianBlocked(db, s, p)) {
-    const heal = ps.hand.filter((h) => db[h.key].trigger === "heal").sort((x, y) => keepValue(db, s, p, x) - keepValue(db, s, p, y))[0];
-    for (const g of distinctByKey(ps.gZone.filter((x) => !x.faceUp && db[x.key].type === "g-guardian"))) {
-      const sh = gGuardianShield(db, s, p, g);
-      const base = keepValue(db, s, p, heal) - 0.45;   // lose a Heal but gain GB and the on-discard ability
-      const rest = items.filter((x) => x.uid !== heal.uid);
-      for (let L = Math.max(1, kNeedOf(0) + 1); L <= drives + 1; L++) {
-        const need = A + 5000 * (L - 1) - D + 1 - sh;
-        const c = cheapest(rest, need);
-        if (c) plans.push({ actions: [{ type: "call-g-guardian", gUid: g.uid, discardUid: heal.uid }], cost: base + c.cost + expectedHitCost(db, s, p, L) + short(idsOf(c.picks, [heal.uid]), true, d), label: `g-${L - 1}` });
-      }
-    }
-  }
-  // A minimum guard count (opp-guard-min): calling 1 to n-1 cards from hand at once isn't allowed
-  const min = guardMin(db, s, s.turnPlayer);
-  const allowed = (pl: GuardPlan) => pl.actions.every((x) => x.type !== "guard" || x.uids.length === 0 || x.uids.length >= min);
-  return plans.filter(allowed).sort((x, y) => x.cost - y.cost);
+  return undefined;
 }
 
-function guard(db: CardDB, s: GameState, p: PlayerId): Action {
-  return guardPlans(db, s, p)[0].actions[0];
+// Once guarding: a sentinel against a vanguard with a drive check; otherwise hold the most drive-check triggers possible,
+// at each count trying a G guardian alone (its Shield with abilities covers the attack), then cards from hand, then a G guardian topped up from hand
+export function guardAction(db: CardDB, s: GameState, p: PlayerId): Action {
+  const end: Action = { type: "end-guard" };
+  if (takesHit(db, s, p)) return end;
+  const b = s.battle!;
+  const ps = s.players[p];
+  const atkPs = s.players[s.turnPlayer];
+  const atk = atkPs.circles[b.attacker]!;
+  const drives = b.attacker === "vc" ? driveOf(db, atk) : 0;
+  if (drives > 0) {
+    const sen = sentinelGuard(db, s, p);
+    if (sen) return sen;
+  }
+  const A = attackPowerOf(db, atkPs, b.attacker);
+  const D = powerOf(db, ps, b.target) + ps.guardian.reduce((n, g) => n + shieldOf(db, g), 0);
+  const items = guardItems(db, s, p);
+  const min = guardMin(db, s, s.turnPlayer);
+  const handGuard = (pool: GuardItem[], need: number): Action | undefined => {
+    const c = cheapest(pool, need);
+    if (!c) return undefined;
+    const uids = c.picks.filter((x) => x.uid).map((x) => x.uid!);
+    if (uids.length > 0 && uids.length < min) return undefined;
+    return { type: "guard", uids, intercept: c.picks.filter((x) => x.intercept).map((x) => x.intercept!) };
+  };
+  const gs = gGuardianBlocked(db, s, p) ? [] : distinctByKey(ps.gZone.filter((x) => !x.faceUp && db[x.key].type === "g-guardian")).flatMap((g) => {
+    const flt = guardianDiscardFilter(db[g.key]);
+    const discard = ps.hand.filter((h) => !isHidden(h) && cardMatches(db[h.key], flt, { db })).sort((x, y) => keepValue(db, s, p, x) - keepValue(db, s, p, y))[0];
+    return discard ? [{ g, discard, shield: gGuardianShield(db, s, p, g) }] : [];
+  }).sort((x, y) => y.shield - x.shield);
+  for (let L = drives; L >= 0; L--) {
+    const need = A + 5000 * L - D + 1;
+    if (need <= 0) return end;
+    const g = gs.find((x) => x.shield >= need);
+    if (g) return { type: "call-g-guardian", gUid: g.g.uid, discardUid: g.discard.uid };
+    const hand = handGuard(items, need);
+    if (hand) return hand;
+    const topped = gs.find((x) => handGuard(items.filter((i) => i.uid !== x.discard.uid), need - x.shield));
+    if (topped) return { type: "call-g-guardian", gUid: topped.g.uid, discardUid: topped.discard.uid };
+  }
+  return end;
 }
 
 // ---------- Abilities ----------

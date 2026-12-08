@@ -6,7 +6,7 @@ import type { Action, Circle, Deck, GameState, PlayerId } from "../engine/types"
 import { candidates, fallbacks, ownQueue, tryApply } from "./actions";
 import { evaluate } from "./eval";
 import { strideGradeNeeded } from "../engine/cont";
-import { attackOptions, fastMode, guardPlans, policy, rankedCalls, rideAction, strideDiscard, strideOptions } from "./policy";
+import { attackOptions, fastMode, policy, rankedCalls, rideAction, strideDiscard, strideOptions } from "./policy";
 import { determinize } from "./view";
 
 export interface SearchConfig {
@@ -74,7 +74,7 @@ export function searchCandidates(db: CardDB, s: GameState, p: PlayerId): Action[
       if (s.phase === "battle") return dedupe([pol, ...attackOptions(db, s, p), { type: "next-phase" }]);
       return [pol];
     }
-    case "guard": return dedupe([pol, ...guardPlans(db, s, p).slice(0, 6).map((g) => g.actions[0]), { type: "end-guard" }]);
+    case "guard": return [pol];
     case "trigger-target": {
       const ps = s.players[p];
       const main = (FRONT as Circle[]).filter((c) => ps.circles[c]);

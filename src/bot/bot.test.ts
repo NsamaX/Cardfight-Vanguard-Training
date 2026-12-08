@@ -7,7 +7,7 @@ import type { CardInstance, GameState } from "../engine/types";
 import { playGame } from "./arena";
 import { VanguardBot } from "./index";
 import { estimateDefense, nextTurnNeed } from "./intel";
-import { damageCost, lethalGap, policy, rearGuardTargetRank, rideAction, triggerDist } from "./policy";
+import { lethalGap, policy, rearGuardTargetRank, recallable, rideAction, triggerDist } from "./policy";
 import { vcAbilityCount } from "./knowledge";
 import { attachPools, deckOdds, determinize, HIDDEN, viewFor, withHidden } from "./view";
 
@@ -67,6 +67,29 @@ describe("guard decisions", () => {
     s.players.me.circles.vc!.mods.push({ stat: "power", value: 10000, source: "effect", until: "battle-end" });
     const a = await bot.decide(s, s.awaiting!);
     expect(a).toMatchObject({ type: "guard", uids: [s.players.bot.hand[3].uid] });
+  });
+
+  it("damage 3: takes the vanguard's hit; damage 4: guards a vanguard with a drive check", async () => {
+    const s3 = attacked(3);
+    expect((await bot.decide(s3, s3.awaiting!)).type).toBe("end-guard");
+    const s4 = attacked(4);
+    expect((await bot.decide(s4, s4.awaiting!)).type).toBe("guard");
+  });
+
+  it("Critical 0 attack: never guarded, even at damage 5", async () => {
+    const s = attacked(5);
+    s.players.me.circles.vc!.mods.push({ stat: "critical", value: -1, source: "effect", until: "battle-end" });
+    expect((await bot.decide(s, s.awaiting!)).type).toBe("end-guard");
+  });
+
+  it("intercepts only with a unit the deck can call back from outside the hand", () => {
+    const s = attacked(5);
+    const rook = s.players.bot.circles.front_left!;
+    s.players.bot.deck = [inst(s, "G-TD08/014EN")];            // Grenache: call(self→RC) only, nothing calls Negrorook back
+    Object.assign(s.players.bot, { hand: [], drop: [], soul: [], damage: [], gZone: [], circles: { front_left: rook } });
+    expect(recallable(db, s, "bot", rook)).toBe(false);
+    s.players.bot.drop = [inst(s, BONE)];                       // Negrobone: call(drop→RC, filter=has-hollow)
+    expect(recallable(db, s, "bot", rook)).toBe(true);
   });
 
   it("damage 1, rear-guard attacks a rear-guard: spends no guard cards", async () => {
@@ -250,11 +273,6 @@ describe("pro formulas: read the opponent and plan the whole turn", () => {
     const NIGHTSTORM = "V-SS09/129EN", NEGROROOK = "G-TD08/007EN", BANSHEE = "G-RC01/042EN";
     expect(rank(NIGHTSTORM)).toBeGreaterThan(rank(NEGROROOK));
     expect(rank(NEGROROOK)).toBeGreaterThan(rank(BANSHEE));
-  });
-
-  it("Heal helps survival: the cost of being hit at damage 5 is lower than a certain loss when Heal might be revealed", () => {
-    expect(damageCost(5, 1, 0)).toBe(25);
-    expect(damageCost(5, 1, 0.25)).toBeLessThan(20);
   });
 
   it("opponent's next-turn attack strength: at damage 5, keep Shield to guard the vanguard that will stride", () => {
