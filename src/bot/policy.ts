@@ -9,13 +9,14 @@ import {
   BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, bothVanguardsGrade3, canBoost, canIntercept, criticalOf, driveOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, shieldOf, triggerPower, vcGrade,
   type CardDB,
 } from "../engine/rules";
+import { cloneState } from "../engine/clone";
 import { circleOf, locate } from "../engine/state";
-import type { Action, CardInstance, Circle, GameState, PlayerId, PlayerState, QueueEntry } from "../engine/types";
-import { distinctByKey, ownQueue, tryApply } from "./actions";
+import type { Action, Card, CardInstance, Circle, GameState, PlayerId, PlayerState, QueueEntry } from "../engine/types";
+import { distinctByKey, fallbacks, ownQueue, tryApply } from "./actions";
 import { CB_VALUE, DAMAGE_COST, evaluate } from "./eval";
-import { keepValue, rideScore, shieldIn, strideScore, unitValue } from "./knowledge";
+import { findsVcGrade3, keepValue, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
 import { estimateDefense, nextTurnNeed, unitThreat } from "./intel";
-import { deckOdds, isHidden } from "./view";
+import { deckOdds, intelOf, isHidden } from "./view";
 
 export function policy(db: CardDB, s: GameState, p: PlayerId): Action {
   const d = s.awaiting!;
@@ -31,13 +32,26 @@ export function policy(db: CardDB, s: GameState, p: PlayerId): Action {
   return { type: "next-phase" };
 }
 
+// Cards that may be in p's deck: unseen cards from the decklist, or the deck itself when it is visible (a sampled world)
+function deckKeysOf(s: GameState, p: PlayerId): string[] {
+  const pool = intelOf(s)?.pools[p].main;
+  if (pool) return [...pool].filter(([, n]) => n > 0).map(([k]) => k);
+  return [...new Set(s.players[p].deck.filter((c) => !isHidden(c)).map((c) => c.key))];
+}
+
 // ---------- Mulligan: keep a grade 1-2-3 ride line, one each ----------
+// Grade 3: one with a vanguard ability first. Grades 1-2: one that searches for a grade 3 with a vanguard ability first. Then rideScore
 
 function mulligan(db: CardDB, s: GameState, p: PlayerId): Action {
   const hand = s.players[p].hand;
+  const deckKeys = deckKeysOf(s, p);
+  const rank = (c: CardInstance) => {
+    const card = db[c.key];
+    return (card.grade === 3 && vcAbilityCount(card) > 0 ? 100 : 0) + (card.grade < 3 && findsVcGrade3(db, card, deckKeys) ? 10 : 0) + rideScore(card);
+  };
   const keep = new Set<string>();
   for (const g of [1, 2, 3]) {
-    const pick = hand.filter((c) => db[c.key].grade === g && !isG(db[c.key])).sort((a, b) => rideScore(db[b.key]) - rideScore(db[a.key]))[0];
+    const pick = hand.filter((c) => db[c.key].grade === g && !isG(db[c.key])).sort((a, b) => rank(b) - rank(a))[0];
     if (pick) keep.add(pick.uid);
   }
   const lineDone = keep.size === 3;
@@ -67,7 +81,10 @@ export function rideAction(db: CardDB, s: GameState, p: PlayerId): Action {
   const g = vcGrade(db, ps);
   const opts = ps.hand.filter((c) => !isG(db[c.key]) && db[c.key].grade === g + 1 && g < 3);
   if (!opts.length) return { type: "next-phase" };
-  const best = opts.sort((a, b) => rideScore(db[b.key]) - rideScore(db[a.key]))[0];
+  // Keep a card that searches for a grade 3 with a vanguard ability when placed on RC, and ride another one if there is one
+  const deckKeys = deckKeysOf(s, p);
+  const rank = (c: CardInstance) => (findsVcGrade3(db, db[c.key], deckKeys, true) ? -100 : 0) + rideScore(db[c.key]);
+  const best = opts.sort((a, b) => rank(b) - rank(a))[0];
   return { type: "ride", uid: best.uid };
 }
 
@@ -279,34 +296,91 @@ function chanceOf(db: CardDB, s: GameState, p: PlayerId, kind: string, n: number
 }
 
 function attackAction(db: CardDB, s: GameState, p: PlayerId): Action {
-  const ps = s.players[p], q = other(p), opp = s.players[q];
+  const ps = s.players[p], opp = s.players[other(p)];
   const list = swingsOf(db, s, p);
   if (!list.length) return { type: "next-phase" };
-  const oppVc = powerOf(db, opp, "vc");
-  const lethal = lethalGap(db, s, p, list) > 0;
-  // Order: normally the vanguard first (triggers go to units that haven't attacked), but if our deck has enough Stands, rear-guards attack first so Stand lets them attack again
+  // Order: normally the vanguard first (triggers go to units that haven't attacked), but while a Stand is left in the deck the vanguard waits
+  // until at least one front-row unit is rested, so a Stand from the drive check has a unit to stand
   const vcSwing = list.find((w) => w.attacker === "vc");
-  const drives = vcSwing ? driveOf(db, ps.circles.vc!) : 0;
-  const rcFirst = !lethal && !!vcSwing && list.length > 1 && chanceOf(db, s, p, "stand", drives) >= 0.35;
+  const standLeft = deckOdds(db, s, p).count((c) => c.trigger === "stand") > 0;
+  const frontRested = (["front_left", "front_right"] as Circle[]).some((c) => ps.circles[c]?.rested);
+  const rcFirst = !!vcSwing && list.length > 1 && standLeft && !frontRested;
   list.sort((a, b) => {
     if (a.attacker === "vc" || b.attacker === "vc") return (a.attacker === "vc" ? -1 : 1) * (rcFirst ? -1 : 1);
     return b.power - a.power;
   });
-  const w = list[0];
-  // Target: the vanguard (damage/forcing guards) or a dangerous rear-guard (reads the opponent's skills and resources)
-  let target: Circle = "vc";
-  if (!lethal) {
-    const d = opp.damage.length;
-    const vcValue = w.power >= oppVc ? Math.min(Math.ceil((w.power - oppVc + 1) / 5000) * 0.45, damageCost(d, w.crit)) : 0;
-    let best = vcValue + (w.attacker === "vc" ? 0.2 : 0);
-    for (const c of ["front_left", "front_right"] as Circle[]) {
-      const u = opp.circles[c];
-      if (!u || powerOf(db, opp, c) > w.power) continue;
-      const v = unitThreat(db, s, q, u.uid) * 0.85;
-      if (v > best) { best = v; target = c; }
-    }
+  // A unit with no worthwhile target doesn't attack; the next one in order is tried
+  for (const w of list) {
+    const target = attackTarget(db, s, p, w);
+    if (target) return { type: "attack", attacker: w.attacker, target, booster: w.booster };
   }
-  return { type: "attack", attacker: w.attacker, target, booster: w.booster };
+  return { type: "next-phase" };
+}
+
+// The vanguard if the attack can hit it; else a rear-guard it can hit (rearGuardTargetRank); else the vanguard anyway when
+// the attacker is our vanguard (drive check) or its attack ability pays off; else no attack
+function attackTarget(db: CardDB, s: GameState, p: PlayerId, w: Swing): Circle | undefined {
+  const opp = s.players[other(p)];
+  const allowed = attackOptions(db, s, p).filter((o) => o.attacker === w.attacker).map((o) => o.target);
+  const hits = (c: Circle) => allowed.includes(c) && !!opp.circles[c] && powerOf(db, opp, c) <= w.power;
+  if (hits("vc")) return "vc";
+  const rc = (["front_left", "front_right"] as Circle[]).filter((c) => hits(c) && !opp.circles[c]!.hollowed && !opp.circles[c]!.leaving)
+    .sort((a, b) => rearGuardTargetRank(db, opp.circles[b]!) - rearGuardTargetRank(db, opp.circles[a]!))[0];
+  if (rc) return rc;
+  if (!allowed.includes("vc")) return undefined;
+  if (w.attacker === "vc") return "vc";
+  const card = db[s.players[p].circles[w.attacker]!.key];
+  if (hasAttackAbility(card) && !fastMode.on && attackPaysOff(db, s, p, w)) return "vc";
+  return undefined;
+}
+
+// An ability of the attacker that works by attacking the vanguard even without a hit (when it attacks, or at the end of that battle)
+const hasAttackAbility = (card: Card) => card.abilities.some((ab) => {
+  const t = ab.timing ?? "";
+  return (/^attack\(self/.test(t) && !/target=RC/.test(t)) || /^battle-end\(self(, did=attack-VC)?\)/.test(t);
+});
+
+// Play the turn to its end with the policy twice: attacking the vanguard with this unit, and this unit not attacking (rested)
+// Worth it if the first ends with the higher board score. Nested checks inside these plays go at most ATTACK_SIM_DEPTH deep
+const ATTACK_SIM_DEPTH = 2;
+let attackSimDepth = 0;
+
+function attackPaysOff(db: CardDB, s: GameState, p: PlayerId, w: Swing): boolean {
+  if (attackSimDepth >= ATTACK_SIM_DEPTH) return false;
+  attackSimDepth++;
+  try {
+    const attacked = tryApply(db, s, p, { type: "attack", attacker: w.attacker, target: "vc", booster: w.booster });
+    if (!attacked) return false;
+    const skipped = cloneState(s);
+    skipped.players[p].circles[w.attacker]!.rested = true;
+    return evaluate(db, playOutTurn(db, attacked.state, p), p) > evaluate(db, playOutTurn(db, skipped, p), p);
+  } finally {
+    attackSimDepth--;
+  }
+}
+
+function playOutTurn(db: CardDB, s: GameState, p: PlayerId): GameState {
+  let cur = s;
+  for (let i = 0; i < 300 && !cur.winner && cur.turnPlayer === p; i++) {
+    const q = cur.awaiting?.player;
+    if (!q) break;
+    let next: ReturnType<typeof tryApply> = undefined;
+    for (const a of [policy(db, cur, q), ...fallbacks(cur)]) if ((next = tryApply(db, cur, q, a))) break;
+    if (!next) break;
+    cur = next.state;
+  }
+  return cur;
+}
+
+// A rear-guard ability that gives its side more attacks: calls units to RC or stands units (works while the unit is on RC)
+const givesMoreAttacks = (card: Card) => card.abilities.some((ab) =>
+  ((ab.zone ?? "").includes("RC") || (!ab.zone && !/^enter\(/.test(ab.timing ?? "")))
+  && ab.effect.some((e) => /^stand\(/.test(e) || (/^call\(/.test(e) && /→RC/.test(e) && !/^call\(self→/.test(e))));
+
+// Rear-guard target order: gives more attacks, then can intercept, then higher grade
+export function rearGuardTargetRank(db: CardDB, u: CardInstance): number {
+  const card = db[u.key];
+  return (givesMoreAttacks(card) ? 1000 : 0) + (canIntercept(card, u) ? 100 : 0) + card.grade;
 }
 
 // ---------- Guarding ----------

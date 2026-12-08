@@ -7,7 +7,8 @@ import type { CardInstance, GameState } from "../engine/types";
 import { playGame } from "./arena";
 import { VanguardBot } from "./index";
 import { estimateDefense, nextTurnNeed } from "./intel";
-import { damageCost, lethalGap, policy, triggerDist } from "./policy";
+import { damageCost, lethalGap, policy, rearGuardTargetRank, rideAction, triggerDist } from "./policy";
+import { vcAbilityCount } from "./knowledge";
 import { attachPools, deckOdds, determinize, HIDDEN, viewFor, withHidden } from "./view";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
@@ -215,6 +216,42 @@ describe("pro formulas: read the opponent and plan the whole turn", () => {
     expect(policy(xdb, known(s), "bot")).toMatchObject({ type: "attack", attacker: "front_left", target: "front_right" });
   });
 
+  it("target choice: the vanguard whenever the attack can hit it, even with a rear-guard that gives more attacks", () => {
+    const s = battle(2, [], { front_left: "V-SS09/129EN" });
+    s.players.bot.circles.vc!.rested = true;
+    s.players.me.circles.front_right = inst(s, "V-SS09/129EN");
+    expect(policy(xdb, known(s), "bot")).toMatchObject({ type: "attack", attacker: "front_left", target: "vc" });
+  });
+
+  it("no rear-guard it can hit and the vanguard is out of reach: doesn't attack", () => {
+    const s = battle(2, [], { front_left: BONE });
+    s.players.bot.circles.vc!.rested = true;
+    expect(policy(xdb, known(s), "bot")).toEqual({ type: "next-phase" });
+  });
+
+  it("out of reach but its battle-end ability (Nightstorm calls King Serpent from the drop) pays off: attacks the vanguard", () => {
+    const at = (drop: string[]) => {
+      const s = battle(2, [], { front_left: "V-SS09/129EN" });
+      const b = s.players.bot;
+      b.circles.vc!.rested = true;
+      b.circles.front_left!.hollowed = true;
+      b.gZone = [inst(s, GUNIT)];                                                    // GB1
+      b.damage = [inst(s, BONE)];                                                    // CB1
+      b.drop = drop.map((k) => inst(s, k));
+      s.players.me.circles.vc!.mods.push({ stat: "power", value: 5000, source: "effect", until: "turn-end" });   // 16,000 > 11,000
+      return policy(xdb, known(s), "bot");
+    };
+    expect(at(["G-CHB03/026EN"])).toMatchObject({ type: "attack", attacker: "front_left", target: "vc" });
+    expect(at([])).toEqual({ type: "next-phase" });
+  });
+
+  it("rear-guard target order: gives more attacks (call/stand), then intercept, then higher grade", () => {
+    const rank = (key: string) => rearGuardTargetRank(db, { uid: "x", key, rested: false, faceUp: true, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
+    const NIGHTSTORM = "V-SS09/129EN", NEGROROOK = "G-TD08/007EN", BANSHEE = "G-RC01/042EN";
+    expect(rank(NIGHTSTORM)).toBeGreaterThan(rank(NEGROROOK));
+    expect(rank(NEGROROOK)).toBeGreaterThan(rank(BANSHEE));
+  });
+
   it("Heal helps survival: the cost of being hit at damage 5 is lower than a certain loss when Heal might be revealed", () => {
     expect(damageCost(5, 1, 0)).toBe(25);
     expect(damageCost(5, 1, 0.25)).toBeLessThan(20);
@@ -250,6 +287,45 @@ describe("bots playing each other", () => {
 });
 
 describe("mulligan", () => {
+  const TOMMY = "V-SS10/050EN", NEGROBONE = "G-BT06/040EN", NEGROLAZY = "G-BT06/019EN", NIGHTROSE = "G-TD08/004EN";
+  const mulliganWith = (keys: string[]) => {
+    const xdb = withHidden(db);
+    const s = createGame(db, { seed: 1, decks, firstPlayer: "bot" });
+    s.players.bot.deck.push(...s.players.bot.hand);
+    s.players.bot.hand = keys.map((key) => {
+      const i = s.players.bot.deck.findIndex((c) => c.key === key);
+      return i >= 0 ? s.players.bot.deck.splice(i, 1)[0] : { uid: "t" + s.nextUid++, key, rested: false, faceUp: true, hollowed: false, mods: [], usedThisTurn: [], grants: [] };
+    });
+    const v = viewFor(s, "bot");
+    attachPools(xdb, v, decks);
+    const a = policy(xdb, v, "bot") as Extract<ReturnType<typeof policy>, { type: "mulligan" }>;
+    return s.players.bot.hand.filter((h) => !a.returnUids.includes(h.uid)).map((h) => h.key);
+  };
+
+  it("keeps both grade 1s (one searches for a grade 3) and returns the extra grade 3", () => {
+    const kept = mulliganWith([NEGROBONE, TOMMY, NEGROLAZY, NIGHTROSE, "V-SS09/129EN"]);
+    expect(kept.sort()).toEqual([NEGROBONE, TOMMY, NEGROLAZY, NIGHTROSE].sort());
+  });
+
+  it("rides the grade 1 that doesn't search for a grade 3 on RC, keeping the searcher in hand", () => {
+    const xdb = withHidden(db);
+    const s = createGame(db, { seed: 1, decks, firstPlayer: "bot" });
+    const bot = s.players.bot;
+    bot.deck.push(...bot.hand);
+    bot.hand = [TOMMY, NEGROBONE].map((key) => bot.deck.splice(bot.deck.findIndex((c) => c.key === key), 1)[0]);
+    const v = viewFor(s, "bot");
+    attachPools(xdb, v, decks);
+    const a = rideAction(xdb, v, "bot");
+    expect(a.type === "ride" && bot.hand.find((h) => h.uid === a.uid)?.key).toBe(NEGROBONE);
+  });
+
+  it("of two grade 3s, keeps the one with a vanguard ability", () => {
+    const noVc = Object.values(db).find((c) => c.grade === 3 && c.type === "normal" && !c.trigger && vcAbilityCount(c) === 0 && c.abilities.length > 0)!;
+    const kept = mulliganWith([noVc.key, NIGHTROSE, NEGROBONE, NEGROLAZY, TOMMY]);
+    expect(kept).toContain(NIGHTROSE);
+    expect(kept).not.toContain(noVc.key);
+  });
+
   it("mulligan: always keeps the ride line", () => {
     const xdb = withHidden(db);
     for (let seed = 1; seed <= 20; seed++) {

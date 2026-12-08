@@ -1,13 +1,28 @@
 // Shared knowledge of card values the bot uses (unit = roughly "1 card")
+import { parseCode } from "../engine/code";
 import { generationBreak, isG, isSentinel, printedShield, vcGrade, type CardDB } from "../engine/rules";
+import { cardMatches } from "../engine/vocab/filters";
 import type { Card, CardInstance, GameState, PlayerId } from "../engine/types";
 import { isHidden } from "./view";
 
-const vcAbilityCount = (card: Card) => card.abilities.filter((ab) =>
+export const vcAbilityCount = (card: Card) => card.abilities.filter((ab) =>
   (ab.zone ?? "").includes("VC") || /^(ridden-upon|enter\(VC)/.test(ab.timing ?? "")).length;
 
 export const rcAbilityCount = (card: Card) => card.abilities.filter((ab) =>
   ab.kind !== "CONT" && ((ab.zone ?? "").includes("RC") || /enter\(RC/.test(ab.timing ?? ""))).length;
+
+// Has an ability that searches the deck to hand for a grade 3 with a vanguard ability (deckKeys = cards that may be in the deck)
+// onRC: only abilities that trigger when the card is placed on RC
+export function findsVcGrade3(db: CardDB, card: Card, deckKeys: string[], onRC = false): boolean {
+  const targets = deckKeys.map((k) => db[k]).filter((t) => t && !isG(t) && t.grade === 3 && vcAbilityCount(t) > 0);
+  if (!targets.length) return false;
+  return card.abilities.some((ab) => (!onRC || /^enter\(RC, self/.test(ab.timing ?? "")) && ab.effect.some((e) => {
+    const c = parseCode(e);
+    if (c.name !== "search" || !c.pos[0]?.startsWith("deck→hand")) return false;
+    const flt = c.named.filter;
+    return targets.some((t) => !flt || cardMatches(t, flt, { db, source: card, sourceKey: card.key }));
+  }));
+}
 
 export const shieldIn = (db: CardDB, inst: CardInstance) => (isHidden(inst) ? 6000 : printedShield(db[inst.key]));
 

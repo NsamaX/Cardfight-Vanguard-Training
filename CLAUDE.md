@@ -16,6 +16,7 @@ players: [README.md](README.md). Read only what the task needs; large files: gre
 | [.temp/memory/project-roadmap.md](.temp/memory/project-roadmap.md) | Picking the next task |
 | [.temp/memory/board-redesign.md](.temp/memory/board-redesign.md), [target-devices.md](.temp/memory/target-devices.md) | Any UI or layout change |
 | [.temp/memory/sandbox-testing.md](.temp/memory/sandbox-testing.md) | Why check-skills comes before the sandbox |
+| [.temp/memory/bot-current.md](.temp/memory/bot-current.md) | Redesigning the bot: its decision rules and search flow before the redesign |
 | `.temp/memory/<clan>-audit.md` (granblue, genesis, cray-elemental) | Continuing that clan's audit |
 
 `.temp/memory/` (git-ignored) holds notes from past sessions; add a note there and a row here.
