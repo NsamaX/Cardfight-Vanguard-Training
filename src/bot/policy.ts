@@ -217,22 +217,31 @@ export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Ac
 
 // Use an ACT when it has something to take and, with the rest of the turn played out by the policy, the board at the end
 // of the turn scores higher than without it (so units it calls count for the attacks they make, even if they leave at the end).
-// Inside a simulation (and search rollouts) only ACTs that just boost this battle are used: one checked there by a nested
-// playout would cost too much, and using every ACT unchecked plays them where they hurt (a booster that souls itself).
+// Simulations nest up to MAX_SIM_DEPTH (so a choice now sees an ACT it leaves room for later in the turn); deeper, and in
+// search rollouts, only ACTs that just boost this battle are used: using every ACT unchecked plays them where they hurt.
+const declinedActs = new Set<string>();   // the ACT being judged, while the turn is played out without it
 function wantAct(db: CardDB, s: GameState, p: PlayerId, uid: string, index: number): boolean {
   const at = locate(s, uid);
   if (!at) return false;
   const { ab } = actAt(db, at.inst, index);
   if (!ab || nothingToTake(db, s, p, uid, ab.effect)) return false;
   if (ab.effect.every((e) => COMBAT_EFFECT.test(e))) return true;
-  if (simulating || fastMode.on) return false;
-  simulating = true;
+  const key = `${uid}#${index}`;
+  if (declinedActs.has(key)) return false;
+  if (simDepth >= MAX_SIM_DEPTH || fastMode.on) return false;
+  simDepth++;
   try {
     const used = tryApply(db, s, p, { type: "activate", cardUid: uid, abilityIndex: index });
     if (!used) return false;
-    return evaluate(db, playOutTurn(db, used.state, p), p) > evaluate(db, playOutTurn(db, s, p), p);
+    const withAct = evaluate(db, playOutTurn(db, used.state, p), p);
+    declinedActs.add(key);
+    try {
+      return withAct > evaluate(db, playOutTurn(db, s, p), p);
+    } finally {
+      declinedActs.delete(key);
+    }
   } finally {
-    simulating = false;
+    simDepth--;
   }
 }
 
@@ -707,10 +716,12 @@ const MAIN_EFFECT: [RegExp, (e: Ev, p: PlayerId) => boolean][] = [
 ];
 // Effects the board score can't see (help guard or attack in this battle, including calls to GC) aren't judged by score
 const COMBAT_EFFECT = /^(shield|power|critical|no-hit)\(|→GC/;
-let simulating = false;
+let simDepth = 0;
+const MAX_SIM_DEPTH = 2;
 
 // Keep stepping with the policy until the resolving ability and p's queue are empty
 function settleOwn(db: CardDB, r: ReturnType<typeof tryApply>, p: PlayerId, events: Ev[]) {
+  events.push(...(r?.events ?? []));
   for (let i = 0; r && i < 40 && r.state.awaiting?.player === p && (r.state.resolving || r.state.queue.some((e) => e.owner === p)); i++) {
     r = tryApply(db, r.state, p, policy(db, r.state, p));
     events.push(...(r?.events ?? []));
@@ -733,7 +744,7 @@ function dipsBelowReserve(db: CardDB, s: GameState, p: PlayerId, cost: string[])
 }
 
 // Try a costed ability in the head (follow the policy to the end) before actually paying
-// Don't use it if: the main effect doesn't happen (e.g. no card to call), or paying CB/SB leaves the board worse than not using it
+// Don't use it if: the main effect doesn't happen (e.g. no card to call), or paying CB/SB leaves the end of the turn worse than not using it
 // Fast check without simulating: call/search effects with no source card to choose at all
 function nothingToTake(db: CardDB, s: GameState, p: PlayerId, uid: string, effect: string[]): boolean {
   const ps = s.players[p];
@@ -752,13 +763,13 @@ export const fastMode = { on: false };
 function worthPaying(db: CardDB, s: GameState, p: PlayerId, index: number): boolean {
   const entry = ownQueue(s, p)[index];
   const cost = entry.ability.cost ?? [];
-  if (simulating || !cost.length) return true;
+  if (simDepth >= MAX_SIM_DEPTH || !cost.length) return true;
   const checks = MAIN_EFFECT.filter(([re]) => entry.ability.effect.some((e) => re.test(e)));
-  const scarce = cost.some((c) => /^(CB|SB)\(/.test(c)) && !entry.ability.effect.some((e) => COMBAT_EFFECT.test(e));
+  const scarce = cost.some((c) => /^(CB|SB)\(/.test(c)) && !entry.ability.effect.every((e) => COMBAT_EFFECT.test(e));
   if (!checks.length && !scarce) return true;
   if (nothingToTake(db, s, p, entry.uid, entry.ability.effect)) return false;
   if (fastMode.on) return true;
-  simulating = true;
+  simDepth++;
   try {
     const events: Ev[] = [];
     const used = settleOwn(db, tryApply(db, s, p, { type: "order-queue", index }), p, events);
@@ -767,10 +778,11 @@ function worthPaying(db: CardDB, s: GameState, p: PlayerId, index: number): bool
     if (!scarce) return true;
     const skipped = settleOwn(db, tryApply(db, s, p, { type: "decline-queue", index }), p, []);
     if (!skipped) return true;
-    const gain = evaluate(db, used.state, p) - evaluate(db, skipped.state, p);
+    // Judged at the end of the turn: paying now may leave too little for an ability later this turn (an ACT that does more)
+    const gain = evaluate(db, playOutTurn(db, used.state, p), p) - evaluate(db, playOutTurn(db, skipped.state, p), p);
     return gain > (s.turnPlayer === p && dipsBelowReserve(db, s, p, cost) ? ABILITY.keepCbMargin : 0);
   } finally {
-    simulating = false;
+    simDepth--;
   }
 }
 

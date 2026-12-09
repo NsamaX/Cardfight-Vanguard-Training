@@ -515,6 +515,32 @@ describe("stride cost and the grade 3 to ride", () => {
     expect(Object.values(s.players.bot.circles).some((u) => u!.key === TOMMY)).toBe(true);
   });
 
+  it("pays an optional cost when the ability resolves in one step (Rampage Shade: soul itself when the vanguard attacks, draw and +5000)", () => {
+    const SHADE = "D-PV01/047EN";
+    let s = board(MIST, []);
+    const bot = s.players.bot;
+    bot.circles = { vc: inst(s, GUNIT), back_right: inst(s, SHADE) };
+    bot.heart = inst(s, MIST);
+    Object.assign(s, { phase: "battle", step: "attack" });
+    refreshAwaiting(s);
+    s = apply(db, s, "bot", { type: "attack", attacker: "vc", target: "vc" }).state;
+    expect(s.awaiting?.kind).toBe("order-queue");
+    expect(policy(db, s, "bot")).toMatchObject({ type: "order-queue" });
+  });
+
+  it("plans the turn: doesn't pay Night Fog's stride AUTO for a unit that Pirate King's ACT, calling 4, would replace", () => {
+    let s = board(MIST, [MIST]);
+    const bot = s.players.bot;
+    bot.gZone = [inst(s, GUNIT, false), inst(s, GUNIT, false), inst(s, GUNIT), inst(s, GUNIT)];
+    bot.damage = [inst(s, MIST), inst(s, BONE), inst(s, ROOK, false)];
+    bot.drop = [STORM, ROOK, BONE, "G-BT06/087EN", "G-CHB03/026EN", LAZY].map((k) => inst(s, k));
+    Object.assign(s, { phase: "ride", step: "stride" });
+    refreshAwaiting(s);
+    s = apply(db, s, "bot", { type: "stride", gUid: bot.gZone[0].uid, discardUids: [bot.hand[0].uid] }).state;
+    expect(s.awaiting?.kind).toBe("order-queue");
+    expect(policy(db, s, "bot")).toMatchObject({ type: "decline-queue" });
+  });
+
   it("never calls a trigger unit from hand", () => {
     const CRIT = "G-BT06/092EN";
     const s = board(MIST, [CRIT]);
