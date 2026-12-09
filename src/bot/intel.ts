@@ -8,6 +8,7 @@ import { guardianDiscardFilter, payRuleCost } from "../engine/cont";
 import { cardMatches } from "../engine/vocab/filters";
 import { leavesThisTurn } from "./knowledge";
 import { intelOf, isHidden } from "./view";
+import { THREAT } from "./weights";
 
 const hasNoHit = (c: Card) => isSentinel(c) && c.abilities.some((a) => a.effect.some((e) => e.startsWith("no-hit")));
 
@@ -84,21 +85,21 @@ export function unitThreat(db: CardDB, s: GameState, q: PlayerId, uid: string): 
   const inst = c ? ps.circles[c] : undefined;
   if (!inst || !c) return 0;
   const card = db[inst.key];
-  if (leavesThisTurn(inst)) return 0.1;
+  if (leavesThisTurn(inst)) return THREAT.leaving;
   const res = resources(db, s, q);
-  let v = 0.3 + (card.power ?? 0) / 20000;
+  let v = THREAT.base + (card.power ?? 0) / 20000 * THREAT.per20000Power;
   for (const ab of card.abilities) {
     if (ab.kind !== "AUTO" && ab.kind !== "ACT") continue;
     if (!/(RC|^$)/.test(ab.zone ?? "")) continue;
     const gb = (ab.cond ?? []).map((x) => x.match(/GB\((\d+)\)/)).find(Boolean);
     if (gb && res.gb < +gb[1]) continue;
     if (!(ab.cost ?? []).every((x) => payRuleCost(db, s, q, x, "", [], true))) continue;
-    if (/attack\(self|battle-end\(self|boost/.test(ab.timing ?? "")) v += 0.5;
+    if (/attack\(self|battle-end\(self|boost/.test(ab.timing ?? "")) v += THREAT.attackAbility;
   }
   const front = FRONT.includes(c);
   if (!front && canBoost(card)) {
     const f = FRONT.find((x) => BEHIND[x] === c);
-    if (f && ps.circles[f]) v += 0.3;   // booster of a column with an attacker
+    if (f && ps.circles[f]) v += THREAT.booster;
   }
   return v;
 }

@@ -5,6 +5,7 @@ import { generationBreak, isG, isSentinel, printedShield, vcGrade, type CardDB }
 import { cardMatches } from "../engine/vocab/filters";
 import type { Card, CardInstance, GameState, PlayerId, PlayerState } from "../engine/types";
 import { intelOf, isHidden } from "./view";
+import { HAND, RIDE, STRIDE, UNIT } from "./weights";
 
 export const vcAbilityCount = (card: Card) => card.abilities.filter((ab) =>
   (ab.zone ?? "").includes("VC") || /^(ridden-upon|enter\(VC)/.test(ab.timing ?? "")).length;
@@ -68,7 +69,7 @@ function computeStrideReserve(db: CardDB, s: GameState, p: PlayerId): Set<string
   const noVcGrade3 = !ps.hand.some((h) => !isHidden(h) && !isG(db[h.key]) && db[h.key].grade === 3 && vcAbilityCount(db[h.key]) > 0);
   const hand = ps.hand.filter((h) => !isHidden(h) && !isG(db[h.key]) && h.uid !== ride?.uid && strideCostGrade(db, s, p, h) > 0
     && !(noVcGrade3 && findsVcGrade3(db, db[h.key], deckKeys, true)));
-  const cost = (h: CardInstance) => printedShield(db[h.key]) / 10000 + (isSentinel(db[h.key]) ? 2 : 0);
+  const cost = (h: CardInstance) => printedShield(db[h.key]) / 10000 + (isSentinel(db[h.key]) ? HAND.reserveSentinelCost : 0);
   let best: { picks: CardInstance[]; cost: number } | undefined;
   const walk = (i: number, picks: CardInstance[], grade: number, c: number) => {
     if (grade >= need) {
@@ -84,30 +85,30 @@ function computeStrideReserve(db: CardDB, s: GameState, p: PlayerId): Set<string
 
 // Value of a hand card: Shield usable for guarding + key cards to keep for ride/stride/G guardian calls
 export function keepValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance): number {
-  if (isHidden(inst)) return 0.9;
+  if (isHidden(inst)) return HAND.unknown;
   const ps = s.players[p];
   const card = db[inst.key];
-  if (isG(card)) return 2;
-  let v = 0.55 + printedShield(card) / 10000 * 0.55;
-  if (isSentinel(card)) v += 0.9;
-  if (paysGGuardian(db, ps, card)) v += 0.35;
+  if (isG(card)) return HAND.gCard;
+  let v = HAND.base + printedShield(card) / 10000 * HAND.per10000Shield;
+  if (isSentinel(card)) v += HAND.sentinel;
+  if (paysGGuardian(db, ps, card)) v += HAND.paysGGuardian;
   const g = vcGrade(db, ps);
   const sameGrade = ps.hand.filter((h) => !isHidden(h) && db[h.key].grade === card.grade && !isG(db[h.key]));
-  if (card.grade === g + 1 && card.grade <= 3) v += sameGrade[0]?.uid === inst.uid ? 1.6 : 0.1;   // the card needed to ride next turn
-  if (strideReserve(db, s, p).has(inst.uid)) v += 3;                                              // kept for next turn's stride cost
+  if (card.grade === g + 1 && card.grade <= 3) v += sameGrade[0]?.uid === inst.uid ? HAND.nextRide : HAND.nextRideSpare;   // the card needed to ride next turn
+  if (strideReserve(db, s, p).has(inst.uid)) v += HAND.strideReserve;                                             // kept for next turn's stride cost
   return v;
 }
 
 // Value of a unit on the board (used when choosing which unit to lose)
 export function unitValue(db: CardDB, inst: CardInstance): number {
   const card = db[inst.key];
-  if (leavesThisTurn(inst)) return 0.1;
-  return 0.35 + (card.power ?? 0) / 25000;
+  if (leavesThisTurn(inst)) return UNIT.leaving;
+  return UNIT.base + (card.power ?? 0) / 25000 * UNIT.per25000Power;
 }
 
 // Ride score: high for vanguard abilities, low for rear-guard abilities, never ride a sentinel
 export function rideScore(card: Card): number {
-  return vcAbilityCount(card) * 1.0 - rcAbilityCount(card) * 0.4 - (isSentinel(card) ? 5 : 0) - (card.trigger ? 3 : 0);
+  return vcAbilityCount(card) * RIDE.vanguardAbility + rcAbilityCount(card) * RIDE.rearGuardAbility + (isSentinel(card) ? RIDE.sentinel : 0) + (card.trigger ? RIDE.trigger : 0);
 }
 
 // G unit score: abilities actually usable after striding
@@ -116,14 +117,14 @@ export function strideScore(db: CardDB, s: GameState, p: PlayerId, g: CardInstan
   const card = db[g.key];
   const gb = generationBreak(db, ps) + 1;
   const copies = ps.gZone.filter((x) => !x.faceUp && x.key === g.key).length;
-  let v = 0.1 * copies;
+  let v = STRIDE.copy * copies;
   for (const ab of card.abilities) {
     if (ab.kind === "STRIDE" || ab.kind === "CONT") continue;
     const need = (ab.cond ?? []).map((c) => c.match(/GB\((\d+)\)/)).find(Boolean);
     if (need && gb < +need[1]) continue;
     if (!(ab.cost ?? []).every((c) => payRuleCost(db, s, p, c, "", [], true))) continue;
     if (ab.kind === "ACT" && (ab.zone ?? "").includes("G")) continue;   // ACT from the G zone
-    v += 1;
+    v += STRIDE.usableAbility;
   }
   return v;
 }

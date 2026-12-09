@@ -17,6 +17,7 @@ import { evaluate } from "./eval";
 import { findsVcGrade3, keepValue, strideReserve, leavesThisTurn, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
 import { estimateDefense, nextTurnNeed, unitThreat } from "./intel";
 import { deckOdds, intelOf, isHidden } from "./view";
+import { ABILITY, CALL, CIRCLE, HAND, PICK, QUEUE, STAT_TARGET, THREAT, UNIT } from "./weights";
 
 export function policy(db: CardDB, s: GameState, p: PlayerId): Action {
   const d = s.awaiting!;
@@ -104,7 +105,7 @@ export function strideDiscard(db: CardDB, s: GameState, p: PlayerId, need = 3): 
       const c = hand[j];
       const g = strideCostGrade(db, s, p, c);
       if (g === 0) continue;
-      walk(j + 1, [...picked, c], grade + g, cost + keepValue(db, s, p, c) + 0.05);
+      walk(j + 1, [...picked, c], grade + g, cost + keepValue(db, s, p, c) + HAND.strideDiscardExtra);
     }
   };
   walk(0, [], 0, 0);
@@ -128,6 +129,11 @@ function strideAction(db: CardDB, s: GameState, p: PlayerId): Action {
 
 // Number of Shields (5000 each) this column forces the opponent to use if they want to avoid the hit
 const forced = (power: number, oppVc: number) => (power >= oppVc ? Math.min(3, Math.floor((power - oppVc) / 5000) + 1) : 0);
+// Score of a column: reaching the vanguard (an attack that can hit) first, then each further Shield it forces
+const columnScore = (power: number, oppVc: number) => {
+  const n = forced(power, oppVc);
+  return n ? CALL.perHit + (n - 1) * CALL.perShield : 0;
+};
 
 // Power of the opponent's vanguard on our next turn (rode one more grade, G unit returned to the G zone at end of turn)
 const TYPICAL_VC = [5000, 7000, 9000, 11000];
@@ -138,11 +144,11 @@ function futureOppVc(db: CardDB, s: GameState, p: PlayerId) {
   return TYPICAL_VC[Math.min(3, g + 1)];
 }
 
-// Board pressure (unit = 5000 Shield the opponent must use) when cards are placed as given
+// Board pressure (columnScore summed over the front row) when cards are placed as given
 // Units stay on the board for several turns, so compare against both the opponent's vanguard now and on the next turn
 function pressure(db: CardDB, s: GameState, p: PlayerId, place: Partial<Record<Circle, CardInstance | null>> = {}): number {
   return pressureVs(db, s, p, powerOf(db, s.players[other(p)], "vc") || 1, place)
-    + pressureVs(db, s, p, futureOppVc(db, s, p), place) * (PERSIST - 1);
+    + pressureVs(db, s, p, futureOppVc(db, s, p), place) * (CALL.persist - 1);
 }
 
 function pressureVs(db: CardDB, s: GameState, p: PlayerId, oppVc: number, place: Partial<Record<Circle, CardInstance | null>>): number {
@@ -156,41 +162,36 @@ function pressureVs(db: CardDB, s: GameState, p: PlayerId, oppVc: number, place:
     const bu = at(back);
     const boost = bu && canBoost(db[bu.key]) ? db[bu.key].power ?? 0 : 0;
     const base = c === "vc" || u === ps.circles[c] ? attackPowerOf(db, ps, c) : db[u.key].power ?? 0;
-    n += forced(base + boost, oppVc);
+    n += columnScore(base + boost, oppVc);
   }
   return n;
 }
-
-const PERSIST = 2.2;      // a unit on the board gets used for several turns
-const PER_SHIELD = 0.65;  // a 5000 Shield forced out of the opponent (or damage taken instead) is worth about half a card or more
 
 export function callScore(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance, to: Circle): number {
   const ps = s.players[p];
   const card = db[inst.key];
   const now = pressure(db, s, p);
   const old = ps.circles[to];
-  let gain = (pressure(db, s, p, { [to]: inst }) - now) * PER_SHIELD;
+  let gain = pressure(db, s, p, { [to]: inst }) - now;
   if (FRONT.includes(to) && !ps.circles[BEHIND[to]!]) {
     // A front column without a booster: count it together with the best booster in hand
     const booster = ps.hand.filter((h) => h.uid !== inst.uid && !isG(db[h.key]) && canBoost(db[h.key]) && !isSentinel(db[h.key]))
       .sort((a, b) => (db[b.key].power ?? 0) - (db[a.key].power ?? 0))[0];
-    if (booster) gain = Math.max(gain, (pressure(db, s, p, { [to]: inst, [BEHIND[to]!]: booster }) - now) * PER_SHIELD - keepValue(db, s, p, booster));
+    if (booster) gain = Math.max(gain, (pressure(db, s, p, { [to]: inst, [BEHIND[to]!]: booster }) - now) - keepValue(db, s, p, booster));
   }
-  if (!canBoost(card) && !FRONT.includes(to)) gain -= 1;
-  if (canBoost(card) && FRONT.includes(to)) gain -= 0.6;
+  if (!canBoost(card) && !FRONT.includes(to)) gain += CALL.notBoosterInBack;
+  if (canBoost(card) && FRONT.includes(to)) gain += CALL.boosterInFront;
   // The pressure lost from the replaced unit is already in gain; only the unit's other value remains (interceptor etc.)
-  const loss = old && !leavesThisTurn(old) ? 0.35 : 0;
+  const loss = old && !leavesThisTurn(old) ? -CALL.replacesUnit : 0;
   // After calling this card the hand must still guard next turn's lethal attacks (opponent strides + existing columns); if not, this card is worth more
   const handShield = ps.hand.reduce((n, h) => n + (isSentinel(db[h.key]) ? 15000 : shieldIn(db, h)), 0);
   const short = handShield - (isSentinel(card) ? 15000 : shieldIn(db, inst)) < nextTurnNeed(db, s, p);
-  const danger = short ? 1.6 : ps.damage.length >= 4 ? 1.25 : 1;
+  const danger = short ? CALL.dangerShort : ps.damage.length >= 4 ? CALL.dangerDamage4 : 1;
   return gain - loss - keepValue(db, s, p, inst) * danger;
 }
 
 // The hand has a grade 3 with a vanguard ability
 const hasVcGrade3 = (db: CardDB, hand: CardInstance[]) => hand.some((h) => !isHidden(h) && !isG(db[h.key]) && db[h.key].grade === 3 && vcAbilityCount(db[h.key]) > 0);
-// Calling a unit that searches for a grade 3 with a vanguard ability comes before other calls while the hand has none
-const SEARCH_FIRST = 5;
 
 export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Action; score: number }[] {
   const ps = s.players[p];
@@ -201,7 +202,7 @@ export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Ac
   for (const inst of distinctByKey(ps.hand.filter((h) => !reserve.has(h.uid)))) {
     const card = db[inst.key];
     if (isG(card) || card.grade > g || isSentinel(card)) continue;
-    const bonus = searchFirst && findsVcGrade3(db, card, searchFirst, true) ? SEARCH_FIRST : 0;
+    const bonus = searchFirst && findsVcGrade3(db, card, searchFirst, true) ? CALL.searchFirst : 0;
     for (const to of RC) if (!ps.locked?.[to]) out.push({ action: { type: "call", uid: inst.uid, to }, score: callScore(db, s, p, inst, to) + bonus });
   }
   return out.sort((a, b) => b.score - a.score);
@@ -455,7 +456,7 @@ function guardItems(db: CardDB, s: GameState, p: PlayerId): GuardItem[] {
   }
   for (const c of ["front_left", "front_right"] as Circle[]) {
     const u = ps.circles[c];
-    if (u && c !== s.battle!.target && canIntercept(db[u.key], u)) items.push({ intercept: c, shield: shieldOf(db, u), cost: unitValue(db, u) * 1.1, recall: recallable(db, s, p, u) });
+    if (u && c !== s.battle!.target && canIntercept(db[u.key], u)) items.push({ intercept: c, shield: shieldOf(db, u), cost: unitValue(db, u) * UNIT.interceptCost, recall: recallable(db, s, p, u) });
   }
   return items.sort((a, b) => b.shield - a.shield);
 }
@@ -661,9 +662,9 @@ export function wantUse(db: CardDB, s: GameState, entry: QueueEntry): boolean {
   for (const code of ab.cost ?? []) {
     const c = parseCode(code);
     const n = parseInt(c.pos[0] ?? "1", 10) || 1;
-    if (c.name === "mill" && ps.deck.length <= n + 8) return false;
+    if (c.name === "mill" && ps.deck.length <= n + ABILITY.millKeep) return false;
     if (c.name === "discard" && !ab.effect.some((e) => e.startsWith("no-hit"))) {
-      const spare = ps.hand.filter((h) => h.uid !== entry.uid && keepValue(db, s, entry.owner, h) < 0.95);
+      const spare = ps.hand.filter((h) => h.uid !== entry.uid && keepValue(db, s, entry.owner, h) < HAND.spareBelow);
       if (!spare.length) return false;
     }
   }
@@ -675,9 +676,9 @@ function priority(entry: QueueEntry): number {
   const eff = entry.ability.effect.join(" ");
   const cost = (entry.ability.cost ?? []).join(" ");
   let v = 0;
-  if (/\bCC\(|\bSC\(/.test(eff)) v += 3;
-  if (!entry.optional) v += 1;
-  if (/CB\(/.test(cost)) v -= 1;
+  if (/\bCC\(|\bSC\(/.test(eff)) v += QUEUE.chargesResource;
+  if (!entry.optional) v += QUEUE.mandatory;
+  if (/CB\(/.test(cost)) v += QUEUE.paysCounterBlast;
   return v;
 }
 
@@ -752,7 +753,7 @@ function worthPaying(db: CardDB, s: GameState, p: PlayerId, index: number): bool
     const skipped = settleOwn(db, tryApply(db, s, p, { type: "decline-queue", index }), p, []);
     if (!skipped) return true;
     const gain = evaluate(db, used.state, p) - evaluate(db, skipped.state, p);
-    return gain > (s.turnPlayer === p && dipsBelowReserve(db, s, p, cost) ? 0.4 : 0);
+    return gain > (s.turnPlayer === p && dipsBelowReserve(db, s, p, cost) ? ABILITY.keepCbMargin : 0);
   } finally {
     simulating = false;
   }
@@ -791,13 +792,13 @@ function currentOp(s: GameState) {
 // Value of a unit when called to the board
 function fieldValue(db: CardDB, inst: CardInstance) {
   const card = db[inst.key];
-  return (card.power ?? 0) / 10000 - (card.trigger ? 0.6 : 0);
+  return (card.power ?? 0) / 10000 * PICK.fieldPer10000Power + (card.trigger ? PICK.fieldTrigger : 0);
 }
 
 // Value of a card sent to the drop zone (search to drop): don't pull triggers out of the deck
 function dropValue(db: CardDB, inst: CardInstance) {
   const card = db[inst.key];
-  return card.type === "normal" && !card.trigger ? 0.5 : -1;
+  return card.type === "normal" && !card.trigger ? PICK.dropNormal : -1;
 }
 
 // Value of a card searched to hand: grades not yet in hand first
@@ -805,14 +806,14 @@ function searchValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance) 
   const card = db[inst.key];
   const hand = s.players[p].hand;
   const have = hand.filter((h) => db[h.key].grade === card.grade).length;
-  const vcGrade3 = card.grade === 3 && !isG(card) && vcAbilityCount(card) > 0 && !hasVcGrade3(db, hand) ? SEARCH_FIRST : 0;
-  return keepValue(db, s, p, inst) + (have ? 0 : 1) + rideScore(card) * 0.2 + vcGrade3;
+  const vcGrade3 = card.grade === 3 && !isG(card) && vcAbilityCount(card) > 0 && !hasVcGrade3(db, hand) ? CALL.searchFirst : 0;
+  return keepValue(db, s, p, inst) + (have ? 0 : PICK.searchNewGrade) + rideScore(card) * PICK.searchRideScore + vcGrade3;
 }
 
 function threat(db: CardDB, s: GameState, q: PlayerId, inst: CardInstance) {
   const c = circleOf(s, q, inst.uid);
   // Units that haven't attacked yet on the opponent's turn (when we shoot off-turn) are more dangerous
-  return unitThreat(db, s, q, inst.uid) + (s.turnPlayer === q && c && !inst.rested ? 0.5 : 0);
+  return unitThreat(db, s, q, inst.uid) + (s.turnPlayer === q && c && !inst.rested ? THREAT.notYetAttacked : 0);
 }
 
 function selectTarget(db: CardDB, s: GameState, p: PlayerId): Action {
@@ -882,12 +883,13 @@ function selectTarget(db: CardDB, s: GameState, p: PlayerId): Action {
 function statTargetValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance) {
   const c = circleOf(s, p, inst.uid);
   if (!c) return 0;
-  if (s.turnPlayer !== p) return c === s.battle?.target ? 3 : c === "vc" ? 1 : 0;
+  const W = STAT_TARGET;
+  if (s.turnPlayer !== p) return c === s.battle?.target ? W.defendingAttacked : c === "vc" ? W.defendingVanguard : 0;
   if (inst.rested) return 0;
-  if (c === "vc") return 2.5;
-  if (FRONT.includes(c)) return 2;
+  if (c === "vc") return W.vanguard;
+  if (FRONT.includes(c)) return W.frontRow;
   const front = FRONT.find((f) => BEHIND[f] === c);
-  return front && s.players[p].circles[front] && canBoost(db[inst.key]) ? 1.5 : 0.2;
+  return front && s.players[p].circles[front] && canBoost(db[inst.key]) ? W.booster : W.other;
 }
 
 export function pickCircle(db: CardDB, s: GameState, p: PlayerId, options: Circle[]): Circle | undefined {
@@ -903,13 +905,13 @@ export function pickCircle(db: CardDB, s: GameState, p: PlayerId, options: Circl
     const isFront = FRONT.includes(c);
     if (canBoost(card)) {
       const front = FRONT.find((f) => BEHIND[f] === c);
-      v += isFront ? 0.5 : front && ps.circles[front] ? (front === "vc" ? 3 : 2.5) : 1.5;
-    } else v += isFront ? 3 : 0.2;
-    if (occ) v -= leavesThisTurn(occ) ? 0.4 : 1 + unitValue(db, occ) * 2;
+      v += isFront ? CIRCLE.boosterFront : front && ps.circles[front] ? (front === "vc" ? CIRCLE.boosterBehindVanguard : CIRCLE.boosterBehindRearGuard) : CIRCLE.boosterEmptyColumn;
+    } else v += isFront ? CIRCLE.attackerFront : CIRCLE.attackerBack;
+    if (occ) v += leavesThisTurn(occ) ? CIRCLE.replaceLeaving : CIRCLE.replaceUnit + unitValue(db, occ) * CIRCLE.replaceUnitValue;
     return v;
   };
   const best = [...options].sort((a, b) => score(b) - score(a))[0];
-  return best && score(best) > -0.5 ? best : undefined;
+  return best && score(best) > CIRCLE.skipBelow ? best : undefined;
 }
 
 // ---------- Triggers ----------
