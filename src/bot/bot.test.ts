@@ -7,8 +7,8 @@ import type { CardInstance, GameState } from "../engine/types";
 import { playGame } from "./arena";
 import { VanguardBot } from "./index";
 import { estimateDefense, nextTurnNeed } from "./intel";
-import { lethalGap, policy, rearGuardTargetRank, recallable, rideAction, triggerDist } from "./policy";
-import { vcAbilityCount } from "./knowledge";
+import { lethalGap, policy, rankedCalls, rearGuardTargetRank, recallable, rideAction, triggerDist } from "./policy";
+import { strideReserve, vcAbilityCount } from "./knowledge";
 import { attachPools, deckOdds, determinize, HIDDEN, viewFor, withHidden } from "./view";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
@@ -90,6 +90,32 @@ describe("guard decisions", () => {
     expect(recallable(db, s, "bot", rook)).toBe(false);
     s.players.bot.drop = [inst(s, BONE)];                       // Negrobone: call(drop→RC, filter=has-hollow)
     expect(recallable(db, s, "bot", rook)).toBe(true);
+  });
+
+  it("a unit the deck can't call back still intercepts when the hit would lose the game (Genesis, damage 5, empty hand)", async () => {
+    const genesis = presetDecks.find((d) => d.id === "regalia-minerva")!;
+    const s = createGame(db, { seed: 3, decks: { me: deck, bot: genesis }, firstPlayer: "me" });
+    s.players.me.circles = { vc: inst(s, MIST), front_right: inst(s, MIST) };
+    s.players.bot.circles = { vc: inst(s, "G-BT08/014EN"), front_left: inst(s, "EB12/012EN") };   // Verthandi, Norn (intercept)
+    s.players.bot.hand = [];
+    s.players.bot.damage = Array.from({ length: 5 }, () => inst(s, BONE));
+    Object.assign(s, { turn: 7, turnPlayer: "me", phase: "battle", step: "guard", mulliganDone: ["me", "bot"],
+      battle: { attacker: "front_right", target: "vc", drivesLeft: 0, damageLeft: 0 } });
+    refreshAwaiting(s);
+    const g = new VanguardBot(db, "normal", { me: deck, bot: genesis }, 1);
+    expect(await g.decide(s, s.awaiting!)).toMatchObject({ type: "guard", intercept: ["front_left"] });
+    s.players.bot.damage.pop();                                    // damage 4: not lethal, Norn can't be called back, so it stays
+    expect((await g.decide(s, s.awaiting!)).type).toBe("end-guard");
+  });
+
+  it("damage 5: guards the vanguard with fewer cards to keep enough for a later attack that would lose the game", async () => {
+    const s = attacked(5);
+    s.players.me.circles.front_left = inst(s, MIST);               // 11,000 vanguard-sized rear-guard still to attack: needs 5,000
+    delete s.players.bot.circles.front_left;
+    const a = await bot.decide(s, s.awaiting!);
+    expect(a.type).toBe("guard");
+    const r = apply(db, s, "bot", a).state;
+    expect(r.players.bot.hand.reduce((n, h) => n + shieldOf(db, h), 0)).toBeGreaterThanOrEqual(5000);
   });
 
   it("damage 1, rear-guard attacks a rear-guard: spends no guard cards", async () => {
@@ -359,5 +385,45 @@ describe("mulligan", () => {
         if (s.players.bot.hand.some((h) => db[h.key].grade === g)) expect(kept.some((h) => db[h.key].grade === g)).toBe(true);
       }
     }
+  });
+});
+
+describe("stride cost and the grade 3 to ride", () => {
+  const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
+    ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
+  const MIST = "G-TD08/004EN", STORM = "V-SS09/129EN", ROOK = "G-TD08/007EN", BONE = "G-BT06/040EN", LAZY = "G-BT06/019EN", TOMMY = "V-SS10/050EN", GUNIT = "PR/0415EN";
+  function board(vc: string, hand: string[]) {
+    const s = createGame(db, { seed: 3, decks, firstPlayer: "bot" });
+    s.players.bot.circles = { vc: inst(s, vc) };
+    s.players.bot.hand = hand.map((k) => inst(s, k));
+    s.players.bot.gZone = [inst(s, GUNIT, false)];
+    s.players.me.circles = { vc: inst(s, MIST) };
+    Object.assign(s, { turn: 6, turnPlayer: "bot", phase: "main", mulliganDone: ["me", "bot"] });
+    refreshAwaiting(s);
+    return s;
+  }
+
+  it("keeps the cheapest stride cost: one grade 3 over grades 1 + 2; never calls it", () => {
+    const s = board(MIST, [STORM, ROOK, BONE]);
+    expect([...strideReserve(db, s, "bot")]).toEqual([s.players.bot.hand[0].uid]);
+    expect(rankedCalls(db, s, "bot").some((c) => c.action.type === "call" && c.action.uid === s.players.bot.hand[0].uid)).toBe(false);
+  });
+
+  it("no grade 3 in hand: keeps grades that add up to 3; vanguard grade 2 with no grade 3 to ride: keeps nothing", () => {
+    expect(strideReserve(db, board(MIST, [ROOK, BONE, LAZY]), "bot").size).toBe(2);
+    expect(strideReserve(db, board(ROOK, [LAZY, BONE]), "bot").size).toBe(0);
+  });
+
+  it("vanguard grade 2: the grade 3 it rides isn't the one kept for the stride", () => {
+    const s = board(ROOK, [MIST, STORM]);
+    const ride = rideAction(db, s, "bot");
+    const kept = strideReserve(db, s, "bot");
+    expect(kept.size).toBe(1);
+    expect(ride.type === "ride" && kept.has(ride.uid)).toBe(false);
+  });
+
+  it("no grade 3 with a vanguard ability in hand: calls the unit that searches for one first", () => {
+    const s = board(MIST, [TOMMY, ROOK, LAZY]);
+    expect(rankedCalls(db, s, "bot")[0].action).toMatchObject({ type: "call", uid: s.players.bot.hand[0].uid });
   });
 });

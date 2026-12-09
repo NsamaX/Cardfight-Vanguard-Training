@@ -1,10 +1,10 @@
 // Shared knowledge of card values the bot uses (unit = roughly "1 card")
 import { parseCode } from "../engine/code";
-import { payRuleCost } from "../engine/cont";
+import { guardianDiscardFilter, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { generationBreak, isG, isSentinel, printedShield, vcGrade, type CardDB } from "../engine/rules";
 import { cardMatches } from "../engine/vocab/filters";
-import type { Card, CardInstance, GameState, PlayerId } from "../engine/types";
-import { isHidden } from "./view";
+import type { Card, CardInstance, GameState, PlayerId, PlayerState } from "../engine/types";
+import { intelOf, isHidden } from "./view";
 
 export const vcAbilityCount = (card: Card) => card.abilities.filter((ab) =>
   (ab.zone ?? "").includes("VC") || /^(ridden-upon|enter\(VC)/.test(ab.timing ?? "")).length;
@@ -28,7 +28,59 @@ export function findsVcGrade3(db: CardDB, card: Card, deckKeys: string[], onRC =
 // The rules remove this unit at the end of the turn (hollowed, or a delayed effect retires it)
 export const leavesThisTurn = (inst: CardInstance) => inst.hollowed || !!inst.leaving;
 
+// The card can pay the cost of a face-down G guardian in p's G zone (the card each G guardian discards)
+export const paysGGuardian = (db: CardDB, ps: PlayerState, card: Card) =>
+  ps.gZone.some((g) => !g.faceUp && !isHidden(g) && db[g.key].type === "g-guardian" && cardMatches(card, guardianDiscardFilter(db[g.key]), { db }));
+
 export const shieldIn = (db: CardDB, inst: CardInstance) => (isHidden(inst) ? 6000 : printedShield(db[inst.key]));
+
+// The grade 3 the vanguard grade 2 rides next turn (the highest rideScore, as the ride phase picks)
+function nextRideGrade3(db: CardDB, s: GameState, p: PlayerId): CardInstance | undefined {
+  if (vcGrade(db, s.players[p]) !== 2) return undefined;
+  return s.players[p].hand.filter((h) => !isHidden(h) && !isG(db[h.key]) && db[h.key].grade === 3)
+    .sort((a, b) => rideScore(db[b.key]) - rideScore(db[a.key]))[0];
+}
+
+// Hand cards kept to stride next turn: the fewest cards whose grades pay the lowest STRIDE cost among face-down G units
+// (ties: the least Shield, sentinels last), while the deck has grade 3s and G units and next turn's vanguard is grade 3
+// (grade 3 now, or grade 2 with a grade 3 in hand to ride, that card not counted)
+// The same board gives the same answer (states are never changed in place), so cache it: keepValue asks for every card
+const reserveCache = new WeakMap<GameState, Partial<Record<PlayerId, Set<string>>>>();
+export function strideReserve(db: CardDB, s: GameState, p: PlayerId): Set<string> {
+  const c = reserveCache.get(s) ?? {};
+  if (!c[p]) { c[p] = computeStrideReserve(db, s, p); reserveCache.set(s, c); }
+  return c[p]!;
+}
+
+function computeStrideReserve(db: CardDB, s: GameState, p: PlayerId): Set<string> {
+  const ps = s.players[p];
+  const none = new Set<string>();
+  const gs = ps.gZone.filter((g) => !g.faceUp && !isHidden(g) && db[g.key].type === "g-unit" && !db[g.key].abilities.some((a) => a.kind === "ULTIMATE STRIDE"));
+  if (!gs.length) return none;
+  const pool = intelOf(s)?.pools[p].main;
+  const deckKeys = pool ? [...pool].filter(([, n]) => n > 0).map(([k]) => k) : ps.deck.filter((c) => !isHidden(c)).map((c) => c.key);
+  if (!deckKeys.some((k) => db[k] && !isG(db[k]) && db[k].grade === 3)) return none;
+  const g = vcGrade(db, ps);
+  const ride = nextRideGrade3(db, s, p);
+  if (g < 2 || (g === 2 && !ride)) return none;
+  const need = Math.min(...gs.map((x) => strideGradeNeeded(db[x.key])));
+  // With no grade 3 with a vanguard ability in hand, a unit that searches for one is called instead of kept
+  const noVcGrade3 = !ps.hand.some((h) => !isHidden(h) && !isG(db[h.key]) && db[h.key].grade === 3 && vcAbilityCount(db[h.key]) > 0);
+  const hand = ps.hand.filter((h) => !isHidden(h) && !isG(db[h.key]) && h.uid !== ride?.uid && strideCostGrade(db, s, p, h) > 0
+    && !(noVcGrade3 && findsVcGrade3(db, db[h.key], deckKeys, true)));
+  const cost = (h: CardInstance) => printedShield(db[h.key]) / 10000 + (isSentinel(db[h.key]) ? 2 : 0);
+  let best: { picks: CardInstance[]; cost: number } | undefined;
+  const walk = (i: number, picks: CardInstance[], grade: number, c: number) => {
+    if (grade >= need) {
+      if (!best || picks.length < best.picks.length || (picks.length === best.picks.length && c < best.cost)) best = { picks, cost: c };
+      return;
+    }
+    if (picks.length >= 3) return;
+    for (let j = i; j < hand.length; j++) walk(j + 1, [...picks, hand[j]], grade + strideCostGrade(db, s, p, hand[j]), c + cost(hand[j]));
+  };
+  walk(0, [], 0, 0);
+  return new Set(best?.picks.map((h) => h.uid));
+}
 
 // Value of a hand card: Shield usable for guarding + key cards to keep for ride/stride/G guardian calls
 export function keepValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance): number {
@@ -38,11 +90,11 @@ export function keepValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInsta
   if (isG(card)) return 2;
   let v = 0.55 + printedShield(card) / 10000 * 0.55;
   if (isSentinel(card)) v += 0.9;
-  if (card.trigger === "heal" && ps.gZone.some((g) => !g.faceUp && db[g.key].type === "g-guardian")) v += 0.35;
+  if (paysGGuardian(db, ps, card)) v += 0.35;
   const g = vcGrade(db, ps);
   const sameGrade = ps.hand.filter((h) => !isHidden(h) && db[h.key].grade === card.grade && !isG(db[h.key]));
   if (card.grade === g + 1 && card.grade <= 3) v += sameGrade[0]?.uid === inst.uid ? 1.6 : 0.1;   // the card needed to ride next turn
-  if (card.grade === 3 && g >= 3 && sameGrade[0]?.uid === inst.uid) v += 0.35;                   // discarded as next turn's stride cost
+  if (strideReserve(db, s, p).has(inst.uid)) v += 3;                                              // kept for next turn's stride cost
   return v;
 }
 

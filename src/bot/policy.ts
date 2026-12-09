@@ -14,7 +14,7 @@ import { PILE_ZONES, circleOf, locate } from "../engine/state";
 import type { Action, Card, CardInstance, Circle, GameState, PlayerId, PlayerState, QueueEntry } from "../engine/types";
 import { distinctByKey, fallbacks, ownQueue, tryApply } from "./actions";
 import { evaluate } from "./eval";
-import { findsVcGrade3, keepValue, leavesThisTurn, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
+import { findsVcGrade3, keepValue, strideReserve, leavesThisTurn, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
 import { estimateDefense, nextTurnNeed, unitThreat } from "./intel";
 import { deckOdds, intelOf, isHidden } from "./view";
 
@@ -90,6 +90,8 @@ export function rideAction(db: CardDB, s: GameState, p: PlayerId): Action {
 
 // Cards discarded for the stride cost: total grade `need` or more (the G unit's STRIDE cost), losing the least value
 export function strideDiscard(db: CardDB, s: GameState, p: PlayerId, need = 3): string[] | undefined {
+  const reserve = s.players[p].hand.filter((c) => strideReserve(db, s, p).has(c.uid));
+  if (reserve.length && reserve.reduce((n, c) => n + strideCostGrade(db, s, p, c), 0) >= need) return reserve.map((c) => c.uid);
   const hand = s.players[p].hand.filter((c) => !isG(db[c.key]));
   let best: { uids: string[]; cost: number } | undefined;
   const walk = (i: number, picked: CardInstance[], grade: number, cost: number) => {
@@ -185,14 +187,22 @@ export function callScore(db: CardDB, s: GameState, p: PlayerId, inst: CardInsta
   return gain - loss - keepValue(db, s, p, inst) * danger;
 }
 
+// The hand has a grade 3 with a vanguard ability
+const hasVcGrade3 = (db: CardDB, hand: CardInstance[]) => hand.some((h) => !isHidden(h) && !isG(db[h.key]) && db[h.key].grade === 3 && vcAbilityCount(db[h.key]) > 0);
+// Calling a unit that searches for a grade 3 with a vanguard ability comes before other calls while the hand has none
+const SEARCH_FIRST = 5;
+
 export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Action; score: number }[] {
   const ps = s.players[p];
   const g = vcGrade(db, ps);
   const out: { action: Action; score: number }[] = [];
-  for (const inst of distinctByKey(ps.hand)) {
+  const reserve = strideReserve(db, s, p);
+  const searchFirst = !hasVcGrade3(db, ps.hand) ? deckKeysOf(s, p) : undefined;
+  for (const inst of distinctByKey(ps.hand.filter((h) => !reserve.has(h.uid)))) {
     const card = db[inst.key];
     if (isG(card) || card.grade > g || isSentinel(card)) continue;
-    for (const to of RC) if (!ps.locked?.[to]) out.push({ action: { type: "call", uid: inst.uid, to }, score: callScore(db, s, p, inst, to) });
+    const bonus = searchFirst && findsVcGrade3(db, card, searchFirst, true) ? SEARCH_FIRST : 0;
+    for (const to of RC) if (!ps.locked?.[to]) out.push({ action: { type: "call", uid: inst.uid, to }, score: callScore(db, s, p, inst, to) + bonus });
   }
   return out.sort((a, b) => b.score - a.score);
 }
@@ -383,7 +393,7 @@ export function rearGuardTargetRank(db: CardDB, u: CardInstance): number {
 
 // ---------- Guarding ----------
 
-interface GuardItem { uid?: string; intercept?: Circle; shield: number; cost: number }
+interface GuardItem { uid?: string; intercept?: Circle; shield: number; cost: number; recall?: boolean; reserve?: boolean }
 
 // Chance of revealing k triggers from checking n cards (drawn without replacement: hypergeometric) dist[k]
 export function triggerDist(N: number, T: number, n: number): number[] {
@@ -436,15 +446,16 @@ export function recallable(db: CardDB, s: GameState, p: PlayerId, u: CardInstanc
 function guardItems(db: CardDB, s: GameState, p: PlayerId): GuardItem[] {
   const ps = s.players[p];
   const items: GuardItem[] = [];
+  const reserve = strideReserve(db, s, p);
   for (const h of ps.hand) {
     const card = db[h.key];
     if (isG(card) || isSentinel(card) || guardBanned(s, card.grade)) continue;
     const shield = shieldIn(db, h);
-    if (shield > 0) items.push({ uid: h.uid, shield, cost: keepValue(db, s, p, h) });
+    if (shield > 0) items.push({ uid: h.uid, shield, cost: keepValue(db, s, p, h), reserve: reserve.has(h.uid) });
   }
   for (const c of ["front_left", "front_right"] as Circle[]) {
     const u = ps.circles[c];
-    if (u && c !== s.battle!.target && canIntercept(db[u.key], u) && recallable(db, s, p, u)) items.push({ intercept: c, shield: shieldOf(db, u), cost: unitValue(db, u) * 1.1 });
+    if (u && c !== s.battle!.target && canIntercept(db[u.key], u)) items.push({ intercept: c, shield: shieldOf(db, u), cost: unitValue(db, u) * 1.1, recall: recallable(db, s, p, u) });
   }
   return items.sort((a, b) => b.shield - a.shield);
 }
@@ -544,8 +555,27 @@ function sentinelGuard(db: CardDB, s: GameState, p: PlayerId): Action | undefine
   return undefined;
 }
 
+// Attacks still to come this turn (standing front-row units other than the attacker, boosted by a standing booster):
+// the Shield each needs to miss our vanguard, not counting triggers
+function laterAttacks(db: CardDB, s: GameState, p: PlayerId): { need: number; crit: number }[] {
+  const atk = s.players[s.turnPlayer];
+  const def = powerOf(db, s.players[p], "vc");
+  const out: { need: number; crit: number }[] = [];
+  for (const c of FRONT) {
+    const u = atk.circles[c];
+    if (!u || u.rested || c === s.battle!.attacker) continue;
+    const bu = atk.circles[BEHIND[c]!];
+    const boost = bu && !bu.rested && canBoost(db[bu.key]) ? powerOf(db, atk, BEHIND[c]!) : 0;
+    const need = attackPowerOf(db, atk, c) + boost - def + 1;
+    if (need > 0) out.push({ need, crit: criticalOf(db, u) });
+  }
+  return out;
+}
+
 // Once guarding: a sentinel against a vanguard with a drive check; otherwise hold the most drive-check triggers possible,
-// at each count trying a G guardian alone (its Shield with abilities covers the attack), then cards from hand, then a G guardian topped up from hand
+// at each count trying a G guardian alone (its Shield with abilities covers the attack), then cards from hand, then a G guardian topped up from hand.
+// The first of these that leaves enough to guard every later attack this turn that would lose the game is used; if none does, the first.
+// A unit the deck can't call back intercepts, and a card kept for the stride cost guards, only when this hit would lose the game
 export function guardAction(db: CardDB, s: GameState, p: PlayerId): Action {
   const end: Action = { type: "end-guard" };
   if (takesHit(db, s, p)) return end;
@@ -558,33 +588,68 @@ export function guardAction(db: CardDB, s: GameState, p: PlayerId): Action {
     const sen = sentinelGuard(db, s, p);
     if (sen) return sen;
   }
+  const d = ps.damage.length;
   const A = attackPowerOf(db, atkPs, b.attacker);
   const D = powerOf(db, ps, b.target) + ps.guardian.reduce((n, g) => n + shieldOf(db, g), 0);
-  const items = guardItems(db, s, p);
+  const all = guardItems(db, s, p);
+  const lethal = d + criticalOf(db, atk) >= 6;
+  const items = all.filter((x) => (!x.intercept || x.recall || lethal) && (!x.reserve || lethal));
   const min = guardMin(db, s, s.turnPlayer);
-  const handGuard = (pool: GuardItem[], need: number): Action | undefined => {
+  const idOf = (x: GuardItem) => x.uid ?? x.intercept!;
+  const handGuard = (pool: GuardItem[], need: number) => {
     const c = cheapest(pool, need);
     if (!c) return undefined;
     const uids = c.picks.filter((x) => x.uid).map((x) => x.uid!);
     if (uids.length > 0 && uids.length < min) return undefined;
-    return { type: "guard", uids, intercept: c.picks.filter((x) => x.intercept).map((x) => x.intercept!) };
+    return { picks: c.picks, action: { type: "guard", uids, intercept: c.picks.filter((x) => x.intercept).map((x) => x.intercept!) } as Action };
   };
   const gs = gGuardianBlocked(db, s, p) ? [] : distinctByKey(ps.gZone.filter((x) => !x.faceUp && db[x.key].type === "g-guardian")).flatMap((g) => {
     const flt = guardianDiscardFilter(db[g.key]);
     const discard = ps.hand.filter((h) => !isHidden(h) && cardMatches(db[h.key], flt, { db })).sort((x, y) => keepValue(db, s, p, x) - keepValue(db, s, p, y))[0];
     return discard ? [{ g, discard, shield: gGuardianShield(db, s, p, g) }] : [];
   }).sort((x, y) => y.shield - x.shield);
+
+  // Can what's left after this guard (used ids, a G guardian called or not) still guard each later attack that would lose the game?
+  const later = laterAttacks(db, s, p).filter((x) => d + x.crit >= 6).sort((x, y) => y.need - x.need);
+  const sentinels = ps.noSentinelGuard ? [] : ps.hand.filter((h) => !isHidden(h) && isSentinel(db[h.key]) && !guardBanned(s, db[h.key].grade));
+  const holdsLater = (used: Set<string>, usedG: boolean) => {
+    let left = all.filter((x) => !used.has(idOf(x)));
+    let sens = sentinels.filter((h) => !used.has(h.uid)).length;
+    let g = usedG ? undefined : gs.find((x) => !used.has(x.discard.uid));
+    const take = (picks: GuardItem[]) => { left = left.filter((x) => !picks.includes(x)); };
+    for (const a of later) {
+      if (sens > 0) {
+        sens--;
+        const discard = left.filter((x) => x.uid).sort((x, y) => x.cost - y.cost)[0];   // a sentinel's cost: about one more card
+        if (discard) take([discard]);
+        continue;
+      }
+      const c = cheapest(left, a.need);
+      if (c) { take(c.picks); continue; }
+      const gg = g;
+      const t = gg && cheapest(left.filter((x) => x.uid !== gg.discard.uid), a.need - gg.shield);
+      if (gg && t) { take([...t.picks, ...left.filter((x) => x.uid === gg.discard.uid)]); g = undefined; continue; }
+      return false;
+    }
+    return true;
+  };
+
+  const options: { action: Action; used: Set<string>; usedG: boolean }[] = [];
   for (let L = drives; L >= 0; L--) {
     const need = A + 5000 * L - D + 1;
-    if (need <= 0) return end;
+    if (need <= 0) { options.push({ action: end, used: new Set(), usedG: false }); break; }
+    const callG = (x: (typeof gs)[number], picks: GuardItem[] = []): (typeof options)[number] =>
+      ({ action: { type: "call-g-guardian", gUid: x.g.uid, discardUid: x.discard.uid }, used: new Set([x.discard.uid, ...picks.map(idOf)]), usedG: true });
     const g = gs.find((x) => x.shield >= need);
-    if (g) return { type: "call-g-guardian", gUid: g.g.uid, discardUid: g.discard.uid };
+    if (g) options.push(callG(g));
     const hand = handGuard(items, need);
-    if (hand) return hand;
-    const topped = gs.find((x) => handGuard(items.filter((i) => i.uid !== x.discard.uid), need - x.shield));
-    if (topped) return { type: "call-g-guardian", gUid: topped.g.uid, discardUid: topped.discard.uid };
+    if (hand) options.push({ action: hand.action, used: new Set(hand.picks.map(idOf)), usedG: false });
+    for (const x of gs) {
+      const t = handGuard(items.filter((i) => i.uid !== x.discard.uid), need - x.shield);
+      if (t) { options.push(callG(x, t.picks)); break; }
+    }
   }
-  return end;
+  return (options.find((o) => holdsLater(o.used, o.usedG)) ?? options[0])?.action ?? end;
 }
 
 // ---------- Abilities ----------
@@ -637,12 +702,12 @@ function settleOwn(db: CardDB, r: ReturnType<typeof tryApply>, p: PlayerId, even
   return r;
 }
 
-// CB to keep for the opponent's turn: G guardians whose ability costs CB (a Heal is also needed to call them)
+// CB to keep for the opponent's turn: G guardians whose ability costs CB and whose own cost a hand card can pay
 function cbReserve(db: CardDB, s: GameState, p: PlayerId): number {
   const ps = s.players[p];
-  if (!ps.hand.some((h) => !isHidden(h) && db[h.key].trigger === "heal")) return 0;
   return ps.gZone.some((g) => !g.faceUp && !isHidden(g) && db[g.key].type === "g-guardian"
-    && db[g.key].abilities.some((a) => (a.cost ?? []).some((c) => c.startsWith("CB(")))) ? 1 : 0;
+    && db[g.key].abilities.some((a) => (a.cost ?? []).some((c) => c.startsWith("CB(")))
+    && ps.hand.some((h) => !isHidden(h) && cardMatches(db[h.key], guardianDiscardFilter(db[g.key]), { db }))) ? 1 : 0;
 }
 
 function dipsBelowReserve(db: CardDB, s: GameState, p: PlayerId, cost: string[]): boolean {
@@ -740,7 +805,8 @@ function searchValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance) 
   const card = db[inst.key];
   const hand = s.players[p].hand;
   const have = hand.filter((h) => db[h.key].grade === card.grade).length;
-  return keepValue(db, s, p, inst) + (have ? 0 : 1) + rideScore(card) * 0.2;
+  const vcGrade3 = card.grade === 3 && !isG(card) && vcAbilityCount(card) > 0 && !hasVcGrade3(db, hand) ? SEARCH_FIRST : 0;
+  return keepValue(db, s, p, inst) + (have ? 0 : 1) + rideScore(card) * 0.2 + vcGrade3;
 }
 
 function threat(db: CardDB, s: GameState, q: PlayerId, inst: CardInstance) {

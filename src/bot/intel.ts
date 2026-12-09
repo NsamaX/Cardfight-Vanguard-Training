@@ -4,54 +4,60 @@ import {
   BEHIND, FRONT, bothVanguardsGrade3, canBoost, criticalOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, type CardDB,
 } from "../engine/rules";
 import type { Card, GameState, PlayerId } from "../engine/types";
-import { payRuleCost } from "../engine/cont";
+import { guardianDiscardFilter, payRuleCost } from "../engine/cont";
+import { cardMatches } from "../engine/vocab/filters";
 import { leavesThisTurn } from "./knowledge";
 import { intelOf, isHidden } from "./view";
 
 const hasNoHit = (c: Card) => isSentinel(c) && c.abilities.some((a) => a.effect.some((e) => e.startsWith("no-hit")));
 
-// Average per card of unknown hand cards (from q's cards not yet seen)
-function unknownCardStats(db: CardDB, s: GameState, q: PlayerId) {
+// Average per card of unknown hand cards (from q's cards not yet seen); payer = share of cards that can pay a G guardian's cost
+function unknownCardStats(db: CardDB, s: GameState, q: PlayerId, pays: (c: Card) => boolean) {
   const pool = intelOf(s)?.pools[q].main;
-  let n = 0, shield = 0, sentinel = 0, heal = 0, g3 = 0;
+  let n = 0, shield = 0, sentinel = 0, payer = 0, g3 = 0;
   for (const [k, x] of pool ?? []) {
     const c = db[k];
     if (!c || x <= 0 || isG(c)) continue;
     n += x;
     shield += x * (hasNoHit(c) ? 0 : printedShield(c));
     if (hasNoHit(c)) sentinel += x;
-    if (c.trigger === "heal") heal += x;
+    if (pays(c)) payer += x;
     if (c.grade === 3) g3 += x;
   }
-  return n ? { shield: shield / n, sentinel: sentinel / n, heal: heal / n, g3: g3 / n } : { shield: 6000, sentinel: 0.08, heal: 0.08, g3: 0.15 };
+  return n ? { shield: shield / n, sentinel: sentinel / n, payer: payer / n, g3: g3 / n } : { shield: 6000, sentinel: 0.08, payer: 0.08, g3: 0.15 };
 }
 
 export interface Defense {
   shield: number;       // expected Shield in hand (not counting sentinels)
   sentinels: number;    // expected number of sentinels (each stops one attack, needs another card to discard)
-  gGuard: number;       // expected Shield from G guardians (times the chance of having a Heal)
+  gGuard: number;       // expected Shield from G guardians (times the chance of having a card that pays one's cost)
   cards: number;
 }
 
 // Defense the opponent q probably has this turn
 export function estimateDefense(db: CardDB, s: GameState, q: PlayerId): Defense {
   const ps = s.players[q];
-  const st = unknownCardStats(db, s, q);
+  // Costs of q's G guardians: known face-down ones, else those not yet seen
+  const known = ps.gZone.filter((g) => !g.faceUp && !isHidden(g) && db[g.key].type === "g-guardian").map((g) => db[g.key]);
+  const unseen = [...(intelOf(s)?.pools[q].g ?? [])].filter(([k, n]) => n > 0 && db[k]?.type === "g-guardian").map(([k]) => db[k]);
+  const filters = [...new Set((known.length ? known : unseen).map(guardianDiscardFilter))];
+  const pays = (c: Card) => filters.some((f) => cardMatches(c, f, { db }));
+  const st = unknownCardStats(db, s, q, pays);
   const reads = intelOf(s)?.reads;
-  let shield = 0, sentinels = 0, heals = 0, hidden = 0;
+  let shield = 0, sentinels = 0, payers = 0, hidden = 0;
   for (const h of ps.hand) {
     if (isHidden(h)) { hidden++; continue; }
     const c = db[h.key];
     if (isG(c)) continue;
     if (hasNoHit(c)) sentinels++; else shield += printedShield(c);
-    if (c.trigger === "heal") heals++;
+    if (pays(c)) payers++;
   }
   // An opponent who often takes damage at high damage probably has less Shield than average
   const passive = Math.max(0.6, 1 - 0.12 * (reads?.oppPassive ?? 0));
   shield += hidden * st.shield * passive;
   sentinels += hidden * st.sentinel;
-  const pHeal = heals > 0 ? 1 : 1 - (1 - st.heal) ** hidden;
-  return { shield, sentinels, gGuard: gGuardianLeft(db, s, q) ? 15000 * pHeal : 0, cards: ps.hand.length };
+  const pPay = payers > 0 ? 1 : 1 - (1 - st.payer) ** hidden;
+  return { shield, sentinels, gGuard: gGuardianLeft(db, s, q) ? 15000 * pPay : 0, cards: ps.hand.length };
 }
 
 // Can the opponent still call a G guardian (both vanguards grade 3, at most 3 face up, a face-down card left)
