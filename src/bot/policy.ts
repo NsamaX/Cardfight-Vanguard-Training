@@ -573,7 +573,7 @@ function laterAttacks(db: CardDB, s: GameState, p: PlayerId): { need: number; cr
   return out;
 }
 
-// Once guarding: a sentinel against a vanguard with a drive check; otherwise hold the most drive-check triggers possible,
+// Once guarding: a sentinel against a vanguard with a drive check, or against any attack that would lose the game when nothing else stops it; otherwise hold the most drive-check triggers possible,
 // at each count trying a G guardian alone (its Shield with abilities covers the attack), then cards from hand, then a G guardian topped up from hand.
 // The first of these that leaves enough to guard every later attack this turn that would lose the game is used; if none does, the first.
 // A unit the deck can't call back intercepts, and a card kept for the stride cost guards, only when this hit would lose the game
@@ -650,7 +650,8 @@ export function guardAction(db: CardDB, s: GameState, p: PlayerId): Action {
       if (t) { options.push(callG(x, t.picks)); break; }
     }
   }
-  return (options.find((o) => holdsLater(o.used, o.usedG)) ?? options[0])?.action ?? end;
+  const pick = (options.find((o) => holdsLater(o.used, o.usedG)) ?? options[0])?.action;
+  return pick ?? (lethal && drives === 0 ? sentinelGuard(db, s, p) : undefined) ?? end;
 }
 
 // ---------- Abilities ----------
