@@ -1,6 +1,6 @@
 // Luck (the Nightmare bot is lucky): each check that reveals no trigger rolls again at the player's luck %.
-// The % starts at 0, goes up after every check with no trigger (luckStep: more as the deck runs low, so luck shows late in
-// the game), and goes back to 0 when a trigger comes out. A successful roll swaps the checked card with a random trigger
+// The % starts at 0 and goes up after every check with no trigger, in growing steps: the n-th check in a row with no trigger
+// adds n × luckStep (luckStep: more as the deck runs low, so luck shows late in the game). Both go back to 0 when a trigger comes out. A successful roll swaps the checked card with a random trigger
 // from the rest of the deck, so the check reveals that trigger instead (a random one, not the nearest: the nearest would
 // come out in a few checks anyway, so taking it would only move a trigger earlier, not add one).
 // A card an ability put in its place or looked at (placed) never moves: if the checked card is one, there is no roll,
@@ -28,7 +28,7 @@ export function luckyCheck(db: CardDB, s: GameState, p: PlayerId) {
   const ps = s.players[p];
   const top = ps.deck[0];
   if (ps.luck === undefined || !top || s.noTriggers) return;
-  if (db[top.key].trigger) { ps.luck = 0; return; }
+  if (db[top.key].trigger) { ps.luck = ps.luckMisses = 0; return; }
   if (!top.placed && ps.luck > 0) {
     let r: number;
     [r, s.rngState] = nextRandom(s.rngState);
@@ -37,9 +37,10 @@ export function luckyCheck(db: CardDB, s: GameState, p: PlayerId) {
       [r, s.rngState] = nextRandom(s.rngState);
       const i = free[Math.floor(r * free.length)];
       [ps.deck[0], ps.deck[i]] = [ps.deck[i], ps.deck[0]];
-      ps.luck = 0;
+      ps.luck = ps.luckMisses = 0;
       return;
     }
   }
-  ps.luck += luckStep(ps.deck.length);
+  ps.luckMisses = (ps.luckMisses ?? 0) + 1;
+  ps.luck += ps.luckMisses * luckStep(ps.deck.length);
 }

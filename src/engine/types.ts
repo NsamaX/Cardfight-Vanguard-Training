@@ -112,6 +112,7 @@ export interface PlayerState {
   damagedThisTurn?: number;  // cards put into the damage zone this turn (damaged-this-turn)
   effects?: { code: string; lastTurn: number }[];   // effects the player has (not a unit), e.g. Honoly's attack tax; they end after turn lastTurn
   luck?: number;             // set only for a player with luck (the Nightmare bot): the chance in % that a check with no trigger finds one (luck.ts)
+  luckMisses?: number;       // with luck: checks in a row with no trigger since luck was last 0; the next one adds luckMisses × luckStep (luck.ts)
 }
 
 // Zones as move events name them (G = the G zone, GC = the guardian circle)

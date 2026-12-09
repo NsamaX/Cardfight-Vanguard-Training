@@ -29,14 +29,22 @@ describe("luck (Nightmare)", () => {
     expect([44, 35, 34, 25, 24, 15, 14, 1].map(luckStep)).toEqual([3, 3, 5, 5, 7, 7, 9, 9]);
   });
 
-  it("a check with no trigger adds the step for the deck's size, a trigger resets it to 0%", () => {
+  it("the n-th check in a row with no trigger adds n × the step for the deck's size, a trigger resets it to 0%", () => {
     const s = game();
-    const n = s.players.bot.deck.length;
+    const d = s.players.bot.deck;
+    const n = d.length;
     luckyCheck(db, s, "bot");
     expect(s.players.bot.luck).toBe(luckStep(n));
+    d.shift();
+    d.unshift(...d.splice(d.findIndex((c) => !db[c.key].trigger), 1));
+    d[0].placed = true;
+    luckyCheck(db, s, "bot");
+    expect(s.players.bot.luck).toBe(luckStep(n) + 2 * luckStep(n - 1));
+    expect(s.players.bot.luckMisses).toBe(2);
     s.players.bot.deck.unshift(...s.players.bot.deck.splice(s.players.bot.deck.findIndex((c) => db[c.key].trigger), 1));
     luckyCheck(db, s, "bot");
     expect(s.players.bot.luck).toBe(0);
+    expect(s.players.bot.luckMisses).toBe(0);
   });
 
   it("a successful roll swaps a random trigger from the rest of the deck to the top and resets luck", () => {
