@@ -38,6 +38,7 @@ export const HAND = {
   nextRide: 1.6,                             // the one card of the grade to ride next turn
   nextRideSpare: 0.1,                        // other cards of that grade
   strideReserve: 3,                          // a card kept to pay next turn's stride cost
+  strideGradeExtra: 1,                       // per grade a card counts above its own when paying a stride cost (with G units in the G zone)
   // Picking which cards to keep for the stride cost: cost per card = Shield / 10000 (+ this for a sentinel); lower is kept
   reserveSentinelCost: 2,
   strideDiscardExtra: 0.05,                  // added per card when choosing stride discards, so fewer cards win ties
@@ -65,6 +66,8 @@ export const THREAT = {                      // how dangerous an opponent's unit
 export const RIDE = {
   vanguardAbility: 1.0,                      // per ability that works on VC
   rearGuardAbility: -0.4,                    // per ability that works on RC (better kept to call)
+  mixedRearGuard: -1.5,                      // once more when it also has vanguard abilities (a card with only vanguard abilities is ridden first)
+  perNameDemand: 1,                          // with a vanguard ability: per card of the bot's own deck that asks for its name (vc-name, name filters)
   sentinel: -5,                              // never ride a sentinel
   trigger: -3,                               // never ride a trigger
 };
@@ -85,7 +88,7 @@ export const CALL = {
   replacesUnit: -0.35,                       // a unit already on that circle is lost
   dangerShort: 1.6,                          // hand value counts this much more when the hand can't guard next turn's lethal attacks
   dangerDamage4: 1.25,                       // ... or at damage 4 or more
-  searchFirst: 5,                            // a unit that searches for a grade 3 with a vanguard ability, while the hand has none
+  searchFirst: 5,                            // a unit that searches for a grade 3 with a vanguard ability (its cost payable), while the hand has none
 };
 
 // ---------- Abilities and choices (policy.ts) ----------

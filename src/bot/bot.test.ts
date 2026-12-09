@@ -407,7 +407,7 @@ describe("mulligan", () => {
 describe("stride cost and the grade 3 to ride", () => {
   const inst = (s: GameState, key: string, faceUp = true): CardInstance =>
     ({ uid: "t" + s.nextUid++, key, rested: false, faceUp, hollowed: false, mods: [], usedThisTurn: [], grants: [] });
-  const MIST = "G-TD08/004EN", STORM = "V-SS09/129EN", ROOK = "G-TD08/007EN", BONE = "G-BT06/040EN", LAZY = "G-BT06/019EN", TOMMY = "V-SS10/050EN", GUNIT = "PR/0415EN";
+  const MIST = "G-TD08/004EN", STORM = "V-SS09/129EN", ROOK = "G-TD08/007EN", BONE = "G-BT06/040EN", LAZY = "G-BT06/019EN", TOMMY = "V-SS10/050EN", GUNIT = "PR/0415EN", STAR = "G-CHB03/006EN";
   function board(vc: string, hand: string[]) {
     const s = createGame(db, { seed: 3, decks, firstPlayer: "bot" });
     s.players.bot.circles = { vc: inst(s, vc) };
@@ -430,6 +430,12 @@ describe("stride cost and the grade 3 to ride", () => {
     expect(strideReserve(db, board(ROOK, [LAZY, BONE]), "bot").size).toBe(0);
   });
 
+  it("rides the grade 3 whose name the deck asks for, with only vanguard abilities before one mixed with rear-guard abilities", () => {
+    const ride = (hand: string[]) => { const s = board(ROOK, hand); const a = rideAction(db, s, "bot"); return a.type === "ride" ? db[s.players.bot.hand.find((h) => h.uid === a.uid)!.key].name : undefined; };
+    expect(ride(["G-BT14/020EN", STAR])).toBe("Vampire Princess of Starlight, Nightrose");   // Angelica: more vanguard abilities, a name this deck never asks for
+    expect(ride([STAR, MIST])).toBe("Vampire Princess of Night Fog, Nightrose");
+  });
+
   it("vanguard grade 2: the grade 3 it rides isn't the one kept for the stride", () => {
     const s = board(ROOK, [MIST, STORM]);
     const ride = rideAction(db, s, "bot");
@@ -438,8 +444,31 @@ describe("stride cost and the grade 3 to ride", () => {
     expect(ride.type === "ride" && kept.has(ride.uid)).toBe(false);
   });
 
-  it("no grade 3 with a vanguard ability in hand: calls the unit that searches for one first", () => {
-    const s = board(MIST, [TOMMY, ROOK, LAZY]);
+  it("no grade 3 with a vanguard ability in hand: calls the unit that searches for one first, only when its cost can be paid", () => {
+    const THANATOS = "BT06/014EN";   // grade 3 with no vanguard ability: pays Tommy's reveal cost
+    const s = board(MIST, [TOMMY, ROOK, LAZY, THANATOS]);
     expect(rankedCalls(db, s, "bot")[0].action).toMatchObject({ type: "call", uid: s.players.bot.hand[0].uid });
+    const t = board(MIST, [TOMMY, ROOK, LAZY]);
+    expect(rankedCalls(db, t, "bot")[0].action).not.toMatchObject({ uid: t.players.bot.hand[0].uid });
+  });
+
+  it("uses an ACT that calls units for this turn's attacks, though they leave at the end of the turn (Pirate King Nightrose)", () => {
+    const s = board(MIST, []);
+    const bot = s.players.bot;
+    bot.circles = { vc: inst(s, GUNIT), front_left: inst(s, MIST) };
+    bot.heart = inst(s, STAR);
+    bot.gZone = [inst(s, GUNIT), inst(s, GUNIT, false)];
+    bot.hand = [TOMMY, LAZY, "G-BT06/087EN"].map((k) => inst(s, k));
+    bot.damage = [inst(s, MIST, false), inst(s, BONE), inst(s, ROOK)];
+    bot.drop = ["G-CHB03/026EN", ROOK, "G-TD08/018EN", "G-BT06/087EN", "G-TD08/014EN"].map((k) => inst(s, k));
+    s.players.me.circles.back_right = inst(s, TOMMY);
+    s.players.me.damage = [inst(s, MIST), inst(s, MIST), inst(s, MIST)];
+    expect(policy(db, s, "bot")).toMatchObject({ type: "activate", cardUid: bot.circles.vc!.uid });
+  });
+
+  it("never calls a trigger unit from hand", () => {
+    const CRIT = "G-BT06/092EN";
+    const s = board(MIST, [CRIT]);
+    expect(rankedCalls(db, s, "bot")).toEqual([]);
   });
 });

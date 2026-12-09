@@ -14,7 +14,7 @@ import { PILE_ZONES, circleOf, locate } from "../engine/state";
 import type { Action, Card, CardInstance, Circle, GameState, PlayerId, PlayerState, QueueEntry } from "../engine/types";
 import { distinctByKey, fallbacks, ownQueue, tryApply } from "./actions";
 import { evaluate } from "./eval";
-import { findsVcGrade3, keepValue, strideReserve, leavesThisTurn, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
+import { findsVcGrade3, keepValue, paidFromRest, strideReserve, leavesThisTurn, rideRank, rideScore, shieldIn, strideScore, unitValue, vcAbilityCount } from "./knowledge";
 import { estimateDefense, nextTurnNeed, unitThreat } from "./intel";
 import { deckOdds, intelOf, isHidden } from "./view";
 import { ABILITY, CALL, CIRCLE, HAND, PICK, QUEUE, STAT_TARGET, THREAT, UNIT } from "./weights";
@@ -84,7 +84,7 @@ export function rideAction(db: CardDB, s: GameState, p: PlayerId): Action {
   if (!opts.length) return { type: "next-phase" };
   // Keep a card that searches for a grade 3 with a vanguard ability when placed on RC, and ride another one if there is one
   const deckKeys = deckKeysOf(s, p);
-  const rank = (c: CardInstance) => (findsVcGrade3(db, db[c.key], deckKeys, true) ? -100 : 0) + rideScore(db[c.key]);
+  const rank = (c: CardInstance) => (findsVcGrade3(db, db[c.key], deckKeys, true) ? -100 : 0) + rideRank(db, s, p, db[c.key]);
   const best = opts.sort((a, b) => rank(b) - rank(a))[0];
   return { type: "ride", uid: best.uid };
 }
@@ -201,28 +201,38 @@ export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Ac
   const searchFirst = !hasVcGrade3(db, ps.hand) ? deckKeysOf(s, p) : undefined;
   for (const inst of distinctByKey(ps.hand.filter((h) => !reserve.has(h.uid)))) {
     const card = db[inst.key];
-    if (isG(card) || card.grade > g || isSentinel(card)) continue;
-    const bonus = searchFirst && findsVcGrade3(db, card, searchFirst, true) ? CALL.searchFirst : 0;
+    if (isG(card) || card.grade > g || isSentinel(card) || card.trigger) continue;   // sentinels and triggers stay in hand for their Shield
+    const bonus = searchFirst && findsVcGrade3(db, card, searchFirst, true, paidFromRest(db, s, p, inst)) ? CALL.searchFirst : 0;
     for (const to of RC) if (!ps.locked?.[to]) out.push({ action: { type: "call", uid: inst.uid, to }, score: callScore(db, s, p, inst, to) + bonus });
   }
   return out.sort((a, b) => b.score - a.score);
 }
 
-// Use an ACT when it has something to take and, played out with the policy, leaves the board scoring higher (or only boosts this battle)
+// Use an ACT when it has something to take and, with the rest of the turn played out by the policy, the board at the end
+// of the turn scores higher than without it (so units it calls count for the attacks they make, even if they leave at the end)
+const declinedActs = new Set<string>();
 function wantAct(db: CardDB, s: GameState, p: PlayerId, uid: string, index: number): boolean {
   const at = locate(s, uid);
   if (!at) return false;
   const { ab } = actAt(db, at.inst, index);
   if (!ab || nothingToTake(db, s, p, uid, ab.effect)) return false;
+  const key = `${uid}#${index}`;
+  if (declinedActs.has(key)) return false;
   if (simulating || fastMode.on || ab.effect.every((e) => COMBAT_EFFECT.test(e))) return true;
   simulating = true;
   try {
-    const used = settleOwn(db, tryApply(db, s, p, { type: "activate", cardUid: uid, abilityIndex: index }), p, []);
-    return !!used && evaluate(db, used.state, p) > evaluate(db, s, p);
+    const used = tryApply(db, s, p, { type: "activate", cardUid: uid, abilityIndex: index });
+    if (!used) return false;
+    const withAct = evaluate(db, playOutTurn(db, used.state, p), p);
+    declinedActs.add(key);
+    const without = evaluate(db, playOutTurn(db, s, p), p);
+    return withAct > without;
   } finally {
     simulating = false;
+    declinedActs.clear();
   }
 }
+
 
 function mainAction(db: CardDB, s: GameState, p: PlayerId): Action {
   const ps = s.players[p];
@@ -368,6 +378,7 @@ function attackPaysOff(db: CardDB, s: GameState, p: PlayerId, w: Swing): boolean
   }
 }
 
+// The rest of p's turn played by the policy for both players
 function playOutTurn(db: CardDB, s: GameState, p: PlayerId): GameState {
   let cur = s;
   for (let i = 0; i < 300 && !cur.winner && cur.turnPlayer === p; i++) {
