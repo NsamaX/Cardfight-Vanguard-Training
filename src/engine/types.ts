@@ -75,6 +75,7 @@ export interface CardInstance {
   leaving?: boolean;    // a delayed effect will remove it from the field at the end of the turn (e.g. retire the called units)
   gen?: number;         // how many times it changed zone: a card that changes zone is a new card, so abilities that followed the old one lose it
   soul?: CardInstance[];   // a rear-guard's own soul (cards under it): moves with the unit between circles, goes to the drop zone when it leaves the field
+  placed?: boolean;     // in the deck: an ability put it in its place or looked at it there (cleared by a shuffle); luck never moves it (luck.ts)
 }
 
 // A change on a unit: a stat, or a mark rules read (no-hit: can't be hit; resist: the opponent's effects can't choose it;
@@ -110,6 +111,7 @@ export interface PlayerState {
   souledThisTurn?: number;   // cards put into the soul by an ability this turn (souled-this-turn)
   damagedThisTurn?: number;  // cards put into the damage zone this turn (damaged-this-turn)
   effects?: { code: string; lastTurn: number }[];   // effects the player has (not a unit), e.g. Honoly's attack tax; they end after turn lastTurn
+  luck?: number;             // set only for a player with luck (the Nightmare bot): the chance in % that a check with no trigger finds one (luck.ts)
 }
 
 // Zones as move events name them (G = the G zone, GC = the guardian circle)

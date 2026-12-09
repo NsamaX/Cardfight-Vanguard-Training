@@ -6,6 +6,7 @@ import { activeConts, triggerPowerReplacement } from "../../cont";
 import { RC, other, triggerPower } from "../../rules";
 import { ev, fieldUnits, playerMsg, win } from "../../state";
 import { drawCard, moveCard } from "../../zones";
+import { luckyCheck } from "../../luck";
 import type { CardInstance, PlayerId } from "../../types";
 import { amount } from "../counters";
 import { askCards, matching, say } from "../ctx";
@@ -37,6 +38,7 @@ function damageChecks(ctx: Ctx, victim: PlayerId, n: number): boolean {
           continue;
         }
       }
+      luckyCheck(ctx.db, ctx.s, victim);
       const top = ps.deck[0];
       if (!top) { win(ctx.s, other(victim), ctx.out, msg("win.deckOutCheck", { player: playerMsg(victim) })); return true; }
       const card = ctx.db[top.key];

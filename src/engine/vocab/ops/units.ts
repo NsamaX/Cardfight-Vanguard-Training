@@ -3,7 +3,7 @@ import { msg } from "../../../i18n/msg";
 import { FRONT, RC, RuleError, SAME_COLUMN, isG, other } from "../../rules";
 import { circleOf, ev, locate } from "../../state";
 import type { Ability, CardInstance, Circle, PlayerState, Zone } from "../../types";
-import { shuffle } from "../../rng";
+import { markPlaced, shuffleDeck } from "../../luck";
 import { lockUnit, moveCard, placeMate, placeOnRC, retireUnit, returnGUnit, rideOnto, strideOnto, takeForCircle } from "../../zones";
 import { activeConts, placeBanned } from "../../cont";
 import { emit } from "../../abilities";
@@ -71,6 +71,7 @@ function runCall(ctx: Ctx): boolean {
       if (ctx.c.named.filter && !matching(ctx, [top]).length) {
         say(ctx, "log.revealTop", { card: ctx.db[top.key].name }, top.uid);
         if (ctx.c.named.else === "drop") { moveCard(ctx.db, ctx.s, top.uid, "drop"); say(ctx, "log.searchDrop", { card: ctx.db[top.key].name }, top.uid); }
+        else markPlaced([top]);
         continue;
       }
       ev(ctx.out, "call", ctx.owner, msg("log.callGC", { card: ctx.db[top.key].name }), top.uid);
@@ -220,8 +221,7 @@ const markOp = (stat: "resist", forms: string[], text: string, log: "log.resist"
 });
 
 const shuffleOwn = (ctx: Ctx) => {
-  const ps = me(ctx);
-  [ps.deck, ctx.s.rngState] = shuffle(ps.deck, ctx.s.rngState);
+  shuffleDeck(ctx.s, me(ctx));
   say(ctx, "log.shuffle");
   emit(ctx.db, ctx.s, { kind: "shuffle", player: ctx.owner });
 };
@@ -252,8 +252,9 @@ function runSearchCall(ctx: Ctx): boolean {
     r.answer = undefined;
     r.local.found = picked.join(",");
     const cards = picked.map((u) => ps.deck.find((d) => d.uid === u)!);
-    [ps.deck, ctx.s.rngState] = shuffle(ps.deck.filter((d) => !picked.includes(d.uid)), ctx.s.rngState);
+    shuffleDeck(ctx.s, ps, ps.deck.filter((d) => !picked.includes(d.uid)));
     ps.deck.unshift(...cards);
+    markPlaced(cards);
     say(ctx, "log.searchFound", { n: picked.length });
     say(ctx, "log.shuffle");
     emit(ctx.db, ctx.s, { kind: "shuffle", player: ctx.owner });
@@ -700,7 +701,7 @@ export const UNIT_OPS: Record<string, OpSpec> = {
         const yes = r.answer.option === "yes";
         r.answer = undefined;
         r.local.souled = yes ? "yes" : "no";
-        if (!yes) return true;
+        if (!yes) { markPlaced([top]); return true; }
         const inst = moveCard(ctx.db, ctx.s, top.uid, "soul", { by: "revelation" });
         say(ctx, "log.soulIn", { card: ctx.db[inst.key].name }, inst.uid);
         record(ctx, "souled", [inst]);

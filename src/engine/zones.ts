@@ -56,6 +56,7 @@ export function moveCard(db: CardDB, s: GameState, uid: string, to: Pile, opts: 
   const inst = reset(at.inst, to !== "deck");
   const list = s.players[at.player][PILE[to]];
   if (to === "deck" && opts.top) list.unshift(inst); else list.push(inst);
+  if (to === "deck") inst.placed = true;
   moved(db, s, { player: at.player, uid, key: inst.key, from, to, by: opts.by, as: opts.as, grants, ...(opts.causeKey ? { cause: at.player, causeKey: opts.causeKey } : {}) });
   if (from === "soul" && to === "drop") s.players[at.player].soulDroppedThisTurn = (s.players[at.player].soulDroppedThisTurn ?? 0) + 1;
   if (to === "soul" && from !== "soul" && s.resolving) s.players[at.player].souledThisTurn = (s.players[at.player].souledThisTurn ?? 0) + 1;

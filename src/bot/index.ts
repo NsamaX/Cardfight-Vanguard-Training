@@ -1,27 +1,34 @@
-// 3 bot levels share the same decision rules (count remaining triggers from revealed cards, compute guards for the whole turn); they differ in:
-// Normal    = decision rules only, doesn't remember cards the opponent revealed
-// Hard      = remembers cards the opponent revealed (drive checks, searches to hand) and plays every option forward in its head to the end of the turn
-//             (unknown hand cards randomized from cards not yet seen), then picks the best
-// Nightmare = like Hard but knows the opponent's real hand, so it also knows what's left in the deck (not the deck order)
-import type { CardDB } from "../engine/rules";
+// Every level uses all the bot has: decision rules, remembering cards the opponent revealed (drive checks, searches to hand), and
+// playing every option forward in its head to the end of the turn (unknown cards randomized), then picking the best. None sees
+// the opponent's hand or either deck's order. They differ in:
+// Normal    = doesn't know the opponent's decklist: guesses it as shaped like its own deck plus every opponent card it has seen
+// Hard      = knows the opponent's decklist (unknown cards are drawn from the cards of it not yet seen)
+// Nightmare = Hard, and its checks have luck (engine/luck.ts)
+// Beta      = Hard
+import { other, type CardDB } from "../engine/rules";
 import type { Action, Decision, Deck, GameEvent, GameState, PlayerId } from "../engine/types";
 import { candidates, fallbacks, legal } from "./actions";
 import { policy } from "./policy";
 import { search, searchCandidates, type SearchConfig } from "./search";
 import type { Bot } from "./types";
-import { attachPools, viewFor, withHidden, type Reads } from "./view";
+import { attachPools, guessDeck, viewFor, withHidden, type Reads } from "./view";
 
 // Beta = Hard's settings; while in beta it's the only level players can pick
 export type BotLevel = "beta" | "normal" | "hard" | "nightmare";
 export const BOT_LEVELS: BotLevel[] = ["beta", "normal", "hard", "nightmare"];
 export const SELECTABLE_BOT_LEVELS: BotLevel[] = ["beta"];
 
-const CONFIG: Record<BotLevel, (SearchConfig & { memory: boolean; seesHand?: boolean }) | undefined> = {
-  beta: { ms: 1500, maxIter: 4000, horizon: 0, margin: 0.15, memory: true },
-  normal: undefined,
-  hard: { ms: 1500, maxIter: 4000, horizon: 0, margin: 0.15, memory: true },
-  nightmare: { ms: 1500, maxIter: 4000, horizon: 0, margin: 0.15, memory: true, seesHand: true },
+type LevelConfig = SearchConfig & { knowsDeck: boolean };
+const SEARCH: SearchConfig = { ms: 1500, maxIter: 4000, horizon: 0, margin: 0.15 };
+const CONFIG: Record<BotLevel, LevelConfig> = {
+  beta: { ...SEARCH, knowsDeck: true },
+  normal: { ...SEARCH, knowsDeck: false },
+  hard: { ...SEARCH, knowsDeck: true },
+  nightmare: { ...SEARCH, knowsDeck: true },
 };
+
+// Levels whose own checks have luck: the game is created with luck for the bot's side (createGame's luck option)
+export const hasLuck = (level: BotLevel | "off" | undefined) => level === "nightmare";
 
 export class VanguardBot implements Bot {
   readonly name: string;
@@ -30,7 +37,7 @@ export class VanguardBot implements Bot {
   private readonly seen = new Set<string>();
   private readonly seed: { v: number };
 
-  private readonly cfg: (SearchConfig & { memory: boolean; seesHand?: boolean }) | undefined;
+  private readonly cfg: LevelConfig;
 
   // tune: search settings (used when measuring bots against each other, to think faster)
   constructor(db: CardDB, readonly level: BotLevel, private readonly decks: Record<PlayerId, Deck>, seed = Math.floor(Math.random() * 2 ** 31), tune?: Partial<SearchConfig>) {
@@ -38,8 +45,7 @@ export class VanguardBot implements Bot {
     this.db = db;
     this.xdb = withHidden(db);
     this.seed = { v: seed | 1 };
-    const base = CONFIG[level];
-    this.cfg = base && { ...base, ...tune };
+    this.cfg = { ...CONFIG[level], ...tune };
   }
 
   // Track battles: did the opponent guard before taking damage?
@@ -47,7 +53,6 @@ export class VanguardBot implements Bot {
   private readonly reads: Reads = { oppPassive: 0 };
 
   observe(events: GameEvent[]) {
-    if (!this.cfg?.memory) return;
     for (const e of events) {
       if (e.cardUid && (e.code === "drive-check" || e.code === "reveal" || e.text.key === "log.searchHand" || e.text.key === "log.revealTop")) this.seen.add(e.cardUid);
       const opp = e.player !== this.side;
@@ -65,14 +70,13 @@ export class VanguardBot implements Bot {
     const p = decision.player;
     this.side = p;
     const cfg = this.cfg;
-    const known = cfg?.seesHand ? new Set([...this.seen, ...state.players[p === "me" ? "bot" : "me"].hand.map((c) => c.uid)]) : this.seen;
-    const view = viewFor(state, p, known);
-    attachPools(this.xdb, view, this.decks, this.reads);
+    const view = viewFor(state, p, this.seen);
+    const q = other(p);
+    const decks = cfg.knowsDeck ? this.decks : { [p]: this.decks[p], [q]: guessDeck(this.xdb, view, q, this.decks[p]) } as Record<PlayerId, Deck>;
+    attachPools(this.xdb, view, decks, this.reads);
     let action: Action = policy(this.xdb, view, p);
-    if (cfg) {
-      const cands = searchCandidates(this.xdb, view, p);
-      if (cands.length > 1) action = (await search(this.xdb, view, this.decks, p, cands, cfg, this.seed)).action;
-    }
+    const cands = searchCandidates(this.xdb, view, p);
+    if (cands.length > 1) action = (await search(this.xdb, view, decks, p, cands, cfg, this.seed)).action;
     // Check against the real game before sending (hidden information can make the planned action illegal)
     if (legal(this.db, state, p, action)) return action;
     for (const a of [...fallbacks(state), ...candidates(this.db, state, p)]) if (legal(this.db, state, p, a)) return a;

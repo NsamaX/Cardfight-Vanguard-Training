@@ -1,7 +1,7 @@
 // Codes about abilities themselves (granting one, choosing between effects), keywords, and the G assist rule
 import { msg } from "../../../i18n/msg";
 import { splitTop } from "../../code";
-import { shuffle } from "../../rng";
+import { shuffleDeck } from "../../luck";
 import { isG, lostAll } from "../../rules";
 import { locate, playerMsg } from "../../state";
 import { parseCode } from "../../code";
@@ -138,7 +138,7 @@ export const META_OPS: Record<string, OpSpec> = {
         }
         const picked = r.answer?.uids ?? [];
         for (const u of picked) { const inst = moveCard(ctx.db, ctx.s, u, "hand"); say(ctx, "log.searchHand", { card: ctx.db[inst.key].name }, u); }
-        [ps.deck, ctx.s.rngState] = shuffle(ps.deck, ctx.s.rngState);
+        shuffleDeck(ctx.s, ps);
         say(ctx, "log.shuffle");
         if (!picked.length) return true;
         r.local.stage = 1;

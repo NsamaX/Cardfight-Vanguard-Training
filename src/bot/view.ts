@@ -1,5 +1,5 @@
 // What the bot may see by the rules, and filling hidden information randomly to simulate ahead (determinization)
-// The bot knows both decklists (the decks chosen in the program) but not the deck order, the opponent's hand, or the opponent's face-down G zone
+// The bot knows its own decklist and, from Hard up, the opponent's; never the deck order, the opponent's hand, or the opponent's face-down G zone
 import { cloneState } from "../engine/clone";
 import { nextRandom, shuffle } from "../engine/rng";
 import { PLAYERS, isG, other, type CardDB } from "../engine/rules";
@@ -46,6 +46,19 @@ function ownedInstances(s: GameState, p: PlayerId): CardInstance[] {
   }
   const seen = new Set<string>();
   return list.filter((i) => (seen.has(i.uid) ? false : (seen.add(i.uid), true)));
+}
+
+// Normal's guess at q's decklist: own decklist (a typical deck's shape) plus every card of q it can see now, so that once
+// the visible cards are taken off (unseenPool), the unknown cards are drawn from a deck shaped like its own
+export function guessDeck(db: CardDB, view: GameState, q: PlayerId, own: Deck): Deck {
+  const main = { ...own.main }, g_zone = { ...own.g_zone };
+  for (const inst of ownedInstances(view, q)) {
+    const card = db[inst.key];
+    if (isHidden(inst) || !card) continue;
+    const m = isG(card) ? g_zone : main;
+    m[inst.key] = (m[inst.key] ?? 0) + 1;
+  }
+  return { ...own, main, g_zone };
 }
 
 // Cards not yet seen = decklist − every visible card of p (main = unknown hand + deck, g = face-down unknown G zone)

@@ -20,6 +20,7 @@ after a commit.
 
 ## Bot
 
-Knows both decklists, not the deck order. Normal = rules (`policy.ts`); Hard = rules + search to the end of the turn;
-Nightmare = Hard + sees your hand; players can only pick Beta (= Hard). It plays basic legal moves only: no combo knowledge,
+Every level uses rules (`policy.ts`) + search to the end of the turn + memory of revealed cards; none sees your hand or the
+deck order. Normal guesses your decklist (its own deck's shape + cards it has seen); Hard knows it; Nightmare = Hard + luck on
+its checks (`engine/luck.ts`, set by createGame's `luck`, so replays rebuild it); players can only pick Beta (= Hard). It plays basic legal moves only: no combo knowledge,
 no ultimate stride, no G zone ACTs.

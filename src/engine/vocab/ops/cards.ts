@@ -1,6 +1,6 @@
 // Moving cards between hand, deck, drop zone, and soul
 import { msg } from "../../../i18n/msg";
-import { shuffle as shuffleCards } from "../../rng";
+import { markPlaced, shuffleDeck as shuffleCards } from "../../luck";
 import { ev, locate } from "../../state";
 import { emit } from "../../abilities";
 import { other } from "../../rules";
@@ -18,7 +18,7 @@ const cardName = (ctx: Ctx, i: CardInstance) => ctx.db[i.key].name;
 
 function shuffleDeck(ctx: Ctx, log = true) {
   const ps = me(ctx);
-  [ps.deck, ctx.s.rngState] = shuffleCards(ps.deck, ctx.s.rngState);
+  shuffleCards(ctx.s, ps);
   if (log) say(ctx, "log.shuffle");
   emit(ctx.db, ctx.s, { kind: "shuffle", player: ctx.owner });
 }
@@ -53,6 +53,7 @@ export function lookOrder(ctx: Ctx): boolean {
   }
   const top = ordered.map((u) => ps.deck.find((d) => d.uid === u)!).filter(Boolean);
   ps.deck = [...top, ...ps.deck.filter((d) => !ordered.includes(d.uid))];
+  markPlaced(top);
   say(ctx, "log.lookTopOrder", { n: top.length });
   return true;
 }
@@ -179,6 +180,7 @@ export const CARD_OPS: Record<string, OpSpec> = {
       }
       if (ctx.c.named.rest === "drop") for (const inst of left()) { moveCard(ctx.db, ctx.s, inst.uid, "drop"); say(ctx, "log.searchDrop", { card: cardName(ctx, inst) }, inst.uid); }
       if (ctx.c.named.rest === "soul") intoSoul(ctx, left().map((i) => i.uid));
+      markPlaced(left());
       return true;
     },
   },
@@ -401,8 +403,8 @@ export const CARD_OPS: Record<string, OpSpec> = {
       const toSoul = ctx.c.pos[1] === "top-or-soul";
       if (!ctx.r.answer?.option) return ask(ctx, { kind: "option", prompt: msg(toSoul ? "choice.lookTopOrSoul" : "choice.lookTopOrBottom", { card: cardName(ctx, top) }), options: ["top", toSoul ? "soul" : "bottom"], cards: [top.uid] });
       if (ctx.r.answer.option === "soul") intoSoul(ctx, [top.uid]);
-      else if (ctx.r.answer.option === "bottom") { ps.deck.push(ps.deck.shift()!); say(ctx, "log.toBottom"); record(ctx, "bottomed", [top]); }
-      else say(ctx, "log.keepTop");
+      else if (ctx.r.answer.option === "bottom") { ps.deck.push(ps.deck.shift()!); markPlaced([top]); say(ctx, "log.toBottom"); record(ctx, "bottomed", [top]); }
+      else { markPlaced([top]); say(ctx, "log.keepTop"); }
       return true;
     },
   },
@@ -431,6 +433,7 @@ export const CARD_OPS: Record<string, OpSpec> = {
       const picked = r.answer?.uids ?? [];
       for (const u of picked) { const inst = moveCard(ctx.db, ctx.s, u, "hand"); say(ctx, "log.searchHand", { card: cardName(ctx, inst) }, u); }
       if (ctx.c.named.rest === "drop") for (const inst of revealed.filter((i) => !picked.includes(i.uid))) { moveCard(ctx.db, ctx.s, inst.uid, "drop"); say(ctx, "log.searchDrop", { card: cardName(ctx, inst) }, inst.uid); }
+      markPlaced(revealed.filter((i) => ps.deck.includes(i)));
       return true;
     },
   },

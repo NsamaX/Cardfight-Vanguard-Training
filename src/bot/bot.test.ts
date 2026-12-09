@@ -9,7 +9,7 @@ import { VanguardBot } from "./index";
 import { estimateDefense, nextTurnNeed } from "./intel";
 import { lethalGap, policy, rankedCalls, rearGuardTargetRank, recallable, rideAction, triggerDist } from "./policy";
 import { strideReserve, vcAbilityCount } from "./knowledge";
-import { attachPools, deckOdds, determinize, HIDDEN, viewFor, withHidden } from "./view";
+import { attachPools, deckOdds, determinize, guessDeck, HIDDEN, viewFor, withHidden } from "./view";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const decks = { me: deck, bot: deck };
@@ -323,10 +323,26 @@ describe("pro formulas: read the opponent and plan the whole turn", () => {
   });
 });
 
+describe("levels", () => {
+  it("Normal doesn't know the opponent's decklist: unknown opponent cards come from its own deck's list or cards it has seen", () => {
+    const genesis = presetDecks.find((d) => d.id === "regalia-minerva")!;
+    const s = createGame(db, { seed: 2, decks: { me: genesis, bot: deck }, firstPlayer: "me" });
+    const xdb = withHidden(db);
+    const v = viewFor(s, "bot");
+    const guess = guessDeck(xdb, v, "me", deck);
+    const allowed = new Set([...Object.keys(deck.main), s.players.me.circles.vc!.key]);
+    for (let seed = 1; seed <= 10; seed++) {
+      const w = determinize(xdb, v, { me: guess, bot: deck }, seed);
+      for (const c of [...w.players.me.hand, ...w.players.me.deck]) expect(allowed.has(c.key)).toBe(true);
+    }
+  });
+});
+
 describe("bots playing each other", () => {
   it("Normal plays every seed to the end without an illegal action", async () => {
     for (let seed = 1; seed <= 12; seed++) {
-      const bots = { me: new VanguardBot(db, "normal", decks, seed), bot: new VanguardBot(db, "normal", decks, seed + 99) };
+      // ms 0: no search (the decision rules alone), so 12 games fit the time
+      const bots = { me: new VanguardBot(db, "normal", decks, seed, { ms: 0 }), bot: new VanguardBot(db, "normal", decks, seed + 99, { ms: 0 }) };
       const r = await playGame(db, decks, bots, seed, seed % 2 ? "me" : "bot");
       expect(r.winner, `seed ${seed}`).toBeDefined();
     }

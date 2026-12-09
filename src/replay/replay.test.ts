@@ -10,10 +10,10 @@ import type { RecordedAction, Replay } from "./types";
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
 const decks = { me: deck, bot: deck };
 
-// Play a whole game with bots, then record every action as a replay
-async function recorded(seed: number) {
-  const bots = { me: new VanguardBot(db, "normal", decks, 1), bot: new VanguardBot(db, "normal", decks, 2) };
-  let s = createGame(db, { seed, decks, firstPlayer: "me" });
+// Play a whole game with bots (no search, ms 0, to be quick), then record every action as a replay
+async function recorded(seed: number, level: "normal" | "nightmare" = "normal") {
+  const bots = { me: new VanguardBot(db, "normal", decks, 1, { ms: 0 }), bot: new VanguardBot(db, level, decks, 2, { ms: 0 }) };
+  let s = createGame(db, { seed, decks, firstPlayer: "me", luck: level === "nightmare" ? ["bot"] : undefined });
   const actions: RecordedAction[] = [];
   const states: GameState[] = [s];
   while (!s.winner && s.awaiting) {
@@ -23,11 +23,19 @@ async function recorded(seed: number) {
     actions.push({ player: p, action });
     states.push(s);
   }
-  const r: Replay = { version: 1, id: "t", createdAt: "", title: "", seed, firstPlayer: "me", decks, actions, winner: s.winner, turn: s.turn };
+  const r: Replay = { version: 1, id: "t", createdAt: "", title: "", seed, firstPlayer: "me", decks, bot: level, actions, winner: s.winner, turn: s.turn };
   return { r, states };
 }
 
 describe("replay", () => {
+  it("a game against Nightmare (its checks have luck) replays to the same board at every step", async () => {
+    const { r, states } = await recorded(21, "nightmare");
+    expect(states.at(-1)!.players.bot.luck).toBeDefined();
+    const tl = replayTimeline(db, r);
+    expect(tl.brokenAt).toBeUndefined();
+    expect(tl.states.at(-1)).toEqual(states.at(-1));
+  });
+
   it("replaying from seed + actions gives a board matching the real game at every step", async () => {
     const { r, states } = await recorded(21);
     const tl = replayTimeline(db, r);

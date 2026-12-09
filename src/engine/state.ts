@@ -20,6 +20,7 @@ export function reset(inst: CardInstance, faceUp = true): CardInstance {
   inst.leaving = false;
   inst.faceUp = faceUp;
   inst.gen = (inst.gen ?? 0) + 1;
+  delete inst.placed;
   return inst;
 }
 

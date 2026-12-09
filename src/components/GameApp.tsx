@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { cardByKey as db, setCards } from "../data/cards";
 import { startingDecks } from "../data/decks";
+import { hasLuck } from "../bot";
 import { createGame } from "../engine/game";
 import type { Deck, GameState, PlayerId } from "../engine/types";
 import { useAuth } from "../hooks/useAuth";
@@ -10,7 +11,7 @@ import { installMatchCards } from "../hooks/useMatch";
 import type { MsgKey } from "../i18n/msg";
 import { FixedText, useT } from "../i18n/react";
 import { leaveMatch, rebuild, type OnlineStart } from "../lib/online";
-import { DEFAULT_SETTINGS, resolveSettings, type GameSettings } from "../lib/settings";
+import { DEFAULT_BOT, DEFAULT_SETTINGS, resolveSettings, type GameSettings } from "../lib/settings";
 import { timelineOf, type Timeline } from "../replay/play";
 import type { RecordedAction, ReplaySource } from "../replay/types";
 import { Board } from "./board/Board";
@@ -31,7 +32,7 @@ const replaceDeck = (decks: Record<PlayerId, Deck>, d: Deck) =>
   ({ me: decks.me.id === d.id ? d : decks.me, bot: decks.bot.id === d.id ? d : decks.bot });
 
 const newGame = (settings: GameSettings, decks: Record<PlayerId, Deck>, n: number, fixed?: { seed: number; firstPlayer: PlayerId }): Running =>
-  ({ state: createGame(db, { ...(fixed ?? resolveSettings(settings)), decks }), started: false, settings, decks, n });
+  ({ state: createGame(db, { ...(fixed ?? resolveSettings(settings)), decks, luck: hasLuck(settings.bot ?? DEFAULT_BOT) ? ["bot"] : undefined }), started: false, settings, decks, n });
 
 // Opens straight onto the board with the bot's deck (BOT_DECK) on its side and the first other deck on ours; press Start to begin.
 // Each library load (first visit, sign-in, sign-out) starts a fresh game with the new library.

@@ -1,4 +1,5 @@
 // Turns a replay into a sequence of boards for the replay viewer to step through
+import { hasLuck } from "../bot";
 import { apply, createGame } from "../engine/game";
 import { RuleError, type CardDB } from "../engine/rules";
 import type { GameState } from "../engine/types";
@@ -15,7 +16,7 @@ export interface Timeline {
 }
 
 export function replayTimeline(db: CardDB, r: Replay): Timeline {
-  let s = r.start ? structuredClone(r.start) : createGame(db, { seed: r.seed, decks: r.decks, firstPlayer: r.firstPlayer });
+  let s = r.start ? structuredClone(r.start) : createGame(db, { seed: r.seed, decks: r.decks, firstPlayer: r.firstPlayer, luck: hasLuck(r.bot) ? ["bot"] : undefined });
   const t: Timeline = { states: [s], log: [], logAt: [0], steps: [] };
   for (let i = 0; i < r.actions.length; i++) {
     try {

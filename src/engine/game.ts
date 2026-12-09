@@ -6,6 +6,7 @@ import { activeConts, attackBan, attackTaxes, targetBan, contEffect, guardMin, g
 import { parseCode, quoted } from "./code";
 import { cardMatches } from "./vocab/filters";
 import { cloneState } from "./clone";
+import { luckyCheck, shuffleDeck } from "./luck";
 import { shuffle } from "./rng";
 import { msg, type Msg } from "../i18n/msg";
 import {
@@ -22,6 +23,7 @@ export interface NewGame {
   seed: number;
   decks: Record<PlayerId, import("./types").Deck>;
   firstPlayer: PlayerId;
+  luck?: PlayerId[];   // players whose checks have luck (luck.ts)
 }
 
 export interface Result {
@@ -57,6 +59,7 @@ export function createGame(_db: CardDB, opts: NewGame): GameState {   // db kept
     ps.deck = shuffled.map((k) => newInstance(s, k, false));
     ps.gZone = Object.entries(deck.g_zone).flatMap(([k, n]) => Array.from({ length: n }, () => newInstance(s, k, false)));
     ps.hand = ps.deck.splice(0, 5).map((c) => reset(c));
+    if (opts.luck?.includes(p)) ps.luck = 0;
   }
   refreshAwaiting(s);
   return s;
@@ -217,7 +220,7 @@ function mulligan(db: CardDB, s: GameState, p: PlayerId, a: Extract<Action, { ty
   const back = a.returnUids.map((uid) => takeFrom(ps.hand, uid, "hand"));
   ps.hand.push(...ps.deck.splice(0, back.length).map((c) => reset(c)));
   ps.deck.push(...back.map((c) => reset(c, false)));
-  [ps.deck, s.rngState] = shuffle(ps.deck, s.rngState);
+  shuffleDeck(s, ps);
   s.mulliganDone.push(p);
   ev(out, "mulligan", p, msg("log.mulligan", { player: playerMsg(p), n: back.length }));
   if (s.mulliganDone.length === 2) {
@@ -568,6 +571,7 @@ function endGuard(db: CardDB, s: GameState, p: PlayerId, _a: Action, out: Out) {
 
 // Reveal the top card for a check; returns false if the deck is empty (loss)
 function revealCheck(db: CardDB, s: GameState, p: PlayerId, during: "drive" | "damage", out: Out): boolean {
+  luckyCheck(db, s, p);
   const top = s.players[p].deck.shift();
   if (!top) {
     win(s, other(p), out, msg("win.deckOutCheck", { player: playerMsg(p) }));
