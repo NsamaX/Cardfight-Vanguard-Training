@@ -501,6 +501,20 @@ describe("stride cost and the grade 3 to ride", () => {
     expect(pick(1)).toBe(GUNIT);
   });
 
+  it("cards an effect puts into the drop zone: ones that make a later step's condition true (Obadiah: 2 with Hollow, then calls a Ghostie)", () => {
+    const OBADIAH = "V-SS10/032EN";
+    let s = board(MIST, [STORM]);
+    const bot = s.players.bot;
+    bot.gZone = [inst(s, OBADIAH, false)];
+    bot.drop = [inst(s, TOMMY)];
+    Object.assign(s, { phase: "ride", step: "stride" });
+    s.players.me.circles.vc = inst(s, "G-CHB03/006EN");
+    refreshAwaiting(s);
+    s = apply(db, s, "bot", { type: "stride", gUid: bot.gZone[0].uid, discardUids: [bot.hand[0].uid] }).state;
+    for (let i = 0; i < 10 && (s.resolving || s.queue.length); i++) s = apply(db, s, "bot", policy(db, s, "bot")).state;
+    expect(Object.values(s.players.bot.circles).some((u) => u!.key === TOMMY)).toBe(true);
+  });
+
   it("never calls a trigger unit from hand", () => {
     const CRIT = "G-BT06/092EN";
     const s = board(MIST, [CRIT]);

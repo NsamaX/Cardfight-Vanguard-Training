@@ -4,6 +4,7 @@ import { gGuardianBlocked, usableActs } from "../engine/game";
 import { actAt } from "../engine/abilities";
 import { attackBan, attackTaxes, targetBan, guardMin, guardianDiscardFilter, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { parseCode } from "../engine/code";
+import { amount } from "../engine/vocab/counters";
 import { cardMatches, findSet, setOk } from "../engine/vocab/filters";
 import {
   BEHIND, FRONT, RC, SAME_COLUMN, attackPowerOf, bothVanguardsGrade3, canBoost, canIntercept, criticalOf, driveOf, generationBreak, isG, isSentinel, other, powerOf, printedShield, shieldOf, triggerPower, vcGrade,
@@ -834,6 +835,19 @@ function dropValue(db: CardDB, inst: CardInstance) {
   return card.type === "normal" && !card.trigger ? PICK.dropNormal : -1;
 }
 
+// A card put into the drop zone from the deck by this step counts toward an if= of a later step of the same ability
+// that isn't met yet (e.g. Obadiah: hollow-milled≥2 before it calls a Ghostie)
+function helpsLaterIf(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance): boolean {
+  const r = s.resolving;
+  if (!r) return false;
+  const sc = { db, s, owner: p, source: locate(s, r.uid)?.inst, r };
+  const plus = { ...r, done: { ...r.done, milled: [...(r.done.milled ?? []), { uid: inst.uid, key: inst.key }] } };
+  return r.ops.slice(r.i + 1).some((code) => {
+    const m = parseCode(code).named.if?.match(/^([\w-]+(?:\([^)]*\))?)(≥|=)(\d+)$/);
+    return !!m && amount(sc, m[1]) < +m[3] && amount({ ...sc, r: plus }, m[1]) > amount(sc, m[1]);
+  });
+}
+
 // Value of a card searched to hand: grades not yet in hand first
 function searchValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance) {
   const card = db[inst.key];
@@ -865,9 +879,13 @@ function selectTarget(db: CardDB, s: GameState, p: PlayerId): Action {
     case "discard": uids = top((i) => -keepValue(db, s, p, i), c.min); break;
     case "retire-own": uids = top((i) => -unitValue(db, i), c.min); break;
     case "search":
-      uids = dst === "hand" ? top((i) => searchValue(db, s, p, i), c.max)
-        : insts.filter((i) => dropValue(db, i) > 0).sort((a, b) => dropValue(db, b) - dropValue(db, a))
+      if (dst === "hand") { uids = top((i) => searchValue(db, s, p, i), c.max); break; }
+      {
+        const help = (i: CardInstance) => (dst === "drop" && helpsLaterIf(db, s, p, i) ? PICK.dropForCondition : 0);
+        const v = (i: CardInstance) => dropValue(db, i) + help(i);
+        uids = insts.filter((i) => v(i) > 0).sort((a, b) => v(b) - v(a))
           .slice(0, Math.max(0, Math.min(c.max, ps.deck.length - 10))).map((i) => i.uid);   // deck is low, don't send more to the drop
+      }
       break;
     case "call":
       if (dst === "GC") {

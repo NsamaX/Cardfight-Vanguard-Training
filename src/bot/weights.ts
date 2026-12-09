@@ -105,6 +105,7 @@ export const PICK = {
   calledAbility: 0.6,                        // a unit called by an effect: the pressure it adds (CALL weights), plus this per ability that works once called (Counter Charge: twice)
   fieldTrigger: -0.6,                        // ... a trigger unit
   dropNormal: 0.5,                           // a non-trigger normal unit searched to the drop zone (anything else: never)
+  dropForCondition: 2,                       // ... plus this when it counts toward an unmet if= of a later step of the same ability
   searchNewGrade: 1,                         // a card searched to hand of a grade not yet in hand
   searchRideScore: 0.2,                      // ... plus its ride score times this
 };
