@@ -8,7 +8,7 @@ import { playGame } from "./arena";
 import { VanguardBot } from "./index";
 import { estimateDefense, nextTurnNeed } from "./intel";
 import { lethalGap, policy, rankedCalls, rearGuardTargetRank, recallable, rideAction, triggerDist } from "./policy";
-import { strideReserve, vcAbilityCount } from "./knowledge";
+import { strideReserve, strideScore, vcAbilityCount } from "./knowledge";
 import { attachPools, deckOdds, determinize, guessDeck, HIDDEN, viewFor, withHidden } from "./view";
 
 const deck = presetDecks.find((d) => d.id === "nightrose-sample")!;
@@ -464,6 +464,41 @@ describe("stride cost and the grade 3 to ride", () => {
     s.players.me.circles.back_right = inst(s, TOMMY);
     s.players.me.damage = [inst(s, MIST), inst(s, MIST), inst(s, MIST)];
     expect(policy(db, s, "bot")).toMatchObject({ type: "activate", cardUid: bot.circles.vc!.uid });
+  });
+
+  it("units an effect calls: boosters behind units before a grade 3 that would only stand in the back row", () => {
+    const WHALE = "PR/0373EN", SHADE = "D-PV01/047EN";
+    let s = board(MIST, []);
+    const bot = s.players.bot;
+    bot.circles = { vc: inst(s, GUNIT), front_left: inst(s, MIST), front_right: inst(s, "G-BT06/087EN") };
+    bot.heart = inst(s, STAR);
+    bot.gZone = [inst(s, GUNIT, false)];
+    bot.damage = [inst(s, MIST), inst(s, BONE), inst(s, ROOK)];
+    bot.drop = [WHALE, SHADE, "G-TD08/018EN"].map((k) => inst(s, k));   // calls up to 2
+    s = apply(db, s, "bot", { type: "activate", cardUid: bot.circles.vc!.uid, abilityIndex: 2 }).state;
+    for (let i = 0; i < 10 && s.resolving; i++) s = apply(db, s, "bot", policy(db, s, "bot")).state;
+    const called = Object.values(s.players.bot.circles).map((u) => u!.key);
+    expect(called).toContain(SHADE);
+    expect(called).not.toContain(WHALE);
+  });
+
+  it("a card with a guardian circle ability stays in hand: calling it scores lower", () => {
+    const s = board(MIST, ["BT02/026EN", "G-TD08/014EN"]);   // Chappie: AUTO when placed on GC; the other: same grade, Power and Shield, no such ability
+    expect(rankedCalls(db, s, "bot")[0].action).toMatchObject({ uid: s.players.bot.hand[1].uid });
+  });
+
+  it("strides the G unit whose abilities can all come true: Obadiah first, Pirate King once its call can reach 3 for +1 Critical", () => {
+    const OBADIAH = "V-SS10/032EN";
+    const pick = (faceUp: number) => {
+      const s = board(MIST, []);
+      const bot = s.players.bot;
+      bot.gZone = [inst(s, GUNIT, false), inst(s, GUNIT, false), inst(s, OBADIAH, false), ...Array.from({ length: faceUp }, () => inst(s, OBADIAH))];
+      bot.damage = [inst(s, MIST), inst(s, MIST), inst(s, MIST)];
+      bot.drop = ["G-CHB03/026EN", ROOK, "G-BT06/087EN"].map((k) => inst(s, k));
+      return bot.gZone.filter((g) => !g.faceUp).sort((a, b) => strideScore(db, s, "bot", b) - strideScore(db, s, "bot", a))[0].key;
+    };
+    expect(pick(0)).toBe(OBADIAH);
+    expect(pick(1)).toBe(GUNIT);
   });
 
   it("never calls a trigger unit from hand", () => {

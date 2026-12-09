@@ -2,6 +2,7 @@
 import { parseCode } from "../engine/code";
 import { guardianDiscardFilter, payRuleCost, strideCostGrade, strideGradeNeeded } from "../engine/cont";
 import { generationBreak, isG, isSentinel, printedShield, vcGrade, type CardDB } from "../engine/rules";
+import { amount } from "../engine/vocab/counters";
 import { cardMatches } from "../engine/vocab/filters";
 import type { Ability, Card, CardInstance, GameState, PlayerId, PlayerState } from "../engine/types";
 import { intelOf, isHidden } from "./view";
@@ -151,20 +152,51 @@ export function nameDemand(db: CardDB, s: GameState, p: PlayerId, card: Card): n
   return n;
 }
 
-// G unit score: abilities actually usable after striding
+// G unit score, judged on the board as it would be after striding it (it on VC, the old vanguard its heart).
+// Abilities count when usable: GB met and cost payable; their GB raises the score (the highest GB the board allows first).
+// It is "full" when every ability is usable and every if= on its steps can come true now, e.g. critical(if=called≥3)
+// needs the call step to reach 3 units (counting G cards its own cost flips face up) and that many units in the drop zone.
+// A full G unit comes before one that isn't; a Critical step that can come true counts extra.
 export function strideScore(db: CardDB, s: GameState, p: PlayerId, g: CardInstance): number {
   const ps = s.players[p];
   const card = db[g.key];
+  const after: GameState = { ...s, players: { ...s.players, [p]: { ...ps, circles: { ...ps.circles, vc: g }, heart: ps.circles.vc, gZone: ps.gZone.filter((x) => x.uid !== g.uid) } } };
   const gb = generationBreak(db, ps) + 1;
   const copies = ps.gZone.filter((x) => !x.faceUp && x.key === g.key).length;
   let v = STRIDE.copy * copies;
+  let full = true;
   for (const ab of card.abilities) {
-    if (ab.kind === "STRIDE" || ab.kind === "CONT") continue;
-    const need = (ab.cond ?? []).map((c) => c.match(/GB\((\d+)\)/)).find(Boolean);
-    if (need && gb < +need[1]) continue;
-    if (!(ab.cost ?? []).every((c) => payRuleCost(db, s, p, c, "", [], true))) continue;
-    if (ab.kind === "ACT" && (ab.zone ?? "").includes("G")) continue;   // ACT from the G zone
-    v += STRIDE.usableAbility;
+    if (ab.kind === "STRIDE" || (ab.kind === "ACT" && (ab.zone ?? "").includes("G"))) continue;   // ACT from the G zone
+    const need = +((ab.cond ?? []).map((c) => c.match(/GB\((\d+)\)/)).find(Boolean)?.[1] ?? 0);
+    if (gb < need || !(ab.cost ?? []).every((c) => payRuleCost(db, after, p, c, "", [], true))) { full = false; continue; }
+    if (ab.kind === "CONT") continue;
+    v += STRIDE.usableAbility + need * STRIDE.perGb;
+    for (const e of ab.effect) {
+      const reach = ifReachable(db, after, p, ab, parseCode(e).named.if);
+      if (!reach) full = false;
+      else if (/^critical\(\+/.test(e)) v += STRIDE.critical;
+    }
   }
-  return v;
+  return v + (full ? STRIDE.full : 0);
+}
+
+// Can this if= on an ability's step come true now? Only "called≥k" is judged (the ability's call step must reach k units,
+// with G cards its cost flips face up counted, and the zone it calls from must hold k units); anything else counts as yes
+function ifReachable(db: CardDB, s: GameState, p: PlayerId, ab: Ability, cond: string | undefined): boolean {
+  const m = cond?.match(/^called≥(\d+)$/);
+  if (!m) return true;
+  const k = +m[1];
+  const call = ab.effect.map(parseCode).find((c) => c.name === "call" && c.pos[0]?.endsWith("→RC"));
+  if (!call) return false;
+  const ps = s.players[p];
+  const flips = (ab.cost ?? []).map(parseCode).filter((c) => c.name === "flip-G-up").reduce((n, c) => n + (+(c.pos[0] ?? 1) || 1), 0);
+  let left = flips;
+  const gZone = ps.gZone.map((x) => (!x.faceUp && left > 0 ? (left--, { ...x, faceUp: true }) : x));
+  const flipped: GameState = { ...s, players: { ...s.players, [p]: { ...ps, gZone } } };
+  const n = call.pos.find((x) => x.startsWith("n≤") || x.startsWith("n="));
+  const most = n ? amount({ db, s: flipped, owner: p, source: ps.circles.vc }, n.slice(2)) : 1;
+  const from = call.pos[0].split("→")[0] as "drop" | "soul" | "hand" | "deck";
+  const pool = (ps[from] as CardInstance[] | undefined) ?? [];
+  const units = pool.filter((c) => !isHidden(c) && !isG(db[c.key]) && db[c.key].type !== "g-guardian" && cardMatches(db[c.key], call.named.filter ?? "", { db })).length;
+  return most >= k && units >= k;
 }

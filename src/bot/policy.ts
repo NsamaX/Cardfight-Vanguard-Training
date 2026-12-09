@@ -167,6 +167,11 @@ function pressureVs(db: CardDB, s: GameState, p: PlayerId, oppVc: number, place:
   return n;
 }
 
+// Abilities that work on the guardian circle (or when placed there from hand): lost when the card is called to RC instead
+// (one that works when it intercepts, placed there from RC, needs the call)
+const guardianAbilityCount = (card: Card) => card.abilities.filter((ab) =>
+  (ab.zone ?? "").includes("GC") || (/^enter\(GC/.test(ab.timing ?? "") && !/from=RC/.test(ab.timing ?? ""))).length;
+
 export function callScore(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance, to: Circle): number {
   const ps = s.players[p];
   const card = db[inst.key];
@@ -181,6 +186,7 @@ export function callScore(db: CardDB, s: GameState, p: PlayerId, inst: CardInsta
   }
   if (!canBoost(card) && !FRONT.includes(to)) gain += CALL.notBoosterInBack;
   if (canBoost(card) && FRONT.includes(to)) gain += CALL.boosterInFront;
+  gain += guardianAbilityCount(card) * CALL.guardianAbility;
   // The pressure lost from the replaced unit is already in gain; only the unit's other value remains (interceptor etc.)
   const loss = old && !leavesThisTurn(old) ? -CALL.replacesUnit : 0;
   // After calling this card the hand must still guard next turn's lethal attacks (opponent strides + existing columns); if not, this card is worth more
@@ -209,27 +215,23 @@ export function rankedCalls(db: CardDB, s: GameState, p: PlayerId): { action: Ac
 }
 
 // Use an ACT when it has something to take and, with the rest of the turn played out by the policy, the board at the end
-// of the turn scores higher than without it (so units it calls count for the attacks they make, even if they leave at the end)
-const declinedActs = new Set<string>();
+// of the turn scores higher than without it (so units it calls count for the attacks they make, even if they leave at the end).
+// Inside a simulation (and search rollouts) only ACTs that just boost this battle are used: one checked there by a nested
+// playout would cost too much, and using every ACT unchecked plays them where they hurt (a booster that souls itself).
 function wantAct(db: CardDB, s: GameState, p: PlayerId, uid: string, index: number): boolean {
   const at = locate(s, uid);
   if (!at) return false;
   const { ab } = actAt(db, at.inst, index);
   if (!ab || nothingToTake(db, s, p, uid, ab.effect)) return false;
-  const key = `${uid}#${index}`;
-  if (declinedActs.has(key)) return false;
-  if (simulating || fastMode.on || ab.effect.every((e) => COMBAT_EFFECT.test(e))) return true;
+  if (ab.effect.every((e) => COMBAT_EFFECT.test(e))) return true;
+  if (simulating || fastMode.on) return false;
   simulating = true;
   try {
     const used = tryApply(db, s, p, { type: "activate", cardUid: uid, abilityIndex: index });
     if (!used) return false;
-    const withAct = evaluate(db, playOutTurn(db, used.state, p), p);
-    declinedActs.add(key);
-    const without = evaluate(db, playOutTurn(db, s, p), p);
-    return withAct > without;
+    return evaluate(db, playOutTurn(db, used.state, p), p) > evaluate(db, playOutTurn(db, s, p), p);
   } finally {
     simulating = false;
-    declinedActs.clear();
   }
 }
 
@@ -801,10 +803,29 @@ function currentOp(s: GameState) {
   return r ? parseCode(r.ops[r.i] ?? "") : undefined;
 }
 
-// Value of a unit when called to the board
-function fieldValue(db: CardDB, inst: CardInstance) {
+// Value of a unit called to the board from `from`: the most pressure it adds on a free circle (a booster behind a unit,
+// an attacker in front; a grade 3 in the back adds none), plus its abilities that work once it is there
+function fieldValue(db: CardDB, s: GameState, p: PlayerId, inst: CardInstance, from = "") {
+  const ps = s.players[p];
   const card = db[inst.key];
-  return (card.power ?? 0) / 10000 * PICK.fieldPer10000Power + (card.trigger ? PICK.fieldTrigger : 0);
+  const free = RC.filter((c) => !ps.locked?.[c] && (!ps.circles[c] || leavesThisTurn(ps.circles[c]!)));
+  const now = pressure(db, s, p);
+  const gain = Math.max(0, ...free.map((c) => pressure(db, s, p, { [c]: inst }) - now));
+  return gain + calledAbilities(card, from) * PICK.calledAbility + (card.trigger ? PICK.fieldTrigger : 0);
+}
+
+// Abilities of a card that work after it is called from `from`: on RC, or when it is placed on RC (from there), not ones
+// that only hollow or retire it; one that Counter Charges counts twice
+function calledAbilities(card: Card, from: string): number {
+  let n = 0;
+  for (const ab of card.abilities) {
+    const t = ab.timing ?? "";
+    const enters = /^enter\(RC, self/.test(t) && (!/from=/.test(t) || t.includes(`from=${from}`));
+    if (!enters && !(ab.zone ?? "").includes("RC")) continue;
+    if (ab.effect.every((e) => /^(hollow|retire)\(self/.test(e))) continue;
+    n += ab.effect.some((e) => /^CC\(/.test(e)) ? 2 : 1;
+  }
+  return n;
 }
 
 // Value of a card sent to the drop zone (search to drop): don't pull triggers out of the deck
@@ -859,7 +880,7 @@ function selectTarget(db: CardDB, s: GameState, p: PlayerId): Action {
           if (found) { uids = found.map((k) => shields[k].uid); break; }
         }
       } else {
-        const best = top((i) => fieldValue(db, i), 1);
+        const best = top((i) => fieldValue(db, s, p, i, op?.pos[0]?.split("→")[0]), 1);
         const anyRoom = RC.some((rc) => !ps.circles[rc] || leavesThisTurn(ps.circles[rc]!));
         uids = c.min > 0 || anyRoom ? best : [];
       }

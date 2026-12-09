@@ -74,6 +74,9 @@ export const RIDE = {
 
 export const STRIDE = {
   usableAbility: 1,                          // per ability of the G unit usable after striding (GB and cost met)
+  perGb: 0.5,                                // ... plus this per GB level the ability asks for (the highest GB the board allows first)
+  critical: 1,                               // a Critical step that can come true (worth more than calling one more unit)
+  full: 3,                                   // every ability usable and every if= on its steps can come true now
   copy: 0.1,                                 // per face-down copy left (ties)
 };
 
@@ -85,6 +88,7 @@ export const CALL = {
   persist: 2.2,                              // a unit stays for several turns: next turn's pressure counts persist − 1 times
   notBoosterInBack: -1,                      // a unit that can't boost placed in the back row
   boosterInFront: -0.6,                      // a booster placed in the front row
+  guardianAbility: -1,                       // per ability that works on the guardian circle (kept in hand to guard with it)
   replacesUnit: -0.35,                       // a unit already on that circle is lost
   dangerShort: 1.6,                          // hand value counts this much more when the hand can't guard next turn's lethal attacks
   dangerDamage4: 1.25,                       // ... or at damage 4 or more
@@ -98,7 +102,7 @@ export const ABILITY = {
 };
 
 export const PICK = {
-  fieldPer10000Power: 1,                     // a unit called by an effect: per 10000 Power
+  calledAbility: 0.6,                        // a unit called by an effect: the pressure it adds (CALL weights), plus this per ability that works once called (Counter Charge: twice)
   fieldTrigger: -0.6,                        // ... a trigger unit
   dropNormal: 0.5,                           // a non-trigger normal unit searched to the drop zone (anything else: never)
   searchNewGrade: 1,                         // a card searched to hand of a grade not yet in hand
