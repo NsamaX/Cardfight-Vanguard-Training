@@ -67,3 +67,7 @@ The rail on the left edge shows the phases, Undo / Redo and the menu: **Reset** 
 ## Credits
 
 Card data (names, stats, card text) comes from the [Cardfight!! Vanguard Wiki](https://cardfight.fandom.com/wiki/Category:Clan).
+
+## Disclaimer
+
+This is an unofficial fan project, not affiliated with or endorsed by Bushiroad. Cardfight!! Vanguard and all card names, text and artwork are trademarks and copyrights of Bushiroad.
